@@ -616,8 +616,7 @@
 .home-tier-intro::before {
   content:""; position:absolute; inset:-5px -5px -5px 25%; z-index:-1;
   pointer-events:none; opacity:.52; filter:blur(4px);
-  transform:translateX(clamp(16px,1.5vw,28px));
-  background:linear-gradient(90deg,#18142345,#18142324),url("./share/tier-list-v3.jpg") right 61% / 177% auto no-repeat;
+  background:linear-gradient(90deg,#18142345,#18142324),url("./share/tier-list-v3.jpg") calc(100% + clamp(48px,8.2vw,160px)) 61% / 177% auto no-repeat;
   mask-image:linear-gradient(to right,transparent 0%,#000 34%,#000 70%,transparent 93%);
 }
 .home-tier-intro-role {
