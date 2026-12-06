@@ -428,3 +428,7 @@
   border-color: transparent;
   background: transparent;
 }
+
+/* Database rows use game art like Progress, without the icon frame. */
+.home-directory-items .home-row-link .home-tile-icon:has(> img) { border-color: transparent; background: transparent; }
+.home-directory-items .home-tile-icon > img { width: 1.875rem; height: 1.875rem; }

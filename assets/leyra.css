@@ -1391,3 +1391,29 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 /* Keep player names on one line next to the server badge and avatar. */
 .build-ranking-results .ranking-table--stats .ranking-player-cell { min-width:230px; }
 .build-ranking-results .ranking-table--stats .ranking-player-name { overflow-wrap:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }
+
+/* Narrower result panels (laptops, or next to the character list): stack the CRIT ratio over CV and
+   tighten columns; when even that cannot fit, drop the stat columns instead of scrolling sideways. */
+.build-ranking-results { container: ranking-results / inline-size; }
+@container ranking-results (max-width:1180px) {
+  .build-ranking-results .ranking-table.ranking-table--stats, .character-rankings-selected .build-ranking-results .ranking-table.ranking-table--stats { min-width:900px; }
+  .ranking-table--stats .ranking-col-rank { width:40px; }
+  .build-ranking-results .ranking-table.ranking-table--stats .ranking-col-weapon { width:50px; }
+  .ranking-table--stats .ranking-col-cons { width:40px; }
+  .ranking-table--stats .ranking-col-artifact { width:86px; }
+  .ranking-table--stats .ranking-col-rv { width:86px; }
+  .ranking-table--stats .ranking-col-cv { width:112px; }
+  .ranking-table--stats .ranking-col-stat { width:76px; }
+  .build-ranking-results .ranking-table--stats .ranking-player-cell { min-width:190px; }
+  .build-ranking-results .ranking-table--stats .ranking-player-name { max-width:110px; }
+  .ranking-table--stats .ranking-cv-cell { white-space:normal; }
+  .ranking-table--stats .ranking-crit-ratio { display:flex; justify-content:center; margin:0 0 3px; font-size:.7rem; }
+  .ranking-table--stats .ranking-crit-ratio img { width:12px; height:12px; }
+  .build-ranking-results .ranking-table--stats .ranking-rv-cell .ranking-score { min-width:68px; }
+  .ranking-table--stats .ranking-stat-value { font-size:.82rem; }
+}
+@container ranking-results (max-width:900px) {
+  .ranking-table.ranking-table--stats :is(.ranking-col-stat, .ranking-stat-cell) { display:none; }
+  .build-ranking-results .ranking-table.ranking-table--stats, .character-rankings-selected .build-ranking-results .ranking-table.ranking-table--stats { min-width:0; }
+}
+.ranking-table--stats thead :is(.ranking-weapon-cell, .ranking-constellation-cell) { padding-inline:6px; text-align:center; }
