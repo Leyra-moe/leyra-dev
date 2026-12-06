@@ -13,6 +13,8 @@ import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.sco
 
 // Display order only. This catalogue does not grant or assign permissions.
 const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);
+// Roles the Owner can hand out in User Management; Owner itself is never assignable here.
+const assignableRoles = Object.freeze(['Member','Supporter','Developer']);
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
   data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
@@ -116,8 +118,8 @@ const canManageAccount = (actorRole, targetRole) => targetRole !== 'Owner' && (a
 const roleNote = `<details class="admin-role-note"><summary>How roles work</summary>
   <p><strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}</p>
   <p>Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
-  Supporter has no additional permissions and is not assignable yet. Members have no administrative access.</p>
-  <p>Use the Role filter to list staff, and open an account to change its role.</p></details>`;
+  Supporter is a badge without extra permissions. Members have no administrative access.</p>
+  <p>Use the Role filter to list staff. As Owner, open an account and choose Change role.</p></details>`;
 
 function personRow({id,name,tag,avatar:source,role,state,accounts,note,demo=false}) {
   return `<button type="button" class="admin-list-row admin-profile-trigger" aria-haspopup="dialog" data-tone="${e(String(role).toLowerCase())}"
@@ -224,6 +226,7 @@ function adminForm(root,trigger,sectionData,api,refresh) {
   if (change==='delete-uid-profile') fields='<p>This permanently deletes the public UID profile and its automatic and saved builds. The UID may be imported again.</p><label>Type DELETE<input name="deleteConfirmation" pattern="DELETE" required></label>';
   if (change==='ban-uid-profile') fields='<p>This deletes the UID profile and its builds and blocks future imports and restoration.</p><label>Type BAN<input name="deleteConfirmation" pattern="BAN" required></label>';
   if (change==='account-removal') fields='<p>The account holder requested deletion. Processing the request permanently deletes the account and follows their showcase-removal choice.</p>';
+  if (change==='role') fields=picker('value','New role',assignableRoles)+'<p>Supporter is a visible badge only and grants no Console access. Developer can open the Console and moderate Member accounts.</p>';
   if (change==='restore') fields='<p>Lift this account’s Leyra suspension? This does not change Genshin UID bans or Wish data.</p>';
   if (change==='suspend') fields='<label>Expiration (optional, local time)<input type="datetime-local" name="expiresAt"></label><p>Leave empty for a permanent suspension.</p>';
   if (change==='moderate') fields=picker('value','Field to reset',[['username','Username'],['displayName','Display name'],['picture','Profile picture'],['banner','Banner'],['bio','Biography']]);
@@ -241,7 +244,7 @@ function adminForm(root,trigger,sectionData,api,refresh) {
       await api('admin',{operation:'change',change,id,value,feature:id,enabled:value==='true',...data,confirm:true});
       await refresh();
     });
-  if (['report-review','ticket-update'].includes(change)) form.elements.value.value=value;
+  if (['report-review','ticket-update','role'].includes(change)) form.elements.value.value=value;
 }
 
 function messageList(ticket) {
@@ -457,8 +460,8 @@ function consoleProfileActions(section,user,role) {
   const review = `<a href="#admin/reports?query=${encodeURIComponent(user.id)}">View reports</a>`;
   const canManage=canManageAccount(role,user.role);
   const management=canManage
-    ? (role==='Owner' && ['Member','Developer'].includes(user.role)
-        ? button('role',user.id,user.role==='Member'?'Promote to Developer':'Revoke Developer',user.role==='Member'?'Developer':'Member') : '')+
+    ? (role==='Owner' && assignableRoles.includes(user.role)
+        ? button('role',user.id,'Change role',user.role) : '')+
       (section==='users' ? button(user.suspended?'restore':'suspend',user.id,user.suspended?'Lift suspension':'Suspend account')+
         button('moderate',user.id,'Moderate profile')+button('hide-profile',user.id,'Hide public profile') : '')
     : '';
