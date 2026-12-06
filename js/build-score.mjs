@@ -1,3 +1,4 @@
+import { totalCVRating } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { compareRankingRelease } from './ranking-release-order.mjs?v=20261205.yelan-leaderboard';
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v=20261206.scoring-v2';
@@ -121,16 +122,12 @@ function formatPoints(value) {
   return value == null || !Number.isFinite(Number(value)) ? '—' : pointFormat.format(Number(value));
 }
 const scoreTiers = ['mythic','legendary','epic','rare','uncommon','common','basic'];
-const cvTiers = ['legendary','excellent','great','good','average','basic'];
-// Independent visual quality bands for five-artifact totals.
-const cvBands = [220,190,160,130,100];
-function qualityLabel(value,bands,tiers=cvTiers,variant='cv',displayValue=value) {
+function critValueBadge(value) {
   if (value == null || !Number.isFinite(Number(value))) return '—';
-  const score = Number(value);
-  const index = bands ? bands.findIndex(min=>score>=min) : -1;
-  const tier = tiers[index < 0 ? tiers.length-1 : index];
-  const label = tier[0].toUpperCase()+tier.slice(1);
-  return '<span class="ranking-score ranking-score--'+tier+' ranking-quality--'+variant+'" title="'+label+'" aria-label="'+formatPoints(displayValue)+', '+label+'">'+formatPoints(displayValue)+'</span>';
+  const rating = totalCVRating(Number(value));
+  const title = { ruby:'Ruby', 'bright-gold':'Bright gold', gold:'Gold', purple:'Purple', blue:'Blue', unrated:'Unrated' }[rating];
+  const points = formatPoints(value);
+  return '<span class="ranking-score ranking-total-cv" data-total-cv-rating="'+rating+'" title="'+title+'" aria-label="'+points+', '+title+'">'+points+'</span>';
 }
 function localDetail(category,content,attributes,label) {
   return '<button type="button" class="ranking-detail-trigger ranking-metric-trigger" data-ranking-category="'+category+'" '+attributes+' aria-label="'+escapeHtml(label)+'" aria-expanded="false">'+content+'</button>';
@@ -146,9 +143,9 @@ function placementLabel(row) {
   return '<span class="ranking-score ranking-score--' + color + ' ranking-quality--rv" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(position + ', ' + label) + '">' + escapeHtml(position) + '</span>';
 }
 function critLabel(row) {
-  if (row.cvIncludesMain) return localDetail('cv',qualityLabel(row.cv,cvBands),
+  if (row.cvIncludesMain) return localDetail('cv',critValueBadge(row.cv),
     'data-cv-includes-main="true" data-value="'+escapeHtml(row.cv??'')+'"','Crit Value details');
-  return localDetail('cv',qualityLabel(row.cv,cvBands),'data-value="'+escapeHtml(row.cv??'')+'" data-crit-rate="'+escapeHtml(row.critRate??'')+'" data-crit-dmg="'+escapeHtml(row.critDmg??'')+'"','Crit Value details');
+  return localDetail('cv',critValueBadge(row.cv),'data-value="'+escapeHtml(row.cv??'')+'" data-crit-rate="'+escapeHtml(row.critRate??'')+'" data-crit-dmg="'+escapeHtml(row.critDmg??'')+'"','Crit Value details');
 }
 function rankStyle(rank) {
   return ({1:'gold',2:'silver',3:'bronze'})[Number(rank)] ?? 'standard';
