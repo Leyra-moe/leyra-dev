@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261206.isolated-dev';
+import { api } from './api.mjs?v=20261206.scoring-v2';
 
 const builds = new Map();
 const lifetimes = new Map();

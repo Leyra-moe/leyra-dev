@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261206.isolated-dev';
+import { api } from './api.mjs?v=20261206.scoring-v2';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

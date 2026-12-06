@@ -447,6 +447,12 @@ function rankingMetricMarkup(trigger,category) {
   const tier=trigger.querySelector('.ranking-score')?.getAttribute('title')??'';
   const number=v=>v==null||v===''||!Number.isFinite(Number(v))?'—':n(Number(v));
   const title='<strong>'+(category==='rv'?'Roll Value':'Crit Value')+'</strong><div class="ranking-preview-meta">'+e(number(value))+' · '+e(tier)+'</div>';
+  if(category==='rv' && scoreVersion==='v2'){
+    const {rank,total,top}=trigger.dataset;
+    return '<strong>Score</strong><div class="ranking-preview-meta">'+e(number(value))+' · '+e(tier)+'</div>'+
+      '<dl class="ranking-preview-stats"><div><dt>Placement</dt><dd>'+(rank&&total?e(rank)+' of '+e(n(Number(total))):'—')+'</dd></div><div><dt>Share</dt><dd>'+e(top||'—')+'</dd></div></dl>'+
+      '<p>100 = a realistic top build for this ranking. Artifact substats count by weight; main stats multiply their piece.</p>';
+  }
   const role=trigger.dataset.buildRole,team=trigger.dataset.teamType;
   const roleLine=role?'<p class="ranking-preview-meta">'+e(role)+(team?' · '+e(team):'')+'</p>':'';
   const displayedV3 = scoreVersion === '3' && scoreModel !== 'kazuha-support';

@@ -12,14 +12,14 @@ import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normal
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261206.dev-review';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261206.dev-review';
-import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.isolated-dev';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261206.scoring-v2';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.scoring-v2';
 import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
-import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.isolated-dev';
+import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.isolated-dev';
-import { api, setApiSessionProvider } from './api.mjs?v=20261206.isolated-dev';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.scoring-v2';
+import { api, setApiSessionProvider } from './api.mjs?v=20261206.scoring-v2';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -28,7 +28,7 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.dev-review';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.isolated-dev';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.dev-review';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.leaderboard-editor';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261206.dev-review';
@@ -40,7 +40,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261206.dev-review';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.dev-review';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.scoring-v2';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
 
@@ -54,6 +54,17 @@ import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.
 
 const discovery = createShowcaseDiscovery();
 const content = document.querySelector('#content');
+// Active leaderboards come from the server (Console › Leaderboards); the built-in list stays if it is unavailable.
+let rankingBoardsRequest;
+function loadRankingBoards() {
+  rankingBoardsRequest ??= api('rankings', { operation: 'boards' }).then(async data => {
+    const rows = Array.isArray(data?.rows) ? data.rows : [];
+    if (!rows.length) return;
+    const known = new Set(rankingBoards().map(board => board.character));
+    setRankingBoards(rows, rows.some(row => !known.has(row.character)) ? await catalogue().catch(() => []) : []);
+  }).catch(() => {});
+  return rankingBoardsRequest;
+}
 // Use the same markup before and after the app starts, including on return to Home.
 const homeBoot = content.querySelector(':scope > .skeleton-boot');
 const homeSkeleton = homeBoot?.cloneNode(true);
@@ -410,7 +421,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.isolated-dev');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.scoring-v2');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -478,17 +489,18 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const requested = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
       // This deterministic fixture is only available by explicit opt-in on GitHub Pages.
       const showPreviewInPicker = isDevPreview(location);
+      await loadRankingBoards();
       const demo = showPreviewInPicker && params.get('demo') === 'vodyanitsa' && requested === 'Vodyanitsa' ?
-        await import('./vodyanitsa-demo.mjs?v=20261204.leyra-dev-role-set-rv') : null;
-      let selected = demo?.demoVodyanitsa.name ?? (isBuildScoreCharacter(requested) ? requested : '');
+        await import('./vodyanitsa-demo.mjs?v=20261206.scoring-v2') : null;
+      const selected = demo?.demoVodyanitsa.name ?? (isBuildScoreCharacter(requested) ? requested : '');
+      // A character tile with several modes opens its first mode.
+      const board = demo ? demo.vodyanitsaBoard : selected ? boardForKey(selected) ?? boardForKey(firstModeKey(selected)) : null;
       const offset = demo ? Math.min(40, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20)) :
         Math.min(100000, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
-      const autoTraveler = showPreviewInPicker && selected === 'Cryo Traveler' && params.get('mode') !== 'dps';
-      const ranking = demo ? { rows: demo.vodyanitsaRows.slice(offset, offset + 20), total: demo.vodyanitsaRows.length } :
-        selected ? await api('build-score', { id: selected, offset, githubSetScoring: showPreviewInPicker, ...(autoTraveler ? {preferredMode:true} : {}) }) : null;
+      const ranking = demo ? { rows: demo.vodyanitsaRowsV2.slice(offset, offset + 20), total: demo.vodyanitsaRowsV2.length } :
+        board ? await api('rankings', { operation: 'board', slug: board.slug, offset }) : null;
       if (!isCurrent()) return;
-      if (autoTraveler && ranking?.selectedCharacter === 'Cryo Traveler Support') selected = ranking.selectedCharacter;
-      const markup = buildScorePage(ranking?.rows ?? [], selected, ranking?.total ?? 0, offset, demo?.demoVodyanitsa, showPreviewInPicker, ranking?.setBonusEnabled === true || ranking?.rows?.some(row => row.setBonusPoints != null));
+      const markup = buildScorePage(ranking?.rows ?? [], selected, ranking?.total ?? 0, offset, demo?.demoVodyanitsa, showPreviewInPicker, board ? { ...board, ...(ranking?.ranking ?? {}) } : null);
       keptRankingShell = switchRanking && replaceRankingResults(content, markup);
       if (!keptRankingShell) content.innerHTML = markup;
       connectCharacterFilter(content);
@@ -829,7 +841,7 @@ async function readLinkedPreview(reader, isCurrent) {
   const token = await accessToken();
   if (!active() || !token) return null;
   // Explicit authentication keeps this read-only preview client independent.
-  const { api: readApi } = await import('./api.mjs?v=20261206.isolated-dev');
+  const { api: readApi } = await import('./api.mjs?v=20261206.scoring-v2');
   return reader((action, options) => readApi(action, options, token), active);
 }
 let initializingProfile;

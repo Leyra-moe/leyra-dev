@@ -1,12 +1,11 @@
 import { compareRankingRelease } from './ranking-release-order.mjs?v=20261205.yelan-leaderboard';
-import { rankingSetRules } from './ranking-set-rules.mjs?v=20261205.yelan-leaderboard';
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { rankingProfiles } from './ranking-profile-data.mjs?v=20261205.yelan-leaderboard';
-import { rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
+import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v=20261206.scoring-v2';
+import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.scoring-v2';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { gameAsset, isGameAsset } from './game.mjs';
-// Scores are calculated exclusively by the server.
-const previews = [
+// Scores are calculated by the server with scoring v2 (js/scoring-v2.mjs).
+const builtInPreviews = [
   ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],
   ["Raiden Shogun","Shougun","Electro","CRIT Rate · CRIT DMG · ER · ATK% · Flat ATK"],
   ["Furina","Furina","Hydro","CRIT Rate · CRIT DMG · HP% · Flat HP · ER"],
@@ -54,40 +53,53 @@ const characterModes = {
   'Yae Miko': [['Yae Miko','Aggravate'],[yaeStellar,'Stellar-Conduct']],
   Nahida: [['Nahida','On-field Spread'],[nahidaOff,'Off-field']],
 };
-const rankingCharacter = id => Object.entries(characterModes).find(([, modes]) => modes.some(([mode]) => mode === id))?.[0] ?? id;
-const altFocus = {
-  [ventiSupport]: 'EM · ER', [wrioMelt]: 'CRIT Rate · CRIT DMG · ATK · EM · ER',
-  [yaeStellar]: 'CRIT Rate · CRIT DMG · ATK · EM', [nahidaOff]: 'EM · CRIT Rate · CRIT DMG · ER',
-};
-const mainStatNotes = {
-  "Raiden Shogun": "This board evaluates Burst DPS, not Hyperbloom. ER and ATK% Sands both qualify; Electro DMG Bonus is preferred on Goblet.",
-  "Furina": "HP%, CRIT, and ER support Furina’s off-field damage and Burst uptime. HP% and ER Sands are viable; Hydro DMG Bonus is an alternative Goblet.",
-  "Escoffier": "This board is for Freeze off-field damage. ATK%, CRIT and ER count; ATK% is a viable alternative on Goblet or Circlet.",
-  "Hu Tao": "This board evaluates Vaporize Hu Tao. HP% and EM Sands both qualify, with a Pyro DMG Goblet and CRIT Circlet preferred.",
-  [ventiSupport]: 'Venti Support requires at least four equipped pieces of Viridescent Venerer. The set requirement determines eligibility.',
-  Arlecchino: 'This is one shared ranking, regardless of equipped weapon. EM counts for Vaporize. A Pyro Goblet is preferred; an ATK% Goblet gets partial credit.',
-  Durin: 'This ranking evaluates Durin as White Support. ATK% and Energy Recharge count; EM does not.',
-  Columbina: 'The default off-field mode values Energy Recharge more strongly. A qualifying 4-piece support set places the build here; mixed builds can qualify for both modes.',
-  'Columbina DPS': 'This mode evaluates on-field Lunar damage. Four pieces of Night of the Sky’s Unveiling place the build here; mixed builds can qualify for both modes.',
-  Mualani: 'This Vaporize ranking prioritizes offensive rolls. Energy Recharge does not score.',
-  'Cryo Traveler': 'This Stellar-Conduct ranking combines Aether and Lumine in their Cryo form only. ATK% or EM on Sands and Goblet, and CRIT on Circlet. Cryo DMG Bonus does not score.',
-  'Cryo Traveler Support': 'This off-field mode prioritizes Burst uptime. The 4-piece support sets belong here; suitable mixed sets can qualify for both modes.',
-  Cyno: 'This category is Stellar-Conduct only. ATK% is preferred on Sands and Goblet, CRIT on Circlet. EM is an alternative, and ER substats count. Electro DMG Bonus does not score.',
-  Neuvillette: 'Charged Attack DPS favors HP% Sands, Hydro DMG Bonus Goblet, and CRIT Circlet. HP% Goblet and Circlet are close alternatives. ATK does not score.',
-  'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight until the CRIT Rate cap. Ayaka’s Freeze RV uses 5% base CRIT Rate and 15 percentage points from assumed Cryo Resonance to check that cap. Only up to 80% CRIT Rate from artifacts can count. A separate Cryo Resonance bonus adds RV. Weapon CRIT Rate and Blizzard Strayer are excluded.',
-  Wriothesley: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. One EM main stat gets 95% credit. If both Sands and Goblet have EM, each gets 47.5%. Cryo DMG Bonus and ER do not score.',
-  [yaeStellar]: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. One EM main stat gets 95% credit. If both Sands and Goblet have EM, each gets 47.5%. Electro DMG Bonus and ER do not score.',
-  [nahidaOff]: 'EM is preferred on Sands, Goblet, and Circlet. Dendro DMG Bonus Goblets and CRIT Circlets are close alternatives.',
-  Klee: 'ATK% Sands and Pyro DMG Bonus Goblets are preferred. ATK% Goblets are an alternative. ER Sands receive partial credit.',
-};
-const supportBudget = name => name === 'Kaedehara Kazuha' || name === ventiSupport;
-export const isBuildScoreCharacter = name => previews.some(([character]) => character === rankingCharacter(name));
+// Boards: the built-in list until the server reports the active ones (Console › Leaderboards).
+const builtInBoards = defaultRankingProfiles.map(({ key, slug, character, mode, profile }) => ({ key, slug, character, mode, profile }));
+let activeBoards = null, extraPreviews = [], extraModes = {};
+const allModes = () => ({ ...characterModes, ...extraModes });
+function currentPreviews() {
+  if (!activeBoards) return builtInPreviews;
+  const keys = new Set(activeBoards.map(board => board.key));
+  const modes = allModes();
+  return [...builtInPreviews.filter(([name]) => (modes[name] ?? [[name]]).some(([key]) => keys.has(key))), ...extraPreviews];
+}
+export const rankingBoards = () => activeBoards ?? builtInBoards;
+export const firstModeKey = name => (allModes()[name] ?? [])[0]?.[0] ?? name;
+export const boardForKey = key => rankingBoards().find(board => board.key === key) ?? null;
+// list: [{slug, character, mode}] from the server; records: game catalogue entries for new characters.
+export function setRankingBoards(list, records = []) {
+  const known = new Map(builtInBoards.map(board => [board.slug, board]));
+  const tiles = new Set(builtInPreviews.map(([name]) => name));
+  const byCharacter = new Map();
+  for (const entry of list) byCharacter.set(entry.character, [...(byCharacter.get(entry.character) ?? []), entry]);
+  activeBoards = list.map(entry => {
+    const builtIn = known.get(entry.slug);
+    const alone = byCharacter.get(entry.character).length === 1 && !tiles.has(entry.character);
+    return { ...entry, key: builtIn?.key ?? (alone ? entry.character : entry.slug), profile: entry.profile ?? builtIn?.profile };
+  });
+  extraPreviews = []; extraModes = {};
+  for (const [character, entries] of byCharacter) {
+    const boards = activeBoards.filter(board => board.character === character);
+    if (tiles.has(character)) {
+      const builtInModes = characterModes[character] ?? [[character, builtInBoards.find(board => board.key === character)?.mode ?? character]];
+      const added = boards.filter(board => !known.has(board.slug));
+      if (added.length) extraModes[character] = [...builtInModes, ...added.map(board => [board.key, board.mode])];
+      continue;
+    }
+    const record = records.find(item => item.name === character);
+    const asset = record?.portrait?.match(/UI_AvatarIcon_([A-Za-z0-9]+)\.png$/)?.[1] ?? '';
+    extraPreviews.push([character, asset, record?.element ?? 'Anemo', '']);
+    if (entries.length > 1) extraModes[character] = boards.map(board => [board.key, board.mode]);
+  }
+}
+const rankingCharacter = id => Object.entries(allModes()).find(([, modes]) => modes.some(([mode]) => mode === id))?.[0] ?? id;
+export const isBuildScoreCharacter = name => Boolean(boardForKey(name)) || currentPreviews().some(([character]) => character === rankingCharacter(name));
 export function characterBuildScoreLink(name, element, characterId) {
   const cryoTraveler = element === 'Cryo' && ['c-10000005-505','c-10000007-705'].includes(characterId);
   const title = cryoTraveler ? 'Cryo Traveler' : name === 'Cryo Traveler' ? '' : name === 'Kazuha' ? 'Kaedehara Kazuha' : name;
   return isBuildScoreCharacter(title) ? '#build-score?character=' + encodeURIComponent(title) : '';
 }
-export const leaderboardFavoriteOptions = Object.freeze(Object.fromEntries(previews.flatMap(([name]) =>
+export const leaderboardFavoriteOptions = Object.freeze(Object.fromEntries(builtInPreviews.flatMap(([name]) =>
   (characterModes[name] ?? [[name, '']]).map(([id, mode]) => [id, {
     label: mode ? name + ' · ' + mode : name,
     character: name,
@@ -108,10 +120,6 @@ const pointFormat = new Intl.NumberFormat('en-GB', {maximumFractionDigits: 2});
 function formatPoints(value) {
   return value == null || !Number.isFinite(Number(value)) ? '—' : pointFormat.format(Number(value));
 }
-// Shared Roll Value quality bands for all characters; presentation only.
-const scoreBands = [75,70,63,55,45,33];
-const previousScoreBands = [90,80,70,60,50,35];
-const legacyScoreBands = [3400,3200,2800,2400,2000,1500];
 const scoreTiers = ['mythic','legendary','epic','rare','uncommon','common','basic'];
 const cvTiers = ['legendary','excellent','great','good','average','basic'];
 // Independent visual quality bands for five-artifact totals.
@@ -127,18 +135,15 @@ function qualityLabel(value,bands,tiers=cvTiers,variant='cv',displayValue=value)
 function localDetail(category,content,attributes,label) {
   return '<button type="button" class="ranking-detail-trigger ranking-metric-trigger" data-ranking-category="'+category+'" '+attributes+' aria-label="'+escapeHtml(label)+'" aria-expanded="false">'+content+'</button>';
 }
-function ayakaFreezeAttributes(row) {
-  if (row.characterName !== 'Kamisato Ayaka' || row.teamType !== 'Freeze') return '';
-  const base = row.stats?.['CRIT Rate'];
-  if (base == null || !/^\d+(?:\.\d+)?%?$/.test(String(base).trim())) return '';
-  const rate = Number(String(base).trim().replace(/%$/, ''));
-  const resonance = 15;
-  return ' data-freeze-base-cr="' + escapeHtml(rate) + '" data-freeze-resonance-cr="' + resonance + '" data-freeze-effective-cr="' + escapeHtml(Math.min(100, rate + resonance)) + '"';
-}
+// Scoring v2: tier by placement on this board (Top 1 % Mythic, 5 % Legendary, 20 % Epic).
 function scoreLabel(row) {
-  const relevant=row.statWeights ? Object.entries(row.statWeights).map(([stat,weight])=>`${stat} ${Math.round(weight*100)}%`).join(' · ') : previews.find(([name])=>name===row.characterName)?.[3]??'';
-  const flat='';
-  return localDetail('rv',qualityLabel(row.score,row.scoreVersion===3?scoreBands:row.scoreVersion===2?previousScoreBands:legacyScoreBands,scoreTiers,'rv',row.scoreVersion===3&&row.scoreModel!=='kazuha-support'?rvDisplayScore(row.score):row.score),'data-set-bonus-points="'+escapeHtml(row.setBonusPoints??'')+'" data-build-role="'+escapeHtml(row.buildRole??'')+'" data-team-type="'+escapeHtml(row.teamType??'')+'" data-substat-points="'+escapeHtml(row.substatPoints??'')+'" data-mainstat-points="'+escapeHtml(row.mainstatPoints??'')+'" data-substat-max-points="'+escapeHtml(row.substatMaxPoints??'')+'" data-mainstat-max-points="'+escapeHtml(row.mainstatMaxPoints??'')+'" data-em-points="'+escapeHtml(row.emPoints??'')+'" data-er-points="'+escapeHtml(row.erPoints??'')+'" data-score-model="'+escapeHtml(row.scoreModel??'')+'" data-em="'+escapeHtml(row.em??'')+'" data-er="'+escapeHtml(row.er??'')+'" data-score-version="'+escapeHtml(row.scoreVersion??'')+'" data-value="'+escapeHtml(row.score)+'" data-substat-rv="'+escapeHtml(row.substatRv??'')+'" data-mainstat-rv="'+escapeHtml(row.mainstatRv??'')+'" data-relevant="'+escapeHtml(relevant)+'" data-weight-note="'+escapeHtml(flat)+'"'+ayakaFreezeAttributes(row),'Roll Value details');
+  const score = Number(row.score);
+  if (!Number.isFinite(score)) return '—';
+  const tier = String(row.tier ?? 'Rare').toLowerCase();
+  const label = tier[0].toUpperCase() + tier.slice(1);
+  const top = Number.isFinite(Number(row.top)) ? 'Top ' + formatPoints(row.top) + ' %' : '';
+  const value = '<span class="ranking-score ranking-score--' + (scoreTiers.includes(tier) ? tier : 'rare') + ' ranking-quality--rv" title="' + escapeHtml(label) + '" aria-label="' + score.toFixed(1) + ', ' + escapeHtml(label) + '">' + score.toFixed(1) + '</span>';
+  return localDetail('rv', value, 'data-value="' + escapeHtml(score) + '" data-score-version="v2" data-top="' + escapeHtml(top) + '" data-rank="' + escapeHtml(row.rank ?? '') + '" data-total="' + escapeHtml(row.total ?? '') + '"', 'Score details');
 }
 function critLabel(row) {
   return localDetail('cv',qualityLabel(row.cv,cvBands),'data-value="'+escapeHtml(row.cv??'')+'" data-crit-rate="'+escapeHtml(row.critRate??'')+'" data-crit-dmg="'+escapeHtml(row.critDmg??'')+'"','Crit Value details');
@@ -230,65 +235,37 @@ function substatGlyph(stat, context = '') {
   return `<li><button type="button" class="ranking-stat-button" aria-label="${escapeHtml(tip)}" aria-expanded="false" data-ranking-stat="${escapeHtml(tip)}">${glyph}${qualifier ? `<small aria-hidden="true">${qualifier}</small>` : ''}</button></li>`;
 }
 
-function scoringFocus(rows, selected, demoProfile, scoreSets, rule, preview) {
-  const names = { 'Elemental Mastery': 'EM', 'Energy Recharge': 'ER', HP: 'Flat HP', ATK: 'Flat ATK', DEF: 'Flat DEF' };
-  const profile = demoProfile ?? (Object.hasOwn(rankingProfiles, selected) ? rankingProfiles[selected] : null);
-  const sets = new Map();
-  const sources = rows.some(row => row.statWeights && Object.keys(row.statWeights).length)
-    ? rows : profile ? [{ statWeights: profile.weights, buildRole: profile.role, teamType: profile.mode, mainstatMaxPoints: profile.main }] : [];
-  for (const row of sources) {
-    const stats = Object.entries(row.statWeights ?? {})
-      .filter(([, weight]) => Number.isFinite(Number(weight)) && Number(weight) > 0)
-      .sort(([statA, weightA], [statB, weightB]) => Number(weightB) - Number(weightA) || statA.localeCompare(statB, 'en'))
-      .map(([stat, weight]) => [Object.hasOwn(names, stat) ? names[stat] : stat, Number(weight)]);
-    if (!stats.length) continue;
-    const label = String(row.buildRole ?? '').trim();
-    const mode = String(row.teamType ?? '').trim();
-    const main = [20, 40].includes(Number(row.mainstatMaxPoints)) ? Number(row.mainstatMaxPoints) : supportBudget(selected) ? 40 : 20;
-    const key = JSON.stringify([label, mode, main, stats]);
-    if (!sets.has(key)) sets.set(key, { stats, label, mode, main });
-  }
-  const exact = sets.size > 0;
-  if (!exact) {
-    const focus = (Object.hasOwn(altFocus, selected) ? altFocus[selected] : undefined) ?? previews.find(([name]) => name === selected)?.[3];
-    if (!focus) return '';
-    sets.set(focus, { stats: focus.split(' · ').map(stat => [stat, null]), label: '', mode: '', main: supportBudget(selected) ? 40 : 20 });
-  }
-  const recommendedMain = profile ? `<div class="ranking-recommended-mains"><h4>Main stats</h4>
-    <div class="ranking-recommended-slots">${['Sands','Goblet','Circlet'].map(slot => {
-      const entries = profile.slots[slot] ?? [];
-      const preferred = entries.filter(([, factor]) => factor === entries[0]?.[1]);
-      return `<div class="ranking-recommended-slot ranking-stat-focus-row" data-ranking-stat-row><strong>${slot}</strong><div class="ranking-stat-group"><ul>${preferred.map(([stat]) => substatGlyph(stat)).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`;
-    }).join('')}</div>
-  </div>` : '';
+const statShort = { 'Elemental Mastery': 'EM', 'Energy Recharge': 'ER', HP: 'Flat HP', ATK: 'Flat ATK', DEF: 'Flat DEF' };
+const shortStat = stat => Object.hasOwn(statShort, stat) ? statShort[stat] : stat;
+function scoringFocus(board) {
+  if (!board?.profile) return '';
+  const profile = normalizeProfile(board.profile);
+  const weights = Object.entries(profile.weights).sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'en'));
+  const best = slot => {
+    const entries = Object.entries(profile.mains[slot] ?? {}).sort((a, b) => b[1] - a[1]);
+    return entries.filter(([, factor]) => factor === entries[0]?.[1]).map(([stat]) => stat);
+  };
   const compact = new Map();
-  for (const slot of ['Sands','Goblet','Circlet']) {
-    const choices = profile?.slots[slot] ?? [];
-    for (const [stat, factor] of choices) {
-      if (factor !== choices[0]?.[1]) break;
-      if (!compact.has(stat)) compact.set(stat, { slots: [], substat: false });
-      compact.get(stat).slots.push(slot);
-    }
+  for (const slot of mainSlots) for (const stat of best(slot)) {
+    if (!compact.has(stat)) compact.set(stat, { slots: [], substat: false });
+    compact.get(stat).slots.push(slot);
   }
-  for (const { stats } of sets.values()) for (const [stat] of stats) {
+  for (const [stat] of weights) {
     if (!compact.has(stat)) compact.set(stat, { slots: [], substat: false });
     compact.get(stat).substat = true;
   }
-  const setIcons = (rule?.four ?? []).map(([id,name]) => {
-    const points = scoreSets ? 'Counts for +4 RV in this leaderboard.' : 'Planned for +4 RV in this leaderboard.';
-    const context = selected === ventiSupport ? 'Required for this ranking: 4-piece set. ' + points : points;
-    return `<li><button type="button" class="ranking-stat-button ranking-set-requirement ranking-detail-trigger" data-ranking-category="artifacts" data-ranking-id="${id}" data-ranking-set-context="${escapeHtml(context)}" aria-label="View ${escapeHtml(name)} set bonuses" aria-expanded="false"><img width="21" height="21" src="${escapeHtml(gameAsset('UI_RelicIcon_' + id + '_4'))}" alt="" data-fallback referrerpolicy="no-referrer"></button></li>`;
-  }).join('');
-  const compactStats = `<div class="ranking-stat-group ranking-compact-stats" data-ranking-stat-row>
-    <ul>${[...compact].map(([stat, { slots, substat }]) => substatGlyph(stat, [slots.length ? 'Main: ' + slots.join(', ') : '', substat ? 'Substat' : ''].filter(Boolean).join(' · '))).join('')}${setIcons}</ul>
-    <span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span>
-  </div>`;
+  const setIcons = profile.sets.filter(id => /^\d{5}$/.test(id)).map(id => `<li><button type="button" class="ranking-stat-button ranking-set-requirement ranking-detail-trigger" data-ranking-category="artifacts" data-ranking-id="${id}" data-ranking-set-context="Recommended set for this ranking. Sets do not add points." aria-label="View set bonuses" aria-expanded="false"><img width="21" height="21" src="${escapeHtml(gameAsset('UI_RelicIcon_' + id + '_4'))}" alt="" data-fallback referrerpolicy="no-referrer"></button></li>`).join('');
+  const row = (title, items) => `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${title}</strong><div class="ranking-stat-group"><ul>${items}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`;
+  const pct = factor => Math.round(factor * 100) + '%';
   return `<div class="ranking-stat-focus" aria-label="Leaderboard stats"><div class="ranking-recommended">
-  ${compactStats}
-  <div class="ranking-desktop-stats">${recommendedMain}
-  ${[...sets.values()].map(({ stats, label }, i) =>
-    `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${escapeHtml(sets.size > 1 && label ? label : 'Substats')}</strong><div class="ranking-stat-group"><ul>${stats.map(([stat]) => substatGlyph(stat)).join('')}${i===0?setIcons:''}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`
-  ).join('')}
+  <div class="ranking-stat-group ranking-compact-stats" data-ranking-stat-row>
+    <ul>${[...compact].map(([stat, { slots, substat }]) => substatGlyph(shortStat(stat), [slots.length ? 'Main: ' + slots.join(', ') : '', substat ? 'Substat' : ''].filter(Boolean).join(' · '))).join('')}${setIcons}</ul>
+    <span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span>
+  </div>
+  <div class="ranking-desktop-stats"><div class="ranking-recommended-mains"><h4>Main stats</h4>
+    <div class="ranking-recommended-slots">${mainSlots.map(slot => `<div class="ranking-recommended-slot ranking-stat-focus-row" data-ranking-stat-row><strong>${slot}</strong><div class="ranking-stat-group"><ul>${best(slot).map(stat => substatGlyph(shortStat(stat))).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`).join('')}</div>
+  </div>
+  ${row('Substats', weights.map(([stat]) => substatGlyph(shortStat(stat))).join('') + setIcons)}
   </div></div>
   <button type="button" class="ranking-notes-trigger" data-open-scoring-notes aria-haspopup="dialog" aria-controls="ranking-scoring-dialog"><span class="ranking-notes-icon" aria-hidden="true">i</span><span class="ranking-notes-label">How scoring works</span></button>
   <dialog id="ranking-scoring-dialog" class="ranking-scoring-explainer ranking-notes" aria-labelledby="ranking-scoring-heading">
@@ -298,42 +275,29 @@ function scoringFocus(rows, selected, demoProfile, scoreSets, rule, preview) {
     </div>
     <div class="ranking-notes-body">
       <div class="ranking-note-card">
-        <h3>What counts</h3>
-        <p>Points mainly come from artifact stats. Equipped weapons, constellations, character level, talents, and the effects granted by a set do not affect RV.</p>
-        ${scoreSets ? '<p>Only sets that fit this ranking mode count. A listed 4-piece set earns +4 RV. Each active, qualifying 2-piece bonus adds +2 RV, up to +4 RV total. A 4-piece bonus never stacks with its own 2-piece bonus.</p>' : ''}
-        ${Object.hasOwn(mainStatNotes, selected) ? `<p>${escapeHtml(mainStatNotes[selected])}</p>` : ''}
+        <h3>What the score means</h3>
+        <p>100 is a realistic top build for this ranking. Exceptional builds can score slightly above 100. Only artifacts count: weapon, constellations, talents and set effects do not change the score.</p>
+        <p>Each substat is converted into rolls (value ÷ highest single roll) and multiplied by its weight. Main stats multiply their piece: listed stats count with their percentage, anything else with ${pct(profile.offMainFactor)}.</p>
+        <p>Energy Recharge above ${formatPoints(profile.erTarget)} % and CRIT Rate above ${formatPoints(profile.critCap)} % (counting ${formatPoints(profile.critBase)} % base) count only 20 %.</p>
+        <p>Colours follow the placement on this board: Top 1 % Mythic, Top 5 % Legendary, Top 20 % Epic.</p>
+        ${profile.explainer ? `<p>${escapeHtml(profile.explainer)}</p>` : ''}
       </div>
-      ${rankingScoredSets(rule, scoreSets, preview)}
-      ${[...sets.values()].map(({ stats, label, mode, main }) => `<div class="ranking-note-card ranking-scoring-profile">
-        <h3>${label ? escapeHtml(label) : 'Score breakdown'}</h3>
-        ${mode ? `<p class="ranking-notes-mode">${escapeHtml(mode)}</p>` : ''}
-        <div class="ranking-notes-budget">
-          <div><strong>${100-main}%</strong><span>Substats${selected === 'Kamisato Ayaka' ? ' + resonance' : ''}</span></div>
-          <div><strong>${main}%</strong><span>Main stats</span></div>
-        </div>
-        ${profile ? `<h4>Main stats by slot</h4>
-        <div class="ranking-notes-mainstats">${['Sands','Goblet','Circlet'].map(slot => `<div class="ranking-notes-slot"><strong>${slot}</strong><ul>${(profile.slots[slot] ?? []).map(([stat, factor]) => `<li><span>${escapeHtml(stat)}</span><strong aria-label="${Math.round(factor * 100)} percent of slot points">${Math.round(factor * 100)}%</strong></li>`).join('')}</ul></div>`).join('')}</div>
-        <p>Percentages are the share of that slot’s main-stat points at max level. Unlisted main stats do not count.</p>` : '<p>Main-stat points come from the Sands, Goblet, and Circlet.</p>'}
-        ${exact ? `<h4>Substat weights</h4><ul class="ranking-note-weights">${stats.map(([stat, weight]) => `<li><span>${escapeHtml(stat)}</span><strong>×${formatPoints(weight)}</strong></li>`).join('')}</ul><p>Unlisted stats do not count.</p>` : ''}
-      </div>`).join('')}
+      <div class="ranking-note-card ranking-scoring-profile">
+        <h3>${escapeHtml(board.mode || 'Score breakdown')}</h3>
+        <p class="ranking-notes-mode">Reference: ${formatPoints(Math.round(referencePoints(profile) * 100) / 100)} weighted rolls = 100</p>
+        <h4>Main stats by slot</h4>
+        <div class="ranking-notes-mainstats">${mainSlots.map(slot => `<div class="ranking-notes-slot"><strong>${slot}</strong><ul>${Object.entries(profile.mains[slot] ?? {}).sort((a, b) => b[1] - a[1]).map(([stat, factor]) => `<li><span>${escapeHtml(stat)}</span><strong aria-label="${pct(factor)} of the piece's points">${pct(factor)}</strong></li>`).join('')}</ul></div>`).join('')}</div>
+        <h4>Substat weights</h4><ul class="ranking-note-weights">${weights.map(([stat, weight]) => `<li><span>${escapeHtml(stat)}</span><strong>×${formatPoints(weight)}</strong></li>`).join('')}</ul><p>Unlisted stats do not count.</p>
+      </div>
     </div>
   </dialog></div>`;
 }
 
-function rankingScoredSets(rule, enabled, preview) {
-  if (!rule) return '';
-  const badges = rule.four.map(([id,name]) => `<span class="ranking-set-badge"><img width="23" height="23" src="${escapeHtml(gameAsset('UI_RelicIcon_' + id + '_4'))}" alt="" loading="lazy" data-fallback referrerpolicy="no-referrer"><span>${escapeHtml(name)}</span></span>`).join('');
-  return `<section class="ranking-note-card ranking-scored-sets" aria-labelledby="ranking-scored-sets-heading">
-    <h3 id="ranking-scored-sets-heading">${enabled?'Scored sets':'Scored sets · Preview'}${preview?' <span class="ranking-scored-sets-mock">(test builds)</span>':''}</h3>
-    <div><span class="ranking-set-points">4‑piece · +4 RV</span><div class="ranking-set-badges">${badges}</div></div>
-    ${rule.two.length?`<div><span class="ranking-set-points">2‑piece · +2 RV each</span><span class="ranking-set-types">${escapeHtml(rule.two.join(' · '))}</span></div>`:''}
-  </section>`;
-}
-export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0, preview, includePreview = false, setScoringEnabled = false) {
+export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0, preview, includePreview = false, board = boardForKey(selected)) {
   const isPreviewName = name => (includePreview || preview) && name === 'Vodyanitsa';
   const url = (name, start = 0, explicitMode = false) => name ? '#build-score?' + new URLSearchParams({character:name,...(explicitMode && name === 'Cryo Traveler' ? {mode:'dps'} : {}),...(isPreviewName(name) ? {demo:'vodyanitsa'} : {}),offset:String(start)}).toString() : '#build-score';
   const selectedCharacter = rankingCharacter(selected);
-  const pickerOptions = includePreview || preview ? [...previews, ['Vodyanitsa','Vodyanitsa','Hydro']] : previews;
+  const pickerOptions = includePreview || preview ? [...currentPreviews(), ['Vodyanitsa','Vodyanitsa','Hydro']] : currentPreviews();
   const [, selectedAsset, selectedElement] = pickerOptions.find(([name]) => name === selectedCharacter) ?? [];
   const selectedSplash = selectedAsset && gameAsset('UI_Gacha_AvatarImg_' + selectedAsset);
   const characterPortrait = (name, asset) => {
@@ -354,7 +318,8 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
     const source = characterPortrait(name, asset);
     return source ? img(source, className) : '';
   };
-  const modes = Object.hasOwn(characterModes, selectedCharacter) ? characterModes[selectedCharacter] : null;
+  const modeList = (allModes()[selectedCharacter] ?? []).filter(([id]) => !activeBoards || boardForKey(id));
+  const modes = modeList.length > 1 ? modeList : null;
   const modeTabs = modes ? `<nav class="ranking-mode-tabs" aria-label="${escapeHtml(selectedCharacter)} leaderboard mode">
     ${modes.map(([id,label]) => `<a class="button" href="${url(id, 0, true)}" ${selected === id ? 'aria-current="page"' : ''}>${escapeHtml(label)}</a>`).join('')}
   </nav>` : '';
@@ -371,10 +336,10 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
     <div class="character-filter-empty" hidden><span>${icon('search')}</span><strong>No matching characters</strong><p>Try a different name or element.</p><button class="button" type="button" data-picker-reset>Clear filters</button></div></div>
   </${picker}>`;
   };
-  return `<div class="page-heading"><h1>Character Leaderboards</h1><p>Compare builds for the same character using role-specific Roll Value scores.</p>${preview ? '<p class="eyebrow"><strong>Preview only · 50 fictional players</strong> · Not a real leaderboard</p>' : ''}</div>
+  return `<div class="page-heading"><h1>Character Leaderboards</h1><p>Compare artifact builds for the same character. 100 = a realistic top build for the role.</p>${preview ? '<p class="eyebrow"><strong>Preview only · 50 fictional players</strong> · Not a real leaderboard</p>' : ''}</div>
   <div class="build-ranking-layout${selected ? ' character-rankings-selected' : ''}">
   ${selected ? renderPicker('aside') + renderPicker('dialog') : renderPicker('section')}
-  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${portraitMarkup(selectedCharacter, selectedAsset, 22, 'ranking-switch-portrait')}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(rows, selected, preview?.profile, setScoringEnabled || Boolean(preview), preview?.setRules ?? (Object.hasOwn(rankingSetRules, selected) ? rankingSetRules[selected] : null), preview)}</div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Roll Value score">RV Score</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows)}${rankingEmptySlots(rows.length, offset)}</tbody></table></div>${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
+  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${portraitMarkup(selectedCharacter, selectedAsset, 22, 'ranking-switch-portrait')}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(board)}</div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Artifact score, 100 = realistic top build">Score</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows)}${rankingEmptySlots(rows.length, offset)}</tbody></table></div>${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
 }
 
 const connectedCharacterPickers = new WeakSet();

@@ -1,6 +1,6 @@
 import { notifySignatureRefresh, sameVerification, signatureCheckPlan } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
-import { api } from './api.mjs?v=20261206.isolated-dev';
+import { api } from './api.mjs?v=20261206.scoring-v2';
 import { isGameAsset } from './game.mjs';
 import { forgetVerification, readVerification, saveVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 const challengeRequests = new Map();

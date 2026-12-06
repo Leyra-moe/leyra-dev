@@ -17,6 +17,8 @@ const messages = {
   request_required: 'An existing removal request is required.',
   invalid_target: 'This account or record is unavailable for that action.',
   invalid_request: 'Check the entered values and try again.',
+  ranking_conflict: 'Someone saved a newer version of this ranking. Reload it before saving.',
+  invalid_ranking_profile: 'This scoring profile is incomplete. Fix the problems shown in the preview.',
 
   invalid_profile: 'Check the username, display name, and biography. Leave full UIDs out of profile text.',
   username_taken: 'That Leyra username is already taken.',
@@ -54,7 +56,7 @@ const messages = {
   not_found: 'This profile or build is unavailable. You can try importing the profile from Players.',
 };
 
-const previewReads = new Set(['availability', 'announcements', 'build', 'build-score', 'leaderboard', 'players', 'profile']);
+const previewReads = new Set(['availability', 'announcements', 'build', 'build-score', 'leaderboard', 'players', 'profile', 'rankings']);
 export async function api(action, options = {}, accessToken) {
   const operation = options.operation;
   const accountRead = action === 'user' && ['get', 'me', 'options', 'availability'].includes(operation);
