@@ -5,7 +5,7 @@ import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.d
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.directory-card-room';
 import { escapeText as e } from './views.mjs?v=20261206.improvements';
 import { isGameAsset } from './game.mjs';
-import { maskedUid, release } from './data.mjs?v=20261205.alpha-031';
+import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -176,6 +176,11 @@ function personRow({id,name,tag,avatar:source,role,state,accounts,note,demo=fals
   </button>`;
 }
 
+export function consoleUidLabel({uid,last_four}) {
+  const full = publicUid(uid);
+  return full === '—' ? maskedUid(last_four) : full;
+}
+
 function row(section,x,role) {
   const canManage = canManageAccount(role, x.role);
   if (section==='users' || section==='roles') return personRow({
@@ -186,7 +191,7 @@ function row(section,x,role) {
   if (section==='linked' || section==='data') {
     const permitted = section==='data' || canManage;
     return panel(x.display_name??'Showcase unavailable',`<div class="admin-row-avatar">${avatar(x.avatar)}
-      <p>${maskedUid(x.last_four)} · ${e(regionLabel(x.region))}${section==='linked'?' · AR '+e(x.adventure_rank):''}</p></div>
+      <p>${e(consoleUidLabel(x))} · ${e(regionLabel(x.region))}${section==='linked'?' · AR '+e(x.adventure_rank):''}</p></div>
       <p>Last update · ${date(x.updated_at)}</p>
       ${section==='linked'? `<p>Verified · ${date(x.verified_at)}${x.is_primary?' · Primary':''} · ${link('users',x.username,x.username??'Leyra profile')}</p>`
        : `<p>Current ${x.current} · Retained ${x.retained} · Public saved ${x.saved}</p><p>Refresh available · ${date(x.refresh_after)} · Last attempt: ${e(formatOutcome(x.outcome))}</p>`}
@@ -785,7 +790,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
         const form=openForm(root,'Manage linked accounts','',async()=>{});
         form.querySelector('[type=submit]').hidden=true;
         form.insertAdjacentHTML('afterbegin',accounts.map(entry=>panel(entry.display_name??'Genshin account',
-          `<p>${maskedUid(entry.last_four)} · ${e(regionLabel(entry.region))}${entry.is_primary?' · Primary':''}</p>
+          `<p>${e(consoleUidLabel(entry))} · ${e(regionLabel(entry.region))}${entry.is_primary?' · Primary':''}</p>
           ${canManageAccount(account.role,entry.role) ? button('unlink',entry.id,'Remove linked account') : '<p>Protected account</p>'}`
         )).join('')||empty('No linked Genshin accounts.'));
         form.addEventListener('click',click=>{
