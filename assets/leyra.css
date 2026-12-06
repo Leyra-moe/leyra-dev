@@ -719,7 +719,7 @@ dialog.ranking-card-dialog[open] { animation:ranking-card-in .18s ease-out; }
 .ranking-artifact-set { position:relative; display:inline-grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border:1px solid var(--line); background:var(--raised); border-radius:6px; }
 .ranking-artifact-set img { width:30px; height:30px; object-fit:contain; }
 .ranking-artifact-set small { position:absolute; right:-2px; bottom:-2px; min-width:14px; padding:0 3px; border-radius:4px; background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:.65rem; line-height:1.35; font-weight:700; text-align:center; }
-.ranking-artifact-placeholder { color:var(--muted); }
+.ranking-set-heading-short { display:none; }
 
 /* Seven Roll Value tiers. CV retains its independent existing scale. */
 .ranking-quality--rv.ranking-score--mythic { color:#ff858e; background:#43232e; border-color:#85404b; }
@@ -1180,10 +1180,16 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 }
 @media (max-width: 890px) {
   .character-rankings-selected .build-ranking-results .ranking-table { min-width: 0; width: 100%; }
-  .character-rankings-selected .ranking-table :is(.ranking-col-weapon, .ranking-col-cons, .ranking-col-artifact, .ranking-col-cv, .ranking-weapon-cell, .ranking-constellation-cell, .ranking-artifact-cell, .ranking-cv-cell) { display: none; }
+  .character-rankings-selected .ranking-table :is(.ranking-col-weapon, .ranking-col-cons, .ranking-col-cv, .ranking-weapon-cell, .ranking-constellation-cell, .ranking-cv-cell) { display: none; }
   .character-rankings-selected .ranking-table .ranking-col-rank { width: 48px; }
   .character-rankings-selected .ranking-table .ranking-col-player { width: auto; }
   .character-rankings-selected .ranking-table .ranking-col-rv { width: 80px; }
+  .character-rankings-selected .ranking-table .ranking-col-artifact { width: 76px; }
+  .character-rankings-selected .ranking-set-heading-full { display:none; }
+  .character-rankings-selected .ranking-set-heading-short { display:inline; }
+  .character-rankings-selected .ranking-artifact-set { width:30px; height:36px; flex-basis:30px; }
+  .character-rankings-selected .ranking-artifact-set img { width:26px; height:26px; }
+  .character-rankings-selected .ranking-player-name { overflow-wrap:anywhere; }
   .character-rankings-selected .build-ranking-results .ranking-table :is(th,td) { padding: 6px 4px; }
   .character-rankings-selected .build-ranking-results .ranking-table .ranking-rank-cell { padding-inline: 0; }
   .character-rankings-selected .build-ranking-results .ranking-open-build { min-width: 44px; min-height: 44px; white-space: nowrap; }

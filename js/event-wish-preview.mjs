@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261206.public-placement';
+import { rankingDetail } from './game-database.mjs?v=20261206.equipped-sets';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

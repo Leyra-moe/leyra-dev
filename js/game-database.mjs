@@ -1,6 +1,6 @@
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, isGameAsset } from './game.mjs';
-import { escapeText as e } from './views.mjs?v=20261206.public-placement';
+import { escapeText as e } from './views.mjs?v=20261206.equipped-sets';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261206.dev-review';

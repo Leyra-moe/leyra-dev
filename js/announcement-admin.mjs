@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261206.public-placement';
+import { escapeText as e } from './views.mjs?v=20261206.equipped-sets';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });
