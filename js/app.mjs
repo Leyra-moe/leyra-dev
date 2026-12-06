@@ -8,12 +8,12 @@ import { connectRecentShowcases, rememberShowcase, recentShowcases } from './sho
 import { directoryProfiles, isDirectoryProfile, openDevShowcaseUid } from './dev-showcase.mjs?v=20261206.dev-uid-import';
 import { isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261206.site-polish';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261206.directory-achievements';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261206.dev-review';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261206.site-polish';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261206.site-polish';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261206.directory-achievements';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261206.directory-achievements';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.scoring-v2';
 import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
@@ -36,18 +36,18 @@ import * as views from './views.mjs?v=20261206.open-showcase-endgame';
 import { connectProfileLink } from './profile-link.mjs?v=20261206.isolated-dev';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261206.site-polish';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261206.directory-achievements';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261206.dev-review';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.site-polish';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.directory-achievements';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 
-import { showAchievements } from './achievements.mjs?v=20261206.site-polish';
+import { showAchievements } from './achievements.mjs?v=20261206.directory-achievements';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261206.site-polish';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261206.directory-achievements';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -406,12 +406,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261206.site-polish');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261206.directory-achievements');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261206.site-polish');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261206.directory-achievements');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -420,7 +420,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.site-polish');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.directory-achievements');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -449,7 +449,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261206.site-polish');
+      const { showCollection } = await import('./collection.mjs?v=20261206.directory-achievements');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});
