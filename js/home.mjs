@@ -5,6 +5,7 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
 import { connectHomeLive } from './home-live.mjs?v=20261206.home-trim';
+import { tierTeaser, connectHomeTier } from './home-tier.mjs?v=20261206.home-tier';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
@@ -102,6 +103,7 @@ export function home({ enabled, signedIn = false }) {
         </section>
       </div>
     </section>
+    ${tierTeaser()}
     <section class="home-toolkit" aria-labelledby="home-toolkit-title">
       <header class="home-editorial-heading">${eyebrow('assets/currency-icons/shop/masterless-starglitter.webp','Explore Leyra')}<h2 id="home-toolkit-title">Everything in one place</h2></header>
       <nav class="home-menu" aria-labelledby="home-toolkit-title"><ul role="list">${toolkit.map(toolLink).join('')}</ul></nav>
@@ -240,6 +242,7 @@ export function connectHomepage(root, {api, active, include, signIn}) {
   const disconnectArtwork = connectHeroArtwork(root.querySelector('.home-hero'));
   const disconnectWishes = connectHomeWishes(root.querySelector('.home-featured-tile'));
   const disconnectLive = connectHomeLive(root, {api, active, include});
+  void connectHomeTier(root, active);
   root.querySelector('[data-home-sign-in]')?.addEventListener('click', () => signIn?.());
   api('announcements').then(({rows})=>{
     if(active()) root.querySelector('#home-news').innerHTML = announcementCard(newestAnnouncement(rows));
