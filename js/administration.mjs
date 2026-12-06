@@ -804,27 +804,52 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   await load();
 }
 
-export async function showSupport(root,api,active,canWrite=true) {
-  root.innerHTML='<div class="page-heading"><h1>Support</h1></div><button class="button primary" id="new-ticket" type="button">New ticket</button><div class="admin-results" aria-live="polite"></div>';
-  const list=root.querySelector('.admin-results');
-  const create=root.querySelector('#new-ticket');
-  if (!canWrite) create.textContent='New privacy request';
-  let offset=0;
-  const load=async()=>{
-    list.setAttribute('aria-busy','true');
-    list.innerHTML=listSkeleton();
-    try{
-      const {rows}=await api('support',{operation:'list',offset});
-      if(!active())return;
-      list.innerHTML=rows.map(t=>row('own-support',t,'Member')).join('')||empty('No tickets yet.');
-      list.insertAdjacentHTML('beforeend',`<div class="actions">${offset?'<button class="button" data-support-page="-1">Previous</button>':''}
-        ${rows.length===20?'<button class="button" data-support-page="1">Next</button>':''}</div>`);
-    }catch(error){if(active())list.textContent=error.message;}
-    finally{if(active())list.removeAttribute('aria-busy');}
-  };
-  create.onclick=()=>{
-    const form=openForm(root,'New support ticket',picker('category','Category',canWrite ? ticketCategories : ['Privacy & Data Removal'])+
-      '<label>Subject<input name="subject" required minlength="3" maxlength="80"></label>'+textArea('Message',1600)+
+// Topics map to ticket categories; picking one opens the form with it preselected.
+const supportTopics = [
+  ['Import Issues','Import or refresh','UID not found or showcase not updating','download'],
+  ['Genshin Verification','Verification','Linking or verifying your Genshin UID','shield'],
+  ['Bug Report','Bug report','Something looks broken or wrong','target'],
+  ['Account Issues','Account','Sign-in, profile or username','users'],
+  ['Privacy & Data Removal','Privacy & data','Remove data or delete your account','eye'],
+  ['General Question','Something else','Questions, ideas and feedback','notes'],
+];
+const ticketTone = status => ({'Open':'open','In Progress':'progress','Awaiting User Response':'waiting'})[status] ?? 'done';
+const ticketLabel = status => status === 'Awaiting User Response' ? 'Waiting for you' : status;
+const ticketRow = t => `<li><button type="button" class="support-ticket" data-ticket="${e(t.id)}">
+  <span class="support-ticket-copy"><strong>${e(t.subject)}</strong>
+    <span>${e(t.category)} · ${date(t.updated_at ?? t.created_at)}</span>
+    ${t.latest_reply ? `<span class="support-ticket-reply">${e(t.latest_reply)}</span>` : ''}</span>
+  <span class="support-status support-status--${ticketTone(t.status)}">${e(ticketLabel(t.status))}</span>
+</button></li>`;
+
+export async function showSupport(root,api,active,canWrite=true,{signedIn=true,signIn}={}) {
+  const topics = canWrite || !signedIn ? supportTopics : supportTopics.filter(([category])=>category==='Privacy & Data Removal');
+  root.innerHTML=`<div class="support-page">
+    <header class="support-hero">
+      <span class="support-hero-icon" aria-hidden="true">${icon('heart',26)}</span>
+      <div><p class="support-eyebrow">Leyra Support</p><h1>How can we help?</h1>
+        <p>${signedIn ? 'Pick a topic to open a ticket. Our replies show up below under Your tickets.' : 'Sign in with Discord to open a ticket. Our replies show up right here.'}</p></div>
+    </header>
+    <section class="support-topics" aria-labelledby="support-topics-title">
+      <h2 id="support-topics-title">Start a ticket</h2>
+      <ul role="list">${topics.map(([category,title,text,glyph])=>`<li><button type="button" class="support-topic" data-topic="${e(category)}">
+        <span class="support-topic-icon" aria-hidden="true">${icon(glyph,20)}</span>
+        <span><strong>${e(title)}</strong><span>${e(text)}</span></span></button></li>`).join('')}</ul>
+    </section>
+    ${signedIn ? `<section class="support-tickets" aria-labelledby="support-tickets-title">
+      <header><h2 id="support-tickets-title">Your tickets</h2></header>
+      <div class="support-ticket-list" aria-live="polite"></div>
+    </section>` : `<section class="support-signin"><p>You need a Leyra account to open and follow tickets.</p>
+      <button class="button primary" type="button" data-support-sign-in>${icon('discord',18)} Sign in with Discord</button></section>`}
+    <p class="support-more">Looking for something else? <a href="#about">About Leyra</a><a href="#settings/appearance">Browser settings</a><a href="#about?privacy">Privacy</a></p>
+  </div>`;
+  root.querySelector('[data-support-sign-in]')?.addEventListener('click',()=>signIn?.());
+  const openTicket=category=>{
+    if (!signedIn) { signIn?.(); return; }
+    const choices = canWrite ? ticketCategories : ['Privacy & Data Removal'];
+    const form=openForm(root,'New support ticket',picker('category','Topic',choices)+
+      '<label>Subject<input name="subject" required minlength="3" maxlength="80" placeholder="Short summary"></label>'+
+      '<label>Message<textarea name="message" rows="5" maxlength="1600" required placeholder="What happened? Add your UID or the page if it helps."></textarea></label>'+
       '<fieldset data-removal-request hidden><legend>Account deletion request</legend><p>To request permanent account deletion, type DELETE. Leave this blank for other privacy requests.</p>'+
       '<label>Type DELETE<input name="deleteConfirmation" pattern="DELETE"></label>'+
       '<label class="account-checkbox"><input type="checkbox" name="removeShowcases">Also remove my public Genshin showcases</label></fieldset>',
@@ -834,29 +859,55 @@ export async function showSupport(root,api,active,canWrite=true) {
         await api('support',{operation:'create',...ticket});
         await load();
       });
-    const category=form.elements.category;
+    form.closest('dialog').classList.add('support-dialog');
+    form.querySelector('[type=submit]').textContent='Send ticket';
+    const select=form.elements.category;
+    if (choices.includes(category)) select.value=category;
     const fieldset=form.querySelector('[data-removal-request]');
     const showRemoval=()=>{
-      fieldset.hidden=category.value!=='Privacy & Data Removal';
+      fieldset.hidden=select.value!=='Privacy & Data Removal';
       fieldset.disabled=fieldset.hidden;
     };
-    category.addEventListener('change',showRemoval);
+    select.addEventListener('change',showRemoval);
     showRemoval();
+    form.elements.subject.focus();
   };
-  list.onclick=async event=>{
-    const trigger=event.target.closest('button');
-    if(!trigger)return;
-    if(trigger.dataset.supportPage){offset+=20*Number(trigger.dataset.supportPage);await load();return;}
-    if(trigger.dataset.operation!=='view-ticket')return;
+  root.querySelector('.support-topics').onclick=event=>{
+    const topic=event.target.closest('[data-topic]');
+    if (topic) openTicket(topic.dataset.topic);
+  };
+  const list=root.querySelector('.support-ticket-list');
+  let offset=0;
+  async function load() {
+    if (!list) return;
+    list.setAttribute('aria-busy','true');
+    list.innerHTML='<ul class="support-ticket-rows" role="list">'+'<li class="skeleton-shape support-ticket-skeleton"></li>'.repeat(2)+'</ul>';
     try{
-      const ticket=await api('support',{operation:'get',id:trigger.dataset.id});
+      const {rows}=await api('support',{operation:'list',offset});
+      if(!active())return;
+      list.innerHTML=rows.length ? `<ul class="support-ticket-rows" role="list">${rows.map(ticketRow).join('')}</ul>
+        <div class="actions">${offset?'<button class="button" data-support-page="-1">Previous</button>':''}${rows.length===20?'<button class="button" data-support-page="1">Next</button>':''}</div>`
+        : '<p class="support-empty">No tickets yet. Pick a topic above if you need help.</p>';
+    }catch(error){if(active())list.innerHTML=`<p class="support-empty">${e(error.message)}</p>`;}
+    finally{if(active())list.removeAttribute('aria-busy');}
+  }
+  if (list) list.onclick=async event=>{
+    const page=event.target.closest('[data-support-page]');
+    if(page){offset+=20*Number(page.dataset.supportPage);await load();return;}
+    const trigger=event.target.closest('[data-ticket]');
+    if(!trigger)return;
+    try{
+      const ticket=await api('support',{operation:'get',id:trigger.dataset.ticket});
       if(!active())return;
       const reply=(canWrite || ticket.category==='Privacy & Data Removal')&&!['Closed','Resolved'].includes(ticket.status);
       const form=openForm(root,ticket.subject,messageList(ticket)+(reply?textArea('Reply',1600):''),async data=>{
         await api('support',{operation:'reply',id:ticket.id,...data});
         await load();
       });
-      form.querySelector('[type=submit]').hidden=!reply;
+      form.closest('dialog').classList.add('support-dialog');
+      const submit=form.querySelector('[type=submit]');
+      submit.hidden=!reply; submit.textContent='Send reply';
+      form.querySelector('[data-cancel]').textContent='Close';
     }catch(error){if(active())list.insertAdjacentHTML('afterbegin',`<p role="status">${e(error.message)}</p>`);}
   };
   await load();

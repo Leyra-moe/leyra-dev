@@ -30,7 +30,7 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.no-saved-builds';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.no-saved-builds';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.routine-reason';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.support-page';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261206.improvements';
@@ -465,21 +465,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'support') {
       const token = await accessToken();
       if (!isCurrent()) return;
-      if (!token) {
-        content.innerHTML = `<div class="page-heading"><h1>Support</h1></div>
-          <div class="guest-settings-layout">
-            <section class="panel details settings-content">
-              <h2>Browser and site help</h2>
-              <p>Change local Build Card preferences or learn how Leyra works without signing in.</p>
-              <div class="actions"><a class="button" href="#settings/appearance">Browser settings</a><a class="button" href="#about">About Leyra</a></div>
-            </section>
-            <section class="panel details settings-content">
-              <h2>Support tickets</h2><p>Sign in to open or view your tickets.</p>
-              <button class="button primary" type="button" data-support-sign-in>Sign in with Discord</button>
-            </section>
-          </div>`;
-        content.querySelector('[data-support-sign-in]').addEventListener('click', () => void accountSettings?.reauthenticate());
-      } else await showSupport(content,api,isCurrent,enabled('support') && !availability.suspended);
+      await showSupport(content,api,isCurrent,enabled('support') && !availability.suspended,
+        {signedIn:Boolean(token),signIn:() => void accountSettings?.reauthenticate()});
     } else if (['users', 'myprofile', 'profileedit', 'settings'].includes(section)) {
       await openUserPage(section, rawId, extra, isCurrent, params.get('uid'));
     } else if (section === 'tier-list') {
