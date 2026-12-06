@@ -136,14 +136,14 @@ function localDetail(category,content,attributes,label) {
   return '<button type="button" class="ranking-detail-trigger ranking-metric-trigger" data-ranking-category="'+category+'" '+attributes+' aria-label="'+escapeHtml(label)+'" aria-expanded="false">'+content+'</button>';
 }
 // Scoring v2: tier by placement on this board (Top 1 % Mythic, 5 % Legendary, 20 % Epic).
-function scoreLabel(row) {
-  const score = Number(row.score);
-  if (!Number.isFinite(score)) return '—';
+function placementLabel(row) {
+  const top = Number(row.top);
+  if (!Number.isFinite(top) || top <= 0 || top > 100) return '—';
   const tier = String(row.tier ?? 'Rare').toLowerCase();
-  const label = tier[0].toUpperCase() + tier.slice(1);
-  const top = Number.isFinite(Number(row.top)) ? 'Top ' + formatPoints(row.top) + ' %' : '';
-  const value = '<span class="ranking-score ranking-score--' + (scoreTiers.includes(tier) ? tier : 'rare') + ' ranking-quality--rv" title="' + escapeHtml(label) + '" aria-label="' + score.toFixed(1) + ', ' + escapeHtml(label) + '">' + score.toFixed(1) + '</span>';
-  return localDetail('rv', value, 'data-value="' + escapeHtml(score) + '" data-score-version="v2" data-top="' + escapeHtml(top) + '" data-rank="' + escapeHtml(row.rank ?? '') + '" data-total="' + escapeHtml(row.total ?? '') + '"', 'Score details');
+  const color = scoreTiers.includes(tier) ? tier : 'rare';
+  const label = color[0].toUpperCase() + color.slice(1);
+  const position = 'Top ' + formatPoints(top) + '%';
+  return '<span class="ranking-score ranking-score--' + color + ' ranking-quality--rv" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(position + ', ' + label) + '">' + escapeHtml(position) + '</span>';
 }
 function critLabel(row) {
   return localDetail('cv',qualityLabel(row.cv,cvBands),'data-value="'+escapeHtml(row.cv??'')+'" data-crit-rate="'+escapeHtml(row.critRate??'')+'" data-crit-dmg="'+escapeHtml(row.critDmg??'')+'"','Crit Value details');
@@ -178,7 +178,7 @@ export function buildScoreRows(rows = []) {
       <td class="ranking-weapon-cell"><span class="ranking-loadout"><span class="ranking-character-icons">${weaponLabel(row)}</span><span class="ranking-weapon-name">${escapeHtml(row.weaponName ?? '—')}</span></span></td>
       <td class="ranking-constellation-cell">${constellationLabel(row)}</td>
       <td class="ranking-artifact-cell">${artifactSetLabel(row)}</td>
-      <td class="ranking-score-cell ranking-rv-cell">${scoreLabel(row)}</td>
+      <td class="ranking-score-cell ranking-rv-cell">${placementLabel(row)}</td>
       <td class="ranking-score-cell ranking-cv-cell">${critLabel(row)}</td>
     </tr>`;
   }).join('');
@@ -275,8 +275,8 @@ function scoringFocus(board) {
     </div>
     <div class="ranking-notes-body">
       <div class="ranking-note-card">
-        <h3>What the score means</h3>
-        <p>100 is a realistic top build for this ranking. Exceptional builds can score slightly above 100. Only artifacts count: weapon, constellations, talents and set effects do not change the score.</p>
+        <h3>How placements are calculated</h3>
+        <p>Builds are ordered by their internal artifact score. The board shows each build’s rank and top percentage, not its raw score. Weapons, constellations, talents and set effects do not change the ranking score.</p>
         <p>Each substat is converted into rolls (value ÷ highest single roll) and multiplied by its weight. Main stats multiply their piece: listed stats count with their percentage, anything else with ${pct(profile.offMainFactor)}.</p>
         <p>Energy Recharge above ${formatPoints(profile.erTarget)} % and CRIT Rate above ${formatPoints(profile.critCap)} % (counting ${formatPoints(profile.critBase)} % base) count only 20 %.</p>
         <p>Colours follow the placement on this board: Top 1 % Mythic, Top 5 % Legendary, Top 20 % Epic.</p>
@@ -339,7 +339,7 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   return `<div class="page-heading"><h1>Character Leaderboards</h1><p>Compare artifact builds for the same character. 100 = a realistic top build for the role.</p>${preview ? '<p class="eyebrow"><strong>Preview only · 50 fictional players</strong> · Not a real leaderboard</p>' : ''}</div>
   <div class="build-ranking-layout${selected ? ' character-rankings-selected' : ''}">
   ${selected ? renderPicker('aside') + renderPicker('dialog') : renderPicker('section')}
-  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${portraitMarkup(selectedCharacter, selectedAsset, 22, 'ranking-switch-portrait')}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(board)}</div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Artifact score, 100 = realistic top build">Score</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows)}${rankingEmptySlots(rows.length, offset)}</tbody></table></div>${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
+  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${portraitMarkup(selectedCharacter, selectedAsset, 22, 'ranking-switch-portrait')}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(board)}</div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Placement percentile on this leaderboard">Top %</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows)}${rankingEmptySlots(rows.length, offset)}</tbody></table></div>${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
 }
 
 const connectedCharacterPickers = new WeakSet();

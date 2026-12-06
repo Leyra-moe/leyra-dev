@@ -1,6 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261206.dev-review';
+import { escapeText as e } from './views.mjs?v=20261206.public-placement';
 import { isGameAsset } from './game.mjs';
 import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261206.console-fast-tabs';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';

@@ -1,8 +1,8 @@
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
-import { escapeText } from './views.mjs?v=20261206.dev-review';
+import { escapeText } from './views.mjs?v=20261206.public-placement';
 import { connectPrivacy } from './account-privacy.mjs?v=20261206.scoring-v2';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261206.dev-review';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261206.public-placement';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
