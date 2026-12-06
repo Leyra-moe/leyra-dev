@@ -1,9 +1,9 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
-import { connectGameAdmin } from './game-admin.mjs?v=20261206.console-layout';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.console-layout';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.console-layout';
-import { escapeText as e } from './views.mjs?v=20261206.console-layout';
+import { connectGameAdmin } from './game-admin.mjs?v=20261206.console-roles';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.console-roles';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.console-roles';
+import { escapeText as e } from './views.mjs?v=20261206.console-roles';
 import { isGameAsset } from './game.mjs';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
@@ -17,7 +17,7 @@ const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & 
   data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
   dashboard: ['nav-tiers','Review recent activity and system health.'],
-  users: ['users','Find Leyra accounts and review their linked profiles.'],
+  users: ['users','Find accounts, review linked profiles and manage roles.'],
   roles: ['shield','Review account roles and administrative permissions.'],
   data: ['builds','Manage Genshin UID showcases and linked build data.'],
   reports: ['notes','Review and resolve submitted reports.'],
@@ -113,6 +113,13 @@ function system(data) {
 const canManageAccount = (actorRole, targetRole) => targetRole !== 'Owner' && (actorRole === 'Owner' || targetRole === 'Member');
 
 // One slim line per account; details and actions open in the profile dialog.
+// Roles live in User Management: filter by role there and change a role in the profile dialog.
+const roleNote = `<details class="admin-role-note"><summary>How roles work</summary>
+  <p><strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}</p>
+  <p>Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
+  Supporter has no additional permissions and is not assignable yet. Members have no administrative access.</p>
+  <p>Use the Role filter to list staff, and open an account to change its role.</p></details>`;
+
 function personRow({id,name,tag,avatar:source,role,state,accounts,note,demo=false}) {
   return `<button type="button" class="admin-list-row admin-profile-trigger" aria-haspopup="dialog" data-tone="${e(String(role).toLowerCase())}"
       ${demo?'data-demo-console-user':'data-console-user'}="${e(demo?tag:id)}">
@@ -245,7 +252,7 @@ function messageList(ticket) {
 }
 
 const adminGroups = [
-  ['Overview',['dashboard']],['Accounts',['users','roles']],['Moderation',['reports','support']],
+  ['Overview',['dashboard']],['Accounts',['users']],['Moderation',['reports','support']],
   ['Content',['data','announcements','leaderboards','game']],['System',['audit','system']],
 ];
 const adminHref = (id,preview) => '#admin/'+id+(preview?'?view=preview':'');
@@ -557,7 +564,7 @@ function bindDemoShowcaseSearch(root) {
 
 export function showAdminPreview(root, route, {reuse=false} = {}) {
   const requested = String(route ?? '').split('?')[0];
-  const section = Object.hasOwn(sections,requested) ? requested : 'dashboard';
+  const section = requested === 'roles' ? 'users' : Object.hasOwn(sections,requested) ? requested : 'dashboard';
   const content = section === 'users'
     ? `<form class="filters admin-search admin-user-filter" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
         ${userRoleFilter('role',displayRoleHierarchy)}${userStatusFilter()}
@@ -580,7 +587,7 @@ export function showAdminPreview(root, route, {reuse=false} = {}) {
       : panel(demoPanels[section][0],`<p>${demoPanels[section][1]}</p>${demoPanels[section][2]?`<button type="button" class="button" disabled>${demoPanels[section][2]}</button>`:''}`);
   mountConsole(root,section,{preview:true},`
       <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
-        ${adminSectionHeader(section,{preview:true})}
+        ${adminSectionHeader(section,{preview:true})}${section==='users'?roleNote:''}
         <div class="admin-results">${content}</div>
       </section>`,reuse);
   showCounts(root,previewCounts());
@@ -625,7 +632,7 @@ export function showAdminPreview(root, route, {reuse=false} = {}) {
 
 export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}={}) {
   const [requested,search]=String(route??'').split('?');
-  const section=requested==='linked' ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
+  const section=['linked','roles'].includes(requested) ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
   const cached = consoleAccess.get(root);
   const mayReuse = reuse && viewer && cached?.viewer === viewer && cached.account.role === role
     && Date.now() - cached.checkedAt < consoleAccessTtl;
@@ -644,13 +651,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   if (viewer && !mayReuse) consoleAccess.set(root,{viewer,account,checkedAt:Date.now()});
   mountConsole(root,section,{owner:account.role==='Owner',name:account.name??account.username,role:account.role,accountAvatar:account.avatar},`
     <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
-    ${adminSectionHeader(section)}${section==='roles'?
-      `<div class="admin-role-note">
-      <strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}<br>
-      Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
-      Supporter has no additional permissions and is not assignable yet.
-      Members have no administrative access.
-    </div>`:''}
+    ${adminSectionHeader(section)}${section==='users'?roleNote:''}
     <div class="admin-filter"></div><div class="admin-results${['users','roles'].includes(section)?' admin-list':section==='data'?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section>`,reuse);
   const main=root.querySelector('.admin-main');
   const results=main.querySelector('.admin-results');
