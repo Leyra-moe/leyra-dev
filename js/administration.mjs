@@ -1,9 +1,9 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
-import { connectGameAdmin } from './game-admin.mjs?v=20261206.showcase-shelves';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.showcase-shelves';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.showcase-shelves';
-import { escapeText as e } from './views.mjs?v=20261206.showcase-shelves';
+import { connectGameAdmin } from './game-admin.mjs?v=20261206.showcase-single';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.showcase-single';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.showcase-single';
+import { escapeText as e } from './views.mjs?v=20261206.showcase-single';
 import { isGameAsset } from './game.mjs';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';

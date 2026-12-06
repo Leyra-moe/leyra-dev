@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261206.showcase-shelves';
+import { rankingDetail } from './game-database.mjs?v=20261206.showcase-single';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

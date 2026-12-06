@@ -8,13 +8,14 @@ test('Showcase Overview can hide discovery without removing search or either per
     assert.match(html, /id="player-filters"/);
     assert.match(html, /id="player-results" aria-live="polite" hidden><\/div>/);
     assert.match(html, /Favorites<span[\s\S]+Recently viewed/);
-    assert.doesNotMatch(html, /<details|data-directory-tools|>Player directory</);
+    assert.doesNotMatch(html, /<details|data-directory-tools|>Player directory|class="section-switch\b/);
   }
 });
 
-test('Discovery can still be enabled and the standalone Favorites route still works', () => {
+test('Legacy Favorites links show the same overview while discovery is disabled', () => {
   assert.match(players(), /<h2>Player directory<\/h2>/);
   const html = players({ favoritesTab:true, playerDirectoryEnabled:false });
   assert.match(html, /data-player-favorites/);
-  assert.doesNotMatch(html, /Recently viewed|data-directory-tools/);
+  assert.match(html, /Recently viewed/);
+  assert.doesNotMatch(html, /data-directory-tools|class="section-switch/);
 });

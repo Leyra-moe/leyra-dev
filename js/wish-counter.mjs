@@ -1,5 +1,5 @@
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
-import { escapeText as e } from './views.mjs?v=20261206.showcase-shelves';
+import { escapeText as e } from './views.mjs?v=20261206.showcase-single';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { api } from './api.mjs?v=20261206.open-showcase-endgame';
 import { isGameAsset } from './game.mjs';

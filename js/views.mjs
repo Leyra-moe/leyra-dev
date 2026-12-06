@@ -140,10 +140,10 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
   const browseDirectory = playerDirectoryEnabled && !favoritesTab;
   const overview = demoAvailable && !demo ? '#players?view=live' : '#players';
   const favorites = demoAvailable && !demo ? '#players?view=live&amp;tab=favorites' : '#players?tab=favorites';
-  const tabs = sectionSwitch('Showcase', [
+  const tabs = playerDirectoryEnabled ? sectionSwitch('Showcase', [
     {key:'overview', title:'Overview', to:overview},
     {key:'favorites', title:'Favorites', to:favorites},
-  ], favoritesTab ? 'favorites' : 'overview');
+  ], favoritesTab ? 'favorites' : 'overview') : '';
   const label = 'Search by name or UID';
   const shelves = showcaseShelves(demo, { loading, favoriteCount, recentCount });
   const resultPanel = `<div id="player-results" aria-live="polite"${browseDirectory ? '' : ' hidden'}>${browseDirectory ? showcaseResultSkeleton({ demo }) : ''}</div>`;
@@ -189,7 +189,7 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
     ${browseDirectory ? '' : resultPanel}
     <div class="showcase-personal-shelves">
       ${shelves.favorites}
-      ${favoritesTab ? '' : shelves.recent}
+      ${favoritesTab && playerDirectoryEnabled ? '' : shelves.recent}
     </div>
     ${browseDirectory ? `<div class="showcase-directory-header" data-showcase-discovery><div><h2>Player directory</h2>
       <p>A rotating selection of Genshin Impact showcases.</p></div>

@@ -1,10 +1,10 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261206.showcase-shelves';
+import { escapeText as e } from './views.mjs?v=20261206.showcase-single';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
-import { connectHomeLive } from './home-live.mjs?v=20261206.showcase-shelves';
+import { connectHomeLive } from './home-live.mjs?v=20261206.showcase-single';
 import { tierTeaser } from './home-tier.mjs?v=20261206.home-tier-mobile';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
