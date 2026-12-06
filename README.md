@@ -4,6 +4,10 @@ Staging front end for Leyra. Production is [leyra.org](https://leyra.org/). GitH
 
 Discord sign-in requires the Discord provider to be configured in the Dev project. The site and return URL are https://leyra-org.github.io/leyra-dev/. The guest Console preview uses fictional data; live Console permissions are enforced by the Dev backend.
 
+## Leaderboard scoring v2
+
+`js/scoring-v2.mjs` scores artifacts against a realistic top build (score 100). Profiles per character and mode live in `js/ranking-profiles-v2.mjs` (starting values) and are edited in Console › Content › Leaderboards. On this preview, saves stay as browser drafts and can be exported as JSON. Server setup: `docs/rankings-server.md`.
+
 ## Tests
 
 Run all unit tests with `node --test tests/*.test.mjs` (passing the `tests/` folder alone does not work). GitHub Actions runs a syntax check and the same tests on every push and pull request.

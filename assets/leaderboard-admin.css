@@ -1,0 +1,55 @@
+/* Console › Leaderboards editor */
+.lb-admin-toolbar { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:.75rem; margin-bottom:.75rem; }
+.lb-admin-toolbar h3, .lb-admin-toolbar p { margin:0; }
+.lb-admin-toolbar p, .lb-admin-sub { color:var(--muted); font-size:.82rem; }
+.lb-admin-sub { display:block; margin:.15rem 0; }
+.lb-admin-search { flex:1 1 14rem; max-width:22rem; }
+.lb-admin-table-wrap { overflow-x:auto; }
+.lb-admin-table { width:100%; border-collapse:collapse; font-size:.9rem; }
+.lb-admin-table th { text-align:left; color:var(--muted); font-weight:600; font-size:.78rem; padding:.45rem .5rem; border-bottom:1px solid var(--line); }
+.lb-admin-table td { padding:.5rem; border-bottom:1px solid var(--line); vertical-align:middle; }
+.lb-admin-table td strong { display:block; }
+.lb-admin-table tr:last-child td { border-bottom:0; }
+.lb-admin-status, .lb-admin-review { display:inline-block; padding:.1rem .5rem; border-radius:999px; font-size:.75rem; border:1px solid var(--line); margin-right:.3rem; }
+.lb-admin-status-active { color:#7ee2a8; border-color:color-mix(in srgb,#7ee2a8 45%,transparent); }
+.lb-admin-status-draft { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 45%,transparent); }
+.lb-admin-status-hidden { color:var(--muted); }
+.lb-admin-review { color:#f3c66b; border-color:color-mix(in srgb,#f3c66b 45%,transparent); }
+.lb-admin-notice { margin:0 0 .75rem; }
+.lb-admin-dialog { max-width:min(30rem,calc(100% - 2rem)); border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--text); padding:1.1rem; }
+.lb-admin-dialog::backdrop { background:rgb(0 0 0 / .55); }
+.lb-admin-dialog form { display:grid; gap:.7rem; }
+.lb-admin-dialog h3 { margin:0; }
+.lb-admin-dialog label, .lb-admin-form label, .lb-admin-side label { display:grid; gap:.25rem; font-size:.85rem; }
+.lb-admin-error { color:#ff8f8f; min-height:1em; margin:0; font-size:.82rem; }
+.lb-admin-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:.9rem; align-items:start; }
+.lb-admin-form, .lb-admin-side { display:grid; gap:.75rem; min-width:0; }
+.lb-admin-side { position:sticky; top:4.5rem; }
+.lb-admin-grid h4 { margin:0 0 .3rem; }
+.lb-admin-weight { display:grid; grid-template-columns:minmax(8.5rem,1fr) minmax(6rem,2fr) 2.6rem; align-items:center; gap:.6rem; padding:.2rem 0; }
+.lb-admin-weight label { display:block; font-size:.86rem; }
+.lb-admin-weight input[type=range] { width:100%; accent-color:var(--accent); }
+.lb-admin-weight output { text-align:right; font-variant-numeric:tabular-nums; font-size:.85rem; }
+.lb-admin-mains { border:1px solid var(--line); border-radius:10px; padding:.5rem .7rem .6rem; margin:.5rem 0 0; display:grid; grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr)); gap:.25rem .8rem; }
+.lb-admin-mains legend { padding:0 .3rem; font-weight:600; }
+.lb-admin-form .lb-admin-main { display:grid; grid-template-columns:auto 1fr 4.2rem; align-items:center; gap:.45rem; font-size:.84rem; }
+.lb-admin-main input[type=number] { width:100%; }
+.lb-admin-main input[type=number]:disabled { opacity:.35; }
+.lb-admin-numbers { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.6rem .8rem; }
+.lb-admin-numbers h4 { grid-column:1/-1; }
+.lb-admin-numbers small { color:var(--muted); font-size:.74rem; }
+.lb-admin-problems { margin:.2rem 0 .4rem; padding-left:1.1rem; color:#ff8f8f; font-size:.84rem; }
+.lb-admin-problems:empty { display:none; }
+.lb-admin-preview td:nth-child(3), .lb-admin-preview td:nth-child(4), .lb-admin-preview td:nth-child(5) { font-variant-numeric:tabular-nums; }
+.lb-up { color:#7ee2a8; }
+.lb-down { color:#ff8f8f; }
+.lb-admin-versions { margin:0; padding-left:1.1rem; display:grid; gap:.4rem; font-size:.85rem; }
+.lb-admin-versions .button { margin-left:.4rem; padding-block:.15rem; font-size:.78rem; }
+@media (max-width:900px) {
+  .lb-admin-grid { grid-template-columns:minmax(0,1fr); }
+  .lb-admin-side { position:static; }
+}
+@media (max-width:520px) {
+  .lb-admin-weight { grid-template-columns:minmax(0,1fr) 2.6rem; }
+  .lb-admin-weight input[type=range] { grid-column:1/-1; grid-row:2; }
+}

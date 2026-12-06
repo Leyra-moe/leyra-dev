@@ -2,6 +2,7 @@ import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
 import { connectGameAdmin } from './game-admin.mjs?v=20261206.dev-review';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.dev-review';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.leaderboard-editor';
 import { escapeText as e } from './views.mjs?v=20261206.dev-review';
 import { isGameAsset } from './game.mjs';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
@@ -12,7 +13,7 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 // Display order only. This catalogue does not grant or assign permissions.
 const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
-  data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
+  data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
   dashboard: ['nav-tiers','Review recent activity and system health.'],
   users: ['users','Find Leyra accounts and review their linked profiles.'],
@@ -21,6 +22,7 @@ const sectionAppearance = {
   reports: ['notes','Review and resolve submitted reports.'],
   support: ['heart','Find support conversations and requests.'],
   announcements: ['notes','Manage Leyra announcements.'],
+  leaderboards: ['nav-podium','Create rankings and tune how builds are scored.'],
   game: ['nav-book','Review and synchronize the game catalogue.'],
   audit: ['clock','Review recorded administrative actions.'],
   system: ['energy','Manage maintenance and available features.'],
@@ -237,7 +239,7 @@ function messageList(ticket) {
 
 const adminGroups = [
   ['Overview',['dashboard']],['Accounts',['users','roles']],['Moderation',['reports','support']],
-  ['Content',['data','announcements','game']],['System',['audit','system']],
+  ['Content',['data','announcements','leaderboards','game']],['System',['audit','system']],
 ];
 const adminHref = (id,preview) => '#admin/'+id+(preview?'?view=preview':'');
 function adminNavigation(section,preview,owner) {
@@ -528,6 +530,8 @@ export function showAdminPreview(root, route, {reuse=false} = {}) {
         <label>Search <input name="query" type="search" placeholder="Search showcase name or demo UID"></label>
         ${picker('visibility','Visibility',[['','All showcases'],'Visible','Hidden'])}
       </form><div class="admin-user-grid" data-demo-showcase-results aria-live="polite"></div>`
+    : section === 'leaderboards'
+      ? ''
     : section === 'roles'
       ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
     : section === 'dashboard'
@@ -544,6 +548,7 @@ export function showAdminPreview(root, route, {reuse=false} = {}) {
         <div class="admin-results">${content}</div>
       </section>`,reuse);
   if(section==='data'){bindDemoShowcaseSearch(root);return;}
+  if(section==='leaderboards'){connectLeaderboardAdmin(root.querySelector('.admin-results'),{preview:true});return;}
   if(section!=='users')return;
   const form=root.querySelector('[data-demo-admin-filter]'),target=root.querySelector('[data-demo-admin-results]');
   const renderUsers=()=>{
@@ -607,6 +612,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   const results=main.querySelector('.admin-results');
   if(section==='announcements') { connectAnnouncementsAdmin(results,api,active);return; }
   if(section==='game') { connectGameAdmin(results,api,active,account.role);return; }
+  if(section==='leaderboards') { connectLeaderboardAdmin(results,{api,active});return; }
   const pager=main.querySelector('.admin-pagination');
   let offset=0, data, requestId=0;
   const expandedUsers=new Set();
