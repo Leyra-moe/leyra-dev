@@ -30,7 +30,7 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.no-saved-builds';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.no-saved-builds';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.support-page';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.bug-report';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261206.improvements';
@@ -466,7 +466,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const token = await accessToken();
       if (!isCurrent()) return;
       await showSupport(content,api,isCurrent,enabled('support') && !availability.suspended,
-        {signedIn:Boolean(token),signIn:() => void accountSettings?.reauthenticate()});
+        {signedIn:Boolean(token),signIn:() => void accountSettings?.reauthenticate(),
+          topic:params.get('topic') ?? '',from:previousRoute});
     } else if (['users', 'myprofile', 'profileedit', 'settings'].includes(section)) {
       await openUserPage(section, rawId, extra, isCurrent, params.get('uid'));
     } else if (section === 'tier-list') {

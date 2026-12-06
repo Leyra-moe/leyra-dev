@@ -5,7 +5,7 @@ import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.d
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.directory-card-room';
 import { escapeText as e } from './views.mjs?v=20261206.improvements';
 import { isGameAsset } from './game.mjs';
-import { maskedUid } from './data.mjs?v=20261205.alpha-031';
+import { maskedUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -806,13 +806,36 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
 
 // Topics map to ticket categories; picking one opens the form with it preselected.
 const supportTopics = [
-  ['Import Issues','Import or refresh','UID not found or showcase not updating','download'],
-  ['Genshin Verification','Verification','Linking or verifying your Genshin UID','shield'],
-  ['Bug Report','Bug report','Something looks broken or wrong','target'],
-  ['Account Issues','Account','Sign-in, profile or username','users'],
-  ['Privacy & Data Removal','Privacy & data','Remove data or delete your account','eye'],
-  ['General Question','Something else','Questions, ideas and feedback','notes'],
+  ['Bug Report','Report a bug','Something is broken, wrong or looks off','target','bug'],
+  ['Import Issues','Import or refresh','UID not found or showcase not updating','download','import'],
+  ['Genshin Verification','Verification','Linking or verifying your Genshin UID','shield','verification'],
+  ['Account Issues','Account','Sign-in, profile or username','users','account'],
+  ['Privacy & Data Removal','Privacy & data','Remove data or delete your account','eye','privacy'],
+  ['Other','Idea or feedback','Suggest a feature or tell us what you think','spark','idea'],
+  ['General Question','Something else','Any other question','notes','question'],
 ];
+// Where a bug happened, guessed from the page the visitor came from.
+const bugPages = [
+  ['#home','Home'],['#events','Events'],['#tier-list','Tier List'],['#players','Showcase'],['#builds','Showcase'],
+  ['#build-score','Leaderboards'],['#tools','Progress'],['#achievements','Progress'],['#my-collection','Progress'],
+  ['#database','Database'],['#characters','Database'],['#weapons','Database'],['#artifacts','Database'],
+  ['#users','Profile or settings'],['#myprofile','Profile or settings'],['#profileedit','Profile or settings'],['#settings','Profile or settings'],
+  ['#admin','Console'],
+];
+const bugPageNames = ['Home','Events','Tier List','Showcase','Leaderboards','Progress','Database','Profile or settings','Console','Other'];
+const bugPageFor = route => bugPages.find(([prefix]) => route === prefix || route?.startsWith(prefix + '/') || route?.startsWith(prefix + '?'))?.[1] ?? (route ? 'Other' : 'Home');
+export function deviceSummary(nav = globalThis.navigator, view = globalThis) {
+  const ua = nav?.userAgent ?? '';
+  const browser = /Edg\/(\d+)/.exec(ua) ? 'Edge ' + /Edg\/(\d+)/.exec(ua)[1] : /OPR\/(\d+)/.exec(ua) ? 'Opera ' + /OPR\/(\d+)/.exec(ua)[1]
+    : /Firefox\/(\d+)/.exec(ua) ? 'Firefox ' + /Firefox\/(\d+)/.exec(ua)[1] : /Chrome\/(\d+)/.exec(ua) ? 'Chrome ' + /Chrome\/(\d+)/.exec(ua)[1]
+    : /Version\/(\d+).*Safari/.exec(ua) ? 'Safari ' + /Version\/(\d+).*Safari/.exec(ua)[1] : 'Unknown browser';
+  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Unknown OS';
+  return `${browser} · ${os} · ${view?.innerWidth ?? '?'}×${view?.innerHeight ?? '?'} · Leyra ${release.version}`;
+}
+export function bugMessage({page, happened, expected = ''}, device) {
+  return [`Page: ${page}`, `What happened: ${happened.trim()}`, ...(expected.trim() ? [`Expected: ${expected.trim()}`] : []),
+    ...(device ? [`Device: ${device}`] : [])].join('\n\n').slice(0,1600);
+}
 const ticketTone = status => ({'Open':'open','In Progress':'progress','Awaiting User Response':'waiting'})[status] ?? 'done';
 const ticketLabel = status => status === 'Awaiting User Response' ? 'Waiting for you' : status;
 const ticketRow = t => `<li><button type="button" class="support-ticket" data-ticket="${e(t.id)}">
@@ -822,7 +845,7 @@ const ticketRow = t => `<li><button type="button" class="support-ticket" data-ti
   <span class="support-status support-status--${ticketTone(t.status)}">${e(ticketLabel(t.status))}</span>
 </button></li>`;
 
-export async function showSupport(root,api,active,canWrite=true,{signedIn=true,signIn}={}) {
+export async function showSupport(root,api,active,canWrite=true,{signedIn=true,signIn,topic='',from=''}={}) {
   const topics = canWrite || !signedIn ? supportTopics : supportTopics.filter(([category])=>category==='Privacy & Data Removal');
   root.innerHTML=`<div class="support-page">
     <header class="support-hero">
@@ -832,10 +855,11 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
     </header>
     <section class="support-topics" aria-labelledby="support-topics-title">
       <h2 id="support-topics-title">Start a ticket</h2>
-      <ul role="list">${topics.map(([category,title,text,glyph])=>`<li><button type="button" class="support-topic" data-topic="${e(category)}">
+      <ul role="list">${topics.map(([category,title,text,glyph,key])=>`<li${key==='bug'?' class="support-topic-wide"':''}><button type="button" class="support-topic${key==='bug'?' support-topic--bug':''}" data-topic="${e(category)}">
         <span class="support-topic-icon" aria-hidden="true">${icon(glyph,20)}</span>
         <span><strong>${e(title)}</strong><span>${e(text)}</span></span></button></li>`).join('')}</ul>
     </section>
+    <p class="support-thanks" role="status" hidden></p>
     ${signedIn ? `<section class="support-tickets" aria-labelledby="support-tickets-title">
       <header><h2 id="support-tickets-title">Your tickets</h2></header>
       <div class="support-ticket-list" aria-live="polite"></div>
@@ -844,8 +868,33 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
     <p class="support-more">Looking for something else? <a href="#about">About Leyra</a><a href="#settings/appearance">Browser settings</a><a href="#about?privacy">Privacy</a></p>
   </div>`;
   root.querySelector('[data-support-sign-in]')?.addEventListener('click',()=>signIn?.());
+  const openBug=()=>{
+    const device=deviceSummary();
+    const form=openForm(root,'Report a bug',
+      `<label>Where did it happen?<select name="page">${options(bugPageNames)}</select></label>`+
+      '<label>Short title<input name="subject" required minlength="3" maxlength="80" placeholder="e.g. Leaderboard search shows no results"></label>'+
+      '<label>What happened?<textarea name="happened" rows="4" maxlength="900" required placeholder="What did you do, and what went wrong? Add your UID or character if it matters."></textarea></label>'+
+      '<label>What did you expect? <small>(optional)</small><textarea name="expected" rows="2" maxlength="400"></textarea></label>'+
+      `<label class="account-checkbox"><input type="checkbox" name="device" checked>Include device info <small class="support-device">${e(device)}</small></label>`,
+      async data=>{
+        const message=bugMessage(data, data.device==='on' ? device : '');
+        await api('support',{operation:'create',category:'Bug Report',subject:data.subject,message});
+        await load();
+        showThanks('Thanks! Your bug report was sent. We will reply under Your tickets.');
+      });
+    form.closest('dialog').classList.add('support-dialog');
+    form.querySelector('[type=submit]').textContent='Send bug report';
+    form.elements.page.value=bugPageFor(from);
+    form.elements.subject.focus();
+  };
+  const showThanks=text=>{
+    const note=root.querySelector('.support-thanks');
+    if (!note) return;
+    note.textContent=text; note.hidden=false;
+  };
   const openTicket=category=>{
     if (!signedIn) { signIn?.(); return; }
+    if (category==='Bug Report' && canWrite) { openBug(); return; }
     const choices = canWrite ? ticketCategories : ['Privacy & Data Removal'];
     const form=openForm(root,'New support ticket',picker('category','Topic',choices)+
       '<label>Subject<input name="subject" required minlength="3" maxlength="80" placeholder="Short summary"></label>'+
@@ -858,6 +907,7 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
         if (deleteConfirmation) Object.assign(ticket,{deleteConfirmation,removeShowcases:removeShowcases==='on'});
         await api('support',{operation:'create',...ticket});
         await load();
+        showThanks('Thanks! Your ticket was sent. We will reply under Your tickets.');
       });
     form.closest('dialog').classList.add('support-dialog');
     form.querySelector('[type=submit]').textContent='Send ticket';
@@ -911,6 +961,9 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
     }catch(error){if(active())list.insertAdjacentHTML('afterbegin',`<p role="status">${e(error.message)}</p>`);}
   };
   await load();
+  // #support?topic=bug opens the matching form directly (footer "Report a bug" link).
+  const direct=supportTopics.find(entry=>entry[4]===topic);
+  if (direct && signedIn && active() && topics.includes(direct)) openTicket(direct[0]);
 }
 
 export function connectReport(root,profile,api) {
