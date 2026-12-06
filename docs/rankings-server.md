@@ -4,37 +4,11 @@ The Console section **Leaderboards** (`js/leaderboard-admin.mjs`) edits ranking 
 
 The guide for using the Console is the doc "Leyra Leaderboards – Anleitung".
 
-## 1. Tables
+## 1. Database
 
-```sql
-create table ranking_profiles (
-  id uuid primary key default gen_random_uuid(),
-  slug text unique not null,
-  character text not null,
-  mode text not null,
-  status text not null default 'draft' check (status in ('draft','active','hidden')),
-  profile jsonb not null,
-  version int not null default 1,
-  updated_at timestamptz not null default now(),
-  updated_by uuid references auth.users
-);
+Run `docs/rankings-admin.sql` once in the Supabase SQL editor. It creates `ranking_profiles`, `ranking_profile_versions`, `ranking_scores`, the view `ranking_build_source` and the function `admin_rankings(p_user, p_operation, p_data)` (service role only).
 
-create table ranking_profile_versions (
-  id bigint generated always as identity primary key,
-  profile_id uuid not null references ranking_profiles on delete cascade,
-  version int not null,
-  profile jsonb not null,
-  status text not null,
-  note text,
-  created_at timestamptz not null default now(),
-  created_by uuid references auth.users,
-  unique (profile_id, version)
-);
-
-alter table ranking_profiles enable row level security;
-alter table ranking_profile_versions enable row level security;
--- No policies: only the Edge Function (service role) reads and writes.
-```
+**Adapt `ranking_build_source`** to the table that stores leaderboard builds (one row per build: `id`, `character`, `player_name`, `submitted_at`, `artifacts` in the site format). Until then it returns no rows: saving works, but 0 builds are recalculated.
 
 Seed the 40 current profiles:
 
@@ -64,82 +38,17 @@ Every call is `api('admin', { section: 'rankings', operation, … })` and must p
 | `list` | – | `{ rows: [{ slug, character, mode, role, status, version, updatedAt, builds }] }` |
 | `get` | `slug` | `{ ranking: { slug, character, mode, role, status, version, updatedAt, profile }, builds: [{ id, playerName, submittedAt, artifacts }] }` (latest 20) |
 | `versions` | `slug` | `{ rows: [{ version, status, note, at }] }` newest first |
-| `save` | `slug, character, mode, status, profile, note, baseVersion` | `{ version, recalculated }`; throw `conflict` when `baseVersion` is not the stored version (0 = new) |
+| `save` | `slug, character, mode, status, profile, note, baseVersion` | `{ version, recalculated }`; error `ranking_conflict` when `baseVersion` is not the stored version (0 = new) |
 | `restore` | `slug, version` | `{ version, recalculated }` (stores the old profile as a new version) |
 | `recalculate` | `slug` | `{ recalculated }` |
 
-## 4. Handler template (Deno)
+## 4. Edge Function
 
-Adapt the table and column names of the build store (`leaderboard_entries` below is a placeholder).
+The `admin` handler sends `section: 'rankings'` to `rankingsRequest()` (rankings.mjs, next to administration.mjs). Reads (`list`, `get`, `versions`) use the read rate limit; `save`, `restore` and `recalculate` use the write limit. Saving validates the profile with `validateProfile()`, stores a new version through `admin_rankings`, then pages through the ranking's builds (500 at a time), scores them with `scoreBuild()` and writes `ranking_scores`.
 
-```js
-import { scoreBuild, validateProfile, normalizeProfile } from './scoring-v2.mjs';
+New error codes: `ranking_conflict` (409, someone saved first) and `invalid_ranking_profile` (400).
 
-export async function rankings(db, user, input) {
-  const { operation, slug } = input;
-  const one = async () => {
-    const { data, error } = await db.from('ranking_profiles').select('*').eq('slug', slug).maybeSingle();
-    if (error) throw error;
-    return data;
-  };
-
-  if (operation === 'list') {
-    const { data, error } = await db.from('ranking_profiles').select('slug,character,mode,status,version,updated_at').order('character');
-    if (error) throw error;
-    return { rows: data.map(r => ({ ...r, updatedAt: r.updated_at })) };
-  }
-  if (operation === 'get') {
-    const ranking = await one();
-    if (!ranking) throw new Error('Ranking not found.');
-    const { data: builds } = await db.from('leaderboard_entries')
-      .select('id, player_name, submitted_at, artifacts').eq('ranking_slug', slug).order('score', { ascending: false }).limit(20);
-    return { ranking: { ...ranking, updatedAt: ranking.updated_at },
-      builds: (builds ?? []).map(b => ({ id: b.id, playerName: b.player_name, submittedAt: b.submitted_at, artifacts: b.artifacts })) };
-  }
-  if (operation === 'versions') {
-    const ranking = await one();
-    const { data } = await db.from('ranking_profile_versions').select('version,status,note,created_at')
-      .eq('profile_id', ranking.id).order('version', { ascending: false }).limit(50);
-    return { rows: (data ?? []).map(v => ({ ...v, at: v.created_at })) };
-  }
-  if (operation === 'save' || operation === 'restore') {
-    let ranking = await one(), profile, status, note;
-    if (operation === 'restore') {
-      const { data: old } = await db.from('ranking_profile_versions').select('*').eq('profile_id', ranking.id).eq('version', input.version).single();
-      ({ profile, status } = old); note = `Restored v${input.version}`;
-    } else {
-      if ((ranking?.version ?? 0) !== input.baseVersion) throw new Error('conflict');
-      profile = normalizeProfile(input.profile); status = input.status; note = input.note ?? '';
-      const problems = validateProfile(profile);
-      if (problems.length) throw new Error(problems.join(' '));
-    }
-    const version = (ranking?.version ?? 0) + 1;
-    const row = { slug, character: input.character ?? ranking.character, mode: input.mode ?? ranking.mode, status, profile, version, updated_at: new Date().toISOString(), updated_by: user.id };
-    const { data: saved, error } = await db.from('ranking_profiles').upsert(row, { onConflict: 'slug' }).select().single();
-    if (error) throw error;
-    await db.from('ranking_profile_versions').insert({ profile_id: saved.id, version, profile, status, note, created_by: user.id });
-    return { version, recalculated: await recalculate(db, slug, profile) };
-  }
-  if (operation === 'recalculate') {
-    const ranking = await one();
-    return { recalculated: await recalculate(db, slug, ranking.profile) };
-  }
-  throw new Error('Unknown operation.');
-}
-
-async function recalculate(db, slug, profile) {
-  let count = 0;
-  for (let from = 0; ; from += 500) {
-    const { data } = await db.from('leaderboard_entries').select('id, artifacts').eq('ranking_slug', slug).range(from, from + 499);
-    if (!data?.length) return count;
-    const updates = data.map(row => { const r = scoreBuild(row, profile); return { id: row.id, score: r.score, cv: r.cv, score_version: 'v2' }; });
-    await db.from('leaderboard_entries').upsert(updates);
-    count += updates.length;
-  }
-}
-```
-
-Public leaderboard reads then filter on `status = 'active'`, order by `score desc, cv desc, submitted_at asc`, and can use `rankRows()` for rank, top-% and tier.
+Public leaderboard reads can then use `ranking_scores` for rankings with `status = 'active'`, ordered by `score desc, cv desc, submitted_at asc`; `rankRows()` adds rank, top-% and tier.
 
 ## 5. Dev preview
 

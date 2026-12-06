@@ -321,7 +321,7 @@ export function connectLeaderboardAdmin(root, { api, active = () => true, previe
         versions = (await request('versions', { slug: entry.slug })).rows ?? versions;
         if (active()) renderVersions();
       } catch (error) {
-        saveStatus.textContent = error.message === 'conflict' ? 'Someone saved a newer version. Reload the ranking before saving.' : error.message;
+        saveStatus.textContent = error.message;
       } finally { event.target.disabled = false; }
     });
     root.querySelector('[data-lb-versions]').addEventListener('click', async event => {
