@@ -1,3 +1,4 @@
+import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261206.backup';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
 import { escapeText } from './views.mjs?v=20261206.showcase-single';
@@ -55,7 +56,7 @@ export function profileSettingsPage(root, profile, request, setDirty, loadCharac
   connectFeaturedTeam(root.querySelector('#featured-team-form'), team, request, loadCharacters, track('team'));
 }
 
-export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn} = {}) {
+export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts} = {}) {
   key = Object.hasOwn(categories, key) ? key : 'appearance';
   const identity = guest ? {} : account.identity();
   const tab = categories[key];
@@ -90,7 +91,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       : `<div class="settings-discord">${identity.avatar ? `<img class="avatar" src="${escapeText(identity.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}
       <div><strong>${escapeText(identity.name)}</strong><p>Connected Discord account</p></div></div>
       <p>Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}</p>`}
-      <div id="account-management"></div></div>`,
+      <div id="account-management"></div></div>${backupSettings()}`,
   };
   const markup = `<div class="settings-tabs-view">
     ${settingsSwitch(key)}
@@ -138,6 +139,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     root.querySelector('[data-motion-status]').textContent = stored ? 'Saved in this browser.' :
       'Applied for this visit. Browser storage is unavailable.';
   });
+  if (key === 'account') connectBackupSettings(root, {getOwner:() => account?.currentUser(), linkedAccounts});
   if (key === 'linked' || key === 'account') {
     const management = root.querySelector('#account-management');
     management.append(document.querySelector('#account-settings-panels').content.cloneNode(true));

@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { applyBackup, backupFormat, makeBackup, parseBackup, planBackup } from '../js/settings-backup-data.mjs';
+import { browserCollectionKey, emptyCollection } from '../js/collection-data.mjs';
+import { connectDriveFiles } from '../js/settings-backup-drive.mjs';
+import { backupSettings } from '../js/settings-backup.mjs';
+
+const profile = 'p-' + 'e'.repeat(32);
+const uid = '742227144';
+const owner = 'demo-owner';
+const collection = (rows = {}) => ({...emptyCollection(),characters:rows});
+const wishRows = (...ids) => ({format:'leyra.wishes',version:1,accounts:ids.length ? [{uid,coverage:[],pulls:ids.map(id =>
+  ({id,banner:'301',rank:4,time:'2026-12-01 11:22:33',name:'Test item',itemId:null}))}] : []});
+const backup = data => ({format:backupFormat,version:1,data});
+function storage(entries={}) {
+  const values = new Map(Object.entries(entries).map(([k,v])=>[k,JSON.stringify(v)]));
+  return {get length() { return values.size; },key:i=>[...values.keys()][i] ?? null,getItem:k=>values.get(k)??null,
+    setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+}
+const sourceKey = browserCollectionKey + ':' + owner + '/' + profile;
+
+test('export takes only selected browser keys and collections of the active Leyra account', () => {
+  const local = storage({[sourceKey]:{collection:collection({'c-1':{owned:true}}),showcase:[{private:true}]},
+    [sourceKey.replace(owner,'other')]:{collection:collection({'c-3':{owned:true}})},'sb-session':{token:'private-token'},
+    'leyra-achievement-progress:other':{completed:['900']}});
+  const file = makeBackup(local,wishRows('11'),owner);
+  const output = JSON.stringify(file);
+  assert.deepEqual(file.data.collection.linked.map(x=>x.profile),[profile]);
+  assert.doesNotMatch(output,/private-token|showcase":|c-3|900|demo-owner/);
+  assert.equal(file.data.wishes.accounts[0].pulls.length,1);
+});
+
+test('preview is read-only and apply keeps existing collection rows and merges wishes and progress', async () => {
+  const local = storage({[browserCollectionKey]:collection({'c-1':{owned:true,level:90}})});
+  const plan = planBackup(backup({wishes:wishRows('11','12'),collection:{browser:collection({'c-1':{owned:false},'c-2':{owned:true}})},
+    achievements:{browser:['80001']},calculatorFavorites:['c-1']}),local,{revision:2,document:wishRows('11')});
+  assert.deepEqual(plan.summary,{wishes:1,duplicates:1,collections:1,achievements:1,favorites:1,skipped:0});
+  assert.equal(local.getItem('leyra-achievement-progress:guest'),null);
+  let saved;
+  await applyBackup(plan,local,async (revision,wishes)=>{assert.equal(revision,2);saved=wishes;});
+  assert.equal(saved.accounts[0].pulls.length,2);
+  assert.equal(JSON.parse(local.getItem(browserCollectionKey)).characters['c-1'].level,90);
+  assert.deepEqual(JSON.parse(local.getItem('leyra-achievement-progress:guest')).completed,['80001']);
+});
+
+test('linked collection is skipped while signed out or not linked; valid links retain their cached Showcase', async () => {
+  const local = storage({[sourceKey]:{collection:collection(),showcase:[{id:'cached'}]}});
+  const file = backup({collection:{linked:[{profile,collection:collection({'c-4':{owned:true}})}]}});
+  const current = {revision:null,document:wishRows()};
+  assert.equal(planBackup(file,local,current).summary.skipped,1);
+  assert.equal(planBackup(file,local,current,{owner}).summary.skipped,1);
+  const plan = planBackup(file,local,current,{owner,linkedProfiles:[profile]});
+  await applyBackup(plan,local,()=>assert.fail('should not write wishes'));
+  assert.deepEqual(JSON.parse(local.getItem(sourceKey)),{collection:collection({'c-4':{owned:true}}),showcase:[{id:'cached'}]});
+});
+
+test('restore rejects invalid entries, checks for concurrent edits and rolls back if wish storage rejects', async () => {
+  assert.throws(()=>parseBackup(backup({calculatorFavorites:['__proto__']})),/valid Leyra backup/);
+  assert.throws(()=>parseBackup({...backup({}),version:2}),/valid Leyra backup/);
+  const local = storage();
+  const file = backup({calculatorFavorites:['c-1'],wishes:wishRows('11')});
+  const state = {revision:1,document:wishRows()};
+  const plan = planBackup(file,local,state);
+  await assert.rejects(applyBackup(plan,local,()=>Promise.reject(new Error('conflict'))),/conflict/);
+  assert.equal(local.getItem('leyra.planner.favorite-characters.v1'),null);
+  local.setItem('leyra.planner.favorite-characters.v1','["c-2"]');
+  await assert.rejects(applyBackup(plan,local,()=>assert.fail('should not save')),/another tab/);
+});
+
+test('Drive HTTP actions stay scoped to the app’s files and refuse a foreign upload destination', async () => {
+  const session={token:'dummy',expires:Date.now()+60_000};
+  const calls=[];
+  const files=connectDriveFiles(session,async (url,options)=>{
+    calls.push([url,options]);
+    if (url.includes('uploadType')) return new Response(null,{status:200,headers:{Location:'https://example.com/upload/drive/v3/files'}});
+    return Response.json({files:[{id:'ok',name:'Leyra-Backup.json'}]});
+  });
+  assert.match((await files.list())[0].name,/Leyra-Backup/);
+  assert.match(new URL(calls[0][0]).searchParams.get('q'),/appProperties.*leyra-backup-v1/);
+  await assert.rejects(files.save(backup({}),'backup.json'),/valid upload address/);
+  assert.equal(calls.length,2);
+  assert.equal(calls[1][1].headers.Authorization,'Bearer dummy');
+  assert.equal(calls[1][1].redirect,'error');
+  assert.match(backupSettings(),/Export JSON/);
+});

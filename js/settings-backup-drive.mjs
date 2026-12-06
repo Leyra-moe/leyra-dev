@@ -1,0 +1,97 @@
+// Set this to the public Web application OAuth client ID to enable Drive for this site.
+// Never put a Google client secret in the frontend.
+export const driveClientId = '';
+const scope = 'https://www.googleapis.com/auth/drive.file';
+const api = 'https://www.googleapis.com/drive/v3/files';
+const upload = 'https://www.googleapis.com/upload/drive/v3/files';
+const tag = 'leyra-backup-v1';
+let pendingSdk;
+
+export function loadDriveSignIn() {
+  if (globalThis.google?.accounts?.oauth2) return Promise.resolve(globalThis.google.accounts.oauth2);
+  if (!pendingSdk) pendingSdk = new Promise((resolve,reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = () => {
+      const oauth = globalThis.google?.accounts?.oauth2;
+      if (oauth) resolve(oauth); else reject(new Error('Google sign-in is unavailable.'));
+    };
+    script.onerror = () => { script.remove(); reject(new Error('Google sign-in did not load.')); };
+    document.head.append(script);
+  }).catch(error => { pendingSdk = undefined; throw error; });
+  return pendingSdk;
+}
+
+export function authorizeDrive(oauth, clientId = driveClientId) {
+  return new Promise((resolve,reject) => {
+    if (!clientId) { reject(new Error('Google Drive is not configured for this site.')); return; }
+    const client = oauth.initTokenClient({ client_id:clientId, scope, include_granted_scopes:false,
+      callback:response => {
+        if (response.error || !response.access_token || !oauth.hasGrantedAllScopes(response,scope)) {
+          reject(new Error('Google Drive permission was not granted.'));
+        } else resolve({ token:response.access_token, expires:Date.now() + Number(response.expires_in) * 1000 });
+      },
+      error_callback:() => reject(new Error('Google sign-in was closed or blocked.')),
+    });
+    client.requestAccessToken({prompt:'select_account'});
+  });
+}
+
+export function connectDriveFiles(session, send = fetch) {
+  async function request(url, options = {}) {
+    if (!session.token || !Number.isFinite(session.expires) || session.expires <= Date.now()) {
+      throw new Error('Your Drive session expired. Connect again.');
+    }
+    const response = await send(url, {...options, credentials:'omit', redirect:'error',
+      headers:{...options.headers, Authorization:'Bearer ' + session.token}});
+    if (!response.ok) {
+      if (response.status === 401) throw new Error('Your Drive session expired. Connect again.');
+      throw new Error('Google Drive could not complete this request. Try again.');
+    }
+    return response;
+  }
+  return {
+    async list() {
+      const query = new URLSearchParams({ q:`trashed = false and appProperties has { key='leyraType' and value='${tag}' }`,
+        pageSize:'30',orderBy:'createdTime desc',fields:'files(id,name,size,createdTime)' });
+      const {files} = await (await request(api + '?' + query)).json();
+      return Array.isArray(files) ? files.filter(f => /^[\w-]{1,200}$/.test(f?.id ?? '') && typeof f.name === 'string') : [];
+    },
+    async save(backup, filename) {
+      const body = new Blob([JSON.stringify(backup)],{type:'application/json'});
+      const start = await request(upload + '?uploadType=resumable&fields=id,name', {
+        method:'POST', headers:{'Content-Type':'application/json','X-Upload-Content-Type':'application/json',
+          'X-Upload-Content-Length':String(body.size)},
+        body:JSON.stringify({name:filename,mimeType:'application/json',appProperties:{leyraType:tag}}),
+      });
+      const location = start.headers.get('Location');
+      const target = location && new URL(location, upload);
+      if (!target || !['https://www.googleapis.com','https://content.googleapis.com'].includes(target.origin) ||
+          target.username || target.password || target.pathname !== '/upload/drive/v3/files') {
+        throw new Error('Google Drive did not return a valid upload address.');
+      }
+      return (await request(target.href,{method:'PUT',body,headers:{'Content-Type':'application/json'}})).json();
+    },
+    async download(file, maxBytes) {
+      if (!/^[\w-]{1,200}$/.test(file?.id ?? '') || Number(file.size) > maxBytes) throw new Error('This backup is not valid or is too large.');
+      const response = await request(api + '/' + encodeURIComponent(file.id) + '?alt=media');
+      const reader = response.body.getReader();
+      const parts = [];
+      let size = 0;
+      try {
+        for (;;) {
+          const {value,done} = await reader.read();
+          if (done) break;
+          size += value.byteLength;
+          if (size > maxBytes) throw new Error('This backup is too large.');
+          parts.push(value);
+        }
+      } catch (error) {
+        try { await reader.cancel(); } catch { /* Preserve original error. */ }
+        throw error;
+      }
+      return JSON.parse(await new Blob(parts).text());
+    }
+  };
+}

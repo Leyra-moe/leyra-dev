@@ -24,12 +24,13 @@ import { api, setApiSessionProvider } from './api.mjs?v=20261206.open-showcase-e
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs';
+import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.showcase-single';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.showcase-single';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.leyra-backup';
 import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.showcase-single';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
@@ -924,7 +925,8 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
   if (section === 'profileedit' || (section === 'settings' && value === 'profile')) {
     profileSettingsPage(content, profile, userRequest, setDirty, publishedCharacterOptions, { savedBuilds: enabled('saved') });
   } else if (section === 'settings') {
-    settingsPage(content, value, profile, accountSettings, userRequest, cardSettings, saveCardSettings, setDirty);
+    settingsPage(content, value, profile, accountSettings, userRequest, cardSettings, saveCardSettings, setDirty,
+      {linkedAccounts:active => readCollectionAccounts(api, active)});
     const verification = content.querySelector('#ownership-form');
     if (!enabled('verification') || availability.suspended) {
       verification?.setAttribute('hidden','');
