@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261206.open-showcase-endgame';
+import { escapeText as e } from './views.mjs?v=20261206.directory-achievements-live';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });
