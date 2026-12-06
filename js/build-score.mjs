@@ -158,7 +158,7 @@ function weaponLabel(row) {
   const name=escapeHtml(row.weaponName ?? 'Equipped weapon');
   const picture=isGameAsset(row.weaponIcon) ? '<img class="ranking-weapon" src="'+escapeHtml(row.weaponIcon)+'" alt="" loading="lazy" data-fallback referrerpolicy="no-referrer">' : '<span class="ranking-weapon ranking-weapon-empty">—</span>';
   if (!/^\d{1,10}$/.test(String(row.weaponId??''))) return '<span title="'+name+'">'+picture+'</span>';
-  return '<button type="button" class="ranking-detail-trigger" data-ranking-category="weapons" data-ranking-id="'+Number(row.weaponId)+'" data-level="'+escapeHtml(row.weaponLevel??'')+'" data-refinement="'+escapeHtml(row.weaponRefinement??'')+'" data-promote="'+escapeHtml(row.weaponPromote??'')+'" aria-label="'+name+' details" aria-expanded="false">'+picture+'</button>';
+  return '<button type="button" class="ranking-detail-trigger" title="'+name+'" data-ranking-category="weapons" data-ranking-id="'+Number(row.weaponId)+'" data-level="'+escapeHtml(row.weaponLevel??'')+'" data-refinement="'+escapeHtml(row.weaponRefinement??'')+'" data-promote="'+escapeHtml(row.weaponPromote??'')+'" aria-label="'+name+' details" aria-expanded="false">'+picture+'</button>';
 }
 function artifactSetLabel(row) {
   const sets = Array.isArray(row.artifactSets) ? row.artifactSets.filter(set =>
@@ -173,20 +173,55 @@ function artifactSetLabel(row) {
     return '<button type="button" class="ranking-artifact-set ranking-detail-trigger" data-ranking-category="artifacts" data-ranking-id="'+id+'" data-ranking-set-context="'+context+'" aria-label="'+label+'" aria-expanded="false"><img src="'+escapeHtml(src)+'" alt="" data-fallback loading="lazy" referrerpolicy="no-referrer"><small aria-hidden="true">'+pieces+'</small></button>';
   }).join('')+'</span>';
 }
-export function buildScoreRows(rows = []) {
+// Character stats shown beside each build, as on Akasha: the ranking's element bonus, HP, ATK,
+// DEF and EM where the ranking uses them, and ER. Values are the character's totals.
+const statLabels = { 'Elemental Mastery': 'EM', 'Energy Recharge': 'ER' };
+export function rankingStatColumns(profile) {
+  if (!profile) return [];
+  const p = normalizeProfile(profile);
+  const counts = stat => (p.weights[stat] ?? 0) > 0 || (p.weights[stat + '%'] ?? 0) > 0 ||
+    mainSlots.some(slot => (p.mains[slot]?.[stat] ?? p.mains[slot]?.[stat + '%'] ?? 0) > 0);
+  const bonus = Object.entries(p.mains.Goblet ?? {}).filter(([stat, factor]) => / DMG Bonus$/.test(stat) && factor >= 0.5)
+    .sort((a, b) => b[1] - a[1])[0]?.[0];
+  return [bonus, 'HP', 'ATK', counts('DEF') && 'DEF', counts('Elemental Mastery') && 'Elemental Mastery', 'Energy Recharge'].filter(Boolean);
+}
+// stats: {"HP": 18042, "Pyro DMG Bonus": "46.6%", …} or [["HP", 18042], …]
+function rowStat(row, stat) {
+  const stats = Array.isArray(row.stats) ? Object.fromEntries(row.stats.filter(Array.isArray)) : row.stats;
+  if (!stats || typeof stats !== 'object') return null;
+  const key = Object.keys(stats).find(name => name.toLowerCase().replace(/ bonus$/, '') === stat.toLowerCase().replace(/ bonus$/, ''));
+  const value = key === undefined ? null : Number(String(stats[key]).replace(/[%,\s]/g, ''));
+  return Number.isFinite(value) ? value : null;
+}
+const percentStat = stat => /DMG Bonus$|Energy Recharge|CRIT|Healing/.test(stat);
+function statCell(row, stat) {
+  const value = rowStat(row, stat);
+  const text = value === null ? '—' : percentStat(stat) ? value.toFixed(1) + '%' : Math.round(value).toLocaleString('en-GB');
+  const png = genshinStatIcon(stat);
+  const glyph = png ? `<img width="16" height="16" alt="" aria-hidden="true" src="data:image/png;base64,${png}">` : '';
+  return `<td class="ranking-stat-cell"><span class="ranking-stat-value" title="${escapeHtml(stat)}">${glyph}<span>${escapeHtml(text)}</span></span></td>`;
+}
+function critRatio(row) {
+  const rate = rowStat(row, 'CRIT Rate'), dmg = rowStat(row, 'CRIT DMG');
+  return rate === null || dmg === null ? '' : `<span class="ranking-crit-ratio" title="CRIT Rate : CRIT DMG (character total)">${rate.toFixed(1)} : ${dmg.toFixed(1)}</span>`;
+}
+const regionBadge = row => typeof row.region === 'string' && /^[A-Za-z/ ]{2,12}$/.test(row.region)
+  ? `<span class="ranking-region ranking-region--${escapeHtml(row.region.toLowerCase().replace(/[^a-z]/g, ''))}">${escapeHtml(row.region)}</span>` : '';
+
+export function buildScoreRows(rows = [], columns = []) {
   return rows.map(row => {
-    const player = `${rankingAvatar(row.playerAvatar ?? row.avatar)}<span class="ranking-player-name">${escapeHtml(row.playerName)}</span>`;
+    const player = `${rankingAvatar(row.playerAvatar ?? row.avatar)}${regionBadge(row)}<span class="ranking-player-name">${escapeHtml(row.playerName)}</span>`;
     const playerCell = /^p-[a-f0-9]{32}$/.test(row.playerId ?? '')
       ? `<a class="identity ranking-player-link" href="#players/${encodeURIComponent(row.playerId)}">${player}</a>`
       : `<span class="identity">${player}</span>`;
     return `<tr class="ranking-build-row ranking-rank--${rankStyle(row.rank)}" data-build-id="${escapeHtml(row.id)}">
       <td class="ranking-rank-cell"><button class="ranking-open-build" type="button" aria-label="Open ${escapeHtml(row.characterName)} build for ${escapeHtml(row.playerName)}" aria-haspopup="dialog">${escapeHtml(row.rank)}</button></td>
       <td class="ranking-player-cell">${playerCell}</td>
-      <td class="ranking-weapon-cell"><span class="ranking-loadout"><span class="ranking-character-icons">${weaponLabel(row)}</span><span class="ranking-weapon-name">${escapeHtml(row.weaponName ?? '—')}</span></span></td>
+      <td class="ranking-weapon-cell"><span class="ranking-loadout"><span class="ranking-character-icons">${weaponLabel(row)}</span></span></td>
       <td class="ranking-constellation-cell">${constellationLabel(row)}</td>
       <td class="ranking-artifact-cell">${artifactSetLabel(row)}</td>
       <td class="ranking-score-cell ranking-rv-cell">${placementLabel(row)}</td>
-      <td class="ranking-score-cell ranking-cv-cell">${critLabel(row)}</td>
+      <td class="ranking-score-cell ranking-cv-cell">${critRatio(row)}${critLabel(row)}</td>${columns.map(stat => statCell(row, stat)).join('')}
     </tr>`;
   }).join('');
 }
@@ -199,7 +234,7 @@ export function matchesPickerCharacter(name, element, query = '', selectedElemen
   return (!selectedElement || element === selectedElement) && (name.includes(query) || element.includes(query));
 }
 const pageSize = 20;
-function rankingEmptySlots(filled, offset) {
+function rankingEmptySlots(filled, offset, columns = []) {
   const hiddenCell = classes => `<td class="${classes}"><span aria-hidden="true">—</span></td>`;
   return Array.from({length:Math.max(0,pageSize-filled)}, (_,i) => {
     const firstOnEmptyBoard = filled===0 && i===0;
@@ -207,7 +242,7 @@ function rankingEmptySlots(filled, offset) {
       <td class="ranking-rank-cell"><span aria-hidden="true">${offset+filled+i+1}</span></td>
       <td class="ranking-player-cell"><span class="ranking-empty-player">${firstOnEmptyBoard?'No ranked builds yet.':'<span aria-hidden="true">—</span>'}</span></td>
       ${hiddenCell('ranking-weapon-cell')}${hiddenCell('ranking-constellation-cell')}${hiddenCell('ranking-artifact-cell')}
-      ${hiddenCell('ranking-score-cell ranking-rv-cell')}${hiddenCell('ranking-score-cell ranking-cv-cell')}
+      ${hiddenCell('ranking-score-cell ranking-rv-cell')}${hiddenCell('ranking-score-cell ranking-cv-cell')}${columns.map(() => hiddenCell('ranking-stat-cell')).join('')}
     </tr>`;
   }).join('');
 }
@@ -304,6 +339,8 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   const isPreviewName = name => (includePreview || preview) && name === 'Vodyanitsa';
   const url = (name, start = 0, explicitMode = false) => name ? '#build-score?' + new URLSearchParams({character:name,...(explicitMode && name === 'Cryo Traveler' ? {mode:'dps'} : {}),...(isPreviewName(name) ? {demo:'vodyanitsa'} : {}),offset:String(start)}).toString() : '#build-score';
   const selectedCharacter = rankingCharacter(selected);
+  // Stat columns appear once the board's rows carry character stats.
+  const statColumns = rows.some(row => row.stats) ? rankingStatColumns(board?.profile) : [];
   const pickerOptions = includePreview || preview ? [...currentPreviews(), ['Vodyanitsa','Vodyanitsa','Hydro']] : currentPreviews();
   const [, selectedAsset, selectedElement] = pickerOptions.find(([name]) => name === selectedCharacter) ?? [];
   const selectedSplash = selectedAsset && gameAsset('UI_Gacha_AvatarImg_' + selectedAsset);
@@ -346,7 +383,7 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   return `<div class="page-heading"><h1>Character Leaderboards</h1><p>Compare artifact builds for the same character. 100 = a realistic top build for the role.</p>${preview ? '<p class="eyebrow"><strong>Preview only · 50 fictional players</strong> · Not a real leaderboard</p>' : ''}</div>
   <div class="build-ranking-layout${selected ? ' character-rankings-selected' : ''}">
   ${selected ? renderPicker('aside') + renderPicker('dialog') : renderPicker('section')}
-  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${portraitMarkup(selectedCharacter, selectedAsset, 22, 'ranking-switch-portrait')}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(board)}</div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets"><span class="ranking-set-heading-full">Artifact Set</span><span class="ranking-set-heading-short">Sets</span></th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Placement percentile on this leaderboard">Top %</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows)}${rankingEmptySlots(rows.length, offset)}</tbody></table></div>${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
+  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${portraitMarkup(selectedCharacter, selectedAsset, 22, 'ranking-switch-portrait')}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(board)}</div></div><div class="table-wrap"><table class="ranking-table${statColumns.length ? ' ranking-table--stats' : ''}"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv">${statColumns.map(() => '<col class="ranking-col-stat">').join('')}</colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets"><span class="ranking-set-heading-full">Artifact Set</span><span class="ranking-set-heading-short">Sets</span></th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Placement percentile on this leaderboard">Top %</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="CRIT Rate : CRIT DMG of the character, and artifact Crit Value">${statColumns.length ? 'Crit · CV' : 'Crit Value'}</th>${statColumns.map(stat => `<th scope="col" class="ranking-stat-cell" title="${escapeHtml(stat)} (character total)">${escapeHtml(Object.hasOwn(statLabels, stat) ? statLabels[stat] : stat.replace(' DMG Bonus', ' DMG'))}</th>`).join('')}</tr></thead><tbody>${buildScoreRows(rows, statColumns)}${rankingEmptySlots(rows.length, offset, statColumns)}</tbody></table></div>${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
 }
 
 const connectedCharacterPickers = new WeakSet();

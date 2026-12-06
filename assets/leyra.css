@@ -1345,3 +1345,37 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .uid-banner > a.uid-namecard-back:hover { color: #fff; background: #35264c; }
 .uid-banner > a.uid-namecard-back:focus-visible { outline: 2px solid #d6b7ff; outline-offset: 3px; }
 .uid-banner > .skeleton-uid-back { width: 76px; background: #ac9bd133; }
+
+/* Character stats beside each build (Akasha-style): element bonus, HP, ATK, EM, ER. */
+.build-ranking-results .ranking-table.ranking-table--stats, .character-rankings-selected .build-ranking-results .ranking-table.ranking-table--stats { min-width:980px; }
+.ranking-table--stats .ranking-col-rank { width:48px; }
+.ranking-table--stats .ranking-col-player { width:auto; min-width:170px; }
+.build-ranking-results .ranking-table.ranking-table--stats .ranking-col-weapon { width:52px; }
+.ranking-table--stats .ranking-col-cons { width:44px; }
+.ranking-table--stats .ranking-col-artifact { width:72px; }
+.ranking-table--stats .ranking-col-rv { width:96px; }
+.ranking-table--stats .ranking-col-cv { width:164px; }
+.ranking-table--stats .ranking-col-stat { width:88px; }
+.build-ranking-results .ranking-table--stats :is(.ranking-stat-cell, .ranking-cv-cell, .ranking-rv-cell) { padding-inline:4px; }
+.ranking-table--stats .ranking-set-heading-full { display:none; }
+.ranking-table--stats .ranking-set-heading-short { display:inline; }
+.build-ranking-results .ranking-table .ranking-stat-cell { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ranking-stat-value { display:inline-flex; align-items:center; gap:5px; }
+.ranking-stat-value img { width:16px; height:16px; opacity:.85; }
+.ranking-table--stats .ranking-cv-cell { white-space:nowrap; }
+.ranking-table--stats .ranking-cv-cell .ranking-metric-trigger { display:inline-flex; vertical-align:middle; }
+.build-ranking-results .ranking-table--stats .ranking-cv-cell .ranking-score { width:auto; min-width:54px; padding-inline:6px; }
+.build-ranking-results .ranking-table--stats .ranking-rv-cell .ranking-score { width:auto; min-width:76px; }
+.ranking-crit-ratio { display:inline-block; vertical-align:middle; margin-right:6px; color:var(--muted); font-size:.76rem; font-variant-numeric:tabular-nums; }
+.ranking-region { display:inline-block; flex:none; padding:1px 6px; border-radius:5px; font-size:.66rem; font-weight:800; letter-spacing:.02em; color:#fff; background:#5b6475; }
+.ranking-region--eu { background:#4f63d9; }
+.ranking-region--asia { background:#d9b23d; color:#1d1606; }
+.ranking-region--na, .ranking-region--america { background:#d94f4f; }
+.ranking-region--twhkmo { background:#3fa37a; }
+@media (max-width: 890px) {
+  .character-rankings-selected .ranking-table :is(.ranking-col-stat, .ranking-stat-cell) { display:none; }
+  .character-rankings-selected .build-ranking-results .ranking-table.ranking-table--stats { min-width:0; }
+}
+/* Weapon as icon only (name on hover and in the details popover). */
+.build-ranking-results .ranking-table .ranking-col-weapon { width:64px; }
+.build-ranking-results .ranking-table .ranking-weapon-cell { text-align:center; }
