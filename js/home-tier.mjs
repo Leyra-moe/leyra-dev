@@ -11,7 +11,16 @@ const tierClass = tier => tier.replace('+','plus').toLowerCase();
 const perRole = 4;
 
 export function tierTeaser() {
-  return `<section class="home-tier" aria-labelledby="home-tier-title">
+  return `<section class="home-tier-intro" aria-labelledby="home-tier-intro-title">
+    <div class="home-tier-intro-copy">
+      <p class="home-eyebrow"><img src="assets/event-art/spiral-abyss-emblem.webp" alt="" width="18" height="18" draggable="false">Character rankings</p>
+      <h2 id="home-tier-intro-title">Genshin Character Tier List</h2>
+      <p class="home-tier-intro-description">Compare characters by role and find the right fit for your team.</p>
+      <a class="home-tier-intro-cta" href="#tier-list">View full Tier List <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="home-tier-intro-roles" aria-label="Tier List roles">${Object.keys(roleDescriptions).map(role => `<li class="home-tier-intro-role"><span class="tier-role-icon" aria-hidden="true">${icon(roleIcons[role])}</span><div><strong>${role}</strong><small>${roleDescriptions[role]}</small></div></li>`).join('')}</ul>
+  </section>
+  <section class="home-tier" aria-labelledby="home-tier-title">
     <header class="home-directory-head"><div>
       <p class="home-eyebrow"><img src="assets/event-art/spiral-abyss-emblem.webp" alt="" width="18" height="18" draggable="false">Tier List</p>
       <h2 id="home-tier-title">Top of the meta</h2></div>

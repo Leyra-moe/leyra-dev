@@ -570,44 +570,42 @@
 .leyra-home .home-tier-skeleton { height:260px; border-radius:14px; }
 .home-tier-board .tier-character-grid { grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); }
 
-/* Match the tier board's desktop breakpoint; keep three tiles in its stacked layout. */
+/* An editorial entry point on desktop; the full-width mobile teaser stays as-is. */
+.home-tier-intro { display:none; }
 @media (min-width:1051px) {
-  .home-tier-board:has(> .tier-column-head) {
-    --tier-divider:color-mix(in srgb,var(--muted) 14%,transparent);
-    gap:0;
-    border:1px solid var(--line);
-    border-radius:15px;
-    background:linear-gradient(180deg,var(--raised),var(--surface) 72%);
+  .home-tier { display:none; }
+  .home-tier-intro {
+    display:grid;
+    grid-template-columns:minmax(0, .9fr) minmax(0, 1fr);
+    gap:clamp(22px,3vw,54px);
+    align-items:center;
+    padding:clamp(24px,2.4vw,44px);
+    border:1px solid var(--line); border-radius:17px;
+    background:radial-gradient(ellipse at 9% 12%,#b895ef21,transparent 58%),var(--surface);
   }
-  .home-tier-board > :is(.tier-column-head,.tier-band) {
-    border:0; border-radius:0; background:none; padding:0; box-shadow:none;
+  .home-tier-intro-copy { min-width:0; }
+  .home-tier-intro-copy h2 { margin:5px 0 7px; font-size:clamp(1.5rem,2vw,2.35rem); line-height:1.08; letter-spacing:-.03em; }
+  .home-tier-intro-description { color:var(--muted); margin:0 0 17px; font-size:.91rem; }
+  .home-tier-intro-roles {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+    list-style:none; margin:0; padding:0;
   }
-  .home-tier-board > .tier-column-head {
-    position:static; padding-block:5px;
-    border-bottom:1px solid var(--tier-divider);
+  .home-tier-intro-role {
+    display:flex; align-items:center; gap:9px; min-width:0;
+    padding:9px 10px; border:1px solid color-mix(in srgb,var(--role-color) 20%,var(--line));
+    border-radius:10px; background:color-mix(in srgb,var(--role-color) 6%,var(--surface));
   }
-  .home-tier-board .tier-column-label { color:var(--muted); }
-  .home-tier-board :is(.tier-role-heading,.tier-role-column) {
-    border-left:1px solid var(--tier-divider); background:none;
-  }
-  .home-tier-board :is(.tier-role-heading,.tier-role-column):nth-child(n+3)::before { content:none; }
-  .home-tier-board .tier-role-heading { padding-block:9px; }
-  .home-tier-board .tier-role-heading .tier-role-icon {
-    width:30px; height:30px; flex-basis:30px;
-    background:color-mix(in srgb,currentColor 10%,transparent);
-  }
-  .home-tier-board .tier-role-column { padding:14px clamp(8px,1vw,17px) 16px; }
-  .home-tier-board .tier-rank {
-    margin:10px 6px; min-height:0; align-self:center;
-    border-radius:9px; padding:12px 3px;
-  }
-  .home-tier-board .tier-character-grid {
-    display:flex; justify-content:center; align-items:flex-start; gap:clamp(6px,.65vw,12px);
-  }
-  .home-tier-board .tier-character-grid > .tier-character { flex:0 1 94px; }
-  .home-tier-board .tier-character-main:hover .tier-avatar {
-    box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent);
-  }
+  .home-tier-intro-role:nth-child(1) { --role-color:#f17b7b; }
+  .home-tier-intro-role:nth-child(2) { --role-color:#f5d477; }
+  .home-tier-intro-role:nth-child(3) { --role-color:#c8a9ff; }
+  .home-tier-intro-role:nth-child(4) { --role-color:#76d5b8; }
+  .home-tier-intro-role .tier-role-icon { width:32px; height:32px; flex-basis:32px; color:var(--role-color); background:color-mix(in srgb,var(--role-color) 12%,transparent); }
+  .home-tier-intro-role strong,.home-tier-intro-role small { display:block; line-height:1.25; }
+  .home-tier-intro-role strong { font-size:.84rem; }
+  .home-tier-intro-role small { color:var(--muted); font-size:.69rem; margin-top:3px; }
+  .home-tier-intro-cta { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 13px; border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line)); border-radius:8px; background:var(--dim-accent); font-weight:650; }
+  .home-tier-intro-cta:hover { border-color:var(--accent); }
+  .home-tier-intro-cta:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 }
 @media (max-width:1050px) {
   .home-tier-board .tier-character-grid > .tier-character:nth-child(n+4) { display:none; }
