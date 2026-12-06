@@ -1,14 +1,13 @@
 import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261206.dev-review';
-import { api } from './api.mjs?v=20261204.planner-linked-read';
+import { api } from './api.mjs?v=20261206.isolated-dev';
 import { connectAccountMenu } from './account-menu.mjs?v=20261206.dev-review';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { isDevPreviewHost } from './dev-host.mjs';
+import { devProject, devPublishableKey, devSite, isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
 import { forgetVerification, readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 
-const project = 'https://rtofktdkjdblvwozdwil.supabase.co';
-const publishableKey = 'sb_publishable_pL8gRoB-DmRjBh4dZOBFDg_mZKKVvay';
-// Return to whichever preview host started sign-in; both must be allowed in Supabase Auth.
-const redirectTo = new URL('/leyra-dev/', isDevPreviewHost(location.hostname) ? location.origin : 'https://leyra-org.github.io').href;
+const project = devProject;
+const publishableKey = devPublishableKey;
+const redirectTo = devSite;
 const returnKey = 'leyra-dev.discord.return';
 const callbackFields = ['code', 'error', 'error_code', 'error_description', 'error_uri'];
 
@@ -81,7 +80,7 @@ export async function connectAccount(mobile) {
   accountSettings = {
     currentUser: () => user?.id,
     identity: () => user ? { ...accountIdentity(user), joinedAt: user.created_at, headerName: user.user_metadata?.leyra_show_header_name !== false } : null,
-    leaderboardSyncEnabled: !isDevPreviewHost(new URL(redirectTo).hostname),
+    leaderboardSyncEnabled: isDevWriteLocation(location),
     async fetchLeaderboardFavorites(owner) {
       if (!user || owner !== user.id) throw new Error('Sign in again to sync favorites.');
       const { data, error } = await auth.getUser();
@@ -169,7 +168,7 @@ export async function connectAccount(mobile) {
   try {
     const { default: sdk } = await import('./vendor/supabase.mjs');
     ({ auth } = sdk.createClient(project, publishableKey, {
-      auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'leyra-dev-discord-session' },
+      auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'leyra-dev-isolated-discord-session' },
     }));
     if (callback?.error) showError('Discord sign-in was cancelled or failed. Please try again.');
     else if (callback?.code) {

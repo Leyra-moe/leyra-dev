@@ -1,4 +1,6 @@
-const endpoint = 'https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra';
+import { devProject, isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
+
+const endpoint = `${devProject}/functions/v1/leyra`;
 
 let sessionProvider;
 export function setApiSessionProvider(provider) { sessionProvider = provider; }
@@ -59,8 +61,8 @@ export async function api(action, options = {}, accessToken) {
   const linkedRead = action === 'account' && operation === 'state';
   const savedRead = action === 'saved' && ['list', 'get'].includes(operation);
   const achievementsRead = action === 'achievements' && ['catalogue', 'read'].includes(operation);
-  if (!previewReads.has(action) && !accountRead && !linkedRead && !savedRead && !achievementsRead) {
-    throw new Error('Changes to live data are disabled on this preview.');
+  if (!isDevWriteLocation(globalThis.location) && !previewReads.has(action) && !accountRead && !linkedRead && !savedRead && !achievementsRead) {
+    throw new Error('Changes are only available on the Leyra Dev site.');
   }
 
   let response;

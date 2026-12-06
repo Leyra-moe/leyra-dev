@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261204.planner-linked-read';
+import { api } from './api.mjs?v=20261206.isolated-dev';
 
 const builds = new Map();
 const lifetimes = new Map();

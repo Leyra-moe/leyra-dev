@@ -12,13 +12,13 @@ import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261206.dev-review';
 import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261206.dev-review';
-import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.dev-review';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.isolated-dev';
 import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
-import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.dev-review';
+import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.isolated-dev';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.dev-review';
-import { api, setApiSessionProvider } from './api.mjs?v=20261204.planner-linked-read';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.isolated-dev';
+import { api, setApiSessionProvider } from './api.mjs?v=20261206.isolated-dev';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -26,12 +26,12 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.dev-review';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.dev-review';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.isolated-dev';
 import { consoleAccessTtl, consolePageSkeleton, showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.dev-review';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261206.dev-review';
-import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
+import { connectProfileLink } from './profile-link.mjs?v=20261206.isolated-dev';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-review';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261206.dev-review';
@@ -410,7 +410,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.dev-review');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.isolated-dev');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -834,7 +834,7 @@ async function readLinkedPreview(reader, isCurrent) {
   const token = await accessToken();
   if (!active() || !token) return null;
   // Explicit authentication keeps this read-only preview client independent.
-  const { api: readApi } = await import('./api.mjs?v=20261204.planner-linked-read');
+  const { api: readApi } = await import('./api.mjs?v=20261206.isolated-dev');
   return reader((action, options) => readApi(action, options, token), active);
 }
 let initializingProfile;

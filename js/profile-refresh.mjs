@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261204.planner-linked-read';
+import { api } from './api.mjs?v=20261206.isolated-dev';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

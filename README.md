@@ -1,8 +1,8 @@
 # Leyra Dev
 
-Temporary frontend-only layout copy of Leyra. Production remains at [Leyra](https://leyraindex.vercel.app/). No private Git history, database, backend files, or credentials are included. Discord sign-in uses Leyra's existing account service; the preview permits reads but not writes to production data. Its OAuth return URL is https://leyra-org.github.io/leyra-dev/.
+Staging front end for Leyra. Production is [leyra.org](https://leyra.org/). GitHub Pages uses a separate Leyra Dev project for account sessions and application data. No production user records are copied. The public game catalogue may still be read from its original public endpoint until Dev has its own catalogue snapshot.
 
-The preview is served from https://leyra-org.github.io/leyra-dev/. Sign-in and API reads only work there if that origin is allowed in Supabase (Auth → URL Configuration → Redirect URLs, plus any origin allowlist in the `leyra` edge function). Host checks for preview-only behaviour live in `js/dev-host.mjs`.
+Discord sign-in requires the Discord provider to be configured in the Dev project. The site and return URL are https://leyra-org.github.io/leyra-dev/. The guest Console preview uses fictional data; live Console permissions are enforced by the Dev backend.
 
 ## Tests
 
