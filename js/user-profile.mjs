@@ -40,11 +40,12 @@ function featuredTeam(team) {
   </section>`;
 }
 
-export function userProfile(profile, discordName) {
+export function userProfile(profile, discordName, { savedBuilds = true } = {}) {
   const { displayName, bio, role, isOwner, memberSince } = profile;
   const since = memberMonth(memberSince);
   const accounts = profile.accounts ?? [];
-  const visibleBuilds = isOwner ? profile.featured.slice(0,3) : (profile.showFeatured===false?[]:profile.featured.filter(build=>build.public).slice(0,3));
+  const featured = profile.featured.filter(build => savedBuilds || !build.id.startsWith('s-'));
+  const visibleBuilds = isOwner ? featured.slice(0,3) : (profile.showFeatured===false?[]:featured.filter(build=>build.public).slice(0,3));
   const banner = bannerSource(profile.banner);
   return `<section class="user-profile">
     <header class="panel leyra-profile-header">
@@ -294,14 +295,16 @@ function reorder(list, button) {
   else [list[index],list[index+delta]]=[list[index+delta],list[index]];
 }
 
-export function connectFeatured(panel, profile, request, setDirty) {
+export function connectFeatured(panel, profile, request, setDirty, { savedBuilds = true } = {}) {
   const select=panel.querySelector('select');
   const order=panel.querySelector('ol');
   const save=panel.querySelector('[data-save]');
   const add=panel.querySelector('[data-add]');
   const status=panel.querySelector('[role=status]');
-  const entries=new Map(profile.featured.map(build=>[build.id,build]));
-  const selected=profile.featured.map(build=>build.id);
+  const available = build => savedBuilds || !build.id.startsWith('s-');
+  const featured = profile.featured.filter(available);
+  const entries=new Map(featured.map(build=>[build.id,build]));
+  const selected=featured.map(build=>build.id);
   let busy=false;
   function paint(){
     order.innerHTML=selected.map((id,index)=>`<li>
@@ -317,7 +320,7 @@ export function connectFeatured(panel, profile, request, setDirty) {
     busy=true;paint();
     try {
       const {builds}=await request('options');
-      for(const build of builds)entries.set(build.id,build);
+      for(const build of builds.filter(available))entries.set(build.id,build);
     } catch(error) { status.textContent=error.message; }
     finally {busy=false;paint();}
   }

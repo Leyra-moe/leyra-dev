@@ -27,9 +27,9 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.console-roles';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.console-roles';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.console-roles';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.no-saved-builds';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.no-saved-builds';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.no-saved-builds';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261206.console-roles';
@@ -43,7 +43,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.console-roles';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 
 import { showAchievements } from './achievements.mjs?v=20261206.console-roles';
 
@@ -144,7 +144,7 @@ let availability = { flags: {} };
 let availabilityCheckedAt = 0;
 let availabilityCheckedUser;
 let databaseAvailabilityRequest;
-const previewUnavailable = new Set(['support', 'reports']);
+const previewUnavailable = new Set(['support', 'reports', 'saved']);
 const enabled = feature => !previewUnavailable.has(feature) && availability.flags[feature] !== false;
 let dirtyPage = false;
 let activeHash = currentRoute();
@@ -515,6 +515,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       }
     } else if (section === 'leaderboards' && !leaderboardsEnabled) {
       content.innerHTML = views.errorPage('Leaderboards are temporarily unavailable.');
+    } else if (section === 'saved' && !enabled('saved')) {
+      content.innerHTML = views.errorPage('Saved builds are no longer available. You can still view current builds in Showcase.');
     } else if (section === 'builds' || section === 'saved') {
       const build = id ? await (section === 'saved' ? savedRequest('get', { id }) : loadBuild(id)) : null;
       if (!isCurrent()) return;
@@ -887,7 +889,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
       ? { joinedAt: accountSettings.identity()?.joinedAt } : await ownProfile();
   if (!isCurrent()) return;
   if (section === 'profileedit' || (section === 'settings' && value === 'profile')) {
-    profileSettingsPage(content, profile, userRequest, setDirty, publishedCharacterOptions);
+    profileSettingsPage(content, profile, userRequest, setDirty, publishedCharacterOptions, { savedBuilds: enabled('saved') });
   } else if (section === 'settings') {
     settingsPage(content, value, profile, accountSettings, userRequest, cardSettings, saveCardSettings, setDirty);
     const verification = content.querySelector('#ownership-form');
@@ -901,7 +903,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
       }
     }
   } else {
-    content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
+    content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined, { savedBuilds: enabled('saved') });
     connectUserShare(content, profile.username);
     connectProfileBuildCards(content, id => id.startsWith('s-') ? savedRequest('get', { id }) : loadBuild(id),
       (build,titleId) => personalCard(build, { ...settingsForBuild(build), showUid:false }, false, titleId), isCurrent);

@@ -299,7 +299,7 @@ function profileSettingsSkeleton() {
         </div>
       </section>
       <section class="panel details profile-showcase-settings">
-        ${header('Featured Builds', 'Choose up to three public Build Cards. Manage visibility from Saved Builds.')}
+        ${header('Featured Builds', 'Choose up to three public Build Cards.')}
         <div class="actions">${select('Choose a public build')} ${button('Add build')}</div>
         ${button('Save Featured Builds')}<p></p>
       </section>

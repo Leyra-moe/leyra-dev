@@ -2,7 +2,7 @@ import { motionPreference, setReducedMotion, userReducedMotion } from './motion-
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
 import { escapeText } from './views.mjs?v=20261206.console-roles';
 import { connectPrivacy } from './account-privacy.mjs?v=20261206.scoring-v2';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261206.console-roles';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261206.no-saved-builds';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
@@ -21,13 +21,13 @@ const settingsGroup = (title, description, glyph, rows, locked = false) =>
 const settingsForm = (groups, locked = false, grouped = false) => `<form class="account-form settings-form" id="settings-form">
   <div class="settings-group-grid${grouped ? ' has-columns' : ''}">${groups.join('')}</div>
   <div class="settings-save-row"><p role="status"></p><button class="button primary" type="submit"${locked ? ' disabled' : ''}>Save Changes</button></div></form>`;
-export function profileSettingsPage(root, profile, request, setDirty, loadCharacters) {
+export function profileSettingsPage(root, profile, request, setDirty, loadCharacters, { savedBuilds = true } = {}) {
   const team=profile.featuredTeam;
   root.innerHTML = `<div class="page-heading"><h1>Profile Settings</h1></div>
     <div class="profile-settings-sections">
       <section class="panel details settings-content"><h2>Profile</h2>${userEditor(profile)}</section>
       <section class="panel details profile-showcase-settings" id="featured-build-settings">
-        <h2>Featured Builds</h2><p>Choose up to three public Build Cards. Manage visibility from Saved Builds.</p>
+        <h2>Featured Builds</h2><p>Choose up to three public Build Cards.</p>
         <ol class="profile-edit-order"></ol>
         <div class="actions"><select aria-label="Public build"></select><button class="button" type="button" data-add>Add build</button></div>
         <button class="button primary" type="button" data-save>Save Featured Builds</button><p role="status"></p>
@@ -51,7 +51,7 @@ export function profileSettingsPage(root, profile, request, setDirty, loadCharac
     setDirty(dirty.size>0);
   };
   connectUserEditor(root, profile, request, track('profile'));
-  connectFeatured(root.querySelector('#featured-build-settings'), profile, request, track('builds'));
+  connectFeatured(root.querySelector('#featured-build-settings'), profile, request, track('builds'), { savedBuilds });
   connectFeaturedTeam(root.querySelector('#featured-team-form'), team, request, loadCharacters, track('team'));
 }
 

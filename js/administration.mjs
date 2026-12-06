@@ -1,5 +1,5 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
+import { listSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 import { connectGameAdmin } from './game-admin.mjs?v=20261206.console-roles';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.console-roles';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.console-roles';
@@ -34,7 +34,6 @@ const features = {
   refresh:['Manual profile refresh','Allow updates within the existing Enka cooldown.'],
   verification:['Genshin account verification','Allow ownership challenges and verification.'],
   profiles:['Public Leyra profiles','Allow visitors to open public Leyra profile links.'],
-  saved:['Saved Builds','Allow access to named build snapshots.'],
   cv:['Personal CV Ranking','Show the personal CV ranking computed from individual builds.'],
   leaderboards:['Global Leaderboards','Global cross-player rankings.',true],
   reports:['Reports','Allow users to report public profiles.'],
