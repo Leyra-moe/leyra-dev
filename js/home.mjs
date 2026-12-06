@@ -5,7 +5,7 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
 import { connectHomeLive } from './home-live.mjs?v=20261206.home-trim';
-import { tierTeaser, connectHomeTier } from './home-tier.mjs?v=20261206.home-tier-entry';
+import { tierTeaser } from './home-tier.mjs?v=20261206.home-tier-mobile';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
@@ -242,7 +242,6 @@ export function connectHomepage(root, {api, active, include, signIn}) {
   const disconnectArtwork = connectHeroArtwork(root.querySelector('.home-hero'));
   const disconnectWishes = connectHomeWishes(root.querySelector('.home-featured-tile'));
   const disconnectLive = connectHomeLive(root, {api, active, include});
-  void connectHomeTier(root, active);
   root.querySelector('[data-home-sign-in]')?.addEventListener('click', () => signIn?.());
   api('announcements').then(({rows})=>{
     if(active()) root.querySelector('#home-news').innerHTML = announcementCard(newestAnnouncement(rows));
