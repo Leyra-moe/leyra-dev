@@ -1,12 +1,13 @@
+import { onslaughtMedal } from './standard-icons.mjs?v=20261206.local-standard-icons';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
-import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
+import { showcaseEndgame } from './showcase-endgame.mjs?v=20261206.local-standard-icons';
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261206.shared-cv-palette';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261206.local-standard-icons';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
 import { isGameAsset } from './game.mjs';
@@ -256,9 +257,9 @@ function endgame(stats = {}) {
   const difficulty = stygian?.difficulty;
   const medal = stygianModes[difficulty] ? difficulty : null;
   const cards = [
-    ['Spiral Abyss', 'https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Spiral_Abyss.webp', [['Floor', abyss?.floor], ['Chamber', abyss?.chamber], ['Stars', abyss?.stars]]],
-    ['Imaginarium Theater', 'https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Imaginarium_Theater.webp', [['Completed act', theater?.act], ['Reported mode', theater?.mode], ['Stellas (Star Challenges)', theater?.stars]]],
-    ['Stygian Onslaught', 'https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Stygian_Onslaught.webp', [
+    ['Spiral Abyss', 'assets/event-art/spiral-abyss-emblem.webp', [['Floor', abyss?.floor], ['Chamber', abyss?.chamber], ['Stars', abyss?.stars]]],
+    ['Imaginarium Theater', 'assets/event-art/imaginarium-theater-emblem.webp', [['Completed act', theater?.act], ['Reported mode', theater?.mode], ['Stellas (Star Challenges)', theater?.stars]]],
+    ['Stygian Onslaught', 'assets/event-art/stygian-onslaught-emblem.webp', [
       ['Difficulty', difficulty == null ? null : stygianModes[difficulty] ?? `Tier ${difficulty}`], ['Completion time', time],
     ]],
   ];
@@ -266,7 +267,7 @@ function endgame(stats = {}) {
 
     <div class="endgame-grid">${cards.map(([name, artwork, values]) => `<article class="endgame-card">
       <h3><img class="endgame-icon" data-fallback src="${artwork}" loading="lazy" alt="" referrerpolicy="no-referrer"> ${name}</h3>
-      ${name === 'Stygian Onslaught' && medal ? `<dl class="facts">${values.map(([label,value]) => `<div><dt>${escapeText(label)}</dt><dd>${label === 'Difficulty' ? `<span class="endgame-rank"><img src="https://enka.network/ui/UI_LeyLineChallenge_Medal_${medal}.png" alt="" width="24" height="24" referrerpolicy="no-referrer">${escapeText(value)}</span>` : escapeText(value)}</dd></div>`).join('')}</dl>` : facts(values)}
+      ${name === 'Stygian Onslaught' && medal ? `<dl class="facts">${values.map(([label,value]) => `<div><dt>${escapeText(label)}</dt><dd>${label === 'Difficulty' ? `<span class="endgame-rank"><img src="${onslaughtMedal(medal)}" alt="" width="24" height="24" referrerpolicy="no-referrer">${escapeText(value)}</span>` : escapeText(value)}</dd></div>`).join('')}</dl>` : facts(values)}
     </article>`).join('')}</div>
   </section>`;
 }

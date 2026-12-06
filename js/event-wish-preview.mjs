@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261206.leaderboard-card-cv';
+import { rankingDetail } from './game-database.mjs?v=20261206.local-standard-icons';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

@@ -1,3 +1,4 @@
+import { elementIcon } from './standard-icons.mjs?v=20261206.local-standard-icons';
 import runs from './team-benchmark-data.mjs?v=20261203.binfa1';
 import teams, { patch, benchmarkSource } from './team-tier-data.mjs?v=20261203.ainoc6';
 import { weapons, testLoadouts } from './team-test-loadouts.mjs?v=20261203.signature-icons1';
@@ -26,21 +27,20 @@ export function tierMetaIndex() {
   return `<span class="tier-meta-index">${icon('spark',14)} Leyra Meta Index</span>`;
 }
 
-const tierElementAssets = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
+const tierElements = ['Anemo','Geo','Electro','Dendro','Hydro','Pyro','Cryo'];
 export function teamMemberElement(name) {
   return members.get(name === 'Shinobu' ? 'Kuki Shinobu' : name)?.element;
 }
 export function tierElementFilter(label='Character element', skeleton=false) {
   return `<div class="team-element-switch" role="group" aria-label="${e(label)}">
     <button type="button" class="team-element-option" data-tier-element="" aria-pressed="true" aria-label="All elements">All</button>
-    ${Object.entries(tierElementAssets).map(([element, code])=>{
-      const asset = 'UI_Buff_Element_' + code;
+    ${tierElements.map(element=>{
       return `<button type="button" class="team-element-option rank-element-${element.toLowerCase()}" data-tier-element="${element}" aria-pressed="false" aria-label="${element}" title="${element}">
         <span class="tier-element-initial" aria-hidden="true">${element==='Cryo' ?
           '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bce6fa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8.8 4.5 12 7l3.2-2.5m-6.4 15L12 17l3.2 2.5M4 10.1 8 9.7 7 5.8m10 12.4-1-3.9 4-.4M4 13.9l4 .4-1 3.9m10-12.4-1 3.9 4 .4"/></svg>' :
           element.slice(0,2)}</span>
         ${skeleton ? '<span aria-hidden="true" class="skeleton-shape tier-element-placeholder"></span>' :
-          `<img src="${e(gameAsset(asset))}" data-tier-fallback="https://gi.yatta.moe/assets/UI/${asset}.png" width="22" height="22" alt="" referrerpolicy="no-referrer">`}
+          `<img src="${elementIcon(element)}" width="22" height="22" alt="" referrerpolicy="no-referrer">`}
       </button>`;
     }).join('')}
   </div>`;

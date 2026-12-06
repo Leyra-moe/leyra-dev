@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261206.directory-achievements-live';
+import { escapeText as e } from './views.mjs?v=20261206.local-standard-icons';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });

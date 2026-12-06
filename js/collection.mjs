@@ -1,9 +1,10 @@
+import { elementIcon, weaponTypeIcon } from './standard-icons.mjs?v=20261206.local-standard-icons';
 import { collectionGridSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs';
-import { escapeText as e } from './views.mjs?v=20261206.directory-achievements-live';
+import { escapeText as e } from './views.mjs?v=20261206.local-standard-icons';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
   previewCollection, validateCollection } from './collection-data.mjs';
@@ -59,7 +60,6 @@ const filterOptions = {
   weapon: ['Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'],
   rarity: ['5', '4', '3', '2', '1'],
 };
-const elementIcons = { Pyro:'Fire',Hydro:'Water',Dendro:'Grass',Electro:'Electric',Anemo:'Wind',Cryo:'Ice',Geo:'Rock' };
 function weaponFilterGroup(key, label, allLabel) {
   return `<div class="collection-weapon-facet collection-weapon-facet--${key}" role="group" aria-label="${label}">
     <button type="button" class="team-element-option" data-weapon-dimension="${key}" data-weapon-value="" aria-label="${allLabel}" aria-pressed="true">All</button>
@@ -67,7 +67,7 @@ function weaponFilterGroup(key, label, allLabel) {
       const isType = key === 'weapon';
       const name = isType ? value : value + ' stars';
       const artwork = isType
-        ? `<img draggable="false" src="https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_${value === 'Polearm' ? 'Pole' : value}.png" alt="" width="24" height="24" referrerpolicy="no-referrer"><span aria-hidden="true">${value.slice(0,2)}</span>`
+        ? `<img draggable="false" src="${weaponTypeIcon(value)}" alt="" width="24" height="24" referrerpolicy="no-referrer"><span aria-hidden="true">${value.slice(0,2)}</span>`
         : value + '★';
       return `<button type="button" class="team-element-option${isType ? '' : ' collection-rarity-' + value}" data-weapon-dimension="${key}" data-weapon-value="${value}" aria-label="${name}" title="${name}" aria-pressed="false">${artwork}</button>`;
     }).join('')}
@@ -155,7 +155,7 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
         <button type="button" class="team-element-option" data-collection-element="" aria-pressed="true" aria-label="All elements">All</button>
         ${filterOptions.element.map(element => `<button type="button" class="team-element-option collection-element-button"
           data-collection-element="${element}" title="${element}" aria-label="${element}" aria-pressed="false">
-          <img draggable="false" src="${element === 'Cryo' ? 'assets/icons/cryo-fallback.svg' : gameAsset('UI_Buff_Element_' + elementIcons[element])}" alt="" width="24" height="24">
+          <img draggable="false" src="${elementIcon(element)}" alt="" width="24" height="24">
           <span aria-hidden="true">${element.slice(0,2)}</span>
         </button>`).join('')}
       </div>

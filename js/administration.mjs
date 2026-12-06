@@ -3,7 +3,7 @@ import { listSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 import { connectGameAdmin } from './game-admin.mjs?v=20261206.directory-card-room';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.directory-card-room';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.directory-card-room';
-import { escapeText as e } from './views.mjs?v=20261206.directory-achievements-live';
+import { escapeText as e } from './views.mjs?v=20261206.local-standard-icons';
 import { isGameAsset } from './game.mjs';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';

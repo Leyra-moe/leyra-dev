@@ -1,6 +1,7 @@
+import { elementIcon, weaponTypeIcon } from './standard-icons.mjs?v=20261206.local-standard-icons';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, isGameAsset } from './game.mjs';
-import { escapeText as e } from './views.mjs?v=20261206.directory-achievements-live';
+import { escapeText as e } from './views.mjs?v=20261206.local-standard-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261206.dev-review';
@@ -86,12 +87,9 @@ function facts(pairs){
   return `<dl class="game-facts">${pairs.filter(([,value])=>value!=null&&value!=='').map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
 }
 const rarity = item => (item.rarities??[item.rarity]).filter(Boolean).join(' / ')+'★';
-const filterAssets={element:{Pyro:'UI_Buff_Element_Fire',Hydro:'UI_Buff_Element_Water',Dendro:'UI_Buff_Element_Grass',Electro:'UI_Buff_Element_Electric',Anemo:'UI_Buff_Element_Wind',Cryo:'UI_Buff_Element_Ice',Geo:'UI_Buff_Element_Rock'},weapon:{Sword:'UI_EquipIcon_Sword',Claymore:'UI_EquipIcon_Claymore',Polearm:'UI_EquipIcon_Pole',Bow:'UI_EquipIcon_Bow',Catalyst:'UI_EquipIcon_Catalyst'}};
 function filterIcon(name,value){
- const asset=filterAssets[name]?.[value];
- const fallback=name==='weapon'?`https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_${value==='Polearm'?'Pole':value}.png`:value==='Cryo'? 'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':'';
- const src=asset&&gameAsset(asset);
- return src?`<img class="game-filter-icon" data-alt-src="${fallback}" src="${src}" width="24" height="24" alt="" referrerpolicy="no-referrer">`:'';
+ const src=name==='weapon'?weaponTypeIcon(value):name==='element'?elementIcon(value):undefined;
+ return src?`<img class="game-filter-icon" src="${src}" width="24" height="24" alt="">`:'';
 }
 const toolbarElements=['Anemo','Geo','Electro','Dendro','Hydro','Pyro','Cryo'];
 function gameFacet(name,label,items){

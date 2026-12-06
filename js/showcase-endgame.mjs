@@ -1,3 +1,4 @@
+import { onslaughtMedal } from './standard-icons.mjs?v=20261206.local-standard-icons';
 const difficulties = [null, 'Normal', 'Advancing', 'Hard', 'Menacing', 'Fearless', 'Dire'];
 const valid = n => Number.isSafeInteger(n) && n > 0;
 
@@ -10,7 +11,7 @@ export function showcaseEndgame(stats) {
   const rank = valid(stygian?.difficulty) ? stygian.difficulty : null;
   const stygianValue = rank ? (difficulties[rank] ?? `Tier ${rank}`) : null;
   // Match the exact tier medals used on the UID profile; unknown tiers retain the mode emblem.
-  const badge = rank && difficulties[rank] ? `https://enka.network/ui/UI_LeyLineChallenge_Medal_${rank}.png` : null;
+  const badge = rank && difficulties[rank] ? onslaughtMedal(rank) : null;
   return [
     { label: 'Abyss', name: 'Spiral Abyss', icon: 'spiral-abyss-emblem.webp', value: abyssValue },
     { label: 'Theater', name: 'Imaginarium Theater', icon: 'imaginarium-theater-emblem.webp', value: theaterValue },

@@ -1,6 +1,6 @@
 import { totalCVRating } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { compareRankingRelease } from './ranking-release-order.mjs?v=20261205.yelan-leaderboard';
-import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
+import { elementIcon, standardElements, statIcon } from './standard-icons.mjs?v=20261206.local-standard-icons';
 import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v=20261206.scoring-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.scoring-v2';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -198,14 +198,14 @@ const percentStat = stat => /DMG Bonus$|Energy Recharge|CRIT|Healing/.test(stat)
 function statCell(row, stat) {
   const value = rowStat(row, stat);
   const text = value === null ? '—' : percentStat(stat) ? value.toFixed(1) + '%' : Math.round(value).toLocaleString('en-GB');
-  const png = genshinStatIcon(stat);
-  const glyph = png ? `<img width="16" height="16" alt="" aria-hidden="true" src="data:image/png;base64,${png}">` : '';
+  const src = statIcon(stat);
+  const glyph = src ? `<img width="16" height="16" alt="" aria-hidden="true" src="${src}">` : '';
   return `<td class="ranking-stat-cell"><span class="ranking-stat-value" title="${escapeHtml(stat)}">${glyph}<span>${escapeHtml(text)}</span></span></td>`;
 }
 function critRatio(row) {
   const rate = rowStat(row, 'CRIT Rate'), dmg = rowStat(row, 'CRIT DMG');
   if (rate === null || dmg === null) return '';
-  const glyph = stat => { const png = genshinStatIcon(stat); return png ? `<img width="14" height="14" alt="" aria-hidden="true" src="data:image/png;base64,${png}">` : ''; };
+  const glyph = stat => { const src = statIcon(stat); return src ? `<img width="14" height="14" alt="" aria-hidden="true" src="${src}">` : ''; };
   return `<span class="ranking-crit-ratio" title="CRIT Rate : CRIT DMG (character total)">${glyph('CRIT Rate')}${rate.toFixed(1)}<span aria-hidden="true">:</span>${glyph('CRIT DMG')}${dmg.toFixed(1)}</span>`;
 }
 // Server badge in a fixed-width slot before the avatar, so every avatar lines up.
@@ -245,9 +245,8 @@ export function buildScoreRows(rows = [], columns = []) {
     </tr>`;
   }).join('');
 }
-const pickerElements = { Pyro:'Fire', Hydro:'Water', Anemo:'Wind', Electro:'Electric', Dendro:'Grass', Cryo:'Ice', Geo:'Rock' };
 function pickerElementButtons() {
-  return '<button type="button" class="picker-element" data-picker-element="" aria-pressed="true">'+icon('globe')+'<span>All</span></button>'+Object.entries(pickerElements).map(([element,asset])=>`<button type="button" class="picker-element ranking-element--${element.toLowerCase()}" data-picker-element="${element.toLowerCase()}" aria-pressed="false" aria-label="${element}" title="${element}"><img src="${element==='Cryo'?'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':gameAsset('UI_Buff_Element_'+asset)}" alt="" width="24" height="24" data-fallback ${element==='Cryo'?'data-game-icon-fallback="assets/icons/cryo-fallback.svg"':''} referrerpolicy="no-referrer"><span>${element}</span></button>`).join('');
+  return '<button type="button" class="picker-element" data-picker-element="" aria-pressed="true">'+icon('globe')+'<span>All</span></button>'+standardElements.map(element=>`<button type="button" class="picker-element ranking-element--${element.toLowerCase()}" data-picker-element="${element.toLowerCase()}" aria-pressed="false" aria-label="${element}" title="${element}"><img src="${elementIcon(element)}" alt="" width="24" height="24" data-fallback ${element==='Cryo'?'data-game-icon-fallback="assets/icons/cryo-fallback.svg"':''} referrerpolicy="no-referrer"><span>${element}</span></button>`).join('');
 }
 export function matchesPickerCharacter(name, element, query = '', selectedElement = '') {
   query = query.trim().toLowerCase();
@@ -291,8 +290,8 @@ function substatGlyph(stat, context = '') {
   const full = { EM:'Elemental Mastery', ER:'Energy Recharge', 'Flat ATK':'Flat ATK','Flat DEF':'Flat DEF','Flat HP':'Flat HP' };
   const title = Object.hasOwn(full, stat) ? full[stat] : stat;
   const tip = context ? title + ' · ' + context : title;
-  const png = genshinStatIcon(title.replace(/^Flat /, ''));
-  const glyph = png ? `<img width="21" height="21" alt="" aria-hidden="true" src="data:image/png;base64,${png}">` : `<span aria-hidden="true">${escapeHtml(stat)}</span>`;
+  const src = statIcon(title.replace(/^Flat /, ''));
+  const glyph = src ? `<img width="21" height="21" alt="" aria-hidden="true" src="${src}">` : `<span aria-hidden="true">${escapeHtml(stat)}</span>`;
   const qualifier = stat.endsWith('%') ? '%' : stat.startsWith('Flat ') ? '+' : '';
   return `<li><button type="button" class="ranking-stat-button" aria-label="${escapeHtml(tip)}" aria-expanded="false" data-ranking-stat="${escapeHtml(tip)}">${glyph}${qualifier ? `<small aria-hidden="true">${qualifier}</small>` : ''}</button></li>`;
 }

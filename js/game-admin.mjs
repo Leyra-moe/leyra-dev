@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261206.directory-achievements-live';
+import { escapeText as e } from './views.mjs?v=20261206.local-standard-icons';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 
