@@ -17,6 +17,47 @@ const sections = [
   { title: 'Coming up', state: 'upcoming', empty: 'No upcoming dates confirmed in this calendar.' },
 ];
 const sortByTarget = (a, b) => (a.timing.target ?? Infinity) - (b.timing.target ?? Infinity);
+const doneKey = 'leyra.events.done';
+const dayMs = 86400000;
+// Checked-off events stay in this browser only.
+function readDone(storage) {
+  try {
+    const saved = JSON.parse(storage?.getItem(doneKey) ?? '{}');
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch { return {}; }
+}
+function writeDone(storage, done, now = Date.now()) {
+  // Forget entries a week after the event ended.
+  for (const [id, until] of Object.entries(done)) if (!Number.isFinite(until) || until + 7 * dayMs < now) delete done[id];
+  try { storage?.setItem(doneKey, JSON.stringify(done)); } catch { /* Optional. */ }
+}
+const icsStamp = time => new Date(time).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsText = value => String(value ?? '').replace(/[\\;,]/g, char => '\\' + char).replace(/\n/g, '\\n');
+export function eventIcs(entry, timing, now = Date.now()) {
+  const start = timing.state === 'upcoming' ? timing.target : (timing.deadline ?? timing.target) - 3600000;
+  const end = timing.state === 'upcoming' ? timing.target + 3600000 : timing.deadline ?? timing.target;
+  const title = (timing.state === 'upcoming' ? 'Starts: ' : 'Ends: ') + entry.title;
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Leyra//Teyvat Calendar//EN','BEGIN:VEVENT',
+    `UID:${icsText(entry.id ?? entry.title)}-${end}@leyra`,`DTSTAMP:${icsStamp(now)}`,`DTSTART:${icsStamp(start)}`,`DTEND:${icsStamp(end)}`,
+    `SUMMARY:${icsText('Genshin · ' + title)}`,`DESCRIPTION:${icsText(entry.subtitle ?? entry.tag ?? '')}`,
+    ...(entry.source ? [`URL:${icsText(entry.source)}`] : []),
+    'BEGIN:VALARM','TRIGGER:-PT12H','ACTION:DISPLAY',`DESCRIPTION:${icsText(title)}`,'END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+// Daily reset is 04:00 server time; the weekly reset is Monday 04:00.
+export function resetTimes(server, now = Date.now()) {
+  const offset = (servers[server] ?? servers.europe).offset * 3600000;
+  const local = new Date(now + offset);
+  let daily = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), 4) - offset;
+  if (daily <= now) daily += dayMs;
+  const dayIndex = (new Date(daily + offset).getUTCDay() + 6) % 7;
+  const weekly = daily + ((7 - dayIndex) % 7) * dayMs;
+  return { daily, weekly };
+}
+const compactLeft = (target, now) => {
+  const [d, h, m] = timeLeft(target, now);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${Math.max(1, m)}m`;
+};
 const timerHTML = (entry, { state, target, deadline = target, label }) => {
   if (state === 'archived') return `<div class="calendar-deadline calendar-archived-date"><span>Event period</span><strong>${esc(entry.dates)}</strong></div>`;
   if (state === 'waiting') return '<p class="calendar-window">Waiting for the next round<small>New dates are not confirmed for this server yet.</small></p>';
@@ -26,8 +67,8 @@ const timerHTML = (entry, { state, target, deadline = target, label }) => {
       <time datetime="${new Date(deadline).toISOString()}">${esc(localDate.format(deadline))}</time></div>`;
 };
 function timerParts(target, now = Date.now()) {
-  const values = timeLeft(target, now);
-  const words = ['days','hours','minutes','seconds'];
+  const values = timeLeft(target, now).slice(0, 3);
+  const words = ['days','hours','minutes'];
   return values.map((value, i) => `<span><b data-calendar-unit="${i}">${String(value).padStart(2, '0')}</b><small aria-label="${words[i]}">${words[i][0]}</small></span>`).join('');
 }
 function eventMedia(entry) {
@@ -68,20 +109,26 @@ function bannerRosterHTML(entry) {
   return (entry.characters?.length ? wishRosterHTML(entry.characters) : '') +
     (entry.weapons?.length ? wishRosterHTML(entry.weapons, true) : '');
 }
-function card(entry, timing) {
+function card(entry, timing, { done = false, now = Date.now() } = {}) {
   const heading = timing.state === 'archived' ? 'h4' : 'h3';
+  const timed = ['live','upcoming'].includes(timing.state) && timing.target;
+  const urgent = timing.state === 'live' && timing.target && timing.target - now < dayMs;
+  const checkable = entry.kind === 'event' && timing.state === 'live' && entry.id;
   const roster = bannerRosterHTML(entry);
   const chronicled = entry.kind === 'banner' && entry.tag === 'Chronicled Wish';
-  return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork && !entry.cover ? ' calendar-card-with-art' : ''}${entry.kind === 'event' || entry.cover ? ' calendar-event-card' : ''}${entry.kind === 'banner' ? ' calendar-wish-card' : ''}${chronicled ? ' calendar-wish-chronicled' : ''}">
+  return `<article class="calendar-card calendar-${esc(entry.tone)}${urgent ? ' calendar-card--urgent' : ''}${done ? ' calendar-card--done' : ''}${entry.artwork && !entry.cover ? ' calendar-card-with-art' : ''}${entry.kind === 'event' || entry.cover ? ' calendar-event-card' : ''}${entry.kind === 'banner' ? ' calendar-wish-card' : ''}${chronicled ? ' calendar-wish-chronicled' : ''}"${timed ? ` data-calendar-ends="${timing.target}" data-calendar-state="${timing.state}"` : ''}>
     ${eventMedia(entry)}
     ${entry.artwork && !entry.cover ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
-    <div class="calendar-card-copy"><div class="calendar-kicker">${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
+    <div class="calendar-card-copy"><div class="calendar-kicker">${urgent ? '<b class="calendar-urgent-badge">Ends today</b> ' : ''}${done ? '<b class="calendar-done-badge">✓ Done</b> ' : ''}${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
     <${heading}>${esc(entry.title)}</${heading}>
     ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : entry.tag === 'Weapon wish' && entry.weapons?.length ? '<p>Featured weapons</p>' : ''}
     ${roster || (entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : '')}
     </div><span class="calendar-card-mark" aria-hidden="true">${esc(entry.mark ?? '✧')}</span>
     <div class="calendar-card-foot">${timerHTML(entry, timing)}
-    <a class="calendar-source" href="${esc(entry.source)}" target="_blank" rel="noopener noreferrer" aria-label="${entry.asiaOnly ? 'Genshin notices' : 'Official notice'}: ${esc(entry.title)}">${entry.asiaOnly ? 'Genshin notices' : 'Official notice'} <span aria-hidden="true">↗</span></a></div>
+    <div class="calendar-card-actions">
+      ${checkable ? `<button type="button" class="calendar-action" data-calendar-done="${esc(entry.id)}" data-calendar-until="${timing.target ?? ''}" aria-pressed="${done}">${done ? '✓ Done' : 'Mark done'}</button>` : ''}
+      ${timed ? `<button type="button" class="calendar-action" data-calendar-ics="${esc(entry.id ?? entry.title)}" aria-label="Add ${esc(entry.title)} to your calendar">+ Calendar</button>` : ''}
+      <a class="calendar-source" href="${esc(entry.source)}" target="_blank" rel="noopener noreferrer" aria-label="${entry.asiaOnly ? 'Genshin notices' : 'Official notice'}: ${esc(entry.title)}">${entry.asiaOnly ? 'Genshin notices' : 'Official notice'} <span aria-hidden="true">↗</span></a></div></div>
   </article>`;
 }
 
@@ -163,7 +210,8 @@ export function showEventCalendar(root, isCurrent) {
   <header class="calendar-hero">
       ${eventHeroArtwork}
     <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
-    <p>See what’s running, what’s next, and how long you have left.</p></div>
+    <p>See what’s running, what’s next, and how long you have left.</p>
+    <ul class="calendar-summary" data-calendar-summary aria-live="polite"></ul></div>
     <label class="calendar-server">Game server <select>
      <option value="auto"${serverChoice === 'auto' ? ' selected' : ''}>Automatic · ${esc(servers[detectedServer].name)}</option>
      ${Object.entries(servers).map(([id, region]) => `<option value="${id}"${serverChoice === id ? ' selected' : ''}>${esc(region.name)} · ${region.zone}</option>`).join('')}
@@ -182,6 +230,9 @@ export function showEventCalendar(root, isCurrent) {
   }, true);
   let view = 'current';
   let archiveVersion = '';
+  let done = readDone(storage);
+  let eventFilter = 'all';
+  let rendered = new Map();
   let news = readPatchNews(storage);
   let newsSettled = Boolean(news);
   let newsRequest;
@@ -235,14 +286,49 @@ export function showEventCalendar(root, isCurrent) {
     }
     const endgame = endgameSchedule(entries, server, now);
     for (const mode of endgame) if (mode.timing) next = Math.min(next,mode.timing.target);
-    list.innerHTML = endgameHTML(endgame) + sections.map((section, i) => {
-      const shown = entries.filter(({entry, timing}) => !endgameMode(entry) && calendarVisibleOnServer(entry, server) && (timing.state === section.state || section.title === 'Ongoing events' && timing.state === 'waiting') && (!section.kind || section.kind === entry.kind))
+    const resets = resetTimes(server, now);
+    next = Math.min(next, resets.daily);
+    rendered = new Map();
+    const liveWishes = entries.filter(({entry,timing}) => entry.kind === 'banner' && timing.state === 'live' && timing.target && calendarVisibleOnServer(entry, server));
+    const wishEnd = Math.min(...liveWishes.map(({timing}) => timing.target));
+    const isWeb = entry => /web/i.test(entry.tag ?? '');
+    list.innerHTML = resetsHTML(resets, wishEnd, now) + endgameHTML(endgame) + sections.map((section, i) => {
+      let shown = entries.filter(({entry, timing}) => !endgameMode(entry) && calendarVisibleOnServer(entry, server) && (timing.state === section.state || section.title === 'Ongoing events' && timing.state === 'waiting') && (!section.kind || section.kind === entry.kind))
         .sort(sortByTarget);
+      const ongoing = section.title === 'Ongoing events';
+      if (ongoing && eventFilter !== 'all') shown = shown.filter(({entry}) => eventFilter === 'web' ? isWeb(entry) : !isWeb(entry));
+      // Checked-off events move to the end.
+      if (ongoing) shown.sort((a, b) => Number(Boolean(done[a.entry.id])) - Number(Boolean(done[b.entry.id])));
+      for (const item of shown) rendered.set(String(item.entry.id ?? item.entry.title), item);
+      const filter = ongoing ? `<div class="calendar-filter" role="group" aria-label="Event type">${[['all','All'],['game','In-game'],['web','Web events']].map(([id,label]) =>
+        `<button type="button" data-calendar-filter="${id}" aria-pressed="${eventFilter === id}">${label}</button>`).join('')}</div>` : '';
       return `<section class="calendar-section" aria-labelledby="calendar-section-${i}">
-        <h2 id="calendar-section-${i}">${section.title}</h2>
-         ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}"${section.kind === 'banner' ? ` data-banner-count="${shown.length}"` : ''}>${shown.map(({entry,timing}) => card(entry,timing)).join('')}</div>` :
+        <div class="calendar-section-head"><h2 id="calendar-section-${i}">${section.title}</h2>${filter}</div>
+         ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}${section.state === 'upcoming' ? ' calendar-upcoming-grid' : ''}"${section.kind === 'banner' ? ` data-banner-count="${shown.length}"` : ''}>${shown.map(({entry,timing}) => card(entry,timing,{done:Boolean(done[entry.id]),now})).join('')}</div>` :
           `<p class="calendar-empty">${section.empty}</p>`}</section>`;
     }).join('');
+    updateSummary(entries, now, wishEnd);
+  }
+  function resetsHTML({daily, weekly}, wishEnd, now) {
+    const items = [
+      ['Daily reset', daily, 'Commissions and daily resin goals', 'assets/currency-icons/resin/original-resin.webp'],
+      ['Weekly reset', weekly, 'Weekly bosses and reputation', 'assets/currency-icons/resin/condensed-resin.webp'],
+      ...(Number.isFinite(wishEnd) ? [['Next Event Wishes', wishEnd, 'Current banners end, new ones begin', 'assets/currency-icons/wishes/intertwined-fate.webp']] : []),
+    ];
+    return `<section class="calendar-resets" aria-label="Resets">${items.map(([title, target, text, art]) =>
+      `<div class="calendar-reset"><img src="${art}" alt="" width="36" height="36" draggable="false">
+        <div><span>${title}</span><strong data-calendar-compact="${target}">${compactLeft(target, now)}</strong><small>${text}</small></div></div>`).join('')}</section>`;
+  }
+  function updateSummary(entries, now, wishEnd) {
+    const summary = page.querySelector('[data-calendar-summary]');
+    if (!summary) return;
+    const endingToday = entries.filter(({entry,timing}) => entry.kind === 'event' && timing.state === 'live' && timing.target && timing.target - now < dayMs && calendarVisibleOnServer(entry, server) && !done[entry.id]).length;
+    const running = entries.filter(({entry,timing}) => entry.kind === 'event' && timing.state === 'live' && !endgameMode(entry) && calendarVisibleOnServer(entry, server)).length;
+    summary.innerHTML = [
+      endingToday ? `<li class="is-urgent">${endingToday} event${endingToday === 1 ? '' : 's'} end${endingToday === 1 ? 's' : ''} today</li>` : '',
+      `<li>${running} events running</li>`,
+      Number.isFinite(wishEnd) ? `<li>Wishes end in ${compactLeft(wishEnd, now)}</li>` : '',
+    ].join('');
   }
   page.querySelector('select').addEventListener('change', event => {
     const value = event.currentTarget.value;
@@ -253,6 +339,32 @@ export function showEventCalendar(root, isCurrent) {
     paint(Date.now());
   });
   list.addEventListener('click', event => {
+    const doneButton = event.target.closest('button[data-calendar-done]');
+    if (doneButton) {
+      const id = doneButton.dataset.calendarDone;
+      if (done[id]) delete done[id]; else done[id] = Number(doneButton.dataset.calendarUntil) || Date.now();
+      writeDone(storage, done);
+      paint(Date.now());
+      list.querySelector(`button[data-calendar-done="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+      return;
+    }
+    const icsButton = event.target.closest('button[data-calendar-ics]');
+    if (icsButton) {
+      const item = rendered.get(icsButton.dataset.calendarIcs);
+      if (!item) return;
+      const url = URL.createObjectURL(new Blob([eventIcs(item.entry, item.timing)], {type:'text/calendar'}));
+      const link = Object.assign(document.createElement('a'), {href:url, download:`${item.entry.title.replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase() || 'genshin-event'}.ics`});
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
+    const filterButton = event.target.closest('button[data-calendar-filter]');
+    if (filterButton) {
+      eventFilter = filterButton.dataset.calendarFilter;
+      paint(Date.now());
+      list.querySelector(`button[data-calendar-filter="${eventFilter}"]`)?.focus({preventScroll:true});
+      return;
+    }
     const button = event.target.closest('button[data-archive-version]');
     if (!button || view !== 'archive' || archiveVersion === button.dataset.archiveVersion) return;
     archiveVersion = button.dataset.archiveVersion;
@@ -283,6 +395,13 @@ export function showEventCalendar(root, isCurrent) {
     if (now >= next) paint(now);
     if (now >= nextRefreshAt) void refresh();
     if (view === 'news' && now >= nextNewsRefresh) void refreshNews();
+    for (const compact of list.querySelectorAll('[data-calendar-compact]')) {
+      const text = compactLeft(Number(compact.dataset.calendarCompact), now);
+      if (compact.textContent !== text) compact.textContent = text;
+    }
+    for (const live of list.querySelectorAll('[data-calendar-state="live"]:not(.calendar-card--urgent)')) {
+      if (Number(live.dataset.calendarEnds) - now < dayMs) { paint(now); break; }
+    }
     for (const timer of list.querySelectorAll('[data-calendar-target]')) {
       const values = timeLeft(Number(timer.dataset.calendarTarget), now);
       for (const unit of timer.querySelectorAll('[data-calendar-unit]')) {
