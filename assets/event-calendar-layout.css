@@ -564,3 +564,6 @@ a.calendar-wish-featured-link:focus-visible { outline:2px solid #ffdf94; outline
 @media (pointer:coarse) {
   .calendar-wish-featured-link { min-height:38px }
 }
+
+/* Keep the item text available to the preview code, not as a visible caption. */
+:is(.calendar-wish-tier--supporting,.calendar-wish-chronicled) .calendar-wish-roster .calendar-wish-name { display:none; }

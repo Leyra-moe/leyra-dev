@@ -8,7 +8,7 @@ const roleDescriptions = {'Main DPS':'On-field damage','Sub-DPS':'Off-field dama
 const roleIcons = {'Main DPS':'sword','Sub-DPS':'energy',Amplifier:'amplifier',Sustain:'shield'};
 const descriptions = {SS:'Meta-defining','S+':'Excellent',S:'Competitive',A:'Strong options'};
 const tierClass = tier => tier.replace('+','plus').toLowerCase();
-const perRole = 3;
+const perRole = 4;
 
 export function tierTeaser() {
   return `<section class="home-tier" aria-labelledby="home-tier-title">

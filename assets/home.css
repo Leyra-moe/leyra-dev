@@ -569,3 +569,11 @@
 .home-tier[hidden] { display:none; }
 .leyra-home .home-tier-skeleton { height:260px; border-radius:14px; }
 .home-tier-board .tier-character-grid { grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); }
+
+/* Match the tier board's desktop breakpoint; keep three tiles in its stacked layout. */
+@media (min-width:1051px) {
+  .home-tier-board .tier-character-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:1050px) {
+  .home-tier-board .tier-character-grid > .tier-character:nth-child(n+4) { display:none; }
+}

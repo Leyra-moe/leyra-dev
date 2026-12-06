@@ -5,7 +5,7 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
 import { connectHomeLive } from './home-live.mjs?v=20261206.home-trim';
-import { tierTeaser, connectHomeTier } from './home-tier.mjs?v=20261206.tier-board';
+import { tierTeaser, connectHomeTier } from './home-tier.mjs?v=20261206.home-four-event-icons';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
