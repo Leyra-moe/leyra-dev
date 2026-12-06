@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261206.directory-achievements';
+import { rankingDetail } from './game-database.mjs?v=20261206.directory-card-room';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

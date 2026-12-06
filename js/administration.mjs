@@ -1,8 +1,8 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
-import { connectGameAdmin } from './game-admin.mjs?v=20261206.directory-achievements';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.directory-achievements';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.directory-achievements';
+import { connectGameAdmin } from './game-admin.mjs?v=20261206.directory-card-room';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.directory-card-room';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.directory-card-room';
 import { escapeText as e } from './views.mjs?v=20261206.open-showcase-endgame';
 import { isGameAsset } from './game.mjs';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';

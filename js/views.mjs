@@ -6,7 +6,7 @@ import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261206.directory-achievements';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261206.directory-card-room';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
 import { isGameAsset } from './game.mjs';
@@ -70,7 +70,7 @@ export function showcaseCards(players, demo = false, { recent = false } = {}) {
       </div>`;
       const body = `<div class="showcase-card-main">${heading}
         <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
-        ${(player.achievements ?? player.stats?.achievements) == null ? '' : `<div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements ?? player.stats?.achievements)}</dd></div>`}</dl></div>`;
+        ${(player.achievements ?? player.stats?.achievements) == null ? '' : `<div class="showcase-card-achievements" title="Achievements"><dt><span class="sr-only">Achievements</span></dt><dd>${directoryAchievements(player.achievements ?? player.stats?.achievements)}</dd></div>`}</dl></div>`;
       const namecard = showcaseNamecard(player.namecard);
       const artwork = namecard ? `<img class="showcase-card-art" src="${escapeText(namecard)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
       const cls = `class="showcase-player-card${recent ? ' showcase-history-card' : ''}" data-region="${knownRegion}"`;

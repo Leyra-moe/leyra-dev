@@ -392,3 +392,7 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-endgame .showcase-sk-mode { display:block; width:42px; height:8px; }
 .showcase-endgame .showcase-sk-value { display:block; width:24px; height:9px; margin:4px auto; }
 @media (max-width: 700px) { .showcase-endgame .showcase-sk-endgame-icon { width:18px; height:18px; } }
+/* The trophy icon labels the count, which leaves room for the full UID. */
+.showcase-card-main .showcase-card-stats .showcase-card-achievements { align-self: end; }
+.showcase-card-main .showcase-card-stats .showcase-card-achievements dd { margin-top: 0; }
+.showcase-card-profile small { text-overflow: clip; font-size: .7rem; }
