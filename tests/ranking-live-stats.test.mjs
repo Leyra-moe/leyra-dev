@@ -24,3 +24,8 @@ test('Enka stat pairs fill the leaderboard columns', () => {
   assert.match(html, /76\.3<span aria-hidden="true">:<\/span>.*192\.2/);
   assert.match(html, /0\.0%/);
 });
+
+test('missing element bonus stays empty, not a fake value', () => {
+  const html = buildScoreRows([{ ...row, stats: [['Max HP', 30000]] }], ['Hydro DMG Bonus', 'HP']);
+  assert.match(html, /—/);
+});

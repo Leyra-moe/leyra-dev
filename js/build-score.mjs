@@ -361,7 +361,9 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   const url = (name, start = 0, explicitMode = false) => name ? '#build-score?' + new URLSearchParams({character:name,...(explicitMode && name === 'Cryo Traveler' ? {mode:'dps'} : {}),...(isPreviewName(name) ? {demo:'vodyanitsa'} : {}),offset:String(start)}).toString() : '#build-score';
   const selectedCharacter = rankingCharacter(selected);
   // Stat columns appear once the board's rows carry character stats.
-  const statColumns = rows.some(row => row.stats) ? rankingStatColumns(board?.profile) : [];
+  // An element DMG column only shows when at least one listed build actually has that bonus.
+  const statColumns = rows.some(row => row.stats) ? rankingStatColumns(board?.profile)
+    .filter(stat => !/DMG Bonus$/.test(stat) || rows.some(row => rowStat(row, stat))) : [];
   const pickerOptions = includePreview || preview ? [...currentPreviews(), ['Vodyanitsa','Vodyanitsa','Hydro']] : currentPreviews();
   const [, selectedAsset, selectedElement] = pickerOptions.find(([name]) => name === selectedCharacter) ?? [];
   const selectedSplash = selectedAsset && gameAsset('UI_Gacha_AvatarImg_' + selectedAsset);
