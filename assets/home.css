@@ -564,45 +564,8 @@
   .home-account-lead .home-sign-in { margin-top:.5rem; }
 }
 
-/* Tier List tile */
-.home-tier-card {
-  display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,2fr); align-items:center; gap:clamp(1rem,3vw,2.4rem);
-  padding:clamp(1.1rem,2.6vw,2.2rem); border:1px solid #6b5488; border-radius:17px; color:var(--home-ink); text-decoration:none;
-  background:radial-gradient(ellipse at 100% 0%,#d3bc8e1c,transparent 55%),radial-gradient(ellipse at 0% 100%,#5a3d8166,transparent 60%),linear-gradient(110deg,#20162e,#1a1326);
-  transition:border-color .16s ease;
-}
-.home-tier-card:hover { border-color:#c8a9ff; }
-.home-tier-card:focus-visible { outline:2px solid #d5b2ff; outline-offset:3px; }
-.home-tier-copy h2 { margin:0; font-size:clamp(1.5rem,2.6vw,2.3rem); letter-spacing:-.035em; line-height:1.08; }
-.home-tier-copy > p:not(.home-eyebrow) { margin:.55rem 0 0; color:#ded3ec; max-width:30ch; line-height:1.45; }
-.home-tier-copy .home-featured-cta { margin-top:1rem; }
-.home-tier-roles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; }
-.home-tier-roles[hidden] { display:none; }
-.home-tier-role { min-width:0; padding:.75rem .5rem .8rem; border:1px solid #3c2d50; border-radius:14px; background:#171221cc; }
-.home-tier-roles > .home-tier-role.skeleton-shape { height:150px; border-radius:14px; }
-.home-tier-role h3 { margin:0 0 .6rem; text-align:center; color:#d9c8ee; font-size:.72rem; font-weight:760; letter-spacing:.1em; text-transform:uppercase; }
-.home-tier-role ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; }
-.home-tier-char { display:grid; justify-items:center; gap:.3rem; min-width:0; }
-.home-tier-avatar {
-  --ring:#d3bc8e; position:relative; width:clamp(2.9rem,4.2vw,3.7rem); aspect-ratio:1; border-radius:50%; padding:2px;
-  background:var(--ring);
-}
-.home-tier-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; background:radial-gradient(circle at 50% 30%,#4b3a62,#241a33); }
-.home-tier-avatar--pyro { --ring:#ef7a35; } .home-tier-avatar--hydro { --ring:#4cc2f1; } .home-tier-avatar--anemo { --ring:#74c2a8; }
-.home-tier-avatar--electro { --ring:#b08fc2; } .home-tier-avatar--dendro { --ring:#a5c83b; } .home-tier-avatar--cryo { --ring:#9fd6e3; }
-.home-tier-avatar--geo { --ring:#fab632; }
-.home-tier-badge {
-  position:absolute; right:-.3rem; bottom:-.15rem; padding:.02rem .3rem; border-radius:6px; font-size:.62rem; font-weight:850;
-  color:#2a1606; background:#ffcf6e; box-shadow:0 0 0 2px #1a1326;
-}
-.home-tier-badge--splus { background:#f3a9d4; color:#33102a; }
-.home-tier-badge--s { background:#c9a8ff; color:#1f1038; }
-.home-tier-badge--a { background:#9cdbc7; color:#0f2a22; }
-.home-tier-name { max-width:100%; font-size:.7rem; color:#ddd3e8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-@media (max-width:1000px) {
-  .home-tier-card { grid-template-columns:minmax(0,1fr); }
-  .home-tier-copy > p:not(.home-eyebrow) { max-width:none; }
-}
-@media (max-width:600px) {
-  .home-tier-roles { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
+/* Tier List teaser: reuses the Tier List board styles. */
+.home-tier { min-width:0; }
+.home-tier[hidden] { display:none; }
+.leyra-home .home-tier-skeleton { height:260px; border-radius:14px; }
+.home-tier-board .tier-character-grid { grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); }
