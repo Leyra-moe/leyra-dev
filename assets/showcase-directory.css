@@ -99,8 +99,6 @@
 .showcase-profile-link:hover { color: inherit; text-decoration: none; }
 .showcase-player-card:has(.showcase-profile-link:hover) { border-color: var(--card-accent); }
 .showcase-endgame { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 5px; font-size: .75rem; }
-.showcase-endgame summary { width: fit-content; color: var(--muted); cursor: pointer; min-height: 27px; padding-block: 4px; }
-.showcase-endgame summary:hover { color: var(--text); }
 [data-endgame-result], .showcase-endgame-status { color: var(--muted); font-size: .75rem; }
 .showcase-endgame-grid {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px;
@@ -108,7 +106,7 @@
 }
 .showcase-endgame .showcase-endgame-grid { border-top: 0; margin-top: 1px; }
 .showcase-endgame-mode { min-width: 0; text-align: center; padding: 3px 1px; border-radius: 6px; background: #100e1640; }
-.showcase-endgame-mode dt { display: grid; justify-items: center; gap: 2px; color: var(--muted); font-size: .68rem; }
+.showcase-endgame-mode dt, .showcase-endgame-placeholder-label { display: grid; justify-items: center; gap: 2px; color: var(--muted); font-size: .68rem; }
 .showcase-endgame-mode dt img { object-fit: contain; }
 .showcase-endgame-mode dd { margin: 2px 0 0; color: var(--text); font-size: .76rem; font-weight: 650; overflow-wrap: anywhere; }
 .showcase-endgame-mode dd small { color: var(--muted); font-size: .85em; font-weight: 400; white-space: nowrap; }
@@ -386,3 +384,8 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-card-profile small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .showcase-card-server .region-tag { white-space: nowrap; display: inline-block; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 @media (min-width: 751px) and (max-width: 1500px) { .showcase-card-heading { --directory-avatar: 58px; gap: 8px; } }
+
+.showcase-endgame .showcase-sk-endgame-icon { display:block; width:24px; height:24px; }
+.showcase-endgame .showcase-sk-mode { display:block; width:42px; height:8px; }
+.showcase-endgame .showcase-sk-value { display:block; width:24px; height:9px; margin:4px auto; }
+@media (max-width: 700px) { .showcase-endgame .showcase-sk-endgame-icon { width:18px; height:18px; } }

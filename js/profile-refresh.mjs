@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261206.scoring-v2';
+import { api } from './api.mjs?v=20261206.open-showcase-endgame';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

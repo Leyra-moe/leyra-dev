@@ -38,13 +38,18 @@ function serverTag(region) {
 
 const directoryAchievements = value => `<span class="showcase-stat-value"><img src="assets/icons/profile/Icon_Profile_Achievement.webp" width="18" height="18" alt="" aria-hidden="true">${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</span>`;
 
+function showcaseEndgamePlaceholder() {
+  const shape = type => '<span class="skeleton-shape ' + type + '"></span>';
+  return `<div class="showcase-endgame-grid" aria-hidden="true">${Array.from({ length: 3 }, () =>
+    `<div class="showcase-endgame-mode"><div class="showcase-endgame-placeholder-label">${shape('showcase-sk-endgame-icon')}${shape('showcase-sk-mode')}</div>${shape('showcase-sk-value')}</div>`).join('')}</div>`;
+}
+
 export function showcaseEndgameResults(stats) {
   const modes = showcaseEndgame(stats);
-  if (!modes.some(mode => mode.value)) return '<p class="showcase-endgame-status">No public Endgame data available.</p>';
   return `<dl class="showcase-endgame-grid" aria-label="Endgame">
     ${modes.map(({label,name,icon,value,badge}) => `<div class="showcase-endgame-mode" title="${name}">
       <dt><img src="${badge ?? `assets/event-art/${icon}`}" width="24" height="24" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback><span>${label}</span></dt>
-      <dd>${escapeText(value)}</dd>
+      <dd>${escapeText(value || '—')}</dd>
     </div>`).join('')}
   </dl>`;
 }
@@ -70,8 +75,8 @@ export function showcaseCards(players, demo = false, { recent = false } = {}) {
       const artwork = namecard ? `<img class="showcase-card-art" src="${escapeText(namecard)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
       const cls = `class="showcase-player-card${recent ? ' showcase-history-card' : ''}" data-region="${knownRegion}"`;
       const endgame = demo ? showcaseEndgameResults(player.stats) : isPublicId(player.id) ?
-        `<details class="showcase-endgame" data-endgame-profile="${escapeText(player.id)}">
-          <summary>Endgame</summary><div data-endgame-result aria-live="polite"></div></details>` : '';
+        `<div class="showcase-endgame" data-endgame-profile="${escapeText(player.id)}">
+          <div data-endgame-result aria-busy="true">${showcaseEndgamePlaceholder()}</div></div>` : '';
       const recentKey = demo ? player.demoId : player.id;
       const remove = recent ? `<button class="showcase-recent-remove" type="button" data-recent-remove="${escapeText(recentKey)}" aria-label="Remove ${escapeText(player.name)} from recently viewed" title="Remove from recently viewed">×</button>` : '';
       return `<li><article ${cls}>${artwork}${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}${remove}</article></li>`;
@@ -90,10 +95,7 @@ function showcaseSkeletonCards(count, { demo = false, recent = false } = {}) {
     <div class="showcase-card-server"><span class="region-tag showcase-sk-text">Europe${shape('showcase-sk-pill')}</span></div></div></div>
     <dl class="showcase-card-stats"><div><dt class="showcase-sk-text">AR${shape('showcase-sk-ar-label')}</dt><dd class="showcase-sk-text">60${shape('showcase-sk-ar')}</dd></div>
     <div><dt class="showcase-sk-text">Achievements${shape('showcase-sk-achievement-label')}</dt><dd><span class="showcase-stat-value">${shape('showcase-sk-medal')}<span class="showcase-sk-text">1,234${shape('showcase-sk-achievement')}</span></span></dd></div></dl></div>`;
-  const endgame = demo
-    ? `<dl class="showcase-endgame-grid">${Array.from({ length: 3 }, () =>
-      `<div class="showcase-endgame-mode"><dt>${shape('showcase-sk-endgame-icon')}${shape('showcase-sk-mode')}</dt><dd>${shape('showcase-sk-value')}</dd></div>`).join('')}</dl>`
-    : `<details class="showcase-endgame"><summary class="showcase-sk-endgame-summary">Endgame${shape('showcase-sk-mode')}</summary></details>`;
+  const endgame = `<div class="showcase-endgame">${showcaseEndgamePlaceholder()}</div>`;
   return Array.from({ length: count }, () =>
     `<li><article inert class="showcase-player-card showcase-card-skeleton${recent ? ' showcase-history-card' : ''}">${header}${endgame}</article></li>`).join('');
 }

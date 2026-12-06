@@ -1,7 +1,7 @@
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
-import { escapeText as e } from './views.mjs?v=20261206.site-polish';
+import { escapeText as e } from './views.mjs?v=20261206.open-showcase-endgame';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { api } from './api.mjs?v=20261206.scoring-v2';
+import { api } from './api.mjs?v=20261206.open-showcase-endgame';
 import { isGameAsset } from './game.mjs';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';

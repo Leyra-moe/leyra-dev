@@ -20,7 +20,7 @@ import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.scoring-v2';
-import { api, setApiSessionProvider } from './api.mjs?v=20261206.scoring-v2';
+import { api, setApiSessionProvider } from './api.mjs?v=20261206.open-showcase-endgame';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -32,7 +32,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.no-
 import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.no-saved-builds';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
-import * as views from './views.mjs?v=20261206.site-polish';
+import * as views from './views.mjs?v=20261206.open-showcase-endgame';
 import { connectProfileLink } from './profile-link.mjs?v=20261206.isolated-dev';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
@@ -654,28 +654,58 @@ function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit
 function connectShowcaseEndgame(root, isCurrent) {
   const directory = root.querySelector('.showcase-directory');
   if (!directory) return;
-  const toggle = async event => {
-    const disclosure = event.target;
-    if (!(disclosure instanceof HTMLDetailsElement) || !disclosure.open || !disclosure.matches('[data-endgame-profile]') || disclosure.dataset.loadState) return;
-    const id = disclosure.dataset.endgameProfile;
-    if (!isPublicId(id)) return;
-    const target = disclosure.querySelector('[data-endgame-result]');
-    disclosure.dataset.loadState = 'loading';
-    target.textContent = 'Loading public Endgame stats…';
-    try {
-      const player = await api('profile', { id });
-      if (!isCurrent() || !directory.contains(disclosure)) return;
-      target.innerHTML = views.showcaseEndgameResults(player?.stats);
-      paintShowcaseNamecard(disclosure.closest('.showcase-player-card'), player?.namecard);
-      disclosure.dataset.loadState = 'loaded';
-    } catch {
-      if (!isCurrent() || !directory.contains(disclosure)) return;
-      target.textContent = 'Endgame stats are unavailable right now. Reopen to retry.';
-      delete disclosure.dataset.loadState;
-    }
+  const cached = new Map(), pending = new Set();
+  const cards = () => directory.querySelectorAll('[data-endgame-profile]:not([data-load-state])');
+  const paint = (card, row) => {
+    const target = card.querySelector('[data-endgame-result]');
+    card.dataset.loadState = 'loaded';
+    target.removeAttribute('aria-busy');
+    target.innerHTML = views.showcaseEndgameResults(row?.stats);
+    paintShowcaseNamecard(card.closest('.showcase-player-card'), row?.namecard);
   };
-  directory.addEventListener('toggle', toggle, true);
-  return () => directory.removeEventListener('toggle', toggle, true);
+  let queued = false;
+  const schedule = () => {
+    if (queued || !isCurrent()) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      if (!isCurrent()) return;
+      const ids = new Set();
+      for (const card of cards()) {
+        const id = card.dataset.endgameProfile;
+        if (!isPublicId(id)) continue;
+        if (cached.has(id)) paint(card, cached.get(id));
+        else if (!pending.has(id)) ids.add(id);
+      }
+      const unique = [...ids];
+      for (const id of unique) pending.add(id);
+      void (async () => {
+        for (let offset = 0; isCurrent() && offset < unique.length; offset += 20) {
+          const batch = unique.slice(offset, offset + 20);
+          try {
+            const response = await api('showcase-endgame', { ids: batch });
+            const rows = new Map((response.rows ?? []).map(row => [row.id, row]));
+            for (const id of batch) cached.set(id, rows.get(id));
+          } catch {
+            if (isCurrent()) for (const card of cards()) {
+              if (!batch.includes(card.dataset.endgameProfile)) continue;
+              card.dataset.loadState = 'error';
+              const target = card.querySelector('[data-endgame-result]');
+              target.removeAttribute('aria-busy');
+              target.textContent = 'Endgame stats are unavailable right now.';
+            }
+          } finally {
+            for (const id of batch) pending.delete(id);
+          }
+          schedule();
+        }
+      })();
+    });
+  };
+  const observer = new MutationObserver(schedule);
+  observer.observe(directory, { childList: true, subtree: true });
+  schedule();
+  return () => observer.disconnect();
 }
 
 function connectPlayers(isCurrent, favoritesTab = false) {
@@ -838,7 +868,7 @@ async function readLinkedPreview(reader, isCurrent) {
   const token = await accessToken();
   if (!active() || !token) return null;
   // Explicit authentication keeps this read-only preview client independent.
-  const { api: readApi } = await import('./api.mjs?v=20261206.scoring-v2');
+  const { api: readApi } = await import('./api.mjs?v=20261206.open-showcase-endgame');
   return reader((action, options) => readApi(action, options, token), active);
 }
 let initializingProfile;

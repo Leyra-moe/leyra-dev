@@ -1,5 +1,5 @@
 import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261206.dev-review';
-import { api } from './api.mjs?v=20261206.scoring-v2';
+import { api } from './api.mjs?v=20261206.open-showcase-endgame';
 import { connectAccountMenu } from './account-menu.mjs?v=20261206.dev-review';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { devProject, devPublishableKey, devSite, isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';

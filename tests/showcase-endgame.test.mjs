@@ -18,3 +18,18 @@ test('Stygian uses its UID-profile medal only for known difficulty tiers', () =>
   assert.equal(showcaseEndgame({stygian:{difficulty:7}})[2].badge, null);
   assert.equal(showcaseEndgame({})[2].badge, null);
 });
+
+import { showcaseCards, showcaseEndgameResults, showcaseResultSkeleton } from '../js/views.mjs';
+test('Showcase cards and their skeleton never render an Endgame disclosure', () => {
+  const card = showcaseCards([{ id:'p-'+'a'.repeat(32), name:'Test player', rank:60 }]);
+  assert.match(card, /data-endgame-result aria-busy="true"/);
+  assert.doesNotMatch(card, /<details|<summary/);
+  assert.doesNotMatch(showcaseResultSkeleton({count:1}), /<details|<summary/);
+});
+test('all three Endgame modes stay visible even when public data is missing', () => {
+  const markup=showcaseEndgameResults({ abyss:{floor:12,chamber:3} });
+  assert.match(markup, /12-3/);
+  assert.match(markup, /Imaginarium Theater/);
+  assert.match(markup, /Stygian Onslaught/);
+  assert.equal((markup.match(/<dd>—<\/dd>/g) ?? []).length,2);
+});

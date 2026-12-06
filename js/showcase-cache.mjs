@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261206.scoring-v2';
+import { api } from './api.mjs?v=20261206.open-showcase-endgame';
 
 const builds = new Map();
 const lifetimes = new Map();
