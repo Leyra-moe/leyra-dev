@@ -3,13 +3,13 @@ import { listSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 import { connectGameAdmin } from './game-admin.mjs?v=20261206.directory-card-room';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.directory-card-room';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.directory-card-room';
-import { escapeText as e } from './views.mjs?v=20261206.directory-achievements-live';
+import { escapeText as e } from './views.mjs?v=20261206.improvements';
 import { isGameAsset } from './game.mjs';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.scoring-v2';
+import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 
 // Display order only. This catalogue does not grant or assign permissions.
 const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);
@@ -121,6 +121,27 @@ const roleNote = `<details class="admin-role-note"><summary>How roles work</summ
   Supporter is a badge without extra permissions. Members have no administrative access.</p>
   <p>Use the Role filter to list staff. As Owner, open an account and choose Change role.</p></details>`;
 
+// Audit entries as one readable line plus the fields that changed.
+const auditValue = value => value === null || value === undefined || value === '' ? '—'
+  : typeof value === 'boolean' ? (value ? 'on' : 'off') : typeof value === 'object' ? JSON.stringify(value) : String(value);
+const auditLabel = key => String(key).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+export function auditChanges(previous, next) {
+  const before = previous && typeof previous === 'object' ? previous : {}, after = next && typeof next === 'object' ? next : {};
+  if (typeof previous !== 'object' || typeof next !== 'object') return previous === next ? [] : [['value', auditValue(previous), auditValue(next)]];
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+    .map(key => [auditLabel(key), auditValue(before[key]), auditValue(after[key])]);
+}
+function auditEntry(x) {
+  const who = x.administrator ?? x.actor ?? 'Former administrator';
+  const action = auditLabel(x.action ?? 'change');
+  const changes = auditChanges(x.previous ?? null, x.next ?? null);
+  return `<article class="panel details admin-card admin-audit-entry">
+    <p class="admin-audit-line"><strong>${e(who)}</strong> ${e(action)}${x.target ? ` · <span>${e(x.target)}</span>` : ''}<time>${date(x.created_at)}</time></p>
+    ${changes.length ? `<ul class="admin-audit-changes">${changes.map(([key, from, to]) => `<li><span>${e(key)}</span> ${e(from)} → <strong>${e(to)}</strong></li>`).join('')}</ul>` : ''}
+    ${x.reason ? `<p class="admin-message">Reason · ${e(x.reason)}</p>` : ''}</article>`;
+}
+
 function personRow({id,name,tag,avatar:source,role,state,accounts,note,demo=false}) {
   return `<button type="button" class="admin-list-row admin-profile-trigger" aria-haspopup="dialog" data-tone="${e(String(role).toLowerCase())}"
       ${demo?'data-demo-console-user':'data-console-user'}="${e(demo?tag:id)}">
@@ -166,8 +187,7 @@ function row(section,x,role) {
   if(section==='support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)}</p>
     <p class="admin-message">${e(x.latest_reply)}</p><p>Last reply · ${date(x.updated_at)} · Assigned ${e(x.assigned??'Unassigned')}</p>
     <div class="actions">${button('view-ticket',x.id,'Open ticket')}${button('ticket-update',x.id,'Update ticket',x.status)}</div>`);
-  return panel(x.action,`<p>${date(x.created_at)} · ${e(x.administrator??x.actor??'Former administrator')} · ${e(x.target)}</p>
-    <p class="admin-message">${e(x.reason)}</p><p>${e(x.previous ? JSON.stringify(x.previous) : '—')} → ${e(x.next ? JSON.stringify(x.next) : '—')}</p>`);
+  return auditEntry(x);
 }
 const filters = {
   users:['Member','Developer','Owner','Suspended'],roles:['Member','Developer','Owner'],
