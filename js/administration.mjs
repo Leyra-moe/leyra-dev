@@ -1,9 +1,9 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
-import { connectGameAdmin } from './game-admin.mjs?v=20261206.equipped-sets';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.equipped-sets';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.equipped-sets';
-import { escapeText as e } from './views.mjs?v=20261206.equipped-sets';
+import { connectGameAdmin } from './game-admin.mjs?v=20261206.live-stats';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.live-stats';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.live-stats';
+import { escapeText as e } from './views.mjs?v=20261206.live-stats';
 import { isGameAsset } from './game.mjs';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
