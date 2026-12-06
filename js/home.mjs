@@ -4,7 +4,7 @@ import { escapeText as e } from './views.mjs?v=20261206.improvements';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
-import { connectHomeLive } from './home-live.mjs?v=20261206.home-live';
+import { connectHomeLive } from './home-live.mjs?v=20261206.home-trim';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
@@ -101,16 +101,6 @@ export function home({ enabled, signedIn = false }) {
           <p class="home-ending-more"><a href="#events">Full calendar <span aria-hidden="true">→</span></a></p>
         </section>
       </div>
-    </section>
-    <section class="home-top-builds" aria-labelledby="home-builds-title">
-      <header class="home-directory-head"><div>${eyebrow('assets/event-art/hero-crown.webp','Leaderboards')}<h2 id="home-builds-title">Top builds</h2></div>
-        <a class="home-text-link" href="#build-score">All leaderboards <span aria-hidden="true">→</span></a></header>
-      <ul class="home-build-list" role="list" data-home-builds>${placeholders(3,'home-build-placeholder')}</ul>
-    </section>
-    <section class="home-recent" aria-labelledby="home-recent-title">
-      <header class="home-directory-head"><div>${eyebrow('assets/icons/profile/Icon_Profile_Achievement.webp','Showcases')}<h2 id="home-recent-title">Recently updated</h2></div>
-        <a class="home-text-link" href="#players">Browse showcases <span aria-hidden="true">→</span></a></header>
-      <ul class="home-showcase-list" role="list" data-home-showcases>${placeholders(6,'home-showcase-placeholder')}</ul>
     </section>
     <section class="home-toolkit" aria-labelledby="home-toolkit-title">
       <header class="home-editorial-heading">${eyebrow('assets/currency-icons/shop/masterless-starglitter.webp','Explore Leyra')}<h2 id="home-toolkit-title">Everything in one place</h2></header>

@@ -3,14 +3,8 @@ import { servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-e
 import { calendarEntriesForServer, calendarVisibleOnServer, readCalendarCache } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { escapeText as e } from './views.mjs?v=20261206.improvements';
-import { regionLabel } from './regions.mjs';
 
-const number = new Intl.NumberFormat('en-GB');
-// Popular boards when the current banner characters have no entries yet.
-const popularBoards = ['nahida','mavuika','kaedehara-kazuha','arlecchino','furina','skirk','neuvillette','raiden-shogun'];
-const enkaImage = value => typeof value === 'string' && /^https:\/\/enka\.network\/ui\/[\w-]+\.png$/.test(value) ? value : '';
 const remoteImage = value => typeof value === 'string' && /^https:\/\/[\w.-]+\.(?:hoyoverse|mihoyo|hoyolab)\.com\/[^\s"'<>]+$/.test(value) ? value : '';
-const slugFor = name => String(name ?? '').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 export function countdown(target, now) {
   const [days, hours, minutes] = timeLeft(target, now);
@@ -79,90 +73,24 @@ function connectCalendar(root, signal) {
   return () => featured;
 }
 
-const buildCard = (row, board) => {
-  const artwork = enkaImage(row.characterArtwork);
-  const weapon = enkaImage(row.weaponIcon);
-  const set = enkaImage(row.artifactSets?.[0]?.icon);
-  const href = '#build-score?' + new URLSearchParams({character: board.character, highlight: '1'}).toString();
-  return `<li><a class="home-build-card" href="${e(href)}">
-    <span class="gi-card gi-card--5">
-      <span class="gi-card-art">${artwork ? `<img src="${e(artwork)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
-        <span class="home-build-rank" aria-hidden="true">#1</span>
-        ${weapon ? `<img class="home-build-weapon" src="${e(weapon)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
-      <span class="gi-card-name">${e(row.characterName ?? board.character)}</span>
-    </span>
-    <span class="home-build-copy">
-      <span class="home-build-mode">${e(board.mode || 'Leaderboard')}</span>
-      <strong>${e(row.playerName || 'Traveler')}</strong>
-      <span class="home-build-stats">${Number.isFinite(row.cv) ? `<span><b>${row.cv.toFixed(1)}</b> CV</span>` : ''}${row.region ? `<span>${e(regionLabel(row.region))}</span>` : ''}${set ? `<img src="${e(set)}" alt="" title="Artifact set" referrerpolicy="no-referrer">` : ''}</span>
-      <span class="home-build-of">Best of ${number.format(Number(row.total) || 1)} build${Number(row.total) === 1 ? '' : 's'}</span>
-    </span>
-  </a></li>`;
-};
-
-async function connectTopBuilds(root, {api, active, featured}) {
-  const section = root.querySelector('.home-top-builds');
-  const list = section?.querySelector('[data-home-builds]');
-  if (!list) return;
-  try {
-    const { rows = [] } = await api('rankings', { operation: 'boards' });
-    const firstBoard = new Map();
-    for (const board of rows) if (board?.slug && board.character && !firstBoard.has(board.character)) firstBoard.set(board.character, board);
-    const boards = [...firstBoard.values()];
-    const bySlug = slug => boards.find(board => board.slug === slug);
-    const ordered = [...new Set([
-      ...featured().map(name => boards.find(board => board.character === name || board.slug === slugFor(name))),
-      ...popularBoards.map(bySlug), ...boards,
-    ].filter(Boolean))].slice(0, 7);
-    const results = await Promise.all(ordered.map(board => api('rankings', { operation: 'board', slug: board.slug, offset: 0 })
-      .then(result => result?.rows?.[0] ? [board, result.rows[0]] : null).catch(() => null)));
-    if (!active()) return;
-    const cards = results.filter(Boolean).slice(0, 3);
-    if (!cards.length) { section.hidden = true; return; }
-    list.innerHTML = cards.map(([board,row]) => buildCard(row, board)).join('');
-  } catch {
-    if (active()) section.hidden = true;
-  }
-}
-
-const showcaseCard = player => {
-  const avatar = enkaImage(player.avatar);
-  const href = '#players/' + encodeURIComponent(player.id);
-  const achievements = Number.isFinite(player.achievements) ? `<span class="home-showcase-ach"><img src="assets/icons/profile/Icon_Profile_Achievement.webp" alt="" width="16" height="16">${number.format(player.achievements)}<span class="sr-only"> achievements</span></span>` : '';
-  return `<li><a class="home-showcase-card" href="${e(href)}">
-    <span class="home-showcase-avatar">${avatar ? `<img src="${e(avatar)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
-    <span class="home-showcase-copy"><strong>${e(player.name || 'Traveler')}</strong>
-      <span>${player.rank ? `AR ${e(player.rank)}` : ''}${player.region ? ` · ${e(regionLabel(player.region))}` : ''}</span>
-      ${achievements}</span>
-  </a></li>`;
-};
-
-async function connectRecent(root, {api, active, include}) {
-  const section = root.querySelector('.home-recent');
-  const list = section?.querySelector('[data-home-showcases]');
+// Example profile for guests: the most complete recently updated showcase.
+async function connectExample(root, {api, active, include}) {
   const example = root.querySelector('[data-home-example]');
-  if (!list) return;
+  if (!example) return;
   try {
     const { rows = [] } = await api('players', { query: '', sort: 'updated', offset: 0 });
     if (!active()) return;
-    const players = rows.filter(row => row?.id && include(row)).slice(0, 6);
-    if (!players.length) { section.hidden = true; return; }
-    list.innerHTML = players.map(showcaseCard).join('');
-    const sample = [...players].sort((a,b) => (b.buildCount ?? 0) - (a.buildCount ?? 0))[0];
-    if (example && sample) {
-      example.querySelector('a').href = '#players/' + encodeURIComponent(sample.id);
-      example.hidden = false;
-    }
-  } catch {
-    if (active()) section.hidden = true;
-  }
+    const sample = rows.filter(row => row?.id && include(row)).sort((a,b) => (b.buildCount ?? 0) - (a.buildCount ?? 0))[0];
+    if (!sample) return;
+    example.querySelector('a').href = '#players/' + encodeURIComponent(sample.id);
+    example.hidden = false;
+  } catch { /* The hint stays hidden. */ }
 }
 
 export function connectHomeLive(root, {api, active, include = () => true}) {
   const controller = new AbortController();
   const isActive = () => active() && !controller.signal.aborted;
-  const featured = connectCalendar(root, controller.signal);
-  void connectTopBuilds(root, {api, active:isActive, featured});
-  void connectRecent(root, {api, active:isActive, include});
+  connectCalendar(root, controller.signal);
+  void connectExample(root, {api, active:isActive, include});
   return () => controller.abort();
 }
