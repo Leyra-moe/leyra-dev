@@ -1,5 +1,4 @@
 /* Support page: one column, topics first, tickets below. */
-#content.shell:has(> .support-page) { max-width:min(880px,calc(100% - 28px)); }
 .support-page { display:grid; gap:clamp(1.2rem,2.6vw,1.8rem); padding-block:clamp(.4rem,1.5vw,1rem) 1rem; }
 .support-hero { display:flex; align-items:flex-start; gap:1rem; }
 .support-hero-icon {
@@ -79,3 +78,25 @@
 .support-thanks[hidden] { display:none; }
 .support-device { display:block; color:var(--muted); font-size:.75rem; margin-top:.15rem; }
 .support-dialog label small { color:var(--muted); font-weight:400; }
+.ticket-purge {
+  display:inline-block; margin-inline-start:.35rem; padding:.05rem .45rem; border-radius:999px;
+  border:1px solid #d0796f55; background:#2e1719; color:#f4b8ae; font-size:.72rem; font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+
+/* Same width as the other pages: topics left, tickets right. */
+.support-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:clamp(1rem,2.4vw,1.8rem); align-items:start; }
+.support-layout .support-topics ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.support-layout > .support-tickets, .support-layout > .support-signin { position:sticky; top:5rem; }
+.support-layout > .support-signin { display:grid; justify-items:start; margin-top:2.05rem; }
+.support-tickets { margin-top:2.05rem; }
+.support-tickets h2 { margin:0; }
+.support-tickets header { margin-bottom:.7rem; }
+.support-hero { padding:clamp(1rem,2.4vw,1.6rem); border:1px solid #4c3b64; border-radius:18px;
+  background:radial-gradient(ellipse at 90% 0%,#f0b2d81a,transparent 55%),radial-gradient(ellipse at 0% 100%,#5a3d8155,transparent 60%),#1a1326; }
+@media (max-width:1000px) {
+  .support-layout { grid-template-columns:minmax(0,1fr); }
+  .support-layout > .support-tickets, .support-layout > .support-signin { position:static; margin-top:0; }
+}
+@media (max-width:480px) {
+  .support-layout .support-topics ul { grid-template-columns:minmax(0,1fr); }
+}

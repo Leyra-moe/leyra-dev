@@ -62,6 +62,26 @@ const avatar = source => isGameAsset(source) || /^data:image\/webp;base64,[A-Za-
 const button = (operation,id,label,value) => `<button type="button" class="button" data-operation="${operation}" data-id="${e(id)}"
   ${value !== undefined ? `data-value="${e(value)}"` : ''}>${label}</button>`;
 const empty = label => `<p class="feedback">${label}</p>`;
+// Closed tickets are deleted 90 days after their last change (pg_cron job leyra-purge-closed-tickets).
+const ticketRetentionMs = 90 * 86400000;
+export function purgeCountdown(status, updatedAt, now = Date.now()) {
+  if (status !== 'Closed' || !updatedAt) return '';
+  const left = Math.max(0, Date.parse(updatedAt) + ticketRetentionMs - now);
+  const days = Math.floor(left / 86400000), hours = Math.floor(left / 3600000) % 24;
+  return left < 3600000 ? 'Deleted within the hour' : `Deleted in ${days}d ${hours}h`;
+}
+const purgeTag = (status, updatedAt) => status === 'Closed' && updatedAt
+  ? `<span class="ticket-purge" data-purge-at="${e(updatedAt)}" title="Closed tickets are deleted automatically after 90 days">${purgeCountdown(status, updatedAt)}</span>` : '';
+// Keep visible countdowns current while the page stays open.
+const ticking = new WeakSet();
+function tickPurgeCountdowns(root) {
+  if (!root || ticking.has(root)) return;
+  ticking.add(root);
+  const timer = setInterval(() => {
+    if (!root.isConnected) { clearInterval(timer); ticking.delete(root); return; }
+    for (const tag of root.querySelectorAll('[data-purge-at]')) tag.textContent = purgeCountdown('Closed', tag.dataset.purgeAt);
+  }, 60000);
+}
 const formatOutcome = value => value ? String(value).replaceAll('_',' ') : 'Unavailable';
 
 function panel(title,content) {
@@ -185,7 +205,7 @@ function row(section,x,role) {
   if(section==='own-support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)}</p>
     ${x.latest_reply ? `<p class="admin-message">${e(x.latest_reply)}</p>` : ''}<p>Last reply · ${date(x.updated_at)}</p>
     <div class="actions">${button('view-ticket',x.id,'Open ticket')}</div>`);
-  if(section==='support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)}</p>
+  if(section==='support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)} ${purgeTag(x.status,x.updated_at)}</p>
     <p class="admin-message">${e(x.latest_reply)}</p><p>Last reply · ${date(x.updated_at)} · Assigned ${e(x.assigned??'Unassigned')}</p>
     <div class="actions">${button('view-ticket',x.id,'Open ticket')}${button('ticket-update',x.id,'Update ticket',x.status)}</div>`);
   return auditEntry(x);
@@ -663,6 +683,7 @@ export function showAdminPreview(root, route, {reuse=false} = {}) {
 }
 
 export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}={}) {
+  tickPurgeCountdowns(root);
   const [requested,search]=String(route??'').split('?');
   const section=['linked','roles'].includes(requested) ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
   const cached = consoleAccess.get(root);
@@ -840,7 +861,7 @@ const ticketTone = status => ({'Open':'open','In Progress':'progress','Awaiting 
 const ticketLabel = status => status === 'Awaiting User Response' ? 'Waiting for you' : status;
 const ticketRow = t => `<li><button type="button" class="support-ticket" data-ticket="${e(t.id)}">
   <span class="support-ticket-copy"><strong>${e(t.subject)}</strong>
-    <span>${e(t.category)} · ${date(t.updated_at ?? t.created_at)}</span>
+    <span>${e(t.category)} · ${date(t.updated_at ?? t.created_at)} ${purgeTag(t.status,t.updated_at)}</span>
     ${t.latest_reply ? `<span class="support-ticket-reply">${e(t.latest_reply)}</span>` : ''}</span>
   <span class="support-status support-status--${ticketTone(t.status)}">${e(ticketLabel(t.status))}</span>
 </button></li>`;
@@ -851,23 +872,26 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
     <header class="support-hero">
       <span class="support-hero-icon" aria-hidden="true">${icon('heart',26)}</span>
       <div><p class="support-eyebrow">Leyra Support</p><h1>How can we help?</h1>
-        <p>${signedIn ? 'Pick a topic to open a ticket. Our replies show up below under Your tickets.' : 'Sign in with Discord to open a ticket. Our replies show up right here.'}</p></div>
+        <p>${signedIn ? 'Pick a topic to open a ticket. Our replies show up under Your tickets.' : 'Sign in with Discord to open a ticket. Our replies show up right here.'}</p></div>
     </header>
+    <p class="support-thanks" role="status" hidden></p>
+    <div class="support-layout">
     <section class="support-topics" aria-labelledby="support-topics-title">
       <h2 id="support-topics-title">Start a ticket</h2>
       <ul role="list">${topics.map(([category,title,text,glyph,key])=>`<li${key==='bug'?' class="support-topic-wide"':''}><button type="button" class="support-topic${key==='bug'?' support-topic--bug':''}" data-topic="${e(category)}">
         <span class="support-topic-icon" aria-hidden="true">${icon(glyph,20)}</span>
         <span><strong>${e(title)}</strong><span>${e(text)}</span></span></button></li>`).join('')}</ul>
     </section>
-    <p class="support-thanks" role="status" hidden></p>
     ${signedIn ? `<section class="support-tickets" aria-labelledby="support-tickets-title">
       <header><h2 id="support-tickets-title">Your tickets</h2></header>
       <div class="support-ticket-list" aria-live="polite"></div>
     </section>` : `<section class="support-signin"><p>You need a Leyra account to open and follow tickets.</p>
       <button class="button primary" type="button" data-support-sign-in>${icon('discord',18)} Sign in with Discord</button></section>`}
+    </div>
     <p class="support-more">Looking for something else? <a href="#about">About Leyra</a><a href="#settings/appearance">Browser settings</a><a href="#about?privacy">Privacy</a></p>
   </div>`;
   root.querySelector('[data-support-sign-in]')?.addEventListener('click',()=>signIn?.());
+  tickPurgeCountdowns(root.querySelector('.support-page'));
   const openBug=()=>{
     const device=deviceSummary();
     const form=openForm(root,'Report a bug',
