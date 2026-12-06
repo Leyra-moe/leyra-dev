@@ -1352,7 +1352,11 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .ranking-table--stats .ranking-col-player { width:auto; min-width:170px; }
 .build-ranking-results .ranking-table.ranking-table--stats .ranking-col-weapon { width:52px; }
 .ranking-table--stats .ranking-col-cons { width:44px; }
-.ranking-table--stats .ranking-col-artifact { width:72px; }
+/* Keep two 34px set icons, their count chips and cell padding clear of Top %. */
+.ranking-table--stats .ranking-col-artifact { width:104px; }
+@media (min-width: 891px) {
+  .ranking-table--stats .ranking-artifact-sets { gap:8px; }
+}
 .ranking-table--stats .ranking-col-rv { width:96px; }
 .ranking-table--stats .ranking-col-cv { width:196px; }
 .ranking-table--stats .ranking-col-stat { width:88px; }
