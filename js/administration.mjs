@@ -1,14 +1,15 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
-import { connectGameAdmin } from './game-admin.mjs?v=20261206.live-stats2';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.live-stats2';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.live-stats2';
-import { escapeText as e } from './views.mjs?v=20261206.live-stats2';
+import { connectGameAdmin } from './game-admin.mjs?v=20261206.console-layout';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.console-layout';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.console-layout';
+import { escapeText as e } from './views.mjs?v=20261206.console-layout';
 import { isGameAsset } from './game.mjs';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.scoring-v2';
 
 // Display order only. This catalogue does not grant or assign permissions.
 const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);
@@ -64,27 +65,42 @@ const formatOutcome = value => value ? String(value).replaceAll('_',' ') : 'Unav
 function panel(title,content) {
   return `<section class="panel details admin-card"><h3>${e(title)}</h3>${content}</section>`;
 }
-function overviewLayout(metrics, links, sidebar) {
-  return `<div class="admin-overview-metrics admin-metrics">${metrics}</div>
-    <div class="admin-overview-layout">
-      <section class="admin-overview-section" aria-labelledby="admin-overview-shortcuts">
-        <h3 id="admin-overview-shortcuts">Workspace shortcuts</h3>${links}
-      </section>
-      <aside class="admin-overview-section" aria-labelledby="admin-overview-activity">
-        <h3 id="admin-overview-activity">Activity &amp; status</h3><div class="admin-overview-activity">${sidebar}</div>
-      </aside>
-    </div>`;
+const attentionItems = [
+  ['reports','Open reports','Waiting for a moderator'],
+  ['support','Open tickets','Waiting for a reply'],
+  ['leaderboards','Leaderboards to check','Drafts or values not reviewed yet'],
+];
+function attentionSection(counts={},preview=false) {
+  return `<section class="admin-attention" aria-labelledby="admin-attention-title">
+    <h2 id="admin-attention-title">Needs attention</h2>
+    <div class="admin-attention-grid">${attentionItems.map(([id,label,hint])=>{
+      const count=counts[id];
+      return `<a class="admin-attention-card" href="${adminHref(id,preview)}" data-attention="${id}" data-state="${count?'open':count===0?'clear':'unknown'}">
+        <span class="admin-attention-icon">${icon(sectionAppearance[id][0],18)}</span>
+        <strong data-attention-count="${id}">${count ?? '—'}</strong><span>${label}</span><small data-attention-hint="${e(hint)}">${count===0?'All clear':hint}</small></a>`;
+    }).join('')}</div></section>`;
+}
+function overviewLayout(attention, metrics, sidebar) {
+  return `${attention}
+    ${metrics?`<div class="admin-overview-metrics admin-metrics">${metrics}</div>`:''}
+    <section class="admin-overview-section" aria-labelledby="admin-overview-activity">
+      <h2 id="admin-overview-activity">Activity &amp; status</h2><div class="admin-overview-activity">${sidebar}</div>
+    </section>`;
+}
+const isAttentionMetric = label => /report|ticket|support/i.test(label);
+function metricTiles(entries) {
+  return entries.map(([label,count])=>`<div class="admin-metric"><span>${e(label)}</span><strong>${e(count)}</strong></div>`).join('');
 }
 
-function dashboard(data,owner) {
-  const metrics = Object.entries(data.metrics).map(([label,count])=>panel(label,`<strong>${e(count)}</strong>`)).join('');
+function dashboard(data,counts) {
+  const metrics = metricTiles(Object.entries(data.metrics ?? {}).filter(([label])=>!isAttentionMetric(label)));
   const activity = panel('System health',`<p>Supabase · Connected</p>
     <p>Enka · ${data.enkaPause ? 'Cooldown until '+date(data.enkaPause) : data.imports.length ? 'Latest recorded attempt: '+e(formatOutcome(data.imports[0].outcome)) : 'Unavailable'}</p>
     <p>Last successful synchronization · ${date(data.lastSync)}</p>`) +
     panel('Recent registrations',data.recentUsers.map(x=>`<p>${e(x.display_name??x.username??'Profile pending')} · ${date(x.created_at)}</p>`).join('') || empty('No registrations.')) +
     panel('Recent administration',data.recentActivity.map(x=>`<p>${e(x.action)} · ${date(x.created_at)}</p>`).join('') || empty('No activity recorded.')) +
     panel('Recent import attempts',data.imports.map(x=>`<p>${link('players',x.profile_id,formatOutcome(x.outcome))} · ${date(x.created_at)}</p>`).join('') || empty('Import history unavailable.'));
-  return overviewLayout(metrics,quickAdminLinks(false,owner),activity);
+  return overviewLayout(attentionSection(counts),metrics,activity);
 }
 function system(data) {
   return panel('Maintenance Mode',`<p>${data.maintenance?'Enabled':'Disabled'} · ${e(data.message)}</p>
@@ -96,35 +112,26 @@ function system(data) {
 
 const canManageAccount = (actorRole, targetRole) => targetRole !== 'Owner' && (actorRole === 'Owner' || targetRole === 'Member');
 
-function row(section,x,role,linksOpen=false) {
-  const owner = role==='Owner';
+// One slim line per account; details and actions open in the profile dialog.
+function personRow({id,name,tag,avatar:source,role,state,accounts,note,demo=false}) {
+  return `<button type="button" class="admin-list-row admin-profile-trigger" aria-haspopup="dialog" data-tone="${e(String(role).toLowerCase())}"
+      ${demo?'data-demo-console-user':'data-console-user'}="${e(demo?tag:id)}">
+    ${profilePortrait(name,source)}
+    <span class="admin-person-name"><strong>${e(name)}</strong><small>@${e(tag)}</small></span>
+    <span class="admin-person-role">${icon('shield',13)} ${e(role)}</span>
+    <span class="admin-list-meta">${icon('builds',13)} ${e(accounts)} ${Number(accounts)===1?'UID':'UIDs'}</span>
+    <span class="admin-list-meta admin-list-note">${e(note??'')}</span>
+    <span class="admin-person-status" data-status="${e(String(state).toLowerCase())}">${e(state)}</span>
+    <span class="admin-list-chevron" aria-hidden="true">›</span>
+  </button>`;
+}
+
+function row(section,x,role) {
   const canManage = canManageAccount(role, x.role);
-  if (section==='users' || section==='roles') {
-    const linkedAccounts = section==='users'
-      ? `<details class="admin-user-links" data-user-links="${e(x.id)}"${linksOpen?' open':''}>
-          <summary>Linked Genshin accounts (${e(x.accounts)})</summary><div data-linked-results></div></details>`
-      : '';
-    const cloudWishes = section==='users' && owner && canManage
-      ? `<details class="admin-user-links">
-          <summary>Cloud Wish history</summary>
-          <div>
-            <p>Cloud storage is not available yet. This action will only affect wishes stored on Leyra.org, never local browser history.</p>
-            <button type="button" class="button destructive" disabled>Delete cloud wishes</button>
-          </div>
-        </details>`
-      : '';
-    const display=x.display_name??x.username??'Profile pending';
-    return `<article class="panel details admin-card admin-person-card">
-      <button class="admin-person-heading admin-profile-trigger" type="button" aria-haspopup="dialog" data-console-user="${e(x.id)}">
-        ${profilePortrait(display,x.avatar)}
-        <span class="admin-person-name"><strong>${e(display)}</strong><small>@${e(x.username??'unknown')}</small></span>
-        <span class="admin-person-status" data-status="${x.suspended?'suspended':'active'}">${x.suspended?'Suspended':'Active'}</span>
-      </button>
-      <div class="admin-person-meta"><span class="admin-person-role">${icon('shield',14)} ${e(x.role)}</span>
-        <span>${icon('builds',14)} ${e(x.accounts)} verified accounts</span></div>
-      <p>Joined ${date(x.created_at)}${x.suspended&&x.expires_at?' · Until '+date(x.expires_at):''}</p>
-      ${linkedAccounts}${cloudWishes}</article>`;
-  }
+  if (section==='users' || section==='roles') return personRow({
+    id:x.id,name:x.display_name??x.username??'Profile pending',tag:x.username??'unknown',avatar:x.avatar,role:x.role,
+    state:x.suspended?'Suspended':'Active',accounts:x.accounts,
+    note:x.suspended&&x.expires_at?'Until '+date(x.expires_at):'Joined '+date(x.created_at)});
 
   if (section==='linked' || section==='data') {
     const permitted = section==='data' || canManage;
@@ -248,30 +255,33 @@ function adminNavigation(section,preview,owner) {
   return {groups,group};
 }
 
-function adminSwitcher(section,{preview=false,owner=false}={}) {
-  const {groups,group}=adminNavigation(section,preview,owner);
-  const tabs=groups.map(([label,ids])=>({key:label,title:label,to:adminHref(ids[0],preview)}));
-  return sectionSwitch('Console',tabs,group[0],false,false,'console');
+// Every section stays visible in the sidebar, grouped, so nothing hides behind a second tab row.
+function consoleNavLinks(section,preview,owner) {
+  const {groups}=adminNavigation(section,preview,owner);
+  return groups.map(([label,ids])=>`<div class="console-nav-group"><p>${e(label)}</p>${ids.map(id=>
+    `<a href="${adminHref(id,preview)}" data-console-nav="${id}"${id===section?' aria-current="page"':''}>${icon(sectionAppearance[id][0],16)}<span>${sections[id]}</span><span class="console-count" data-console-count="${id}" hidden></span></a>`).join('')}</div>`).join('');
 }
 
-function adminSectionHeader(section,{preview=false,owner=false}={}) {
+function adminSectionHeader(section,{preview=false}={}) {
   const [glyph,description]=sectionAppearance[section];
-  const {group}=adminNavigation(section,preview,owner);
-  const tabs=group[1].map(id=>({key:id,title:sections[id],to:adminHref(id,preview)}));
-  return `<header class="settings-section-heading admin-section-heading">
-    <div class="admin-section-intro"><span class="settings-section-icon">${icon(glyph,22)}</span>
-      <div><h2 id="admin-heading">${sections[section]}</h2><p>${description}</p></div></div>
-    ${tabs.length>1 ? sectionSwitch(group[0],tabs,section,false,false,`console-sub console-sub-${tabs.length}`) : ''}
+  return `<header class="admin-section-heading">
+    <span class="settings-section-icon">${icon(glyph,20)}</span>
+    <div><h1 id="admin-heading">${sections[section]}</h1><p>${description}${preview?' · Fictional records, actions disabled.':''}</p></div>
   </header>`;
 }
 
-function adminHeading(section,{preview=false,owner=false,name,role,accountAvatar}={}) {
-  return `${adminSwitcher(section,{preview,owner})}<header class="admin-workspace-hero">
-    <div><p class="admin-kicker">ADMIN WORKSPACE</p><h1>Leyra Console</h1>
-      <p>${preview?'Dev preview only. All records are fictional and actions are disabled.':'Manage accounts, content and site settings in one workspace.'}</p></div>
-    <div class="admin-workspace-identity">${avatar(accountAvatar)||`<span class="settings-section-icon">${icon('shield',20)}</span>`}
-      <div><strong>${e(preview?'Dev preview':name??'Administrator')}</strong><span>${e(preview?'Read only':role)}</span></div></div>
-    </header>`;
+function adminSidebar(section,{preview=false,owner=false,name,role,accountAvatar}={}) {
+  const links=consoleNavLinks(section,preview,owner);
+  const [glyph]=sectionAppearance[section];
+  return `<aside class="console-sidebar">
+    <div class="console-brand"><span class="console-brand-mark">${icon('shield',16)}</span>
+      <div><strong>Leyra Console</strong><span>${preview?'Dev preview · read only':'Staff workspace'}</span></div></div>
+    <details class="console-menu"><summary><span data-console-current-icon>${icon(glyph,16)}</span><span data-console-current>${sections[section]}</span></summary>
+      <nav aria-label="Console sections">${links}</nav></details>
+    <nav class="console-nav" aria-label="Console sections">${links}</nav>
+    <div class="console-identity">${avatar(accountAvatar)||`<span class="settings-section-icon">${icon('users',16)}</span>`}
+      <div><strong>${e(preview?'Dev preview':name??'Administrator')}</strong><span>${e(preview?'Read only':role??'')}</span></div></div>
+  </aside>`;
 }
 // Keep the navigation and hero mounted while replacing a single console panel.
 
@@ -279,49 +289,91 @@ export function consolePageSkeleton(section) {
   const shape = (size='') => '<span class="skeleton-shape '+size+'"></span>';
   const people = ['users','roles','linked','data'].includes(section);
   const rows = people
-    ? '<div class="admin-user-grid">'+Array.from({length:6},()=>'<article class="admin-card admin-skeleton-card">'+shape('skeleton-short')+shape()+shape('skeleton-short')+'</article>').join('')+'</div>'
+    ? '<div class="admin-list">'+Array.from({length:6},()=>'<div class="admin-list-row admin-skeleton-row">'+shape('skeleton-short')+shape()+'</div>').join('')+'</div>'
     : listSkeleton();
-  return '<div class="console-skeleton-shell skeleton-shell" aria-hidden="true" inert>'+
-    '<div class="console-skeleton-nav">'+Array.from({length:5},()=>shape()).join('')+'</div>'+
-    '<div class="admin-workspace-hero"><div class="skeleton-copy">'+shape('skeleton-short')+shape('skeleton-title')+shape()+'</div></div>'+
-    '<div class="settings-workspace admin-skeleton-content">'+shape('skeleton-short')+rows+'</div></div>';
+  return '<div class="console-skeleton-shell console-layout skeleton-shell" aria-hidden="true" inert>'+
+    '<div class="console-sidebar console-skeleton-nav">'+Array.from({length:8},()=>shape()).join('')+'</div>'+
+    '<div class="admin-skeleton-content"><div class="skeleton-copy">'+shape('skeleton-title')+shape('skeleton-short')+'</div>'+rows+'</div></div>';
 }
 const consoleAccess = new WeakMap();
 export const consoleAccessTtl = 12_000;
 function mountConsole(root, section, options, panel, reuse) {
   const mode = options.preview ? 'preview' : options.owner ? 'owner' : 'developer';
-  const shell = root.querySelector(':scope > .admin-workspace-shell');
+  const shell = root.querySelector(':scope > .console-layout > .admin-workspace-shell');
   for (const dialog of root.querySelectorAll(':scope > dialog')) {
     if (dialog.open) dialog.close();
     dialog.remove();
   }
   if (!reuse || !shell || shell.dataset.consoleShell !== mode) {
-    root.innerHTML = adminHeading(section, options) +
-      '<div class="settings-redesign admin-redesign admin-workspace-shell" data-console-shell="' + mode + '">' + panel + '</div>';
+    root.innerHTML = '<div class="console-layout">' + adminSidebar(section, options) +
+      '<div class="settings-redesign admin-redesign admin-workspace-shell" data-console-shell="' + mode + '">' + panel + '</div></div>';
     return;
   }
-  const mainTab = adminNavigation(section, options.preview, options.owner).group[0];
-  const nav = root.querySelector(':scope > .console-switch');
-  for (const link of nav?.querySelectorAll('a') ?? []) {
-    if (link.textContent.trim() === mainTab) link.setAttribute('aria-current','page');
+  const sidebar = root.querySelector(':scope > .console-layout > .console-sidebar');
+  for (const link of sidebar?.querySelectorAll('[data-console-nav]') ?? []) {
+    if (link.dataset.consoleNav === section) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
-  const old = root.ownerDocument.activeElement;
-  const wasSubtab = old && shell.contains(old) && old.matches('.admin-section-heading nav a');
-  const label = wasSubtab ? old.textContent.trim() : null;
-  shell.innerHTML = panel;
-  if (label) {
-    const next = [...shell.querySelectorAll('.admin-section-heading nav a')].find(link=>link.textContent.trim()===label)
-      ?? nav?.querySelector('[aria-current]');
-    next?.focus({preventScroll:true});
+  const menu = sidebar?.querySelector('.console-menu');
+  if (menu) {
+    menu.open = false;
+    menu.querySelector('[data-console-current]').textContent = sections[section];
+    menu.querySelector('[data-console-current-icon]').innerHTML = icon(sectionAppearance[section][0],16);
   }
+  shell.innerHTML = panel;
 }
 
-function quickAdminLinks(preview=false,owner=false) {
-  const links=['users','reports','support','data','announcements','audit',...(owner||preview?['system']:[])];
-  return `<div class="admin-quick-grid" aria-label="Quick actions">${links.map(id=>
-    `<a class="admin-quick-card" href="${adminHref(id,preview)}">${icon(sectionAppearance[id][0],18)}<strong>${sections[id]}</strong><span>${sectionAppearance[id][1]}</span></a>`).join('')}</div>`;
+// Open work per section, shown as small counters in the sidebar and on the dashboard.
+const attentionCache = new WeakMap();
+const metricCount = (metrics, pattern) => {
+  const entry = Object.entries(metrics ?? {}).find(([label]) => pattern.test(label));
+  const value = entry ? Number(String(entry[1]).replace(/[^0-9.]/g, '')) : NaN;
+  return Number.isFinite(value) ? value : null;
+};
+const reviewSlugs = new Set(defaultRankingProfiles.filter(entry => entry.review).map(entry => entry.slug));
+// Server rows carry no review flag: a built-in profile that was never re-saved still needs its manual check.
+export const needsReview = row => Boolean(row.review ?? (reviewSlugs.has(row.slug) && Number(row.version ?? 1) <= 1));
+const previewCounts = () => ({reports:1, support:1, leaderboards:defaultRankingProfiles.filter(needsReview).length});
+export function attentionCounts(dashboardData, rankings = []) {
+  const metrics = dashboardData?.metrics;
+  return {
+    reports: metricCount(metrics, /open.*report|report.*open|^reports?$/i),
+    support: metricCount(metrics, /open.*(ticket|support)|(ticket|support).*open|^(tickets?|support)$/i),
+    leaderboards: rankings.length ? rankings.filter(row => needsReview(row) || row.status === 'draft').length : null,
+  };
 }
+const mergeCounts = (...sets) => Object.fromEntries(['reports','support','leaderboards'].map(key =>
+  [key, sets.map(set => set?.[key]).filter(value => value !== null && value !== undefined).at(-1) ?? null]));
+function showCounts(root, counts) {
+  for (const badge of root.querySelectorAll('[data-console-count]')) {
+    const value = counts[badge.dataset.consoleCount];
+    badge.hidden = !value;
+    badge.textContent = value ? String(value) : '';
+  }
+  for (const number of root.querySelectorAll('[data-attention-count]')) {
+    const value = counts[number.dataset.attentionCount];
+    if (value === null || value === undefined) continue;
+    number.textContent = String(value);
+    const card = number.closest('[data-attention]');
+    card.dataset.state = value ? 'open' : 'clear';
+    const hint = card.querySelector('[data-attention-hint]');
+    hint.textContent = value ? hint.dataset.attentionHint : 'All clear';
+  }
+}
+async function loadAttention(root, api, active) {
+  const cached = attentionCache.get(root);
+  if (cached && Date.now() - cached.at < 60_000) { showCounts(root, cached.counts); return cached.counts; }
+  const [dash, rankings] = await Promise.all([
+    api('admin',{operation:'read',section:'dashboard'}).catch(() => null),
+    api('admin',{section:'rankings',operation:'list'}).then(data => data?.rows ?? []).catch(() => []),
+  ]);
+  if (!active()) return null;
+  const counts = attentionCounts(dash, rankings);
+  attentionCache.set(root, {at: Date.now(), counts});
+  showCounts(root, counts);
+  return counts;
+}
+
 const demoAdminUsers = [
   {
     "name": "Mira Vale",
@@ -407,7 +459,7 @@ function consoleProfileActions(section,user,role) {
   return {navigation:publicLink+review, management};
 }
 
-function openConsoleProfile(root,user,actions,{preview=false,onAction}={}) {
+function openConsoleProfile(root,user,actions,{preview=false,onAction,extra='',onOpen}={}) {
   const name=user.display_name??user.name??user.username??'Profile pending';
   const displayTag=user.username??user.tag??'unknown';
   const state=user.state??(user.suspended?'Suspended':'Active');
@@ -427,6 +479,7 @@ function openConsoleProfile(root,user,actions,{preview=false,onAction}={}) {
         <div><dt>Last seen</dt><dd>${e(presentDate(user.last_seen_at))}</dd></div></dl>
       <section><h3>Profile</h3><div class="admin-profile-actions">${actions.navigation||'<p>No public profile is available.</p>'}</div></section>
       <section><h3>Manage account</h3><div class="admin-profile-actions">${actions.management||'<p>No actions available for your role.</p>'}</div></section>
+      ${extra}
     </div>`;
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   dialog.querySelector('[data-console-profile-close]').onclick=()=>dialog.close();
@@ -439,27 +492,11 @@ function openConsoleProfile(root,user,actions,{preview=false,onAction}={}) {
   });
   root.append(dialog);
   dialog.showModal();
+  onOpen?.(dialog);
 }
 
 function demoConsoleUserCard(item) {
-  return `<article class="panel details admin-card admin-person-card" data-tone="${e(item.role.toLowerCase())}">
-    <button class="admin-person-heading admin-profile-trigger" type="button" aria-haspopup="dialog" data-demo-console-user="${e(item.tag)}">
-      ${profilePortrait(item.name)}
-      <span class="admin-person-name"><strong>${e(item.name)}</strong><small>@${e(item.tag)}</small></span>
-      <span class="admin-person-status" data-status="${e(item.state.toLowerCase())}">${e(item.state)}</span>
-    </button>
-    <div class="admin-person-meta">
-      <span class="admin-person-role">${icon('shield',14)} ${e(item.role)}</span>
-      <span>${icon('builds',14)} ${item.accounts} linked ${item.accounts === 1 ? 'UID' : 'UIDs'}</span>
-      <span class="admin-person-demo">Demo account</span>
-    </div>
-    <details class="admin-user-links admin-person-details">
-      <summary>Cloud Wish history</summary>
-      <div><p>No real Wish histories are loaded in this preview.</p>
-        <div class="actions"><button type="button" class="button destructive" data-preview-cloud-delete="${e(item.tag)}">Preview delete dialog</button></div></div>
-    </details>
-    ${item.state==='Suspended'?'<div class="actions"><button type="button" class="button" disabled title="Preview only">Lift suspension</button></div>':''}
-  </article>`;
+  return personRow({name:item.name,tag:item.tag,role:item.role,state:item.state,accounts:item.accounts,note:'Demo account',demo:true});
 }
 
 function userRoleFilter(name,roles) {
@@ -524,7 +561,7 @@ export function showAdminPreview(root, route, {reuse=false} = {}) {
   const content = section === 'users'
     ? `<form class="filters admin-search admin-user-filter" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
         ${userRoleFilter('role',displayRoleHierarchy)}${userStatusFilter()}
-      </form><div class="admin-user-grid" data-demo-admin-results aria-live="polite"></div>`
+      </form><div class="admin-list" data-demo-admin-results aria-live="polite"></div>`
     : section === 'data'
       ? `<form class="filters admin-search admin-user-filter" data-demo-showcase-filter>
         <label>Search <input name="query" type="search" placeholder="Search showcase name or demo UID"></label>
@@ -535,18 +572,18 @@ export function showAdminPreview(root, route, {reuse=false} = {}) {
     : section === 'roles'
       ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
     : section === 'dashboard'
-      ? overviewLayout(
-        [['Example accounts',demoAdminUsers.length],['Example reports','1'],['Example tickets','1']].map(([label,count])=>panel(label,`<strong>${count}</strong>`)).join(''),
-        quickAdminLinks(true),
+      ? overviewLayout(attentionSection(previewCounts(),true),
+        metricTiles([['Example accounts',demoAdminUsers.length],['Example showcases',demoShowcases.length]]),
         panel('Preview session','<p>Read only · No live services are queried by this dashboard.</p>')+
         panel('Example activity','<p>Account · Example member created</p><p>Moderation · Example report opened</p><p>Support · Example import ticket received</p>')+
-        panel('Cloud Wish history','<p>Cloud storage is not enabled. The admin controls are shown in User Management.</p>'))
+        panel('Cloud Wish history','<p>Cloud storage is not enabled. The admin controls are in each account’s profile.</p>'))
       : panel(demoPanels[section][0],`<p>${demoPanels[section][1]}</p>${demoPanels[section][2]?`<button type="button" class="button" disabled>${demoPanels[section][2]}</button>`:''}`);
   mountConsole(root,section,{preview:true},`
       <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
         ${adminSectionHeader(section,{preview:true})}
         <div class="admin-results">${content}</div>
       </section>`,reuse);
+  showCounts(root,previewCounts());
   if(section==='data'){bindDemoShowcaseSearch(root);return;}
   if(section==='leaderboards'){connectLeaderboardAdmin(root.querySelector('.admin-results'),{preview:true});return;}
   if(section!=='users')return;
@@ -567,7 +604,14 @@ export function showAdminPreview(root, route, {reuse=false} = {}) {
         last_seen_at:item.state==='Pending'?null:new Date(Date.UTC(2026,11,5-index%4,19)).toISOString()};
       const disabled=label=>`<button type="button" class="button" disabled>${label}</button>`;
       openConsoleProfile(root,fakeProfile,{navigation:disabled('Open public profile')+disabled('View reports'),
-        management:disabled('Change role')+disabled(item.state==='Suspended'?'Lift suspension':'Suspend account')+disabled('Moderate profile')},{preview:true});
+        management:disabled('Change role')+disabled(item.state==='Suspended'?'Lift suspension':'Suspend account')+disabled('Moderate profile')},{preview:true,
+        extra:`<section><h3>Linked Genshin accounts (${item.accounts})</h3><p>No real accounts are loaded in this preview.</p></section>
+          <section><h3>Cloud Wish history</h3><p>No real Wish histories are loaded in this preview.</p>
+          <div class="admin-profile-actions"><button type="button" class="button destructive" data-preview-cloud-delete="${e(item.tag)}">Preview delete dialog</button></div></section>`});
+      root.querySelector('dialog.admin-profile-dialog:last-of-type [data-preview-cloud-delete]')?.addEventListener('click',()=>{
+        root.querySelector('dialog.admin-profile-dialog')?.close();
+        confirmCloudWishDeletion(root,{name:item.name,uid:'Demo',preview:true});
+      });
       return;
     }
     const trigger=event.target.closest('[data-preview-cloud-delete]');
@@ -600,22 +644,22 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   if (viewer && !mayReuse) consoleAccess.set(root,{viewer,account,checkedAt:Date.now()});
   mountConsole(root,section,{owner:account.role==='Owner',name:account.name??account.username,role:account.role,accountAvatar:account.avatar},`
     <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
-    ${adminSectionHeader(section,{owner:account.role==='Owner'})}${section==='roles'?
+    ${adminSectionHeader(section)}${section==='roles'?
       `<div class="admin-role-note">
       <strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}<br>
       Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
       Supporter has no additional permissions and is not assignable yet.
       Members have no administrative access.
     </div>`:''}
-    <div class="admin-filter"></div><div class="admin-results${['users','roles','data'].includes(section)?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section>`,reuse);
+    <div class="admin-filter"></div><div class="admin-results${['users','roles'].includes(section)?' admin-list':section==='data'?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section>`,reuse);
   const main=root.querySelector('.admin-main');
   const results=main.querySelector('.admin-results');
+  void loadAttention(root,api,active);
   if(section==='announcements') { connectAnnouncementsAdmin(results,api,active);return; }
   if(section==='game') { connectGameAdmin(results,api,active,account.role);return; }
   if(section==='leaderboards') { connectLeaderboardAdmin(results,{api,active});return; }
   const pager=main.querySelector('.admin-pagination');
   let offset=0, data, requestId=0;
-  const expandedUsers=new Set();
   let filter={query:new URLSearchParams(search??'').get('query')??''};
   if(!['dashboard','system'].includes(section)){
     main.querySelector('.admin-filter').innerHTML=`<form class="filters admin-search${section==='users'?' admin-user-filter':''}"><label>Search <input name="query" type="search" maxlength="80"${section==='data'?' placeholder="Showcase name or profile ID"':''} value="${e(filter.query)}"></label>
@@ -642,8 +686,8 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
       const current=await api('admin',{operation:'read',section:readSection,...filter,offset});
       if(!active()||version!==requestId)return;
       data=current;
-      results.innerHTML=section==='dashboard'?dashboard(data,account.role==='Owner'):section==='system'?system(data):
-        (data.rows.slice(0,20).map(item=>row(section,item,account.role,expandedUsers.has(item.id))).join('')||empty('No results.'));
+      results.innerHTML=section==='dashboard'?dashboard(data,mergeCounts(attentionCache.get(root)?.counts,attentionCounts(data))):section==='system'?system(data):
+        (data.rows.slice(0,20).map(item=>row(section,item,account.role)).join('')||empty('No results.'));
       pager.innerHTML=(offset?'<button type="button" class="button" data-page="-1">Previous</button>':'')+
         (data.rows?.length>20?'<button type="button" class="button" data-page="1">Next</button>':'');
     }catch(error){
@@ -654,33 +698,25 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
     }
     finally{if(active()&&version===requestId)results.removeAttribute('aria-busy');}
   }
-  results.addEventListener('toggle',async event=>{
-    const details=event.target;
-    if(!details.matches('[data-user-links]'))return;
-    const userId=details.dataset.userLinks;
-    if(!details.open){
-      expandedUsers.delete(userId);
-      return;
-    }
-    expandedUsers.add(userId);
-    if(details.dataset.loaded)return;
-    const output=details.querySelector('[data-linked-results]');
-    output.textContent='Loading linked accounts…';
-    try{
-      const {rows}=await api('admin',{operation:'read',section:'linked',query:userId});
-      if(!active()||!details.isConnected)return;
-      const accounts=rows.filter(entry=>entry.user_id===userId);
-      output.innerHTML=accounts.map(entry=>row('linked',entry,account.role)).join('')||empty('No linked Genshin accounts.');
-      details.dataset.loaded='true';
-    }catch(error){if(active()&&details.isConnected)output.textContent=error.message;}
-  },true);
   main.addEventListener('click',async event=>{
     const trigger=event.target.closest('button');
     if(!trigger)return;
     if(trigger.dataset.consoleUser && ['users','roles'].includes(section)){
       const user=data?.rows?.find(item=>item.id===trigger.dataset.consoleUser);
+      const cloud=section==='users' && account.role==='Owner' && canManageAccount(account.role,user?.role)
+        ? `<section><h3>Cloud Wish history</h3><p>Cloud storage is not available yet. This will only affect wishes stored on Leyra.org, never local browser history.</p>
+            <div class="admin-profile-actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div></section>` : '';
       if(user)openConsoleProfile(root,user,consoleProfileActions(section,user,account.role),{
         onAction: action=>{if(active())adminForm(root,action,data,api,load);},
+        extra: section==='users' ? `<section><h3>Linked Genshin accounts (${e(user.accounts)})</h3><div class="admin-profile-linked" data-linked-results><p>Loading linked accounts…</p></div></section>${cloud}` : '',
+        onOpen: section==='users' ? async dialog=>{
+          const output=dialog.querySelector('[data-linked-results]');
+          try{
+            const {rows}=await api('admin',{operation:'read',section:'linked',query:user.id});
+            if(!active()||!dialog.isConnected)return;
+            output.innerHTML=rows.filter(entry=>entry.user_id===user.id).map(entry=>row('linked',entry,account.role)).join('')||empty('No linked Genshin accounts.');
+          }catch(error){if(active()&&dialog.isConnected)output.textContent=error.message;}
+        } : undefined,
       });
       return;
     }

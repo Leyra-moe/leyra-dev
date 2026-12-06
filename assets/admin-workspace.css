@@ -127,3 +127,114 @@
 @media (max-width:600px) {
   .console-sub-4-switch a { white-space:normal; text-align:center; line-height:1.15; font-size:.68rem; padding-inline:.15rem; hyphens:auto; }
 }
+
+/* ——— Console layout: sidebar + workspace, inside the same wide page as the Tier List ——— */
+.console-layout {
+  --console-surface:#1b1727; --console-edge:#3a304a; --console-muted:#b6acc8; --console-accent:#d5b9fa;
+  display:grid; grid-template-columns:minmax(200px,236px) minmax(0,1fr); gap:clamp(.85rem,1.8vw,1.5rem);
+  align-items:start; margin-block:.55rem 1.5rem;
+}
+.console-sidebar {
+  position:sticky; top:5.2rem; display:grid; gap:.6rem; padding:.6rem;
+  border:1px solid var(--console-edge); border-radius:14px; background:var(--console-surface);
+  max-block-size:calc(100dvh - 6.2rem); overflow:auto;
+}
+.console-brand, .console-identity { display:flex; align-items:center; gap:.55rem; min-width:0; padding:.35rem .4rem; }
+.console-brand > div, .console-identity > div { display:grid; min-width:0; }
+.console-brand strong { font-size:.95rem; }
+.console-brand span, .console-identity span { color:var(--console-muted); font-size:.74rem; overflow-wrap:anywhere; }
+.console-brand-mark { display:inline-grid; place-items:center; inline-size:30px; block-size:30px; border-radius:9px; color:var(--console-accent); background:#362648; border:1px solid #554169; flex:none; }
+.console-identity { border-top:1px solid var(--console-edge); padding-top:.65rem; }
+.console-identity .avatar { inline-size:32px; block-size:32px; border-radius:50%; object-fit:cover; }
+.console-identity .settings-section-icon { width:32px; height:32px; }
+.console-identity strong { font-size:.85rem; overflow-wrap:anywhere; }
+.console-nav { display:grid; gap:.55rem; }
+.console-nav-group { display:grid; gap:.12rem; }
+.console-nav-group > p { margin:.1rem .55rem .15rem; color:var(--console-muted); font-size:.66rem; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
+.console-sidebar a[data-console-nav] {
+  display:flex; align-items:center; gap:.6rem; min-height:38px; padding:.38rem .6rem;
+  border:1px solid transparent; border-radius:8px; color:var(--console-muted);
+  font-size:.86rem; font-weight:650; line-height:1.2; text-decoration:none;
+}
+.console-sidebar a[data-console-nav] svg { flex:none; color:var(--console-accent); }
+.console-sidebar a[data-console-nav] > span:first-of-type { flex:1 1 auto; min-width:0; }
+.console-sidebar a[data-console-nav]:hover { color:var(--text); background:#2a2138; }
+.console-sidebar a[data-console-nav][aria-current] { color:var(--text); border-color:#634682; background:#342541; }
+.console-count { min-inline-size:1.35rem; padding:.05rem .4rem; border-radius:99px; text-align:center; font-size:.7rem; font-weight:800; color:#1d1606; background:#f0c873; }
+.console-menu { display:none; }
+
+/* Compact section header instead of the large hero. */
+#content .admin-workspace-shell .admin-section-heading {
+  display:flex; flex-wrap:nowrap; justify-content:flex-start; text-align:start; align-items:center; gap:.75rem; margin:0 0 1rem; padding:0 0 .85rem; border-bottom:1px solid var(--console-edge,var(--line));
+}
+.admin-section-heading h1 { margin:0; font-size:clamp(1.3rem,2.1vw,1.7rem); line-height:1.2; }
+.admin-section-heading p { margin:.2rem 0 0; color:var(--console-muted,var(--muted)); font-size:.85rem; }
+.admin-section-heading .settings-section-icon { width:40px; height:40px; }
+
+/* Dashboard: open work first. */
+.admin-attention { display:grid; gap:.6rem; margin-bottom:1.1rem; }
+.admin-attention h2, .admin-overview-section > h2 { margin:0; font-size:1.02rem; }
+.admin-attention-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.65rem; }
+.admin-attention-card {
+  display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto auto; column-gap:.7rem; align-items:center;
+  padding:.85rem .95rem; border:1px solid var(--line); border-radius:12px; background:var(--raised); color:var(--text); text-decoration:none;
+}
+.admin-attention-card:hover { border-color:var(--accent); }
+.admin-attention-icon { grid-row:1 / span 3; display:inline-grid; place-items:center; inline-size:38px; block-size:38px; border-radius:10px; color:var(--accent); background:var(--dim-accent); }
+.admin-attention-card strong { font-size:1.6rem; line-height:1.1; }
+.admin-attention-card > span:not(.admin-attention-icon) { font-weight:650; font-size:.9rem; }
+.admin-attention-card small { color:var(--muted); font-size:.76rem; }
+.admin-attention-card[data-state="open"] { border-color:#8a6a2f; background:radial-gradient(ellipse at 0 0,#f0c87322,transparent 60%),var(--raised); }
+.admin-attention-card[data-state="open"] strong { color:#f0c873; }
+.admin-attention-card[data-state="clear"] strong { color:#8fd8ae; }
+.admin-overview-metrics.admin-metrics { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.1rem; }
+.admin-metric { display:flex; align-items:baseline; gap:.5rem; padding:.45rem .75rem; border:1px solid var(--line); border-radius:9px; background:var(--raised); }
+.admin-metric span { color:var(--muted); font-size:.8rem; }
+.admin-metric strong { color:var(--accent); }
+.admin-overview-section .admin-overview-activity { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.65rem; }
+
+/* Compact account list. */
+.admin-list { display:grid; gap:.35rem; }
+.admin-list-row {
+  --person-accent:#d0b4f7;
+  display:grid; grid-template-columns:auto minmax(9rem,1.4fr) auto minmax(4.5rem,auto) minmax(0,1fr) auto auto; align-items:center; gap:.4rem .8rem;
+  padding:.5rem .75rem; border:1px solid var(--line); border-radius:10px; background:var(--console-surface,var(--raised));
+}
+.admin-list-row:hover { border-color:#634682; }
+.admin-list-row[data-tone="supporter"] { --person-accent:#e9bb78; }
+.admin-list-row[data-tone="developer"] { --person-accent:#9cc8fc; }
+.admin-list-row[data-tone="owner"] { --person-accent:#efadd3; }
+.admin-list-row .admin-person-avatar, .admin-list-row > .avatar { inline-size:2.1rem; block-size:2.1rem; font-size:.8rem; }
+.admin-list-row .admin-person-role { display:inline-flex; align-items:center; gap:.25rem; color:var(--person-accent); border-radius:5rem; padding:.14rem .45rem; font-size:.75rem; background:color-mix(in srgb,var(--person-accent) 12%,transparent); white-space:nowrap; }
+.admin-list-meta { display:inline-flex; align-items:center; gap:.25rem; color:var(--muted); font-size:.77rem; white-space:nowrap; }
+.admin-list-note { overflow:hidden; text-overflow:ellipsis; }
+.admin-list-chevron { color:var(--muted); font-size:1.2rem; line-height:1; }
+.admin-profile-linked { display:grid; gap:.5rem; }
+.admin-profile-linked .admin-card { margin:0; }
+.admin-skeleton-row { display:flex; gap:.7rem; align-items:center; min-block-size:3.1rem; }
+
+/* Phones and narrow tablets: the sidebar turns into a section menu above the content. */
+@media (max-width:890px) {
+  .console-layout { grid-template-columns:minmax(0,1fr); gap:.75rem; }
+  .console-sidebar { position:static; max-block-size:none; overflow:visible; grid-template-columns:minmax(0,1fr); padding:.45rem; }
+  .console-brand, .console-nav, .console-identity { display:none; }
+  .console-menu { display:block; }
+  .console-menu > summary {
+    display:flex; align-items:center; gap:.6rem; min-height:44px; padding:.4rem .7rem; cursor:pointer; list-style:none;
+    border-radius:9px; font-weight:700; color:var(--text);
+  }
+  .console-menu > summary::-webkit-details-marker { display:none; }
+  .console-menu > summary svg { color:var(--console-accent); }
+  .console-menu > summary::after { content:'▾'; margin-inline-start:auto; color:var(--console-muted); }
+  .console-menu[open] > summary::after { content:'▴'; }
+  .console-menu > nav { display:grid; gap:.5rem; padding:.4rem .1rem .2rem; }
+  .admin-list-row { grid-template-columns:auto minmax(0,1fr) auto auto; }
+  .admin-list-row .admin-list-meta, .admin-list-row .admin-person-role { display:none; }
+}
+@media (max-width:520px) {
+  .admin-list-row .admin-list-chevron { display:none; }
+  .admin-attention-grid { grid-template-columns:minmax(0,1fr); }
+}
+.console-skeleton-nav { display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; }
+.console-skeleton-nav .skeleton-shape { height:2.2rem; }
+@media (max-width:890px) { .console-skeleton-nav .skeleton-shape:not(:first-child) { display:none; } }

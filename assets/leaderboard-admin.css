@@ -53,3 +53,10 @@
   .lb-admin-weight { grid-template-columns:minmax(0,1fr) 2.6rem; }
   .lb-admin-weight input[type=range] { grid-column:1/-1; grid-row:2; }
 }
+.lb-admin-search { display:grid; gap:.25rem; color:var(--muted); font-size:.78rem; }
+.lb-admin-search input { width:100%; min-height:38px; padding:.4rem .6rem; color:var(--text); background:#0f0d16; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.88rem; }
+.lb-admin-search input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.lb-admin-filter { margin:0 0 .6rem; }
+.lb-admin-filter legend { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.lb-admin-filter b { margin-inline-start:.25rem; color:var(--accent); font-weight:750; }
+.lb-admin-table td .lb-admin-sub { font-size:.76rem; }
