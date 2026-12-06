@@ -37,7 +37,7 @@ import * as views from './views.mjs?v=20261206.improvements';
 import { connectProfileLink } from './profile-link.mjs?v=20261206.isolated-dev';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261206.directory-card-room';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261206.home-live';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261206.dev-review';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
@@ -564,9 +564,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       }
       openRefreshFor = undefined;
     } else if (page === 'home') {
-      content.innerHTML = home({ enabled });
+      content.innerHTML = home({ enabled, signedIn: Boolean(accountSettings?.currentUser()) });
       connectImport(content.querySelector('#home-search'), isCurrent, content.querySelector('.home-import-status'));
-      disconnectHomepage = connectHomepage(content, { api, active:isCurrent });
+      disconnectHomepage = connectHomepage(content, { api, active:isCurrent, include:isDirectoryProfile,
+        signIn: () => void accountSettings?.reauthenticate() });
     } else if (page === 'players') {
       content.innerHTML = views.players({favoritesTab});
       const stopFavorites = connectPlayerFavorites(content, views.showcaseCards, {include:isDirectoryProfile});
