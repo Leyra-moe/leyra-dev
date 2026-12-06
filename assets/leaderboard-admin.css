@@ -85,3 +85,10 @@
   .lb-admin-list .lb-admin-table td:nth-child(5) { grid-column:2; grid-row:1 / span 2; }
   .lb-admin-list .lb-admin-table td[colspan] { grid-column:1 / -1; }
 }
+
+/* Polish: tighter ranking rows with a quieter Edit button. */
+.lb-admin-list .lb-admin-table td { padding-block:.4rem; }
+.lb-admin-list .lb-admin-table tbody tr { transition:background-color .15s; }
+.lb-admin-list .lb-admin-table tbody tr:hover { background:#221c30; }
+.lb-admin-list [data-lb-edit] { min-height:32px; padding:.3rem .75rem; font-size:.8rem; }
+.lb-admin-list .lb-admin-table td:last-child { text-align:end; }
