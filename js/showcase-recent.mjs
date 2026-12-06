@@ -45,7 +45,7 @@ export function clearRecentShowcases(storage) {
   (storage ?? globalThis.localStorage).removeItem(key);
 }
 
-export function connectRecentShowcases(root, renderCards, { demoRows = null } = {}) {
+export function connectRecentShowcases(root, renderCards, { demoRows = null, include = () => true } = {}) {
   const shell = root.querySelector('[data-showcase-history]');
   if (!shell) return;
   const shelf = shell.querySelector('[data-showcase-recent]');
@@ -54,11 +54,11 @@ export function connectRecentShowcases(root, renderCards, { demoRows = null } = 
   const empty = shelf.querySelector('[data-recent-empty]');
   const clear = shell.querySelector('[data-recent-clear]');
   const demo = Array.isArray(demoRows);
-  let rows = demo ? [...demoRows] : recentShowcases();
+  let rows = demo ? [...demoRows] : recentShowcases().filter(include);
   const controller = new AbortController();
   const options = { signal: controller.signal };
   function paint() {
-    if (!demo) rows = recentShowcases();
+    if (!demo) rows = recentShowcases().filter(include);
     list.hidden = !rows.length;
     empty.hidden = Boolean(rows.length);
     clear.hidden = !rows.length;

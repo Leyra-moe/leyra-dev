@@ -4,8 +4,9 @@ import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-hel
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-favorites-tab';
-import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
+import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261206.dev-uid-import';
+import { directoryProfiles, isDirectoryProfile, openDevShowcaseUid } from './dev-showcase.mjs?v=20261206.dev-uid-import';
+import { isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261206.dev-review';
@@ -34,7 +35,7 @@ import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.de
 import * as views from './views.mjs?v=20261206.dev-review';
 import { connectProfileLink } from './profile-link.mjs?v=20261206.isolated-dev';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-review';
+import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261206.dev-review';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261206.dev-review';
@@ -277,8 +278,6 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   if (progressSection === 'wish' && !extra) content.dataset.tool = 'wish';
   else delete content.dataset.tool;
   const playerDirectory = section === 'players' && rawId === undefined;
-  const demoAvailable = playerDirectory && isShowcaseDemoHost(location);
-  const demoShowcases = demoAvailable && params.get('view') !== 'live';
   const favoritesTab = playerDirectory && params.get('tab') === 'favorites';
   content.dataset.page = playerDirectory ? 'players-directory' :
     (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin','events'].includes(section) ? section : '');
@@ -336,9 +335,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     section==='tools' && !rawId ? progressHome(true) :
     section==='tools' && rawId==='calculator' && !extra ? pageSkeleton('calculator') :
     section==='tools' && ['wish','wish-counter'].includes(rawId) && !extra ? wishPageSkeleton() :
-    playerDirectory ? views.players({demo:demoShowcases,demoAvailable,favoritesTab,loading:true,
-      favoriteCount:!demoShowcases && favoritesTab ? readPlayerFavorites().length : 0,
-      recentCount:!demoShowcases && !favoritesTab ? recentShowcases().length : 0}) :
+    playerDirectory ? views.players({favoritesTab,loading:true,
+      favoriteCount:favoritesTab ? directoryProfiles(readPlayerFavorites()).length : 0,
+      recentCount:!favoritesTab ? directoryProfiles(recentShowcases()).length : 0}) :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
@@ -376,7 +375,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   }
   try {
     let consoleStateKnown = availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < consoleAccessTtl;
-    if (!reuseAdminStatus && !demoShowcases && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
+    if (!reuseAdminStatus && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
       await authReady;
       if (!isCurrent()) return;
       const viewer = accountSettings?.currentUser();
@@ -532,7 +531,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         requestedUid ? await resolveIndexedUid(api, requestedUid) : null;
       if (!isCurrent()) return;
       const player = requestedUid && resolved?.uid !== requestedUid ? null : resolved;
-      if (player) rememberShowcase(player);
+      if (player && isDirectoryProfile(player)) rememberShowcase(player);
       if (player && uidRegion(player.uid)) {
         const profileRoute = '#players/' + player.uid + (query ? '?' + query : '');
         const href = new URL(routeHref(profileRoute), location.href);
@@ -564,13 +563,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       connectImport(content.querySelector('#home-search'), isCurrent, content.querySelector('.home-import-status'));
       disconnectHomepage = connectHomepage(content, { api, active:isCurrent });
     } else if (page === 'players') {
-      content.innerHTML = views.players({demo:demoShowcases,demoAvailable,favoritesTab});
-      const stopFavorites = connectPlayerFavorites(content, views.showcaseCards);
-      const stopShowcaseEndgame = demoShowcases ? null : connectShowcaseEndgame(content, isCurrent);
-      const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, demoShowcases, {recent:true}),
-        {demoRows:demoShowcases ? showcaseDemoShelves().recent : null});
+      content.innerHTML = views.players({favoritesTab});
+      const stopFavorites = connectPlayerFavorites(content, views.showcaseCards, {include:isDirectoryProfile});
+      const stopShowcaseEndgame = connectShowcaseEndgame(content, isCurrent);
+      const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, false, {recent:true}), {include:isDirectoryProfile});
       const stopDragging = [...content.querySelectorAll('[data-showcase-shelf-scroll]')].map(connectShowcaseShelfDrag);
-      const stopPlayers = connectPlayers(isCurrent, demoShowcases, favoritesTab);
+      const stopPlayers = connectPlayers(isCurrent, favoritesTab);
       const stopShowcaseHero = connectShowcaseHero(content);
       disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging.forEach(stop => stop?.()); stopPlayers?.(); stopShowcaseHero?.(); stopShowcaseEndgame?.(); };
     } else if (Object.hasOwn(gameCategories,page)) {
@@ -678,7 +676,7 @@ function connectShowcaseEndgame(root, isCurrent) {
   return () => directory.removeEventListener('toggle', toggle, true);
 }
 
-function connectPlayers(isCurrent, demo, favoritesTab = false) {
+function connectPlayers(isCurrent, favoritesTab = false) {
   const form = content.querySelector('#player-filters');
   const message = form.querySelector('#player-search-status');
   const button = form.querySelector('button[type="submit"]');
@@ -691,12 +689,12 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
 
   async function searchUid(uid) {
     if (lookingUp) return;
-    const isDevLookup = isShowcaseDemoHost(location);
+    const importsToDev = isDevWriteLocation(location);
     if (!uidRegion(uid)) {
       message.textContent = 'Enter a valid Genshin UID.';
       return;
     }
-    if (!isDevLookup && !enabled('imports')) {
+    if (importsToDev && !enabled('imports')) {
       message.textContent = 'UID lookup is temporarily unavailable. You can still search by player name or the last four UID digits.';
       return;
     }
@@ -707,10 +705,10 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
     try {
       // The existing import endpoint returns an indexed profile first and only
       // contacts Enka for a missing profile. Its rate limits and opt-outs remain in force.
-      const result = isDevLookup ? await resolveIndexedUid(api, uid) : await api('import', { uid });
+      const result = await openDevShowcaseUid(api, uid, location);
       if (!isCurrent()) return;
       if (result?.id) navigate(`players/${result.id}`);
-      else message.textContent = 'This UID is not in the public directory yet. Dev only opens profiles already indexed.';
+      else message.textContent = 'This UID was not found. Check the UID and try again.';
     } catch (error) {
       if (isCurrent()) message.textContent = error.message;
     } finally {
@@ -728,14 +726,14 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
     favorites.hidden = Boolean(query);
     result.hidden = !query;
     if (!query) result.replaceChildren();
-    else if (!demo && !result.childElementCount) result.innerHTML = views.showcaseResultSkeleton({ count:4 });
+    else if (!result.childElementCount) result.innerHTML = views.showcaseResultSkeleton({ count:4 });
   };
   const help = directory.querySelector('#showcase-help');
   directory.querySelector('[data-showcase-help-open]').addEventListener('click', () => {
     if (!help.open) help.showModal();
   });
   const update = connectDirectory({
-    form, result, isCurrent, loadOnConnect: !favoritesTab, renderSkeleton: demo ? null : () => views.showcaseResultSkeleton({ count:directoryQuery ? 4 : undefined }),
+    form, result, isCurrent, loadOnConnect: !favoritesTab, renderSkeleton: () => views.showcaseResultSkeleton({ count:directoryQuery ? 4 : undefined }),
     onSubmit: () => {
       if (lookingUp) return true;
       clearTimeout(searchTimer);
@@ -755,12 +753,14 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
       return false;
     },
     fetchRows: () => {
-      if (!directoryQuery) return demo ? discovery.demo(showcaseDemoPool()) :
-        discovery.live(page => api('players', { query: '', ...page }));
-      return demo ? showcaseDemoRows(directoryQuery) : api('players', { query: directoryQuery, sort: 'achievements', offset: 0 });
+      const readDirectory = async options => {
+        const response = await api('players', options);
+        return {...response, rows:directoryProfiles(response.rows)};
+      };
+      if (!directoryQuery) return discovery.live(page => readDirectory({ query: '', ...page }));
+      return readDirectory({ query: directoryQuery, sort: 'achievements', offset: 0 });
     },
     render: result => {
-      if (demo) return views.playerResults(result, true, Boolean(directoryQuery));
       const knownCards = new Map(recentShowcases().map(player => [player.id, player.namecard]));
       return views.playerResults({ ...result, rows: result.rows.map(player => ({
         ...player, namecard: player.namecard ?? knownCards.get(player.id),
@@ -787,11 +787,6 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
     if (favoritesTab && !query) {
       directoryQuery = '';
       update.invalidate();
-      return;
-    }
-    if (demo) {
-      directoryQuery = query;
-      void update(true, false);
       return;
     }
     update.invalidate();

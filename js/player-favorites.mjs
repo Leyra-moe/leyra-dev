@@ -68,7 +68,7 @@ export function connectProfileFavorite(root, player) {
     toastTimer = setTimeout(() => { delete feedback.dataset.visible; }, 2450);
   }
   button.addEventListener('click', () => {
-    const items = readPlayerFavorites();
+    const items = readPlayerFavorites().filter(include);
     const saved = items.some(entry => entry.id === item.id);
     try {
       write(saved ? items.filter(entry => entry.id !== item.id) : [item, ...items]);
@@ -80,14 +80,14 @@ export function connectProfileFavorite(root, player) {
   return () => { unobserve(); clearTimeout(toastTimer); };
 }
 
-export function connectPlayerFavorites(root, renderCards) {
+export function connectPlayerFavorites(root, renderCards, { include = () => true } = {}) {
   const section = root.querySelector('[data-player-favorites]');
   if (!section) return;
   const heading = section.querySelector('[data-favorites-heading]') ?? section.querySelector('summary');
   const list = section.querySelector('[data-favorites-list]');
   const empty = section.querySelector('[data-favorites-empty]');
   function paint() {
-    const items = readPlayerFavorites();
+    const items = readPlayerFavorites().filter(include);
     const focused = document.activeElement;
     const activeId = list.contains(focused) ? focused.closest('li')?.dataset.favoriteId : undefined;
     const activeIndex = activeId ? [...list.children].findIndex(row => row.dataset.favoriteId === activeId) : -1;
