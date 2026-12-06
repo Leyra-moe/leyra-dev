@@ -8,7 +8,7 @@ The guide for using the Console is the doc "Leyra Leaderboards – Anleitung".
 
 Run `docs/rankings-admin.sql` once in the Supabase SQL editor. It creates `ranking_profiles`, `ranking_profile_versions`, `ranking_scores`, the view `ranking_build_source` and the function `admin_rankings(p_user, p_operation, p_data)` (service role only).
 
-**Adapt `ranking_build_source`** to the table that stores leaderboard builds (one row per build: `id`, `character`, `player_name`, `submitted_at`, `artifacts` in the site format). Until then it returns no rows: saving works, but 0 builds are recalculated.
+**Adapt `ranking_build_source`** to the table that stores leaderboard builds (one row per build: `id`, `character`, `player_name`, `submitted_at`, `artifacts` in the site format, `display` with the table fields of the public board). Until then it returns no rows: saving works, but 0 builds are recalculated and the boards stay empty.
 
 Seed the 40 current profiles:
 
@@ -48,7 +48,22 @@ The `admin` handler sends `section: 'rankings'` to `rankingsRequest()` (rankings
 
 New error codes: `ranking_conflict` (409, someone saved first) and `invalid_ranking_profile` (400).
 
-Public leaderboard reads can then use `ranking_scores` for rankings with `status = 'active'`, ordered by `score desc, cv desc, submitted_at asc`; `rankRows()` adds rank, top-% and tier.
+### Public leaderboard
+
+The site reads boards with the public action `rankings` (no sign-in). Add it to the `leyra` router next to the other public actions:
+
+```js
+import { publicRankingsRequest } from './rankings.mjs';
+// …
+if (body.action === 'rankings') return publicRankingsRequest(body, { rpc, send, failure });
+```
+
+| operation | input | response |
+| --- | --- | --- |
+| `boards` | – | `{ rows: [{ slug, character, mode, profile }] }`, active rankings only |
+| `board` | `slug`, `offset` | `{ ranking, total, rows }`, 20 rows ordered by score, CV, submission; each row has the `display` fields plus `score`, `cv`, `rank`, `top`, `tier` |
+
+Both call `public_rankings(p_operation, p_data)` (service role only). The old `build-score` action is no longer used by the site.
 
 ## 5. Dev preview
 

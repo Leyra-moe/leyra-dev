@@ -1,4 +1,5 @@
 import { gameAsset } from './game.mjs';
+import { scoreBuild, rankRows } from './scoring-v2.mjs?v=20261206.scoring-v2';
 
 const name = 'Vodyanitsa', asset = 'Vodyanitsa', element = 'Hydro';
 const portrait = gameAsset('UI_AvatarIcon_' + asset);
@@ -55,3 +56,17 @@ const fixtures = Array.from({length:50},(_,i)=>{
 export const vodyanitsaRows=fixtures.map(x=>x.row).sort((a,b)=>b.score-a.score || a.id.localeCompare(b.id)).map((row,i)=>({...row,rank:i+1}));
 const builds=new Map(fixtures.map(x=>[x.row.id,x.build]));
 export function getVodyanitsaDemoBuild(id) { return builds.get(id)??null; }
+
+// Scoring v2 board for the preview: the same fixtures, scored in the browser.
+export const vodyanitsaBoard = {
+  key: name, slug: 'vodyanitsa', character: name, mode: 'Hydro Support (preview)',
+  profile: {
+    weights: { 'HP%': 1, 'Energy Recharge': 0.85, HP: 0.32, 'CRIT Rate': 0.2 },
+    mains: { Sands: { 'HP%': 1, 'Energy Recharge': 0.85 }, Goblet: { 'HP%': 1 }, Circlet: { 'Healing Bonus': 1, 'HP%': 0.85 } },
+    erTarget: 180, critBase: 5, explainer: 'Preview board with 50 fictional players.',
+  },
+};
+export const vodyanitsaRowsV2 = rankRows(fixtures.map(({ row, build }, i) => {
+  const result = scoreBuild(build, vodyanitsaBoard.profile);
+  return { ...row, score: result.score, cv: result.cv, submittedAt: new Date(Date.UTC(2026, 10, 1 + i)).toISOString() };
+}));

@@ -164,12 +164,14 @@ export function scoreBuild(build, input, options = {}) {
 
 // Rank rows that carry {score, cv, submittedAt}; returns new objects with rank, percentile and tier.
 export const tierSteps = [['Mythic', 1], ['Legendary', 5], ['Epic', 20], ['Rare', 100]];
+// Share of the board at or above this rank (in %, one decimal) and its tier.
+export function placement(rank, total) {
+  const top = Math.max(0.1, Math.ceil(rank / Math.max(1, total) * 1000) / 10);
+  return { top, tier: tierSteps.find(([, limit]) => top <= limit)?.[0] ?? 'Rare' };
+}
 export function rankRows(rows) {
   const sorted = [...rows].sort((a, b) => b.score - a.score || (b.cv ?? 0) - (a.cv ?? 0) || String(a.submittedAt ?? '').localeCompare(String(b.submittedAt ?? '')));
-  return sorted.map((row, i) => {
-    const top = Math.max(0.1, Math.ceil((i + 1) / sorted.length * 1000) / 10);
-    return { ...row, rank: i + 1, total: sorted.length, top, tier: tierSteps.find(([, limit]) => top <= limit)[0] };
-  });
+  return sorted.map((row, i) => ({ ...row, rank: i + 1, total: sorted.length, ...placement(i + 1, sorted.length) }));
 }
 
 // Profile field check for the editor and the server; returns a list of messages.

@@ -2,8 +2,8 @@
 // Live: api('admin', {section:'rankings', …}) as described in docs/rankings-server.md.
 // Dev preview: writes are disabled, so saves become browser drafts and JSON exports.
 import { escapeText as e } from './views.mjs?v=20261206.dev-review';
-import { scoreBuild, rankRows, validateProfile, normalizeProfile, referencePoints, substatNames, mainSlots, mainStatOptions, pieceSlots, defaults } from './scoring-v2.mjs?v=20261206.leaderboard-editor';
-import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.leaderboard-editor';
+import { scoreBuild, rankRows, validateProfile, normalizeProfile, referencePoints, substatNames, mainSlots, mainStatOptions, pieceSlots, defaults } from './scoring-v2.mjs?v=20261206.scoring-v2';
+import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.scoring-v2';
 
 const draftKey = 'leyra:ranking-profile-drafts';
 const statusLabels = { active: 'Active', draft: 'Draft', hidden: 'Hidden' };

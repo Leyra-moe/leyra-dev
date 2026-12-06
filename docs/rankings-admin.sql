@@ -43,13 +43,19 @@ alter table ranking_profile_versions enable row level security;
 alter table ranking_scores enable row level security;
 
 -- ADAPT THIS VIEW to the table that stores leaderboard builds.
--- One row per build: id (text), character (as in ranking_profiles.character),
--- player_name, submitted_at, artifacts in the site format:
--- {"Flower":{"mainStat":"HP 4780","substats":[["CRIT Rate","3.9%"], …]}, "Plume":…, "Sands":…, "Goblet":…, "Circlet":…}
+-- One row per build:
+--   id           text  — the build id the site opens ('b-…')
+--   character    text  — as in ranking_profiles.character
+--   player_name  text
+--   submitted_at timestamptz
+--   artifacts    jsonb — {"Flower":{"mainStat":"HP 4780","substats":[["CRIT Rate","3.9%"], …]}, "Plume":…, "Sands":…, "Goblet":…, "Circlet":…}
+--   display      jsonb — table fields of the public leaderboard: playerName, playerId, playerAvatar,
+--                        characterId, characterArtwork, weaponId, weaponName, weaponIcon, weaponLevel,
+--                        weaponRefinement, constellations, artifactSets [{id,name,pieces,icon}], setBonuses
 -- Until it is adapted it returns no rows, so saving works and recalculates 0 builds.
 create or replace view ranking_build_source as
   select null::text as id, null::text as character, null::text as player_name,
-         null::timestamptz as submitted_at, null::jsonb as artifacts
+         null::timestamptz as submitted_at, null::jsonb as artifacts, null::jsonb as display
   where false;
 
 create or replace function admin_rankings(p_user uuid, p_operation text, p_data jsonb)
@@ -158,3 +164,43 @@ $$;
 -- Only the Edge Function (service role) may call it; the role check happens there.
 revoke all on function admin_rankings(uuid, text, jsonb) from public, anon, authenticated;
 grant execute on function admin_rankings(uuid, text, jsonb) to service_role;
+
+-- Public leaderboard reads (active rankings only).
+create or replace function public_rankings(p_operation text, p_data jsonb)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  v_row ranking_profiles%rowtype;
+  v_offset int := least(greatest(coalesce((p_data->>'offset')::int, 0), 0), 100000);
+  v_limit int := least(greatest(coalesce((p_data->>'limit')::int, 20), 1), 50);
+begin
+  if p_operation = 'boards' then
+    return jsonb_build_object('rows', coalesce((
+      select jsonb_agg(jsonb_build_object('slug', slug, 'character', character, 'mode', mode, 'profile', profile) order by character, mode)
+      from ranking_profiles where status = 'active'), '[]'::jsonb));
+  end if;
+  if p_operation = 'board' then
+    select * into v_row from ranking_profiles where slug = p_data->>'slug' and status = 'active';
+    if not found then return jsonb_build_object('error', 'not_found'); end if;
+    return jsonb_build_object(
+      'ranking', jsonb_build_object('slug', v_row.slug, 'character', v_row.character, 'mode', v_row.mode, 'version', v_row.version, 'profile', v_row.profile),
+      'total', (select count(*) from ranking_scores where ranking_slug = v_row.slug),
+      'rows', coalesce((
+        select jsonb_agg(jsonb_build_object('id', b.build_id, 'score', b.score, 'cv', b.cv, 'display', b.display) order by b.score desc, b.cv desc, b.submitted_at nulls last, b.build_id)
+        from (
+          select s.build_id, s.score, s.cv, s.submitted_at, src.display
+          from ranking_scores s left join ranking_build_source src on src.id = s.build_id
+          where s.ranking_slug = v_row.slug
+          order by s.score desc, s.cv desc, s.submitted_at nulls last, s.build_id
+          offset v_offset limit v_limit) b), '[]'::jsonb));
+  end if;
+  return jsonb_build_object('error', 'invalid_request');
+end;
+$$;
+
+revoke all on function public_rankings(text, jsonb) from public, anon, authenticated;
+grant execute on function public_rankings(text, jsonb) to service_role;
