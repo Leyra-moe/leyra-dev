@@ -611,21 +611,30 @@
   .home-tier-intro-cta { justify-content:center; min-height:42px; }
 }
 
-/* Reuse the artwork from the Tier List's share card, cropped to its board. */
+/* Decorative character portraits only; no ranking table or share image. */
 .home-tier-intro { position:relative; isolation:isolate; overflow:hidden; }
 .home-tier-intro::before {
-  content:""; position:absolute; inset:-5px -5px -5px 25%; z-index:-1;
-  pointer-events:none; opacity:.52; filter:blur(4px);
-  background:linear-gradient(90deg,#18142345,#18142324),url("./share/tier-list-v3.jpg") calc(100% + clamp(48px,8.2vw,160px)) 61% / 177% auto no-repeat;
-  mask-image:linear-gradient(to right,transparent 0%,#000 34%,#000 70%,transparent 93%);
+  content:""; position:absolute; inset:-5px -5px -5px 44%; z-index:-1;
+  pointer-events:none; opacity:.47; filter:blur(3px);
+  --tier-portrait-size:clamp(128px,14vw,250px);
+  background:
+    url("./database-rotation/raiden-icon.webp") 49% 62% / var(--tier-portrait-size) auto no-repeat,
+    url("./database-rotation/mavuika-icon.webp") 76% 18% / var(--tier-portrait-size) auto no-repeat,
+    url("./database-rotation/furina-icon.webp") 23% 22% / var(--tier-portrait-size) auto no-repeat,
+    url("./database-rotation/skirk-icon.webp") 102% 61% / var(--tier-portrait-size) auto no-repeat,
+    url("./database-rotation/columbina-icon.webp") 0% 61% / var(--tier-portrait-size) auto no-repeat;
+  mask-image:radial-gradient(ellipse at 63% 50%,#000 29%,transparent 77%);
 }
 .home-tier-intro-role {
   background:color-mix(in srgb,color-mix(in srgb,var(--role-color) 7%,var(--surface)) 82%,transparent);
 }
 @media (max-width:1050px) {
   .home-tier-intro::before {
-    inset:-5px; opacity:.38; transform:translateX(10px);
-    background-size:auto 155%; background-position:right 63%;
-    mask-image:radial-gradient(ellipse at 99% 48%,#000 8%,transparent 83%);
+    inset:-5px -5px -5px 30%; opacity:.34;
+    background:
+      url("./database-rotation/raiden-icon.webp") 74% 58% / clamp(118px,26vw,176px) auto no-repeat,
+      url("./database-rotation/furina-icon.webp") 27% 28% / clamp(98px,22vw,150px) auto no-repeat,
+      url("./database-rotation/skirk-icon.webp") 113% 28% / clamp(98px,22vw,150px) auto no-repeat;
+    mask-image:radial-gradient(ellipse at 70% 48%,#000 18%,transparent 76%);
   }
 }
