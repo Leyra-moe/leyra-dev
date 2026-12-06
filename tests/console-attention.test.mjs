@@ -14,3 +14,9 @@ test('leaderboards to check count drafts and unreviewed built-in profiles', () =
   assert.equal(attentionCounts({}, rows).leaderboards, 2);
   assert.equal(needsReview({ slug: 'unknown', version: 1 }), false);
 });
+
+import { auditChanges } from '../js/administration.mjs';
+test('audit changes list only the fields that differ', () => {
+  assert.deepEqual(auditChanges({ role: 'Member', suspended: false }, { role: 'Supporter', suspended: false }), [['role', 'Member', 'Supporter']]);
+  assert.deepEqual(auditChanges(null, { maintenance: true }), [['maintenance', '—', 'on']]);
+});

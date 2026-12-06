@@ -13,7 +13,7 @@ import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normal
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261206.directory-card-room';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261206.shared-cv-palette';
+import { rankingPageFor, buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261206.improvements';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.scoring-v2';
 import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
@@ -22,6 +22,7 @@ import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.scoring-v2';
 import { api, setApiSessionProvider } from './api.mjs?v=20261206.open-showcase-endgame';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
+import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
@@ -29,10 +30,10 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.no-saved-builds';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.no-saved-builds';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.assign-roles';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.improvements';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
-import * as views from './views.mjs?v=20261206.directory-achievements-live';
+import * as views from './views.mjs?v=20261206.improvements';
 import { connectProfileLink } from './profile-link.mjs?v=20261206.isolated-dev';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
@@ -71,6 +72,7 @@ const homeBoot = content.querySelector(':scope > .skeleton-boot');
 const homeSkeleton = homeBoot?.cloneNode(true);
 homeSkeleton?.classList.remove('skeleton-boot');
 connectDesktopCardScale(content);
+connectDirectoryTools(content);
 connectWeaponTitleFit(content);
 // Stop native image/link dragging without swallowing intentional clicks or touch scrolling.
 const gameIconPage = () => content.matches('[data-page="players-directory"], [data-page="build-score"], [data-page="tier-list"], [data-page="characters"], [data-page="weapons"], [data-page="artifacts"], [data-page="tools"], [data-page="achievements"]');
@@ -510,6 +512,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         content.dispatchEvent(new Event('leyra:leaderboard-session-ready'));
       });
       if (ranking) {
+        connectRankingFind(content, { slug: board?.slug, selected, highlight: Number(params.get('highlight')) || 0, demoRows: demo?.vodyanitsaRowsV2 });
         connectRankingCards(isCurrent, demo?.getVodyanitsaDemoBuild);
         disconnectTooltips = connectRankingDetails(content);
       }
@@ -1181,6 +1184,7 @@ function connectBuild(build, isCurrent, embedded = false) {
   disconnectTooltips = () => { disconnectCard?.(); };
   const card = content.querySelector('#build-card-view');
   void linkBuildDatabase(null,build,card);
+  void showBuildPlacement(build, isCurrent);
   const settings = content.querySelector('#card-settings');
   const status = content.querySelector('#build-status');
   content.querySelector('#display-card').addEventListener('click', () => settings.showModal());
@@ -1517,3 +1521,64 @@ window.addEventListener('leyra:open-refresh', event => {
   }
 });
 void route();
+
+// Leaderboard search: name or Genshin UID → that player's page, with the row highlighted.
+function connectRankingFind(root, { slug, selected, highlight, demoRows }) {
+  if (highlight) {
+    const row = root.querySelector(`.ranking-build-row[data-rank="${highlight}"]`);
+    if (row) { row.classList.add('ranking-row-found'); row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+  const form = root.querySelector('[data-ranking-find]');
+  if (!form) return;
+  const status = form.querySelector('.ranking-find-status');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const query = form.elements.query.value.trim();
+    if (!query) return;
+    status.textContent = 'Searching…';
+    try {
+      let rank = 0;
+      if (demoRows) {
+        const index = demoRows.findIndex(row => row.playerName?.toLowerCase().includes(query.toLowerCase()));
+        rank = index + 1;
+      } else {
+        let playerId;
+        if (/^\d{9,10}$/.test(query)) {
+          const found = await api('players', { query, offset: 0 });
+          playerId = found?.rows?.find(row => String(row.uid) === query)?.id;
+          if (!playerId) { status.textContent = 'No showcase for this UID yet. Search it in Showcase first.'; return; }
+        }
+        const result = await api('rankings', { operation: 'find', slug, ...(playerId ? { playerId } : { name: query }) });
+        rank = Number(result?.rank) || 0;
+      }
+      if (!rank) { status.textContent = 'This player has no build on this leaderboard.'; return; }
+      const next = new URLSearchParams(currentRoute().split('?')[1] ?? '');
+      next.set('character', selected);
+      next.set('offset', String(rankingPageFor(rank)));
+      next.set('highlight', String(rank));
+      navigate('#build-score?' + next.toString());
+    } catch (error) {
+      status.textContent = error.message || 'Search is unavailable right now.';
+    }
+  });
+}
+
+// Shows "Top x%" on the build's Leaderboard button when this player's build is ranked.
+async function showBuildPlacement(build, isCurrent) {
+  const link = content.querySelector('[data-build-placement]');
+  if (!link || !isPublicId(build.playerId)) return;
+  await loadRankingBoards();
+  const name = link.dataset.buildPlacement;
+  const board = boardForKey(name) ?? boardForKey(firstModeKey(name));
+  if (!board || !isCurrent()) return;
+  try {
+    const result = await api('rankings', { operation: 'find', slug: board.slug, playerId: build.playerId });
+    if (!isCurrent() || !result?.rank || !result?.total) return;
+    const top = Math.max(1, Math.ceil(result.rank / result.total * 100));
+    const label = link.querySelector('.build-action-label');
+    if (label) label.textContent = `Top ${top}%`;
+    link.title = `Rank ${result.rank} of ${result.total} on the ${board.character} leaderboard`;
+    const base = link.getAttribute('href').split('&offset=')[0];
+    link.setAttribute('href', `${base}&offset=${rankingPageFor(result.rank)}&highlight=${result.rank}`);
+  } catch {}
+}

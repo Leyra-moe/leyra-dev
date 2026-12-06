@@ -396,3 +396,6 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-card-main .showcase-card-stats .showcase-card-achievements { align-self: end; }
 .showcase-card-main .showcase-card-stats .showcase-card-achievements dd { margin-top: 0; }
 .showcase-card-profile small { text-overflow: clip; font-size: .7rem; }
+.showcase-directory-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.showcase-directory-tools label { display: grid; gap: 3px; color: var(--muted); font-size: .74rem; }
+.showcase-directory-tools select { min-height: 36px; padding: 0 .55rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: .84rem; }

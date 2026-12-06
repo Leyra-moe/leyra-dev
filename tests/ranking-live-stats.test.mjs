@@ -29,3 +29,10 @@ test('missing element bonus stays empty, not a fake value', () => {
   const html = buildScoreRows([{ ...row, stats: [['Max HP', 30000]] }], ['Hydro DMG Bonus', 'HP']);
   assert.match(html, /—/);
 });
+
+import { setBonusNames } from '../js/build-score.mjs';
+test('set names come from the saved set bonuses', () => {
+  assert.deepEqual(setBonusNames(['4-piece · Golden Troupe']), { 2: [], 4: ['Golden Troupe'] });
+  const html = buildScoreRows([{ ...row, artifactSets: [{ id: 15032, pieces: 4 }], setBonuses: ['4-piece · Golden Troupe'] }], []);
+  assert.match(html, /Golden Troupe · 4-piece set equipped/);
+});

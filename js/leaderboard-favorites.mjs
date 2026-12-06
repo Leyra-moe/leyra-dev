@@ -1,4 +1,4 @@
-import { leaderboardFavoriteOptions as boards } from './build-score.mjs?v=20261206.shared-cv-palette';
+import { leaderboardFavoriteOptions as boards } from './build-score.mjs?v=20261206.improvements';
 
 const key = 'leyra-board-favorites-v1';
 const boardKey = id => 'leyra_board_' + id.toLowerCase().replace(/[^a-z0-9]+/g, '_');

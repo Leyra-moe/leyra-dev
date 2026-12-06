@@ -30,6 +30,23 @@ const tuning = {
   'Cyno': { erTarget: 130, critBase: 5 },
   'Skirk': { erTarget: 110, critBase: 5 },
   'Varesa': { erTarget: 120, critBase: 24.2 },
+  // Newer characters, checked against the Database ascension stat (24.2 % = 5 % + CRIT Rate ascension).
+  'Columbina': { erTarget: 160, critBase: 24.2 },
+  'Columbina DPS': { erTarget: 120, critBase: 24.2 },
+  'Cryo Traveler': { erTarget: 120, critBase: 5 },
+  'Cryo Traveler Support': { erTarget: 180, critBase: 5 },
+  'Durin': { erTarget: 160, critBase: 5 },
+  'Flins': { erTarget: 140, critBase: 5 },
+  'Ineffa': { erTarget: 140, critBase: 24.2 },
+  'Linnea': { erTarget: 140, critBase: 24.2 },
+  'Lohen': { erTarget: 120, critBase: 5 },
+  'Mitya': { erTarget: 120, critBase: 5 },
+  'Nefer': { erTarget: 110, critBase: 5 },
+  'Odette': { erTarget: 140, critBase: 5 },
+  'Sandrone': { erTarget: 120, critBase: 24.2 },
+  'Varka': { erTarget: 110, critBase: 5 },
+  'Vesna': { erTarget: 120, critBase: 24.2 },
+  'Zibai': { erTarget: 110, critBase: 5 },
 };
 
 // Short notes shown in “How scoring works”, carried over from the v1 boards.

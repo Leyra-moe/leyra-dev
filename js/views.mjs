@@ -6,7 +6,7 @@ import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261206.shared-cv-palette';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261206.improvements';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
 import { isGameAsset } from './game.mjs';
@@ -187,7 +187,12 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
     ${favoritesTab ? `<div data-showcase-favorites-content>${shelves.favorites}</div>` : `
     ${shelves.recent}
     <div class="showcase-directory-header"><div><h2>Player directory</h2>
-      <p>A rotating selection of Genshin Impact showcases.</p></div></div>
+      <p>A rotating selection of Genshin Impact showcases.</p></div>
+      <form class="showcase-directory-tools" data-directory-tools onsubmit="return false">
+        <label>Server<select name="region"><option value="">All servers</option>${Object.entries(regions).filter(([key]) => key !== 'global').map(([key, label]) => `<option value="${escapeText(key)}">${escapeText(label)}</option>`).join('')}</select></label>
+        <label>Sort<select name="sort"><option value="">Rotating</option><option value="achievements">Achievements</option><option value="name">Name A–Z</option></select></label>
+      </form></div>
+    <p class="feedback" data-directory-empty hidden>No profiles from this server in the current selection.</p>
     `}
     <div id="player-results" aria-live="polite"${favoritesTab ? ' hidden' : ''}>${favoritesTab ? '' : showcaseResultSkeleton({ demo })}</div>
   </div>`;
@@ -357,7 +362,7 @@ export function build(build, settings, embedded = false) {
       <button id="display-card" class="button build-action-icon" type="button" aria-haspopup="dialog" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
       <button id="export-card" class="button primary build-action-icon" type="button" aria-label="Download" title="Download">${icon('download')}<span class="build-action-label">Download</span></button>
       ${!build.savedName || build.public ? `<button id="share-build" class="button build-action-icon" type="button" aria-label="Share" title="Share">${icon('share')}<span class="build-action-label">Share</span></button>` : ''}
-      ${leaderboard ? `<a class="button build-action-icon" href="${escapeText(leaderboard)}" aria-label="${escapeText(build.name)} Leaderboard" title="Leaderboard">${icon('ranking')}<span class="build-action-label">Leaderboard</span></a>` : ''}
+      ${leaderboard ? `<a class="button build-action-icon" href="${escapeText(leaderboard)}" aria-label="${escapeText(build.name)} Leaderboard" title="Leaderboard" data-build-placement="${escapeText(build.name)}">${icon('ranking')}<span class="build-action-label">Leaderboard</span></a>` : ''}
       <span id="saved-build-actions" class="actions"></span>
       <span id="build-status" role="status"></span>
     </div>

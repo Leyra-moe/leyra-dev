@@ -202,6 +202,18 @@ begin
           order by s.score desc, s.cv desc, s.submitted_at nulls last, s.build_id
           offset v_offset limit v_limit) b), '[]'::jsonb));
   end if;
+  if p_operation = 'find' then
+    -- Rank of a player's best build on an active board, by player id or exact name (case-insensitive).
+    select * into v_row from ranking_profiles where slug = p_data->>'slug' and status = 'active';
+    if not found then return jsonb_build_object('error', 'not_found'); end if;
+    return jsonb_build_object('total', (select count(*) from ranking_scores where ranking_slug = v_row.slug), 'rank', (
+      select min(r.rank) from (
+        select row_number() over (order by s.score desc, s.cv desc, s.submitted_at nulls last, s.build_id) as rank, src.display
+        from ranking_scores s left join ranking_build_source src on src.id = s.build_id
+        where s.ranking_slug = v_row.slug) r
+      where (p_data ? 'playerId' and r.display->>'playerId' = p_data->>'playerId')
+         or (p_data ? 'name' and lower(r.display->>'playerName') = lower(p_data->>'name'))));
+  end if;
   return jsonb_build_object('error', 'invalid_request');
 end;
 $$;
