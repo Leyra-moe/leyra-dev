@@ -14,7 +14,8 @@ import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.rev
 // Display order only. This catalogue does not grant or assign permissions.
 const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);
 // Roles the Owner can hand out in User Management; Owner itself is never assignable here.
-const assignableRoles = Object.freeze(['Member','Supporter','Developer']);
+// Supporter is not stored by the server yet; offering it would silently reset the account to Member.
+const assignableRoles = Object.freeze(['Member','Developer']);
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
   data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
@@ -118,7 +119,7 @@ const canManageAccount = (actorRole, targetRole) => targetRole !== 'Owner' && (a
 const roleNote = `<details class="admin-role-note"><summary>How roles work</summary>
   <p><strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}</p>
   <p>Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
-  Supporter is a badge without extra permissions. Members have no administrative access.</p>
+  Supporter is planned and cannot be assigned yet. Members have no administrative access.</p>
   <p>Use the Role filter to list staff. As Owner, open an account and choose Change role.</p></details>`;
 
 // Audit entries as one readable line plus the fields that changed.
@@ -246,7 +247,7 @@ function adminForm(root,trigger,sectionData,api,refresh) {
   if (change==='delete-uid-profile') fields='<p>This permanently deletes the public UID profile and its automatic and saved builds. The UID may be imported again.</p><label>Type DELETE<input name="deleteConfirmation" pattern="DELETE" required></label>';
   if (change==='ban-uid-profile') fields='<p>This deletes the UID profile and its builds and blocks future imports and restoration.</p><label>Type BAN<input name="deleteConfirmation" pattern="BAN" required></label>';
   if (change==='account-removal') fields='<p>The account holder requested deletion. Processing the request permanently deletes the account and follows their showcase-removal choice.</p>';
-  if (change==='role') fields=picker('value','New role',assignableRoles)+'<p>Supporter is a visible badge only and grants no Console access. Developer can open the Console and moderate Member accounts.</p>';
+  if (change==='role') fields=picker('value','New role',assignableRoles)+'<p>Developer can open the Console and moderate Member accounts.</p>';
   if (change==='restore') fields='<p>Lift this account’s Leyra suspension? This does not change Genshin UID bans or Wish data.</p>';
   if (change==='suspend') fields='<label>Expiration (optional, local time)<input type="datetime-local" name="expiresAt"></label><p>Leave empty for a permanent suspension.</p>';
   if (change==='moderate') fields=picker('value','Field to reset',[['username','Username'],['displayName','Display name'],['picture','Profile picture'],['banner','Banner'],['bio','Biography']]);
