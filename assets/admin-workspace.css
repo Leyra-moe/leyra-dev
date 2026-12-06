@@ -231,9 +231,20 @@
   .admin-list-row { grid-template-columns:auto minmax(0,1fr) auto auto; }
   .admin-list-row .admin-list-meta, .admin-list-row .admin-person-role { display:none; }
 }
+@media (max-width:890px) {
+  /* The section menu already names the page; keep the title for screen readers only. */
+  #content .admin-workspace-shell .admin-section-heading { padding-bottom:.6rem; margin-bottom:.75rem; }
+  .admin-section-heading .settings-section-icon { display:none; }
+  .admin-section-heading h1 { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .admin-section-heading p { margin:0; }
+}
 @media (max-width:520px) {
   .admin-list-row .admin-list-chevron { display:none; }
-  .admin-attention-grid { grid-template-columns:minmax(0,1fr); }
+  .admin-attention-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
+  .admin-attention-card { grid-template-columns:minmax(0,1fr); padding:.6rem .55rem; text-align:center; }
+  .admin-attention-icon, .admin-attention-card small { display:none; }
+  .admin-attention-card strong { font-size:1.35rem; }
+  .admin-attention-card > span:not(.admin-attention-icon) { font-size:.74rem; line-height:1.2; }
 }
 .console-skeleton-nav { display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; }
 .console-skeleton-nav .skeleton-shape { height:2.2rem; }

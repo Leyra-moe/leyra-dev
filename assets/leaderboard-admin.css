@@ -60,3 +60,28 @@
 .lb-admin-filter legend { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip:rect(0 0 0 0); }
 .lb-admin-filter b { margin-inline-start:.25rem; color:var(--accent); font-weight:750; }
 .lb-admin-table td .lb-admin-sub { font-size:.76rem; }
+
+/* Editor fields match the rest of the Console instead of browser defaults. */
+.lb-admin-editor :is(input[type="number"], input:not([type]), input[type="text"], textarea, select) {
+  min-height:36px; padding:.35rem .55rem; color:var(--text); background:#0f0d16; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.88rem;
+}
+.lb-admin-editor textarea { width:100%; box-sizing:border-box; min-height:5rem; resize:vertical; line-height:1.4; }
+.lb-admin-editor input[type="number"]:disabled { opacity:.4; }
+.lb-admin-editor :is(input,textarea,select):focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+
+/* Phones: each ranking becomes a compact card row instead of a wide table. */
+@media (max-width:620px) {
+  .lb-admin-list .lb-admin-toolbar > div { flex-basis:100%; }
+  .lb-admin-list .lb-admin-search { max-width:none; flex:1 1 100%; }
+  .lb-admin-list [data-lb-add] { flex:1 1 100%; }
+  .lb-admin-list .lb-admin-table-wrap { overflow:visible; }
+  .lb-admin-list .lb-admin-table, .lb-admin-list .lb-admin-table tbody { display:block; width:100%; }
+  .lb-admin-list .lb-admin-table thead { display:none; }
+  .lb-admin-list .lb-admin-table tr { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.3rem .7rem; padding:.6rem .1rem; border-bottom:1px solid var(--line); }
+  .lb-admin-list .lb-admin-table td { display:block; padding:0; border:0; }
+  .lb-admin-list .lb-admin-table td:nth-child(1) { grid-column:1; grid-row:1; }
+  .lb-admin-list .lb-admin-table td:nth-child(2) { grid-column:1; grid-row:2; display:flex; flex-wrap:wrap; gap:.3rem; }
+  .lb-admin-list .lb-admin-table td:nth-child(3), .lb-admin-list .lb-admin-table td:nth-child(4) { display:none; }
+  .lb-admin-list .lb-admin-table td:nth-child(5) { grid-column:2; grid-row:1 / span 2; }
+  .lb-admin-list .lb-admin-table td[colspan] { grid-column:1 / -1; }
+}
