@@ -572,7 +572,42 @@
 
 /* Match the tier board's desktop breakpoint; keep three tiles in its stacked layout. */
 @media (min-width:1051px) {
-  .home-tier-board .tier-character-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .home-tier-board:has(> .tier-column-head) {
+    --tier-divider:color-mix(in srgb,var(--muted) 14%,transparent);
+    gap:0;
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:linear-gradient(180deg,var(--raised),var(--surface) 72%);
+  }
+  .home-tier-board > :is(.tier-column-head,.tier-band) {
+    border:0; border-radius:0; background:none; padding:0; box-shadow:none;
+  }
+  .home-tier-board > .tier-column-head {
+    position:static; padding-block:5px;
+    border-bottom:1px solid var(--tier-divider);
+  }
+  .home-tier-board .tier-column-label { color:var(--muted); }
+  .home-tier-board :is(.tier-role-heading,.tier-role-column) {
+    border-left:1px solid var(--tier-divider); background:none;
+  }
+  .home-tier-board :is(.tier-role-heading,.tier-role-column):nth-child(n+3)::before { content:none; }
+  .home-tier-board .tier-role-heading { padding-block:9px; }
+  .home-tier-board .tier-role-heading .tier-role-icon {
+    width:30px; height:30px; flex-basis:30px;
+    background:color-mix(in srgb,currentColor 10%,transparent);
+  }
+  .home-tier-board .tier-role-column { padding:14px clamp(8px,1vw,17px) 16px; }
+  .home-tier-board .tier-rank {
+    margin:10px 6px; min-height:0; align-self:center;
+    border-radius:9px; padding:12px 3px;
+  }
+  .home-tier-board .tier-character-grid {
+    display:flex; justify-content:center; align-items:flex-start; gap:clamp(6px,.65vw,12px);
+  }
+  .home-tier-board .tier-character-grid > .tier-character { flex:0 1 94px; }
+  .home-tier-board .tier-character-main:hover .tier-avatar {
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent);
+  }
 }
 @media (max-width:1050px) {
   .home-tier-board .tier-character-grid > .tier-character:nth-child(n+4) { display:none; }
