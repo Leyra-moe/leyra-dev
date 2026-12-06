@@ -349,7 +349,9 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 
 .showcase-sections-switch { --switch-sections: 2; }
 
-.showcase-favorites-header > [data-favorites-empty] { color: var(--muted); }
+.showcase-personal-shelves:not([hidden]) { display: grid; gap: 20px; }
+.showcase-favorites-header h2 { margin: 0 0 8px; font-size: clamp(1.05rem, 2vw, 1.35rem); }
+.showcase-favorites-header > [data-favorites-empty] { margin: 0; color: var(--muted); }
 
 /* Shared profile skeletons follow the same card grid, avatar and Endgame geometry. */
 .showcase-card-skeleton .skeleton-shape { display: block; max-width: 100%; }

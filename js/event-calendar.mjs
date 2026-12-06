@@ -1,6 +1,6 @@
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
-import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261206.directory-card-room';
+import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261206.showcase-shelves';
 import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-roster';

@@ -116,15 +116,15 @@ function showcaseShelves(demo, { loading, favoriteCount, recentCount }) {
   const samples = demo ? showcaseDemoShelves() : null;
   const recentLoadingCount = loading ? (samples?.recent.length ?? recentCount) : 0;
   return {
-    favorites: loading && (samples?.favorites.length ?? favoriteCount)
-      ? `<ul class="showcase-directory-grid showcase-favorite-cards" aria-hidden="true">${showcaseSkeletonCards(samples?.favorites.length ?? favoriteCount, { demo })}</ul>`
-      : demo
-      ? `<ul class="showcase-directory-grid showcase-favorite-cards" role="list" aria-label="Favorite profiles">${showcaseCards(samples.favorites, true)}</ul>`
-      : `<section class="showcase-favorites-header" data-player-favorites aria-labelledby="showcase-favorites-title">
-        <h2 id="showcase-favorites-title" class="sr-only" data-favorites-heading tabindex="-1">Favorites<span data-favorites-count hidden></span></h2>
-        <p data-favorites-empty>Favorite a player profile to see it here.</p>
-        <ul class="showcase-directory-grid showcase-favorite-cards" data-favorites-list role="list" aria-label="Favorite profiles" hidden></ul>
-      </section>`,
+    favorites: `<section class="showcase-favorites-header" ${demo || loading ? '' : 'data-player-favorites'} aria-labelledby="showcase-favorites-title">
+      <h2 id="showcase-favorites-title" data-favorites-heading tabindex="-1">Favorites<span data-favorites-count hidden></span></h2>
+      ${loading && (samples?.favorites.length ?? favoriteCount)
+        ? `<ul class="showcase-directory-grid showcase-favorite-cards" aria-hidden="true">${showcaseSkeletonCards(samples?.favorites.length ?? favoriteCount, { demo })}</ul>`
+        : demo
+        ? `<ul class="showcase-directory-grid showcase-favorite-cards" role="list" aria-label="Favorite profiles">${showcaseCards(samples.favorites, true)}</ul>`
+        : `<p data-favorites-empty>Favorite a player profile to see it here.</p>
+          <ul class="showcase-directory-grid showcase-favorite-cards" data-favorites-list role="list" aria-label="Favorite profiles" hidden></ul>`}
+    </section>`,
     recent: `<div class="showcase-recent-shell" data-showcase-history>
       <section class="panel showcase-shelf showcase-recent-section" data-showcase-recent aria-labelledby="showcase-recent-title">
         <h2 id="showcase-recent-title" data-recent-heading tabindex="-1">${icon('clock')} Recently viewed</h2>
@@ -136,7 +136,8 @@ function showcaseShelves(demo, { loading, favoriteCount, recentCount }) {
   };
 }
 
-export function players({ demo = false, demoAvailable = false, favoritesTab = false, loading = false, favoriteCount = 0, recentCount = 0 } = {}) {
+export function players({ demo = false, demoAvailable = false, favoritesTab = false, loading = false, favoriteCount = 0, recentCount = 0, playerDirectoryEnabled = true } = {}) {
+  const browseDirectory = playerDirectoryEnabled && !favoritesTab;
   const overview = demoAvailable && !demo ? '#players?view=live' : '#players';
   const favorites = demoAvailable && !demo ? '#players?view=live&amp;tab=favorites' : '#players?tab=favorites';
   const tabs = sectionSwitch('Showcase', [
@@ -145,6 +146,7 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
   ], favoritesTab ? 'favorites' : 'overview');
   const label = 'Search by name or UID';
   const shelves = showcaseShelves(demo, { loading, favoriteCount, recentCount });
+  const resultPanel = `<div id="player-results" aria-live="polite"${browseDirectory ? '' : ' hidden'}>${browseDirectory ? showcaseResultSkeleton({ demo }) : ''}</div>`;
   return `${tabs}<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
     <section class="showcase-directory-hero" aria-labelledby="showcase-directory-title">
       <div class="showcase-hero-art" aria-hidden="true">
@@ -184,17 +186,20 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
       ${demoAvailable ? '<p class="showcase-help-note">This site can open UIDs already listed on Leyra.</p>' : ''}
       <form method="dialog"><button class="button primary" autofocus>Got it</button></form>
     </dialog>
-    ${favoritesTab ? `<div data-showcase-favorites-content>${shelves.favorites}</div>` : `
-    ${shelves.recent}
-    <div class="showcase-directory-header"><div><h2>Player directory</h2>
+    ${browseDirectory ? '' : resultPanel}
+    <div class="showcase-personal-shelves">
+      ${shelves.favorites}
+      ${favoritesTab ? '' : shelves.recent}
+    </div>
+    ${browseDirectory ? `<div class="showcase-directory-header" data-showcase-discovery><div><h2>Player directory</h2>
       <p>A rotating selection of Genshin Impact showcases.</p></div>
       <form class="showcase-directory-tools" data-directory-tools onsubmit="return false">
         <label>Server<select name="region"><option value="">All servers</option>${Object.entries(regions).filter(([key]) => key !== 'global').map(([key, label]) => `<option value="${escapeText(key)}">${escapeText(label)}</option>`).join('')}</select></label>
         <label>Sort<select name="sort"><option value="">Rotating</option><option value="achievements">Achievements</option><option value="name">Name A–Z</option></select></label>
       </form></div>
     <p class="feedback" data-directory-empty hidden>No profiles from this server in the current selection.</p>
-    `}
-    <div id="player-results" aria-live="polite"${favoritesTab ? ' hidden' : ''}>${favoritesTab ? '' : showcaseResultSkeleton({ demo })}</div>
+    ` : ''}
+    ${browseDirectory ? resultPanel : ''}
   </div>`;
 }
 

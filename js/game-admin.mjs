@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261206.improvements';
+import { escapeText as e } from './views.mjs?v=20261206.showcase-shelves';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 
