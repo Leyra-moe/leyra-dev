@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261206.site-polish';
+import { rankingDetail } from './game-database.mjs?v=20261206.directory-achievements';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

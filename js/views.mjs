@@ -6,7 +6,7 @@ import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261206.site-polish';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261206.directory-achievements';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
 import { isGameAsset } from './game.mjs';
@@ -70,7 +70,7 @@ export function showcaseCards(players, demo = false, { recent = false } = {}) {
       </div>`;
       const body = `<div class="showcase-card-main">${heading}
         <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
-        ${player.achievements == null ? '' : `<div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div>`}</dl></div>`;
+        ${(player.achievements ?? player.stats?.achievements) == null ? '' : `<div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements ?? player.stats?.achievements)}</dd></div>`}</dl></div>`;
       const namecard = showcaseNamecard(player.namecard);
       const artwork = namecard ? `<img class="showcase-card-art" src="${escapeText(namecard)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
       const cls = `class="showcase-player-card${recent ? ' showcase-history-card' : ''}" data-region="${knownRegion}"`;
@@ -309,7 +309,7 @@ export function profile(player, { canLinkAccount = false } = {}) {
       <div class="uid-profile-identity">${image(player?.avatar, 'avatar')}<div><h1>${title}</h1><p class="uid-profile-meta"><span>${publicUid(player?.uid)}</span>${serverTag(player?.region)}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>
       ${profileOwnership(player, canLinkAccount)}
       </div>
-      <div class="uid-profile-stats">${[['Adventure Rank',player?.rank,'AR'],['World Level',player?.stats?.worldLevel,'WL'],['Achievements',player?.stats?.achievements,'Achievement'],['Max Friendship',player?.stats?.maxFriendship,'Friendship_Level']].map(([label,value,symbol])=>`<div><span class="uid-stat-icon" aria-hidden="true">${symbol === 'AR' || symbol === 'WL' ? symbol : `<img src="https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_${symbol}.webp" alt="" width="24" height="24">`}</span><strong>${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</strong><span>${label}</span></div>`).join('')}</div>
+      <div class="uid-profile-stats">${[['Adventure Rank',player?.rank,'AR'],['World Level',player?.stats?.worldLevel,'WL'],['Achievements',player?.stats?.achievements,'Achievement'],['Max Friendship',player?.stats?.maxFriendship,'Friendship_Level']].map(([label,value,symbol])=>`<div><span class="uid-stat-icon" aria-hidden="true">${symbol === 'AR' || symbol === 'WL' ? symbol : `<img src="${symbol === 'Achievement' ? 'assets/icons/profile/Icon_Profile_Achievement.webp' : `https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_${symbol}.webp`}" alt="" width="24" height="24" data-fallback>`}</span><strong>${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</strong><span>${label}</span></div>`).join('')}</div>
       </div>
       ${player ? endgame(player.stats) : ''}
       ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>
