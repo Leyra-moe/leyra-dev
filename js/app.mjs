@@ -408,7 +408,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261206.directory-card-room');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261206.events-upgrade');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
