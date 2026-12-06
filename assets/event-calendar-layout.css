@@ -567,3 +567,18 @@ a.calendar-wish-featured-link:focus-visible { outline:2px solid #ffdf94; outline
 
 /* Keep the item text available to the preview code, not as a visible caption. */
 :is(.calendar-wish-tier--supporting,.calendar-wish-chronicled) .calendar-wish-roster .calendar-wish-name { display:none; }
+
+/* Short 4-star rosters get larger tiles without changing five-item or Chronicled rows. */
+.calendar-wish-tiered .calendar-wish-tier--supporting:has(> .calendar-wish-roster:is([data-wish-count="1"],[data-wish-count="2"],[data-wish-count="3"],[data-wish-count="4"])) {
+  flex:1 1 100%;
+}
+.calendar-wish-tiered .calendar-wish-tier--supporting .calendar-wish-roster:is([data-wish-count="1"],[data-wish-count="2"],[data-wish-count="3"],[data-wish-count="4"]) {
+  display:grid;
+  grid-template-columns:repeat(var(--wish-row-count), minmax(0, var(--wish-row-max, 104px)));
+  justify-content:center;
+  gap:clamp(5px,1vw,10px);
+}
+.calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="1"] { --wish-row-count:1; }
+.calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="2"] { --wish-row-count:2; }
+.calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="3"] { --wish-row-count:3; }
+.calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="4"] { --wish-row-count:4; --wish-row-max:86px; }
