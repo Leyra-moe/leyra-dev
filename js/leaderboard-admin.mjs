@@ -1,9 +1,10 @@
 // Console › Leaderboards: create and tune scoring v2 profiles with a live preview.
 // Live: api('admin', {section:'rankings', …}) as described in docs/rankings-server.md.
 // Dev preview: writes are disabled, so saves become browser drafts and JSON exports.
-import { escapeText as e } from './views.mjs?v=20261206.live-stats2';
+import { escapeText as e } from './views.mjs?v=20261206.console-layout';
 import { scoreBuild, rankRows, validateProfile, normalizeProfile, referencePoints, substatNames, mainSlots, mainStatOptions, pieceSlots, defaults } from './scoring-v2.mjs?v=20261206.scoring-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.scoring-v2';
+const reviewSlugs = new Set(defaultRankingProfiles.filter(entry => entry.review).map(entry => entry.slug));
 
 const draftKey = 'leyra:ranking-profile-drafts';
 const statusLabels = { active: 'Active', draft: 'Draft', hidden: 'Hidden' };
@@ -70,21 +71,29 @@ function rankBuilds(builds, profile) {
 }
 
 // ——— views ———
-function listView(entries, { preview, notice }) {
-  const rows = entries.map(entry => `<tr>
+const listFilters = [
+  ['all', 'All', () => true],
+  ['review', 'Needs review', entry => entry.review],
+  ['draft', 'Drafts', entry => entry.status === 'draft'],
+  ['hidden', 'Hidden', entry => entry.status === 'hidden'],
+];
+function listView(entries, visible, { preview, notice, filter }) {
+  const rows = visible.map(entry => `<tr>
       <td><strong>${e(entry.character)}</strong><span class="lb-admin-sub">${e(entry.mode)}</span></td>
-      <td><span class="lb-admin-status lb-admin-status-${e(entry.status)}">${e(statusLabels[entry.status] ?? entry.status)}</span>${entry.review ? '<span class="lb-admin-review" title="Values were not checked by hand yet">Review</span>' : ''}${entry.local ? '<span class="lb-admin-review">Browser draft</span>' : ''}</td>
+      <td>${entry.status !== 'active' ? `<span class="lb-admin-status lb-admin-status-${e(entry.status)}">${e(statusLabels[entry.status] ?? entry.status)}</span>` : ''}${entry.review ? '<span class="lb-admin-review" title="Values were not checked by hand yet">Review</span>' : ''}${entry.local ? '<span class="lb-admin-review">Browser draft</span>' : ''}${entry.status === 'active' && !entry.review && !entry.local ? '<span class="lb-admin-sub">Live</span>' : ''}</td>
       <td>v${e(entry.version ?? 1)}</td>
       <td>${entry.builds ?? '—'}</td>
       <td><button type="button" class="button" data-lb-edit="${e(entry.slug)}">Edit</button></td>
     </tr>`).join('');
+  const chips = listFilters.map(([key, label, test]) => `<label><input type="radio" name="lb-filter" value="${key}" data-lb-filter${filter === key ? ' checked' : ''}><span>${label} <b>${entries.filter(test).length}</b></span></label>`).join('');
   return `${notice ? `<p class="feedback lb-admin-notice" role="status">${notice}</p>` : ''}
     <section class="panel details admin-card lb-admin-list">
       <div class="lb-admin-toolbar"><div><h3>Rankings</h3><p>${entries.length} rankings · scoring ${e(defaults.upgradeRolls)} upgrade rolls per reference piece</p></div>
         <label class="lb-admin-search">Search <input type="search" data-lb-search placeholder="Character or mode"></label>
         <button type="button" class="button primary" data-lb-add>Add character</button></div>
+      <fieldset class="admin-status-filter lb-admin-filter"><legend>Show</legend><div>${chips}</div></fieldset>
       <div class="lb-admin-table-wrap"><table class="lb-admin-table"><thead><tr><th>Character · mode</th><th>Status</th><th>Version</th><th>Builds</th><th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="5">No rankings yet.</td></tr>'}</tbody></table></div>
+      <tbody>${rows || `<tr><td colspan="5">${entries.length ? 'No rankings match.' : 'No rankings yet.'}</td></tr>`}</tbody></table></div>
       ${preview ? '<p class="lb-admin-sub">Dev preview: saving keeps a draft in this browser. Use Export JSON to move a profile to production.</p>' : ''}
     </section>`;
 }
@@ -158,7 +167,7 @@ function editorView(entry, { preview }) {
 // ——— controller ———
 export function connectLeaderboardAdmin(root, { api, active = () => true, preview = false } = {}) {
   const request = (operation, data = {}) => api('admin', { section: 'rankings', operation, ...data });
-  let entries = [], notice = '', serverReady = !preview, query = '';
+  let entries = [], notice = '', serverReady = !preview, query = '', filter = 'all';
 
   async function loadList() {
     root.innerHTML = '<p class="feedback" role="status">Loading rankings…</p>';
@@ -167,7 +176,8 @@ export function connectLeaderboardAdmin(root, { api, active = () => true, previe
       try {
         const data = await request('list');
         if (!active()) return;
-        list = data.rows;
+        // Server rows carry no review flag: a built-in profile that was never re-saved still needs its check.
+        list = data.rows.map(row => ({ ...row, review: row.review ?? (reviewSlugs.has(row.slug) && Number(row.version ?? 1) <= 1) }));
       } catch (error) {
         if (!active()) return;
         serverReady = false;
@@ -188,8 +198,10 @@ export function connectLeaderboardAdmin(root, { api, active = () => true, previe
   }
 
   function renderList() {
-    const visible = entries.filter(x => !query || (x.character + ' ' + x.mode).toLowerCase().includes(query));
-    root.innerHTML = listView(visible, { preview: preview || !serverReady, notice }) + addDialog(entries);
+    const test = listFilters.find(([key]) => key === filter)?.[2] ?? (() => true);
+    const visible = entries.filter(x => test(x) && (!query || (x.character + ' ' + x.mode).toLowerCase().includes(query)));
+    root.innerHTML = listView(entries, visible, { preview: preview || !serverReady, notice, filter }) + addDialog(entries);
+    for (const chip of root.querySelectorAll('[data-lb-filter]')) chip.addEventListener('change', () => { filter = chip.value; renderList(); root.querySelector(`[data-lb-filter][value="${filter}"]`)?.focus(); });
     const search = root.querySelector('[data-lb-search]');
     search.value = query;
     search.addEventListener('input', () => {

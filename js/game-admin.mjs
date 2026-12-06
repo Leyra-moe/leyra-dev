@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261206.live-stats2';
+import { escapeText as e } from './views.mjs?v=20261206.console-layout';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
 
