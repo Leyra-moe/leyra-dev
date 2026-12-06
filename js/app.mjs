@@ -13,7 +13,7 @@ import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normal
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261206.equipped-sets';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261206.equipped-sets';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261206.ranking-stats2';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.scoring-v2';
 import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
@@ -490,7 +490,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const showPreviewInPicker = isDevPreview(location);
       await loadRankingBoards();
       const demo = showPreviewInPicker && params.get('demo') === 'vodyanitsa' && requested === 'Vodyanitsa' ?
-        await import('./vodyanitsa-demo.mjs?v=20261206.scoring-v2') : null;
+        await import('./vodyanitsa-demo.mjs?v=20261206.ranking-stats') : null;
       const selected = demo?.demoVodyanitsa.name ?? (isBuildScoreCharacter(requested) ? requested : '');
       // A character tile with several modes opens its first mode.
       const board = demo ? demo.vodyanitsaBoard : selected ? boardForKey(selected) ?? boardForKey(firstModeKey(selected)) : null;

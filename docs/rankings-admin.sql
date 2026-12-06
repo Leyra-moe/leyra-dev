@@ -52,6 +52,10 @@ alter table ranking_scores enable row level security;
 --   display      jsonb — table fields of the public leaderboard: playerName, playerId, playerAvatar,
 --                        characterId, characterArtwork, weaponId, weaponName, weaponIcon, weaponLevel,
 --                        weaponRefinement, constellations, artifactSets [{id,name,pieces,icon}], setBonuses
+--                        region ('EU', 'ASIA', 'NA', 'TW/HK/MO'), stats: the character's totals as on the
+--                        build card, e.g. {"HP": 18042, "ATK": 2207, "Elemental Mastery": 261,
+--                        "Energy Recharge": "105.2%", "CRIT Rate": "78.3%", "CRIT DMG": "272.1%",
+--                        "Pyro DMG Bonus": "46.6%"}
 -- Until it is adapted it returns no rows, so saving works and recalculates 0 builds.
 create or replace view ranking_build_source as
   select null::text as id, null::text as character, null::text as player_name,
