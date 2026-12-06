@@ -146,6 +146,8 @@ function placementLabel(row) {
   return '<span class="ranking-score ranking-score--' + color + ' ranking-quality--rv" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(position + ', ' + label) + '">' + escapeHtml(position) + '</span>';
 }
 function critLabel(row) {
+  if (row.cvIncludesMain) return localDetail('cv',qualityLabel(row.cv,cvBands),
+    'data-cv-includes-main="true" data-value="'+escapeHtml(row.cv??'')+'"','Crit Value details');
   return localDetail('cv',qualityLabel(row.cv,cvBands),'data-value="'+escapeHtml(row.cv??'')+'" data-crit-rate="'+escapeHtml(row.critRate??'')+'" data-crit-dmg="'+escapeHtml(row.critDmg??'')+'"','Crit Value details');
 }
 function rankStyle(rank) {

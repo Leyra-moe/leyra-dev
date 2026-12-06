@@ -1,3 +1,4 @@
+import { totalArtifactCV } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { gameAsset } from './game.mjs';
 import { scoreBuild, rankRows } from './scoring-v2.mjs?v=20261206.scoring-v2';
 
@@ -69,4 +70,4 @@ export const vodyanitsaBoard = {
 export const vodyanitsaRowsV2 = rankRows(fixtures.map(({ row, build }, i) => {
   const result = scoreBuild(build, vodyanitsaBoard.profile);
   return { ...row, stats: build.stats, region: ['EU', 'ASIA', 'NA', 'TW/HK/MO'][i % 4], score: result.score, cv: result.cv, submittedAt: new Date(Date.UTC(2026, 10, 1 + i)).toISOString() };
-}));
+})).map(row => ({ ...row, cv: totalArtifactCV(builds.get(row.id)), cvIncludesMain:true }));
