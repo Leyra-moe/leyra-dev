@@ -504,26 +504,42 @@
 .home-ending-more a { color:var(--accent); font-weight:650; }
 .home-empty { color:var(--home-muted); font-size:.85rem; padding:.4rem; }
 
-/* Toolkit: three groups of Genshin item cards with a capped card size. */
-.home-tool-groups {
-  display:flex; flex-wrap:wrap; gap:1rem clamp(1rem,2.4vw,2.2rem);
-  padding:clamp(.9rem,1.6vw,1.4rem); border:1px solid var(--home-line); border-radius:17px;
-  background:radial-gradient(ellipse at 0% 0%,#c6883f14,transparent 55%),#171221;
+/* Toolkit: Paimon-menu style round icons with a thin gold ring. */
+.home-menu {
+  display:block;
+  padding:clamp(1rem,2vw,1.6rem) clamp(.6rem,1.6vw,1.4rem); border:1px solid var(--home-line); border-radius:17px;
+  background:radial-gradient(ellipse at 50% 0%,#d3bc8e12,transparent 60%),#171221;
 }
-.home-tool-group { flex:var(--tools) 1 0; min-width:0; }
-.home-tool-group + .home-tool-group { border-inline-start:1px solid #3a2c4d; padding-inline-start:clamp(1rem,2.4vw,2.2rem); }
-.home-tool-group h3 { margin:0 0 .65rem; color:#d9c8ee; font-size:.78rem; font-weight:760; letter-spacing:.12em; text-transform:uppercase; }
-.home-tool-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(var(--tools),minmax(0,8.2rem)); gap:clamp(.5rem,.9vw,.8rem); }
-.home-tool { display:block; color:var(--home-ink); text-decoration:none; border-radius:8px 8px 23px 8px; }
-.home-tool .gi-card { transition:transform .16s ease,box-shadow .16s ease; }
-.home-tool:hover .gi-card { transform:translateY(-3px); box-shadow:0 0 0 2px #f3e6c7,0 8px 18px #0a061266; }
-.home-tool-copy { display:none; }
-.gi-stars {
-  position:absolute; z-index:1; left:0; right:0; bottom:.1rem; text-align:center;
-  color:#ffcc32; font-size:.66rem; letter-spacing:.02em; line-height:1; text-shadow:0 1px 2px #5a3a0aaa;
+.home-menu ul { width:100%; list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:1.1rem .4rem; }
+.home-menu-item {
+  display:grid; justify-items:center; gap:.55rem; padding:.3rem .15rem; border-radius:12px;
+  color:#e9e2f2; text-decoration:none; text-align:center;
 }
-.home-tool .gi-card-art > img:first-child { width:66%; height:66%; margin-bottom:.45rem; }
-.leyra-home :is(.home-tool,.home-event-row,.home-news-card):focus-visible { outline:2px solid #d5b2ff; outline-offset:3px; }
+.home-menu-icon {
+  position:relative; display:grid; place-items:center; width:clamp(3.6rem,5.2vw,4.6rem); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,#3b2f4d,#211a2d 72%);
+  box-shadow:inset 0 0 0 1.5px #d3bc8e8c, 0 0 0 4px #171221, 0 0 0 5px #d3bc8e2e;
+  transition:box-shadow .18s ease, transform .18s ease;
+}
+.home-menu-icon img { width:64%; height:64%; object-fit:contain; filter:drop-shadow(0 2px 3px #0008); }
+.home-menu-label { font-size:.8rem; font-weight:650; line-height:1.2; color:#ddd3e8; transition:color .18s ease; }
+.home-menu-item:hover .home-menu-icon {
+  transform:translateY(-2px);
+  box-shadow:inset 0 0 0 1.5px #ecd9ad, 0 0 0 4px #171221, 0 0 0 5px #ecd9ad80, 0 6px 18px #d3bc8e33;
+}
+.home-menu-item:hover .home-menu-label { color:#f3e6c7; }
+.leyra-home :is(.home-menu-item,.home-event-row,.home-news-card):focus-visible { outline:2px solid #d5b2ff; outline-offset:3px; }
+@media (max-width:900px) {
+  .home-menu ul { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+@media (max-width:460px) {
+  .home-menu { padding:.9rem .35rem; }
+  .home-menu ul { gap:.9rem 0; }
+  .home-menu-item { padding:.2rem 0; gap:.4rem; }
+  .home-menu-icon { width:2.95rem; box-shadow:inset 0 0 0 1.5px #d3bc8e8c, 0 0 0 3px #171221, 0 0 0 4px #d3bc8e2e; }
+  .home-menu-label { font-size:.6rem; letter-spacing:-.01em; }
+}
+@media (prefers-reduced-motion:reduce) { .home-menu-icon { transition:none; } .home-menu-item:hover .home-menu-icon { transform:none; } }
 
 /* Account band */
 .home-account-lead { display:grid; gap:.2rem; justify-items:start; }
@@ -532,37 +548,10 @@
 .home-account-icon { display:grid; place-items:center; width:2.2rem; height:2.2rem; border-radius:8px; background:#2a1f3a; }
 .home-account-icon img { width:26px; height:26px; object-fit:contain; }
 
-@media (min-width:741px) and (max-width:1100px) {
-  .home-tool-groups { gap:1.1rem 2rem; }
-  .home-tool-group { flex:0 0 auto; }
-  .home-tool-group + .home-tool-group { border-inline-start:0; padding-inline-start:0; }
-  .home-tool-grid { grid-template-columns:repeat(var(--tools),6.6rem); }
-}
 @media (max-width:740px) {
-  .home-tool-group + .home-tool-group { border-inline-start:0; padding-inline-start:0; border-top:1px solid #3a2c4d; padding-top:.9rem; }
-  .home-tool-group { flex-basis:100%; }
-}
-@media (max-width:740px) {
-  .home-tool-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5rem; }
-  .home-tool-groups { padding:.8rem; }
-  .home-tool { display:grid; grid-template-columns:3.4rem minmax(0,1fr); align-items:center; gap:.65rem;
-    padding:.45rem; border:1px solid #3c2d50; border-radius:12px; background:#1b1426; }
-  .home-tool .gi-card { aspect-ratio:1; grid-template-rows:1fr; border-radius:6px 6px 14px 6px; }
-  .home-tool .gi-card-art { border-radius:0; }
-  .home-tool .gi-card-name, .home-tool .gi-stars { display:none; }
-  .home-tool .gi-card-art > img:first-child { width:78%; height:78%; margin:0; }
-  .home-tool-copy { display:grid; gap:.1rem; min-width:0; }
-  .home-tool-copy strong { font-size:.86rem; }
-  .home-tool-copy span { color:var(--home-muted); font-size:.72rem; line-height:1.3; }
   .home-event-row { grid-template-columns:4.6rem minmax(0,1fr) auto; }
 }
-@media (max-width:420px) {
-  .home-tool { grid-template-columns:2.6rem minmax(0,1fr); gap:.5rem; padding:.4rem; }
-  .home-tool-copy span { display:none; }
-}
 @media (prefers-reduced-motion:reduce) {
-  .home-tool .gi-card { transition:none; }
-  .home-tool:hover .gi-card { transform:none; }
 }
 @media (max-width:1100px) {
   .home-account-band { grid-template-columns:minmax(0,1fr); }
