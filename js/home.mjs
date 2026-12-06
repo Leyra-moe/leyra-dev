@@ -21,30 +21,23 @@ const landscapeInterval = 3000;
 const landscapeSrc = (scene, style) => style === 'illustrated'
   ? `assets/home/leyra-${scene.id}.svg` : `assets/home/official-${scene.id}.webp`;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
-// Genshin-style item cards: rarity background, stars, game art, cream name strip.
-const toolGroups = [
-  ['Explore', [
-    ['Showcases', 'Public profiles and builds', '#players', 5, 'assets/database-rotation/nahida-icon.webp'],
-    ['Leaderboards', 'Best artifact builds', '#build-score', 5, 'assets/event-art/hero-crown.webp'],
-    ['Tier List', 'Characters and teams', '#tier-list', 4, 'assets/event-art/spiral-abyss-emblem.webp'],
-  ]],
-  ['Database', [
-    ['Characters', 'Talents and ascension', '#characters', 5, 'assets/database-category/traveler.webp'],
-    ['Weapons', 'Stats and refinements', '#weapons', 5, 'assets/database-category/aquila-favonia.webp'],
-    ['Artifacts', 'Set bonuses', '#artifacts', 4, 'assets/database-category/harmonic-whimsy.webp'],
-  ]],
-  ['Progress', [
-    ['Achievements', 'Track completion', '#achievements', 4, 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],
-    ['Wish Counter', 'Pity and history', '#tools/wish', 5, 'assets/currency-icons/wishes/intertwined-fate.webp'],
-    ['Calculator', 'Levels and materials', '#tools/calculator', 4, 'assets/home/progress/heros-wit.webp'],
-    ['Collection', 'Characters and weapons', '#my-collection', 3, 'assets/home/progress/collection-chest.webp'],
-  ]],
+// In-game Paimon menu: round icons with a gold ring and the name below.
+const toolkit = [
+  ['Showcases', 'Public profiles and builds', '#players', 'assets/database-rotation/nahida-icon.webp'],
+  ['Leaderboards', 'Best artifact builds', '#build-score', 'assets/event-art/hero-crown.webp'],
+  ['Tier List', 'Characters and teams', '#tier-list', 'assets/event-art/spiral-abyss-emblem.webp'],
+  ['Characters', 'Talents and ascension', '#characters', 'assets/database-category/traveler.webp'],
+  ['Weapons', 'Stats and refinements', '#weapons', 'assets/database-category/aquila-favonia.webp'],
+  ['Artifacts', 'Set bonuses', '#artifacts', 'assets/database-category/harmonic-whimsy.webp'],
+  ['Achievements', 'Track completion', '#achievements', 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],
+  ['Wish Counter', 'Pity and history', '#tools/wish', 'assets/currency-icons/wishes/intertwined-fate.webp'],
+  ['Calculator', 'Levels and materials', '#tools/calculator', 'assets/home/progress/heros-wit.webp'],
+  ['Collection', 'Characters and weapons', '#my-collection', 'assets/home/progress/collection-chest.webp'],
 ];
-const toolCard = ([title, description, href, rarity, art]) => `<li><a class="home-tool" href="${href}" title="${description}">
-  <span class="gi-card gi-card--${rarity}"><span class="gi-card-art"><img src="${art}" alt="" width="64" height="64" decoding="async" draggable="false"><span class="gi-stars" aria-hidden="true">${'★'.repeat(rarity)}</span></span><span class="gi-card-name">${title}</span></span>
-  <span class="home-tool-copy"><strong>${title}</strong><span>${description}</span></span>
+const toolLink = ([title, description, href, art]) => `<li><a class="home-menu-item" href="${href}" title="${description}">
+  <span class="home-menu-icon"><img src="${art}" alt="" width="56" height="56" decoding="async" draggable="false"></span>
+  <span class="home-menu-label">${title}</span>
 </a></li>`;
-const toolGroup = ([label, tools]) => `<div class="home-tool-group" style="--tools:${tools.length}"><h3>${label}</h3><ul class="home-tool-grid" role="list">${tools.map(toolCard).join('')}</ul></div>`;
 const eyebrow = (art, text) => `<p class="home-eyebrow"><img src="${art}" alt="" width="18" height="18" draggable="false">${text}</p>`;
 const placeholders = (count, className) => Array.from({length:count}, () => `<li class="${className} skeleton-shape" aria-hidden="true"></li>`).join('');
 const homeOrbit = `<svg class="home-orbit" width="420" height="300" viewBox="0 0 420 300" fill="none" aria-hidden="true">
@@ -111,7 +104,7 @@ export function home({ enabled, signedIn = false }) {
     </section>
     <section class="home-toolkit" aria-labelledby="home-toolkit-title">
       <header class="home-editorial-heading">${eyebrow('assets/currency-icons/shop/masterless-starglitter.webp','Explore Leyra')}<h2 id="home-toolkit-title">Everything in one place</h2></header>
-      <div class="home-tool-groups">${toolGroups.map(toolGroup).join('')}</div>
+      <nav class="home-menu" aria-labelledby="home-toolkit-title"><ul role="list">${toolkit.map(toolLink).join('')}</ul></nav>
     </section>
     ${account.length ? `<section class="home-account-band" aria-labelledby="home-account-title">
         <div class="home-account-lead">${eyebrow('assets/leyra.svg','Leyra Accounts')}<h2 id="home-account-title">Make Leyra yours</h2>
