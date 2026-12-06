@@ -1347,7 +1347,7 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .uid-banner > .skeleton-uid-back { width: 76px; background: #ac9bd133; }
 
 /* Character stats beside each build (Akasha-style): element bonus, HP, ATK, EM, ER. */
-.build-ranking-results .ranking-table.ranking-table--stats, .character-rankings-selected .build-ranking-results .ranking-table.ranking-table--stats { min-width:1010px; }
+.build-ranking-results .ranking-table.ranking-table--stats, .character-rankings-selected .build-ranking-results .ranking-table.ranking-table--stats { min-width:1060px; }
 .ranking-table--stats .ranking-col-rank { width:48px; }
 .ranking-table--stats .ranking-col-player { width:auto; min-width:170px; }
 .build-ranking-results .ranking-table.ranking-table--stats .ranking-col-weapon { width:52px; }
@@ -1387,3 +1387,7 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 /* Weapon as icon only (name on hover and in the details popover). */
 .build-ranking-results .ranking-table .ranking-col-weapon { width:64px; }
 .build-ranking-results .ranking-table .ranking-weapon-cell { text-align:center; }
+
+/* Keep player names on one line next to the server badge and avatar. */
+.build-ranking-results .ranking-table--stats .ranking-player-cell { min-width:230px; }
+.build-ranking-results .ranking-table--stats .ranking-player-name { overflow-wrap:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }
