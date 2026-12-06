@@ -239,6 +239,12 @@ function openForm(root,title,fields,submit) {
   return form;
 }
 
+const routineReasons = {
+  'ticket-reply':'Replied to support ticket', 'ticket-note':'Added internal ticket note',
+  'ticket-update':'Updated support ticket', 'report-review':'Reviewed report',
+  'manual-refresh':'Manual showcase refresh',
+};
+
 function adminForm(root,trigger,sectionData,api,refresh) {
   const { operation:change,id,value }=trigger.dataset;
   const assignment=picker('assigned','Assignment',[['keep','Keep assignment'],['me','Assign to me'],['none','Unassign'],...(sectionData.staff ?? [])]);
@@ -255,9 +261,12 @@ function adminForm(root,trigger,sectionData,api,refresh) {
   if (change==='ticket-update') fields=picker('value','Status',ticketStates)+assignment;
   if (['ticket-note','ticket-reply'].includes(change)) fields=textArea(change==='ticket-note'?'Private note':'Reply to user',1600);
   if (change==='maintenance') fields=`<label>Public message<textarea name="message" minlength="5" maxlength="240" required>${e(sectionData.message)}</textarea></label>`;
-  const form=openForm(root,trigger.textContent,fields+
-    '<label>Administrative reason<textarea name="reason" minlength="5" maxlength="320" required></textarea></label><label class="account-checkbox"><input type="checkbox" required>Confirm this action</label>',
+  // Routine support work gets an automatic audit reason; risky actions still ask for one.
+  const routine=routineReasons[change];
+  const form=openForm(root,trigger.textContent,fields+(routine?'':
+    '<label>Administrative reason<textarea name="reason" minlength="5" maxlength="320" required></textarea></label><label class="account-checkbox"><input type="checkbox" required>Confirm this action</label>'),
     async data=>{
+      if (routine) data.reason=routine;
       if (data.assigned==='keep') delete data.assigned;
       else if (data.assigned==='none') data.assigned=null;
       if (data.expiresAt !== undefined) data.expiresAt=data.expiresAt?new Date(data.expiresAt).toISOString():null;
