@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261206.open-showcase-endgame';
+import { escapeText as e } from './views.mjs?v=20261206.directory-achievements-live';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
 
