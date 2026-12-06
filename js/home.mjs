@@ -4,6 +4,7 @@ import { escapeText as e } from './views.mjs?v=20261206.improvements';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
+import { connectHomeLive } from './home-live.mjs?v=20261206.home-live';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
@@ -20,22 +21,25 @@ const landscapeInterval = 3000;
 const landscapeSrc = (scene, style) => style === 'illustrated'
   ? `assets/home/leyra-${scene.id}.svg` : `assets/home/official-${scene.id}.webp`;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
-const exploreLinks = [
-  ['nav-portrait', 'Showcases', 'Browse public player profiles and character builds.', '#players', 'mint'],
-  ['nav-tiers', 'Tier List', 'Explore character and team rankings by role.', '#tier-list', 'rose'],
-  ['nav-podium', 'Leaderboards', 'Compare artifact builds for individual characters.', '#build-score', 'gold'],
+// Genshin-style item cards: rarity background, game art, cream name strip.
+const toolkit = [
+  ['Showcases', 'Public profiles and builds', '#players', 5, 'assets/database-rotation/nahida-icon.webp'],
+  ['Leaderboards', 'Best artifact builds', '#build-score', 5, 'assets/event-art/hero-crown.webp'],
+  ['Tier List', 'Characters and teams', '#tier-list', 4, 'assets/event-art/spiral-abyss-emblem.webp'],
+  ['Characters', 'Talents and ascension', '#characters', 5, 'assets/database-category/traveler.webp'],
+  ['Weapons', 'Stats and refinements', '#weapons', 5, 'assets/database-category/aquila-favonia.webp'],
+  ['Artifacts', 'Set bonuses', '#artifacts', 4, 'assets/database-category/harmonic-whimsy.webp'],
+  ['Achievements', 'Track completion', '#achievements', 4, 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],
+  ['Wish Counter', 'Pity and history', '#tools/wish', 5, 'assets/currency-icons/wishes/intertwined-fate.webp'],
+  ['Calculator', 'Levels and materials', '#tools/calculator', 4, 'assets/home/progress/heros-wit.webp'],
+  ['Collection', 'Characters and weapons', '#my-collection', 3, 'assets/home/progress/collection-chest.webp'],
 ];
-const databaseLinks = [
-  ['users', 'Characters', 'Talents, constellations and ascension', '#characters', 'iris', 'assets/database-category/traveler.webp'],
-  ['sword', 'Weapons', 'Stats, passives and refinement', '#weapons', 'iris', 'assets/database-category/aquila-favonia.webp'],
-  ['builds', 'Artifacts', 'Set bonuses and piece details', '#artifacts', 'iris', 'assets/database-category/harmonic-whimsy.webp'],
-];
-const progressLinks = [
-  ['nav-checklist', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements', 'iris', 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],
-  ['spark', 'Wish Counter', 'Import and review your wish history', '#tools/wish', 'iris', 'assets/event-art/hero-fate.webp'],
-  ['notes', 'Upgrade Calculator', 'Plan levels, talents and materials', '#tools/calculator', 'iris', 'assets/home/progress/heros-wit.webp'],
-  ['bookmark', 'My Collection', 'Organize your characters and weapons', '#my-collection', 'iris', 'assets/home/progress/collection-chest.webp'],
-];
+const toolCard = ([title, description, href, rarity, art]) => `<li><a class="home-tool" href="${href}">
+  <span class="gi-card gi-card--${rarity}"><span class="gi-card-art"><img src="${art}" alt="" width="64" height="64" decoding="async" draggable="false"></span><span class="gi-card-name">${title}</span></span>
+  <span class="home-tool-copy"><strong>${title}</strong><span>${description}</span></span>
+</a></li>`;
+const eyebrow = (art, text) => `<p class="home-eyebrow"><img src="${art}" alt="" width="18" height="18" draggable="false">${text}</p>`;
+const placeholders = (count, className) => Array.from({length:count}, () => `<li class="${className} skeleton-shape" aria-hidden="true"></li>`).join('');
 const homeOrbit = `<svg class="home-orbit" width="420" height="300" viewBox="0 0 420 300" fill="none" aria-hidden="true">
   <g stroke="currentColor"><circle cx="238" cy="147" r="95" opacity=".25"/><circle cx="238" cy="147" r="121" stroke-dasharray="2 7" opacity=".39"/>
   <ellipse cx="238" cy="147" rx="150" ry="61" transform="rotate(-27 238 147)" opacity=".34"/>
@@ -44,26 +48,17 @@ const homeOrbit = `<svg class="home-orbit" width="420" height="300" viewBox="0 0
   <path d="m327 62 4 11 11 4-11 4-4 11-4-11-11-4 11-4ZM132 115l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="currentColor" opacity=".63"/>
   <g fill="currentColor" opacity=".71"><circle cx="181" cy="71" r="2"/><circle cx="314" cy="192" r="3"/><circle cx="139" cy="193" r="2"/><circle cx="264" cy="224" r="2"/><circle cx="365" cy="108" r="2"/></g>
 </svg>`;
-const homeRow = ([glyph,title,description,href,tone='iris',art]) => `<li><a class="home-row-link home-accent-${tone}" href="${href}">
-  <span class="home-tile-icon" aria-hidden="true">${art ? `<img src="${art}" width="24" height="24" alt="" decoding="async" draggable="false" style="object-fit:contain">` : icon(glyph, 20)}</span>
-  <span class="home-row-copy"><strong>${title}</strong><span>${description}</span></span><svg class="home-row-arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
-</a></li>`;
-const directoryPanel = (key, title, caption, href, links) => `<section class="home-directory home-directory-${key}" aria-labelledby="home-${key}-title">
-  <header class="home-directory-head"><div><p class="home-eyebrow">${caption}</p><h2 id="home-${key}-title">${title}</h2></div>
-    <a class="home-text-link" href="${href}" aria-label="Open ${title}">View all <span aria-hidden="true">→</span></a></header>
-  <ul class="home-directory-items" role="list">${links.map(homeRow).join('')}</ul>
-</section>`;
 const accountFeatures = [
-  ['nav-checklist', 'Track Achievements', 'Mark achievements as complete and keep track of your progress.', null],
-  ['notes', 'Save Builds', 'Keep snapshots of your favorite character builds.', 'saved'],
-  ['shield', 'Link your UID', 'Connect your Genshin UID to your Leyra profile.', 'verification'],
-  ['users', 'Customize your profile', 'Pick the builds you want to show on your profile.', 'profiles'],
+  ['assets/achievement-icons/UI_AchievementIcon_O001.webp', 'Track Achievements', 'Mark achievements as complete and keep track of your progress.', null],
+  ['assets/currency-icons/core/primogem.webp', 'Link your UID', 'Connect your Genshin UID and get a verified badge.', 'verification'],
+  ['assets/database-rotation/nahida-icon.webp', 'Customize your profile', 'Pick the builds you want to show on your profile.', 'profiles'],
 ];
 
-export function home({ enabled }) {
+export function home({ enabled, signedIn = false }) {
   const artwork = new URLSearchParams(location.search).get('hero') === 'illustrated' ? 'illustrated' : 'official';
   const scenes = landscapesFor(artwork);
   const [imageWidth, imageHeight] = artwork === 'official' ? [1440,810] : [1200,620];
+  const account = signedIn ? [] : accountFeatures.filter(([, , ,flag])=>!flag||enabled(flag));
   return `<div class="leyra-home">
     <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt" data-artwork="${artwork}">
       <div class="home-landscape" aria-hidden="true">
@@ -78,14 +73,16 @@ export function home({ enabled }) {
         <h1 id="home-title">Beyond your <em>build.</em></h1>
         <p class="home-hero-intro">Discover, showcase and explore your Genshin Impact builds.</p>
         <form class="hero-search" id="home-search">
-          <label class="input-wrap">${icon('search')}<span class="sr-only">Genshin UID</span><input name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" autocomplete="off" placeholder="Enter your Genshin UID…" required></label>
+          <label class="input-wrap">${icon('search')}<span class="sr-only">Genshin UID</span><input name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" autocomplete="off" placeholder="Enter your Genshin UID…" title="A Genshin UID has 9 or 10 digits" required></label>
           <button class="button primary" type="submit">Search</button>
         </form>
         <p class="home-import-status" role="status"></p>
+        ${signedIn ? `<p class="home-hero-hint"><a href="#myprofile">Open my profile <span aria-hidden="true">→</span></a></p>`
+          : `<p class="home-hero-hint" data-home-example hidden>No UID at hand? <a href="#players">View an example profile <span aria-hidden="true">→</span></a></p>`}
       </div>
     </section>
-    <section class="home-dispatch" aria-labelledby="home-explore-title">
-      <header class="home-editorial-heading"><div><p class="home-eyebrow">Explore Leyra</p><h2 id="home-explore-title">Your next stop in Teyvat</h2></div></header>
+    <section class="home-live" aria-labelledby="home-live-title">
+      <header class="home-editorial-heading">${eyebrow('assets/currency-icons/core/primogem.webp','Live in Teyvat')}<h2 id="home-live-title">Happening now</h2></header>
       <div class="home-entry-grid">
         <div class="home-featured-tile">
         <a class="home-featured-entry" href="#events" draggable="false">
@@ -93,31 +90,52 @@ export function home({ enabled }) {
             <div class="home-wish-portraits"></div>
           </div><span class="home-wish-accessible sr-only"></span><div class="home-featured-copy"><span class="home-eyebrow">Teyvat Calendar</span>
             <h3>Events &amp; Banners</h3><p>See what’s running, when Event Wishes end, and what’s coming in the next patch.</p>
+            <span class="home-wish-timer" data-home-wish-timer hidden><img src="assets/currency-icons/wishes/intertwined-fate.webp" alt="" width="22" height="22"><span data-label>Wishes end in</span> <strong data-time></strong></span>
             <span class="home-featured-cta">Open Events <span aria-hidden="true">→</span></span></div>
         </a>
         <button type="button" class="home-wish-pause" hidden aria-label="Pause banner rotation"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v8m6-8v8"/></svg></button>
         </div>
-        <ul class="home-route-stack" role="list">${exploreLinks.map(homeRow).join('')}</ul>
+        <section class="home-ending" aria-labelledby="home-ending-title">
+          <header><h3 id="home-ending-title">Ending soon</h3><small data-home-events-zone></small></header>
+          <ul class="home-event-list" role="list" data-home-events>${placeholders(4,'home-event-placeholder')}</ul>
+          <p class="home-ending-more"><a href="#events">Full calendar <span aria-hidden="true">→</span></a></p>
+        </section>
       </div>
     </section>
-    <div class="home-directory-grid">
-      ${directoryPanel('database', 'Database', 'Game Reference', '#database', databaseLinks)}
-      ${directoryPanel('progress', 'Progress', 'Your Toolkit', '#tools', progressLinks)}
-    </div>
-    ${(() => {
-      const account = accountFeatures.filter(([, , ,flag])=>!flag||enabled(flag));
-      return account.length ? `<section class="home-account-band" aria-labelledby="home-account-title">
-        <div class="home-account-lead"><p class="home-eyebrow">Leyra Accounts</p><h2 id="home-account-title">Make Leyra yours</h2></div>
-        <ul role="list">${account.map(([glyph,title,description])=>
-          `<li><span class="home-tile-icon" aria-hidden="true">${icon(glyph, 17)}</span><div><h3>${title}</h3><p>${description}</p></div></li>`).join('')}</ul>
-      </section>` : '';
-    })()}
+    <section class="home-top-builds" aria-labelledby="home-builds-title">
+      <header class="home-directory-head"><div>${eyebrow('assets/event-art/hero-crown.webp','Leaderboards')}<h2 id="home-builds-title">Top builds</h2></div>
+        <a class="home-text-link" href="#build-score">All leaderboards <span aria-hidden="true">→</span></a></header>
+      <ul class="home-build-list" role="list" data-home-builds>${placeholders(3,'home-build-placeholder')}</ul>
+    </section>
+    <section class="home-recent" aria-labelledby="home-recent-title">
+      <header class="home-directory-head"><div>${eyebrow('assets/icons/profile/Icon_Profile_Achievement.webp','Showcases')}<h2 id="home-recent-title">Recently updated</h2></div>
+        <a class="home-text-link" href="#players">Browse showcases <span aria-hidden="true">→</span></a></header>
+      <ul class="home-showcase-list" role="list" data-home-showcases>${placeholders(6,'home-showcase-placeholder')}</ul>
+    </section>
+    <section class="home-toolkit" aria-labelledby="home-toolkit-title">
+      <header class="home-editorial-heading">${eyebrow('assets/currency-icons/shop/masterless-starglitter.webp','Explore Leyra')}<h2 id="home-toolkit-title">Everything in one place</h2></header>
+      <ul class="home-tool-grid" role="list">${toolkit.map(toolCard).join('')}</ul>
+    </section>
+    ${account.length ? `<section class="home-account-band" aria-labelledby="home-account-title">
+        <div class="home-account-lead">${eyebrow('assets/leyra.svg','Leyra Accounts')}<h2 id="home-account-title">Make Leyra yours</h2>
+          <button class="button primary home-sign-in" type="button" data-home-sign-in>Sign in with Discord</button></div>
+        <ul role="list">${account.map(([art,title,description])=>
+          `<li><span class="home-account-icon" aria-hidden="true"><img src="${art}" alt="" width="30" height="30"></span><div><h3>${title}</h3><p>${description}</p></div></li>`).join('')}</ul>
+      </section>` : ''}
     <section class="home-block home-updates" aria-labelledby="home-updates-title">
       <header class="home-directory-head"><div><p class="home-eyebrow">Project Notes</p><h2 id="home-updates-title">What’s New</h2></div>
         <a class="home-text-link" href="#announcements">All announcements <span aria-hidden="true">→</span></a></header>
-      <div id="home-news">${announcementCard({title:release.title,version:release.version,summary:release.summary,published_at:release.date})}</div>
+      <div id="home-news">${announcementCard(releaseEntry)}</div>
     </section>
   </div>`;
+}
+
+const releaseEntry = {title:release.title,version:release.version,summary:release.summary,published_at:release.date};
+// The newest of the built-in release note and the latest published announcement.
+export function newestAnnouncement(rows) {
+  const latest = rows?.[0];
+  if (!latest) return releaseEntry;
+  return Date.parse(latest.published_at) >= Date.parse(releaseEntry.published_at) ? latest : releaseEntry;
 }
 
 function announcementCard(entry) {
@@ -125,7 +143,7 @@ function announcementCard(entry) {
     <h3>${e(entry.title)}</h3><p>${e(entry.summary)}</p>`;
   return entry.id
     ? `<a class="home-news-card" href="#announcements/${encodeURIComponent(entry.id)}">${body}<span class="home-text-link">Read update →</span></a>`
-    : `<article class="home-news-card">${body}</article>`;
+    : `<a class="home-news-card" href="#announcements">${body}<span class="home-text-link">All announcements →</span></a>`;
 }
 
 export function announcementPage(entry) {
@@ -228,11 +246,13 @@ function connectHeroArtwork(hero) {
   };
 }
 
-export function connectHomepage(root, {api, active}) {
+export function connectHomepage(root, {api, active, include, signIn}) {
   const disconnectArtwork = connectHeroArtwork(root.querySelector('.home-hero'));
   const disconnectWishes = connectHomeWishes(root.querySelector('.home-featured-tile'));
+  const disconnectLive = connectHomeLive(root, {api, active, include});
+  root.querySelector('[data-home-sign-in]')?.addEventListener('click', () => signIn?.());
   api('announcements').then(({rows})=>{
-    if(active() && rows.length) root.querySelector('#home-news').innerHTML = announcementCard(rows[0]);
+    if(active()) root.querySelector('#home-news').innerHTML = announcementCard(newestAnnouncement(rows));
   }).catch(()=>{});
-  return () => { disconnectArtwork(); disconnectWishes(); };
+  return () => { disconnectArtwork(); disconnectWishes(); disconnectLive(); };
 }
