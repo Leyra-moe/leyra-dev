@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261206.equipped-sets';
+import { rankingDetail } from './game-database.mjs?v=20261206.live-stats';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

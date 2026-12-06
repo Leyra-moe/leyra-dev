@@ -185,11 +185,13 @@ export function rankingStatColumns(profile) {
     .sort((a, b) => b[1] - a[1])[0]?.[0];
   return [bonus, 'HP', 'ATK', counts('DEF') && 'DEF', counts('Elemental Mastery') && 'Elemental Mastery', 'Energy Recharge'].filter(Boolean);
 }
+// Enka labels such as "Max HP" or "Hydro DMG Bonus" match the column names "HP" and "Hydro DMG".
+const statKey = name => String(name).trim().toLowerCase().replace(/^max\s+/, '').replace(/\s+bonus$/, '');
 // stats: {"HP": 18042, "Pyro DMG Bonus": "46.6%", …} or [["HP", 18042], …]
 function rowStat(row, stat) {
   const stats = Array.isArray(row.stats) ? Object.fromEntries(row.stats.filter(Array.isArray)) : row.stats;
   if (!stats || typeof stats !== 'object') return null;
-  const key = Object.keys(stats).find(name => name.toLowerCase().replace(/ bonus$/, '') === stat.toLowerCase().replace(/ bonus$/, ''));
+  const key = Object.keys(stats).find(name => statKey(name) === statKey(stat));
   const value = key === undefined ? null : Number(String(stats[key]).replace(/[%,\s]/g, ''));
   return Number.isFinite(value) ? value : null;
 }
@@ -208,10 +210,23 @@ function critRatio(row) {
   return `<span class="ranking-crit-ratio" title="CRIT Rate : CRIT DMG (character total)">${glyph('CRIT Rate')}${rate.toFixed(1)}<span aria-hidden="true">:</span>${glyph('CRIT DMG')}${dmg.toFixed(1)}</span>`;
 }
 // Server badge in a fixed-width slot before the avatar, so every avatar lines up.
-const validRegion = region => typeof region === 'string' && /^[A-Za-z/ ]{2,12}$/.test(region);
-const regionBadge = row => validRegion(row.region)
-  ? `<span class="ranking-region ranking-region--${escapeHtml(row.region.toLowerCase().replace(/[^a-z]/g, ''))}" title="Server: ${escapeHtml(row.region)}">${escapeHtml(row.region)}</span>`
-  : '<span class="ranking-region ranking-region--none" aria-hidden="true"></span>';
+// Accepts the profile region keys (europe, tw-hk-mo, …) as well as short labels (EU, NA, …).
+const regionBadges = {
+  europe: ['EU', 'eu', 'Europe'], eu: ['EU', 'eu', 'Europe'],
+  america: ['NA', 'na', 'America'], na: ['NA', 'na', 'America'],
+  asia: ['ASIA', 'asia', 'Asia'],
+  'tw-hk-mo': ['TW/HK/MO', 'twhkmo', 'TW/HK/MO'], 'tw/hk/mo': ['TW/HK/MO', 'twhkmo', 'TW/HK/MO'], twhkmo: ['TW/HK/MO', 'twhkmo', 'TW/HK/MO'],
+  china: ['CN', 'cn', 'China · Official'], cn: ['CN', 'cn', 'China · Official'],
+  'china-bilibili': ['CN · B', 'cn', 'China · Bilibili'],
+};
+export const rankingRegion = region => typeof region === 'string' ? regionBadges[region.trim().toLowerCase()] ?? null : null;
+const validRegion = region => rankingRegion(region) !== null;
+const regionBadge = row => {
+  const badge = rankingRegion(row.region);
+  if (!badge) return '<span class="ranking-region ranking-region--none" aria-hidden="true"></span>';
+  const [label, tone, title] = badge;
+  return `<span class="ranking-region ranking-region--${tone}" title="Server: ${escapeHtml(title)}">${escapeHtml(label)}</span>`;
+};
 
 export function buildScoreRows(rows = [], columns = []) {
   const showRegions = rows.some(row => validRegion(row.region));

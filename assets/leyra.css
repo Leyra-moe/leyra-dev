@@ -1379,6 +1379,7 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .ranking-region--asia { background:#d9b23d; color:#1d1606; }
 .ranking-region--na, .ranking-region--america { background:#d94f4f; }
 .ranking-region--twhkmo { background:#3fa37a; }
+.ranking-region--cn { background:#b8463c; }
 @media (max-width: 890px) {
   .character-rankings-selected .ranking-table :is(.ranking-col-stat, .ranking-stat-cell) { display:none; }
   .character-rankings-selected .build-ranking-results .ranking-table.ranking-table--stats { min-width:0; }
