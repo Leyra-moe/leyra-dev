@@ -1,3 +1,4 @@
+import { backend } from './config.mjs?v=20261206.dev-config';
 import { isDevPreview } from './dev-host.mjs';
 const profiles = ['Asterwind', 'Moonlace', 'Glazebloom', 'Velvet Comet', 'Echofern', 'Dawnweaver',
   'Pearl Mist', 'Frost Ember', 'Cinderlark', 'Silver Kite', 'Lotus Halo', 'Cloudberry',
@@ -19,7 +20,7 @@ function random(seed) {
 }
 
 export function isShowcaseDemoHost({ hostname = '', pathname = '' } = {}) {
-  return isDevPreview({ hostname, pathname });
+  return backend.demoData && isDevPreview({ hostname, pathname });
 }
 
 const rand = random(50218);

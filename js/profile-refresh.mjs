@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261206.leaderboard-editor';
+import { api } from './api.mjs?v=20261206.dev-config';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

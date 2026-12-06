@@ -1,7 +1,7 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
+import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-config';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261206.dev-review';

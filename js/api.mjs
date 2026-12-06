@@ -1,4 +1,6 @@
-const endpoint = 'https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra';
+import { backend, functionUrl } from './config.mjs?v=20261206.dev-config';
+
+const endpoint = functionUrl('leyra');
 
 let sessionProvider;
 export function setApiSessionProvider(provider) { sessionProvider = provider; }
@@ -61,7 +63,8 @@ export async function api(action, options = {}, accessToken) {
   const linkedRead = action === 'account' && operation === 'state';
   const savedRead = action === 'saved' && ['list', 'get'].includes(operation);
   const achievementsRead = action === 'achievements' && ['catalogue', 'read'].includes(operation);
-  if (!previewReads.has(action) && !accountRead && !linkedRead && !savedRead && !achievementsRead) {
+  // Without its own backend this preview must never write to production.
+  if (!backend.ownBackend && !previewReads.has(action) && !accountRead && !linkedRead && !savedRead && !achievementsRead) {
     throw new Error('Changes to live data are disabled on this preview.');
   }
 

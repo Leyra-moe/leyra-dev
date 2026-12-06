@@ -1,5 +1,6 @@
+import { functionUrl } from './config.mjs?v=20261206.dev-config';
 // The preview reads the existing published game catalogue. It never writes account data.
-const endpoint = 'https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra-game';
+const endpoint = functionUrl('leyra-game');
 const categories = new Set(['characters','weapons']);
 const cache = new Map();
 async function request(params={}) {

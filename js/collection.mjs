@@ -4,7 +4,7 @@ import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, re
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261206.dev-review';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261206.dev-config';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
   previewCollection, validateCollection } from './collection-data.mjs';
 

@@ -1,10 +1,11 @@
 import { isDevPreview } from './dev-host.mjs';
+import { backend } from './config.mjs?v=20261206.dev-config';
 import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-favorites-tab';
-import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
+import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-config';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261206.dev-review';
@@ -17,8 +18,8 @@ import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.dev-review';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.dev-review';
-import { api, setApiSessionProvider } from './api.mjs?v=20261206.leaderboard-editor';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.dev-config';
+import { api, setApiSessionProvider } from './api.mjs?v=20261206.dev-config';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -39,7 +40,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261206.dev-review';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.dev-review';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.dev-config';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
 
@@ -482,7 +483,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'build-score') {
       const requested = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
       // This deterministic fixture is only available by explicit opt-in on GitHub Pages.
-      const showPreviewInPicker = isDevPreview(location);
+      const showPreviewInPicker = backend.demoData && isDevPreview(location);
       const demo = showPreviewInPicker && params.get('demo') === 'vodyanitsa' && requested === 'Vodyanitsa' ?
         await import('./vodyanitsa-demo.mjs?v=20261204.leyra-dev-role-set-rv') : null;
       let selected = demo?.demoVodyanitsa.name ?? (isBuildScoreCharacter(requested) ? requested : '');
@@ -834,7 +835,7 @@ async function readLinkedPreview(reader, isCurrent) {
   const token = await accessToken();
   if (!active() || !token) return null;
   // Explicit authentication keeps this read-only preview client independent.
-  const { api: readApi } = await import('./api.mjs?v=20261206.leaderboard-editor');
+  const { api: readApi } = await import('./api.mjs?v=20261206.dev-config');
   return reader((action, options) => readApi(action, options, token), active);
 }
 let initializingProfile;

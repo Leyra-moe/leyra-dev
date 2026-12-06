@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261206.leaderboard-editor';
+import { api } from './api.mjs?v=20261206.dev-config';
 
 const builds = new Map();
 const lifetimes = new Map();

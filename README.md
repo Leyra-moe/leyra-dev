@@ -4,6 +4,10 @@ Temporary frontend-only layout copy of Leyra. Production remains at [Leyra](http
 
 The preview is served from https://leyra-org.github.io/leyra-dev/. Sign-in and API reads only work there if that origin is allowed in Supabase (Auth → URL Configuration → Redirect URLs, plus any origin allowlist in the `leyra` edge function). Host checks for preview-only behaviour live in `js/dev-host.mjs`.
 
+## Backend
+
+`js/config.mjs` holds the Supabase project this copy talks to. By default the preview reads production and blocks every write. With its own Supabase project: set `url` and `publishableKey` to that project and `ownBackend: true`; writes, sign-in, the real Console and leaderboard sync then go to that project. `demoData: false` hides the fictional showcases and the Vodyanitsa example. The service-role key never goes into this repo.
+
 ## Leaderboard scoring v2
 
 `js/scoring-v2.mjs` scores artifacts against a realistic top build (score 100). Profiles per character and mode live in `js/ranking-profiles-v2.mjs` (starting values) and are edited in Console › Content › Leaderboards. On this preview, saves stay as browser drafts and can be exported as JSON. Server setup: `docs/rankings-server.md`.
