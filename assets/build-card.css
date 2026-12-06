@@ -319,11 +319,11 @@
   .personal-card .card-artifact-icon{width:7cqw;height:7cqw}
 }
 
-.card-total-cv-value[data-total-cv-rating="ruby"] { --total-cv-color: #ff647e; text-shadow: 0 0 .45em #ff45602e; }
-.card-total-cv-value[data-total-cv-rating="bright-gold"] { --total-cv-color: #ffdb76; text-shadow: 0 0 .4em #ffc34f30; }
-.card-total-cv-value[data-total-cv-rating="gold"] { --total-cv-color: #d6ad61; }
-.card-total-cv-value[data-total-cv-rating="purple"] { --total-cv-color: #bd98f1; }
-.card-total-cv-value[data-total-cv-rating="blue"] { --total-cv-color: #77b9ed; }
+:is(.card-total-cv-value,.ranking-total-cv)[data-total-cv-rating="ruby"] { --total-cv-color: #ff647e; text-shadow: 0 0 .45em #ff45602e; }
+:is(.card-total-cv-value,.ranking-total-cv)[data-total-cv-rating="bright-gold"] { --total-cv-color: #ffdb76; text-shadow: 0 0 .4em #ffc34f30; }
+:is(.card-total-cv-value,.ranking-total-cv)[data-total-cv-rating="gold"] { --total-cv-color: #d6ad61; }
+:is(.card-total-cv-value,.ranking-total-cv)[data-total-cv-rating="purple"] { --total-cv-color: #bd98f1; }
+:is(.card-total-cv-value,.ranking-total-cv)[data-total-cv-rating="blue"] { --total-cv-color: #77b9ed; }
 
 /* One wide-card layout for the desktop page and the fixed-width PNG export. */
 @media (min-width: 891px) {
@@ -652,3 +652,10 @@
 
 /* Keep each artifact's main value legible over its artwork. */
 .personal-card .card-artifact-value { text-shadow: 0 1px 3px #090912d9; }
+
+/* Use the Build Card rating palette for the leaderboard CV pill, not placement styling. */
+.ranking-score.ranking-total-cv {
+  color: var(--total-cv-color, #d3d5df);
+  background: color-mix(in srgb, var(--total-cv-color, #d3d5df) 13%, var(--surface));
+  border-color: color-mix(in srgb, var(--total-cv-color, #d3d5df) 32%, var(--line));
+}

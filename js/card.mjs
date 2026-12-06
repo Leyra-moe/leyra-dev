@@ -4,7 +4,7 @@ import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261204.leyra-dev-talents-right30', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261206.shared-cv-palette', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
