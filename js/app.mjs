@@ -1,3 +1,4 @@
+import { canOpenConsole } from './console-access.mjs?v=20261206.console-staff';
 import { isDevPreview } from './dev-host.mjs';
 import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
@@ -27,7 +28,7 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.dev-review';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.isolated-dev';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.leaderboard-editor';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.leaderboard-editor';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261206.dev-review';
@@ -53,7 +54,6 @@ import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.
 
 const discovery = createShowcaseDiscovery();
 const content = document.querySelector('#content');
-const isDevAdminPreview = isDevPreview(location);
 // Active leaderboards come from the server (Console › Leaderboards); the built-in list stays if it is unavailable.
 let rankingBoardsRequest;
 function loadRankingBoards() {
@@ -65,8 +65,6 @@ function loadRankingBoards() {
   }).catch(() => {});
   return rankingBoardsRequest;
 }
-const guestConsoleEntry = document.querySelector('[data-dev-console-entry]');
-if (guestConsoleEntry) guestConsoleEntry.hidden = !isDevAdminPreview;
 // Use the same markup before and after the app starts, including on return to Home.
 const homeBoot = content.querySelector(':scope > .skeleton-boot');
 const homeSkeleton = homeBoot?.cloneNode(true);
@@ -245,7 +243,6 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const [path, query] = currentRoute().slice(1).split('?');
   const params = new URLSearchParams(query);
   const [section, rawId, extra] = path.split('/');
-  const adminPreviewRoute = isDevAdminPreview && section === 'admin' && params.get('view') === 'preview';
   document.body.dataset.sky = skyForRoute(section, rawId, document.documentElement.dataset.skyStyle === 'classic');
   const page = pages.includes(section) ? section : ['builds', 'saved'].includes(section) ? 'players' : 'home';
   const gamePage = Object.hasOwn(gameCategories, page);
@@ -321,17 +318,16 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     isSettingsRoute(renderedHash) && renderedUser === currentUser &&
     Boolean(content.querySelector('.settings-tabs-layout > .settings-workspace'));
   const adminShell = content.querySelector(':scope > .admin-workspace-shell');
-  const keepAdminPreview = adminPreviewRoute && adminShell?.dataset.consoleShell === 'preview';
-  const switchAdminTab = section === 'admin' && !adminPreviewRoute && Boolean(currentUser) &&
+  const switchAdminTab = section === 'admin' && Boolean(currentUser) &&
     renderedUser === currentUser && /^#admin(?:[/?]|$)/.test(renderedHash ?? '') &&
     ['owner','developer'].includes(adminShell?.dataset.consoleShell);
   const reuseAdminStatus = switchAdminTab && availabilityCheckedUser === currentUser &&
     Date.now() - availabilityCheckedAt < consoleAccessTtl;
-  const holdContent = adminPreviewRoute || switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
+  const holdContent = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
   const standaloneOverview = ['settings','profileedit','admin'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
-  const pagePlaceholder = adminPreviewRoute || switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
+  const pagePlaceholder = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
     page === 'home' ? homeSkeleton?.outerHTML ?? '' :
     section==='admin' ? consolePageSkeleton(rawId) :
     section==='events' ? eventCalendarSkeleton() :
@@ -374,12 +370,13 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const loadingTimer = !databasePage && holdContent && !samePage && placeholder ? setTimeout(()=>{
     if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
   },160) : undefined;
-  if (moveFocus && !switchAdminTab && !keepAdminPreview && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchSettingsTab) {
+  if (moveFocus && !switchAdminTab && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchSettingsTab) {
     content.focus({ preventScroll: true });
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!adminPreviewRoute && !reuseAdminStatus && !demoShowcases && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
+    let consoleStateKnown = availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < consoleAccessTtl;
+    if (!reuseAdminStatus && !demoShowcases && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
       await authReady;
       if (!isCurrent()) return;
       const viewer = accountSettings?.currentUser();
@@ -396,6 +393,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       }
       const state = await check;
       if (!isCurrent()) return;
+      consoleStateKnown = Boolean(state?.flags);
+      if (!consoleStateKnown) availabilityCheckedAt = 0;
       if (state?.flags) {
         availability = state;
         availabilityCheckedAt = Date.now();
@@ -403,8 +402,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       }
     }
     const adminEntry = document.querySelector('#admin-menu-entry');
-    const isAdminStaff = ['Owner','Developer'].includes(availability.role);
-    adminEntry.hidden = !isDevAdminPreview && !isAdminStaff;
+    const staffViewer = accountSettings?.currentUser();
+    const isAdminStaff = canOpenConsole(availability, staffViewer, availabilityCheckedUser, consoleStateKnown);
+    adminEntry.hidden = !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261206.dev-review');
@@ -433,16 +433,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       (databaseView ?? content).innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
         <a class="button" href="#support">Support</a></section>`;
     } else if (section === 'admin') {
-      const adminRoute = query ? `${rawId ?? ''}?${query}` : rawId;
-      if (adminPreviewRoute || (isDevAdminPreview && !isAdminStaff)) {
-        showAdminPreview(content, adminRoute, {reuse:keepAdminPreview});
+      if (!isAdminStaff) {
+        content.innerHTML = views.errorPage('The Leyra Console is available only to authorized staff.');
       } else {
-        try {
-          await showAdmin(content, adminRoute, api, isCurrent, {viewer:currentUser,role:availability.role,reuse:switchAdminTab});
-        } catch (error) {
-          if (!isDevAdminPreview) throw error;
-          if (isCurrent()) showAdminPreview(content, adminRoute, {reuse:keepAdminPreview});
-        }
+        const adminRoute = query ? (rawId ?? '') + '?' + query : rawId;
+        await showAdmin(content, adminRoute, api, isCurrent, {viewer:staffViewer,role:availability.role,reuse:switchAdminTab});
       }
     } else if (section === 'achievements') {
       if(rawId)backTo='#achievements';
@@ -612,7 +607,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const switcher = content.querySelector(':scope > .section-switch');
     if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);
     content.removeAttribute('aria-busy');
-    if (holdContent && moveFocus && !switchAdminTab && !keepAdminPreview && !keepTierShell && !keptRankingShell && !switchSettingsTab) window.scrollTo(0, 0);
+    if (holdContent && moveFocus && !switchAdminTab && !keepTierShell && !keptRankingShell && !switchSettingsTab) window.scrollTo(0, 0);
     if (switchSettingsTab && moveFocus && window.scrollY > content.offsetTop) {
       window.scrollTo(0, Math.max(0, content.offsetTop - siteHeader.offsetHeight - 8));
     }
