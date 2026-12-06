@@ -203,14 +203,20 @@ function statCell(row, stat) {
 }
 function critRatio(row) {
   const rate = rowStat(row, 'CRIT Rate'), dmg = rowStat(row, 'CRIT DMG');
-  return rate === null || dmg === null ? '' : `<span class="ranking-crit-ratio" title="CRIT Rate : CRIT DMG (character total)">${rate.toFixed(1)} : ${dmg.toFixed(1)}</span>`;
+  if (rate === null || dmg === null) return '';
+  const glyph = stat => { const png = genshinStatIcon(stat); return png ? `<img width="14" height="14" alt="" aria-hidden="true" src="data:image/png;base64,${png}">` : ''; };
+  return `<span class="ranking-crit-ratio" title="CRIT Rate : CRIT DMG (character total)">${glyph('CRIT Rate')}${rate.toFixed(1)}<span aria-hidden="true">:</span>${glyph('CRIT DMG')}${dmg.toFixed(1)}</span>`;
 }
-const regionBadge = row => typeof row.region === 'string' && /^[A-Za-z/ ]{2,12}$/.test(row.region)
-  ? `<span class="ranking-region ranking-region--${escapeHtml(row.region.toLowerCase().replace(/[^a-z]/g, ''))}">${escapeHtml(row.region)}</span>` : '';
+// Server badge in a fixed-width slot before the avatar, so every avatar lines up.
+const validRegion = region => typeof region === 'string' && /^[A-Za-z/ ]{2,12}$/.test(region);
+const regionBadge = row => validRegion(row.region)
+  ? `<span class="ranking-region ranking-region--${escapeHtml(row.region.toLowerCase().replace(/[^a-z]/g, ''))}" title="Server: ${escapeHtml(row.region)}">${escapeHtml(row.region)}</span>`
+  : '<span class="ranking-region ranking-region--none" aria-hidden="true"></span>';
 
 export function buildScoreRows(rows = [], columns = []) {
+  const showRegions = rows.some(row => validRegion(row.region));
   return rows.map(row => {
-    const player = `${rankingAvatar(row.playerAvatar ?? row.avatar)}${regionBadge(row)}<span class="ranking-player-name">${escapeHtml(row.playerName)}</span>`;
+    const player = `${showRegions ? regionBadge(row) : ''}${rankingAvatar(row.playerAvatar ?? row.avatar)}<span class="ranking-player-name">${escapeHtml(row.playerName)}</span>`;
     const playerCell = /^p-[a-f0-9]{32}$/.test(row.playerId ?? '')
       ? `<a class="identity ranking-player-link" href="#players/${encodeURIComponent(row.playerId)}">${player}</a>`
       : `<span class="identity">${player}</span>`;
