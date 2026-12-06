@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261206.console-layout';
+import { escapeText as e } from './views.mjs?v=20261206.console-roles';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });

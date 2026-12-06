@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261206.console-layout';
+import { rankingDetail } from './game-database.mjs?v=20261206.console-roles';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

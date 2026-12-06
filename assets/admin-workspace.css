@@ -238,3 +238,6 @@
 .console-skeleton-nav { display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; }
 .console-skeleton-nav .skeleton-shape { height:2.2rem; }
 @media (max-width:890px) { .console-skeleton-nav .skeleton-shape:not(:first-child) { display:none; } }
+details.admin-role-note { margin-bottom:.75rem; }
+details.admin-role-note > summary { cursor:pointer; color:var(--text); font-weight:650; }
+details.admin-role-note > p { margin:.45rem 0 0; }
