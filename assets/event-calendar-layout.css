@@ -371,7 +371,6 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 /* Standard Wish cards share the same two centered tiers; Chronicled keeps its separate rosters. */
 .calendar-wish-tiered {
   --wish-tier-gap:clamp(4px,1vw,8px);
-  --wish-tier-featured:clamp(76px,7vw,98px);
   --wish-tier-supporting:clamp(51px,5vw,66px);
   display:grid; gap:7px; margin-top:10px;
 }
@@ -380,9 +379,6 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
   margin:0; gap:var(--wish-tier-gap);
 }
 .calendar-wish-tiered .calendar-wish-roster > li { width:auto; min-width:0; max-width:none }
-.calendar-wish-tier--featured .calendar-wish-roster > li {
-  flex:0 0 min(var(--wish-tier-featured),calc((100% - var(--wish-tier-gap)) / 2));
-}
 .calendar-wish-tier--supporting .calendar-wish-roster > li {
   flex:0 0 min(var(--wish-tier-supporting),calc((100% - 4 * var(--wish-tier-gap)) / 5));
 }
@@ -533,10 +529,8 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 .calendar-upcoming-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); }
 /* Character Event Wishes: 5★ and 4★ side by side to save height. */
 @media (min-width:600px) {
-  .calendar-wish-tiered:has(.calendar-wish-characters) { --wish-tier-featured:72px; --wish-tier-supporting:56px; --wish-tier-gap:4px; display:flex; align-items:flex-end; justify-content:center; gap:10px; }
-  .calendar-wish-tiered:has(.calendar-wish-characters) .calendar-wish-tier--featured { flex:0 0 var(--wish-tier-featured); }
-  .calendar-wish-tiered:has(.calendar-wish-characters) .calendar-wish-tier--featured .calendar-wish-roster > li { flex:0 0 100%; }
-  .calendar-wish-tiered:has(.calendar-wish-characters) .calendar-wish-tier--supporting { flex:0 0 auto; padding-inline-start:10px; border-inline-start:1px solid #aebfe02c; }
+  .calendar-wish-tiered:has(.calendar-wish-characters) { --wish-tier-supporting:56px; --wish-tier-gap:4px; display:flex; align-items:flex-end; justify-content:center; gap:10px; }
+  .calendar-wish-tiered:has(.calendar-wish-characters) .calendar-wish-tier--supporting { flex:0 1 auto; }
   .calendar-wish-tiered:has(.calendar-wish-characters) .calendar-wish-tier--supporting .calendar-wish-roster > li { flex:0 0 var(--wish-tier-supporting); }
   .calendar-wish-tiered:has(.calendar-wish-characters) .calendar-wish-tier--supporting .calendar-wish-roster { flex-wrap:nowrap; }
   .calendar-wish-tiered:has(.calendar-wish-characters) .calendar-wish-tier--supporting .calendar-wish-name { font-size:.64rem; overflow-wrap:normal; hyphens:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -548,4 +542,25 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
   .calendar-reset span { font-size:.62rem; letter-spacing:.03em; }
   .calendar-reset strong { font-size:1rem; }
   .calendar-reset small { display:none; }
+}
+
+.calendar-wish-featured-links {
+  position:absolute; inset-inline:7px; inset-block-end:7px; z-index:1;
+  display:flex; flex-wrap:wrap; justify-content:flex-start; gap:4px;
+  pointer-events:none;
+}
+.calendar-wish-featured-link {
+  display:inline-flex; align-items:center; gap:5px; max-width:100%;
+  min-height:32px; padding:4px 7px; border:1px solid #ecd7aa72;
+  border-radius:7px; background:#151626f2; color:#fff; font-weight:650;
+  text-decoration:none; pointer-events:auto;
+}
+.calendar-event-media .calendar-wish-featured-link .calendar-wish-name {
+  font-size:.72rem; color:inherit; opacity:1; line-height:1.15;
+}
+.calendar-wish-featured-link i { flex:none; color:#ffdf94; font-size:.68rem; font-style:normal }
+a.calendar-wish-featured-link:hover, a.calendar-wish-featured-link:focus-visible { background:#2e2942; color:#fff }
+a.calendar-wish-featured-link:focus-visible { outline:2px solid #ffdf94; outline-offset:1px }
+@media (pointer:coarse) {
+  .calendar-wish-featured-link { min-height:38px }
 }

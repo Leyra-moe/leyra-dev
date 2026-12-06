@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calendar, calendarTime, eventTiming, timeLeft } from '../js/event-calendar-data.mjs';
 import { calendarVisibleOnServer, mergeCalendar, parseCalendarFeed, wishWeaponRoster } from '../js/event-calendar-feed.mjs';
-import { wishRosterHTML } from '../js/event-calendar.mjs';
+import { eventCardHTML, wishRosterHTML } from '../js/event-calendar.mjs';
 
 const find = id => calendar.find(entry => entry.id === id);
 test('official Phase II checks the selected fixed server clock, not device/DST', () => {
@@ -238,4 +238,25 @@ test('Temper stays across patches and waits without a timer when the known cycle
   const feed=parseCalendarFeed({banners:[],events:[{id:234,name:'“To Temper Thyself and Journey Far”: Rewards of Dedication', start_time:start,end_time:start+70*86400}]});
   assert.deepEqual(resolve('2027-02-01T22:00Z','asia',feed).map(x=>x.timing.state),['live']);
   assert.deepEqual(resolve('2027-02-01T22:00Z','europe',feed).map(x=>x.timing.state),['waiting']);
+});
+
+test('limited wish cards link 5-stars from the artwork and show only 4-star portraits below', () => {
+  for (const [id, featuredCount, supportingCount] of [['zibai',1,3],['linnea',1,3],['epitome',2,5]]) {
+    const [cover, body] = eventCardHTML(find(id), {state:'live',target:null}).split('<div class="calendar-card-copy">');
+    assert.match(cover, /<div class="calendar-event-media">/);
+    assert.equal((cover.match(/data-rarity="5"/g) ?? []).length, featuredCount);
+    assert.equal((cover.match(/data-event-wish-id=/g) ?? []).length, featuredCount);
+    assert.equal((body.match(/data-rarity="4"/g) ?? []).length, supportingCount);
+    assert.doesNotMatch(body, /data-rarity="5"/);
+  }
+  const limited = eventCardHTML({...find('epitome'),weapons:find('epitome').weapons.slice(0,2)}, {state:'live',target:null});
+  assert.doesNotMatch(limited.split('<div class="calendar-card-copy">')[1], /Lightbearing Moonshard/);
+});
+
+test('Chronicled Wish keeps both full rosters below unlinked artwork', () => {
+  const [cover, body] = eventCardHTML(find('chronicled'), {state:'live',target:null}).split('<div class="calendar-card-copy">');
+  assert.doesNotMatch(cover, /calendar-wish-featured-links/);
+  assert.match(body, /calendar-wish-characters/);
+  assert.match(body, /calendar-wish-weapons/);
+  assert.equal((body.match(/data-rarity="5"/g) ?? []).length, 10);
 });

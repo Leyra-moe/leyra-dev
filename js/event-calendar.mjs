@@ -71,12 +71,13 @@ function timerParts(target, now = Date.now()) {
   const words = ['days','hours','minutes'];
   return values.map((value, i) => `<span><b data-calendar-unit="${i}">${String(value).padStart(2, '0')}</b><small aria-label="${words[i]}">${words[i][0]}</small></span>`).join('');
 }
-function eventMedia(entry) {
-  if (entry.kind !== 'event' && !entry.cover) return '';
-  return `<div class="calendar-event-media" aria-hidden="true">
-    <span>✦</span>${entry.cover ? `<img src="${esc(entry.cover)}" alt="" width="800" height="320"
+function eventMedia(entry, featured = '') {
+  if (entry.kind !== 'event' && !entry.cover && !featured) return '';
+  return `<div class="calendar-event-media"${featured ? '' : ' aria-hidden="true"'}>
+    <span aria-hidden="true">✦</span>${entry.cover ? `<img src="${esc(entry.cover)}" alt="" width="800" height="320"
       loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     ${entry.patchArt ? '<span class="calendar-media-note">Patch artwork</span>' : ''}
+    ${featured}
   </div>`;
 }
 export function wishRosterHTML(roster, weapons = false, rarityLabel = '') {
@@ -92,24 +93,33 @@ export function wishRosterHTML(roster, weapons = false, rarityLabel = '') {
     </${tag}></li>`;
   }).join('')}</ul>`;
 }
-function bannerRosterHTML(entry) {
+const isLimitedWish = entry => entry.tag === 'Character wish' || entry.tag === 'Weapon wish';
+const featuredWishItems = entry => (entry.tag === 'Weapon wish' ? entry.weapons : entry.characters) ?? [];
+
+function featuredWishLinks(entry) {
+  if (!isLimitedWish(entry)) return '';
   const weapons = entry.tag === 'Weapon wish';
-  const roster = weapons ? entry.weapons : entry.characters;
-  if (entry.tag === 'Character wish' || weapons) {
-    const kind = weapons ? 'weapons' : 'characters';
-    const featured = roster?.filter(member => member.rarity === 5);
-    const supporting = roster?.filter(member => member.rarity !== 5);
-    if (featured?.length && supporting?.length) {
-      return `<div class="calendar-wish-tiered">
-        <div class="calendar-wish-tier calendar-wish-tier--featured">${wishRosterHTML(featured, weapons, 'Featured 5-star ' + kind)}</div>
-        <div class="calendar-wish-tier calendar-wish-tier--supporting">${wishRosterHTML(supporting, weapons, 'Other featured ' + kind)}</div>
-      </div>`;
-    }
+  const category = weapons ? 'weapons' : 'characters';
+  const featured = featuredWishItems(entry).filter(member => member.rarity === 5);
+  if (!featured.length) return '';
+  return `<div class="calendar-wish-featured-links" role="group" aria-label="Featured 5-star ${category}">${featured.map(({id,name})=>{
+    const hasId = /^\d{1,10}(?:-\d{1,10})?$/.test(id ?? '');
+    const tag = hasId ? 'a' : 'div';
+    const link = hasId ? ` href="#${weapons ? 'weapons/' : 'characters/c-'}${esc(id)}" data-event-wish-id="${esc(id)}" data-event-wish-category="${category}" aria-label="Open ${esc(name)} in Database, 5 stars"` : '';
+    return `<${tag} class="calendar-wish-featured-link" data-rarity="5"${link}><i aria-hidden="true">5★</i><span class="calendar-wish-name">${esc(name)}</span>${hasId ? '<i aria-hidden="true">↗</i>' : ''}</${tag}>`;
+  }).join('')}</div>`;
+}
+
+function bannerRosterHTML(entry) {
+  if (isLimitedWish(entry)) {
+    const weapons = entry.tag === 'Weapon wish';
+    const supporting = featuredWishItems(entry).filter(member => member.rarity === 4);
+    return supporting.length ? `<div class="calendar-wish-tiered"><div class="calendar-wish-tier calendar-wish-tier--supporting">${wishRosterHTML(supporting, weapons, 'Featured 4-star ' + (weapons ? 'weapons' : 'characters'))}</div></div>` : '';
   }
   return (entry.characters?.length ? wishRosterHTML(entry.characters) : '') +
     (entry.weapons?.length ? wishRosterHTML(entry.weapons, true) : '');
 }
-function card(entry, timing, { done = false, now = Date.now() } = {}) {
+export function eventCardHTML(entry, timing, { done = false, now = Date.now() } = {}) {
   const heading = timing.state === 'archived' ? 'h4' : 'h3';
   const timed = ['live','upcoming'].includes(timing.state) && timing.target;
   const urgent = timing.state === 'live' && timing.target && timing.target - now < dayMs;
@@ -117,12 +127,12 @@ function card(entry, timing, { done = false, now = Date.now() } = {}) {
   const roster = bannerRosterHTML(entry);
   const chronicled = entry.kind === 'banner' && entry.tag === 'Chronicled Wish';
   return `<article class="calendar-card calendar-${esc(entry.tone)}${urgent ? ' calendar-card--urgent' : ''}${done ? ' calendar-card--done' : ''}${entry.artwork && !entry.cover ? ' calendar-card-with-art' : ''}${entry.kind === 'event' || entry.cover ? ' calendar-event-card' : ''}${entry.kind === 'banner' ? ' calendar-wish-card' : ''}${chronicled ? ' calendar-wish-chronicled' : ''}"${timed ? ` data-calendar-ends="${timing.target}" data-calendar-state="${timing.state}"` : ''}>
-    ${eventMedia(entry)}
+    ${eventMedia(entry, featuredWishLinks(entry))}
     ${entry.artwork && !entry.cover ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     <div class="calendar-card-copy"><div class="calendar-kicker">${urgent ? '<b class="calendar-urgent-badge">Ends today</b> ' : ''}${done ? '<b class="calendar-done-badge">✓ Done</b> ' : ''}${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
     <${heading}>${esc(entry.title)}</${heading}>
     ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : entry.tag === 'Weapon wish' && entry.weapons?.length ? '<p>Featured weapons</p>' : ''}
-    ${roster || (entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : '')}
+    ${roster || (!isLimitedWish(entry) && entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : '')}
     </div><span class="calendar-card-mark" aria-hidden="true">${esc(entry.mark ?? '✧')}</span>
     <div class="calendar-card-foot">${timerHTML(entry, timing)}
     <div class="calendar-card-actions">
@@ -270,7 +280,7 @@ export function showEventCalendar(root, isCurrent) {
           <div class="calendar-archive-heading"><span class="calendar-kicker">VERSION ${esc(group.version)}</span>
             <h3 id="archive-version-${esc(group.version)}">${esc(group.title)}</h3></div>
           ${group.entries.length ? `<div class="calendar-grid">${group.entries.map(([title,dates,url,subtitle,cover], index) =>
-            card({ kind:'event', tag:'Ended', title, dates, source:url, subtitle,
+            eventCardHTML({ kind:'event', tag:'Ended', title, dates, source:url, subtitle,
               cover:cover || patchCover, patchArt:!cover && Boolean(patchCover),
               tone:['gold','mint','blue','rose'][index%4] },{ state:'archived' })).join('')}</div>` :
             '<p class="calendar-empty">No archived events for this patch yet.</p>'}
@@ -304,7 +314,7 @@ export function showEventCalendar(root, isCurrent) {
         `<button type="button" data-calendar-filter="${id}" aria-pressed="${eventFilter === id}">${label}</button>`).join('')}</div>` : '';
       return `<section class="calendar-section" aria-labelledby="calendar-section-${i}">
         <div class="calendar-section-head"><h2 id="calendar-section-${i}">${section.title}</h2>${filter}</div>
-         ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}${section.state === 'upcoming' ? ' calendar-upcoming-grid' : ''}"${section.kind === 'banner' ? ` data-banner-count="${shown.length}"` : ''}>${shown.map(({entry,timing}) => card(entry,timing,{done:Boolean(done[entry.id]),now})).join('')}</div>` :
+         ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}${section.state === 'upcoming' ? ' calendar-upcoming-grid' : ''}"${section.kind === 'banner' ? ` data-banner-count="${shown.length}"` : ''}>${shown.map(({entry,timing}) => eventCardHTML(entry,timing,{done:Boolean(done[entry.id]),now})).join('')}</div>` :
           `<p class="calendar-empty">${section.empty}</p>`}</section>`;
     }).join('');
     updateSummary(entries, now, wishEnd);
