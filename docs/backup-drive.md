@@ -15,7 +15,7 @@ Existing files are not changed; each save creates a dated backup in My Drive.
    ending in `.apps.googleusercontent.com`. Do not add a client secret or tokens.
    Bump the Drive module URL in `js/settings-backup.mjs` and refresh the
    module import chain through `index.html` when deploying this configuration.
-5. On Dev, check **Settings → Account → Data backup → Google Drive** using a test
+5. On Dev, check **Settings → Data → Google Drive** using a test
    account: connect, save, find the dated file in My Drive, review that backup
    and disconnect. Leave Production's unrelated auth and hosting unchanged.
 

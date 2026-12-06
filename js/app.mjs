@@ -30,8 +30,8 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.showcase-single';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.leyra-backup';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.showcase-single';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.settings-refresh';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.settings-refresh';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261206.showcase-single';
@@ -45,9 +45,9 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.showcase-single';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.settings-refresh';
 
-import { showAchievements } from './achievements.mjs?v=20261206.showcase-single';
+import { showAchievements } from './achievements.mjs?v=20261206.settings-refresh';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261206.directory-card-room';
 
@@ -454,7 +454,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261206.showcase-single');
+      const { showCollection } = await import('./collection.mjs?v=20261206.settings-refresh');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});
@@ -918,7 +918,8 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     return;
   }
   const essentialSettings = section === 'settings' && ['linked','account'].includes(value);
-  const profile = section === 'users' ? (await userRequest('get', { username: value })).profile :
+  const profile = section === 'settings' && value === 'data' ? {} :
+    section === 'users' ? (await userRequest('get', { username: value })).profile :
     essentialSettings && (availability.suspended || (availability.maintenance && availability.role !== 'Owner'))
       ? { joinedAt: accountSettings.identity()?.joinedAt } : await ownProfile();
   if (!isCurrent()) return;

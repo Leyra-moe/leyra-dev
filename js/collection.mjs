@@ -1,4 +1,4 @@
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261206.no-saved-builds';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261206.settings-refresh';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';

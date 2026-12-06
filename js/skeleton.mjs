@@ -1,4 +1,4 @@
-import { settingsCategories, settingsSwitch } from './settings-switch.mjs?v=20261205.settings-switch';
+import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261206.settings-refresh';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
 const repeat = (count, render) => Array.from({ length: count }, render).join('');
@@ -231,7 +231,6 @@ function settingsManagementSkeleton(key) {
 
 function settingsPageSkeleton(key, guest) {
   key = Object.hasOwn(settingsCategories, key) ? key : 'appearance';
-  const tab = settingsCategories[key];
   const panels = {
     appearance: () => {
       const motion = settingsCard('Motion', 'Applies immediately in this browser.', [
@@ -240,7 +239,7 @@ function settingsPageSkeleton(key, guest) {
       const navigation = settingsCard('Navigation', 'Customize your account button.', [
         settingsControl('Show my Leyra display name', 'Display your Leyra name next to your profile picture.'),
       ], guest);
-      return `<div class="settings-group-grid settings-appearance-groups">${motion}
+      return `<div class="settings-group-grid settings-appearance-groups has-columns">${motion}
         ${guest ? navigation : settingsForm([navigation])}</div>`;
     },
     privacy: () => settingsForm([
@@ -254,26 +253,37 @@ function settingsPageSkeleton(key, guest) {
         settingsControl('Show Featured Builds that visitors can access'),
       ], guest),
     ], true),
-    linked: () => `<div class="settings-card settings-management-card">${settingsManagementSkeleton('link')}</div>`,
-    account: () => `<div class="settings-card settings-management-card">
-      ${guest
-        ? `<div class="settings-discord"><strong>${settingsSilhouette('No Discord account connected')}</strong></div>`
-        : `<div class="settings-discord">${block('settings-icon')}<div><strong>${settingsSilhouette('Discord account')}</strong>
-          <p>${settingsSilhouette('Connected Discord account')}</p></div></div>
-          <p>${settingsSilhouette('Joined •••••••••')}</p>`}
-      ${settingsManagementSkeleton('account')}
+    linked: () => `<div class="settings-card settings-management-card settings-linked-card">${settingsManagementSkeleton('link')}</div>`,
+    account: () => `<div class="settings-account-grid">
+      <div class="settings-card settings-identity-card">
+        <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
+          <div><h3>${settingsSilhouette('Discord connection')}</h3><p>${settingsSilhouette('Your sign-in method for Leyra.')}</p></div></div>
+        <div class="settings-discord">${block('settings-icon')}<div><strong>${settingsSilhouette(guest ? 'Not connected' : 'Discord account')}</strong>
+          <p>${settingsSilhouette(guest ? 'Sign in to manage your account.' : 'Joined •••••••••')}</p></div></div>
+      </div>
+      ${guest ? '' : `<div class="settings-card settings-account-actions">${settingsManagementSkeleton('account')}</div>`}
+    </div>`,
+    data: () => `<div class="settings-data-grid">
+      <div class="settings-card settings-backup-card">
+        <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
+          <div><h3>${settingsSilhouette('Data backup')}</h3><p>${settingsSilhouette('Export one file or review a backup before restoring it.')}</p></div></div>
+        <div class="actions settings-backup-actions">${settingsButton('Export JSON')}${settingsButton('Import JSON')}</div>
+      </div>
+      <div class="settings-card settings-backup-scope">
+        <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
+          <div><h3>${settingsSilhouette('What’s in the file?')}</h3><p>${settingsSilhouette('Progress saved in this browser.')}</p></div></div>
+        <ul class="settings-backup-items">${['Wish Counter', 'My Collection', 'Achievements', 'Showcase and Calculator favorites'].map(label => `<li>${settingsSilhouette(label)}</li>`).join('')}</ul>
+        <p>${settingsSilhouette('Keep this file private: it may contain Genshin UIDs.')}</p>
+      </div>
     </div>`,
   };
   return shell('settings-loading', `<div class="settings-tabs-view">
     ${settingsSwitch(key,true)}
-    <div class="page-heading settings-page-heading"><h1>${settingsSilhouette('Settings')}</h1></div>
     <div class="settings-layout settings-redesign settings-tabs-layout">
       <section class="settings-content settings-workspace">
-        <header class="settings-section-heading"><span class="settings-section-icon">${block('settings-icon')}</span>
-          <div><h2>${settingsSilhouette(tab.label)}</h2><p>${settingsSilhouette(tab.description)}</p></div>
-        </header>
+        ${settingsHeader(key,settingsSilhouette)}
         ${panels[key]()}
-        ${guest ? `<div class="settings-guest-note settings-guest-footer"><div><strong>${settingsSilhouette('Account settings')}</strong>
+        ${guest && key !== 'data' ? `<div class="settings-guest-note settings-guest-footer"><div><strong>${settingsSilhouette('Account settings')}</strong>
           <p>${settingsSilhouette('Sign in with Discord to change settings tied to your Leyra account.')}</p></div>
           <span class="button settings-sk-button">${block('settings-discord-icon')} Sign in</span></div>` : ''}
       </section>

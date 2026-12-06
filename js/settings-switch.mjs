@@ -1,13 +1,26 @@
-import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 export const settingsCategories = Object.freeze({
-  appearance: { label:'Appearance', glyph:'spark', description:'Control animations and how your name appears in the navigation.' },
-  linked: { label:'Linked Accounts', glyph:'users', description:'Manage the Genshin UIDs linked to your Leyra account.' },
-  privacy: { label:'Privacy', glyph:'shield', description:'Choose what other players can see and what appears on your Build Cards.' },
-  account: { label:'Account', glyph:'nav-portrait', description:'View your Discord connection and manage your Leyra account.' },
+  appearance: {label:'Appearance',glyph:'spark',description:'Tune how Leyra looks and moves.'},
+  linked: {label:'Linked Accounts',glyph:'users',description:'Verify and manage the Genshin UIDs connected to your Leyra account.'},
+  privacy: {label:'Privacy',glyph:'shield',description:'Choose what appears on your Build Cards and what others can see on your profile.'},
+  account: {label:'Account',glyph:'nav-portrait',description:'View your Discord connection and manage your Leyra account.'},
+  data: {label:'Data',glyph:'notes',description:'Back up your progress and move it to another browser.'},
 });
 
-const tabs = Object.entries(settingsCategories).map(([key,{label:title}]) => ({key,title,to:'#settings/'+key}));
 export function settingsSwitch(active = 'appearance', loading = false) {
-  return sectionSwitch('Settings',tabs,active,false,loading,'settings-tabs');
+  return `<nav class="calendar-switch section-switch settings-tabs-switch" aria-label="Settings sections"${loading ? ' inert aria-hidden="true"' : ''}>
+    ${Object.entries(settingsCategories).map(([key,{label,glyph}]) => `<a href="#settings/${key}" data-settings-tab="${key}"${key === active ? ' aria-current="page"' : ''}>${icon(glyph,16)}<span>${label}</span></a>`).join('')}
+  </nav>`;
+}
+
+export function settingsHeader(key, placeholder) {
+  const {label,glyph,description} = settingsCategories[key];
+  const text = placeholder || (value => value);
+  return `<header class="settings-section-heading settings-hero" data-settings-tone="${key}">
+    <span class="settings-section-icon">${placeholder ? '<span class="skeleton-shape skeleton-settings-icon"></span>' : icon(glyph,25)}</span>
+    <div><h1 class="settings-kicker">${text('Settings')}</h1>
+      <h2 id="settings-heading">${text(label)}</h2><p>${text(description)}</p></div>
+    <span class="settings-hero-mark" aria-hidden="true">${icon(glyph,122)}</span>
+  </header>`;
 }

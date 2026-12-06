@@ -1,4 +1,4 @@
-import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261206.backup';
+import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261206.settings-refresh';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
 import { escapeText } from './views.mjs?v=20261206.showcase-single';
@@ -7,7 +7,7 @@ import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } f
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { settingsCategories as categories, settingsSwitch } from './settings-switch.mjs?v=20261205.settings-switch';
+import { settingsCategories as categories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261206.settings-refresh';
 
 const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
   <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
@@ -19,12 +19,16 @@ const settingsGroup = (title, description, glyph, rows, locked = false) =>
       <span class="settings-card-icon">${icon(glyph,18)}</span><div><h3>${title}</h3><p>${description}</p></div>
       ${locked ? '<span class="settings-state">Sign-in required</span>' : ''}
     </div><div class="settings-switch-list">${rows.join('')}</div></fieldset>`;
-const settingsForm = (groups, locked = false, grouped = false) => `<form class="account-form settings-form" id="settings-form">
+const settingsForm = (groups, locked = false, grouped = false, action = 'Save Changes') => `<form class="account-form settings-form" id="settings-form">
   <div class="settings-group-grid${grouped ? ' has-columns' : ''}">${groups.join('')}</div>
-  <div class="settings-save-row"><p role="status"></p><button class="button primary" type="submit"${locked ? ' disabled' : ''}>Save Changes</button></div></form>`;
+  <div class="settings-save-row"><p role="status"></p><button class="button primary" type="submit"${locked ? ' disabled' : ''}>${action}</button></div></form>`;
 export function profileSettingsPage(root, profile, request, setDirty, loadCharacters, { savedBuilds = true } = {}) {
   const team=profile.featuredTeam;
-  root.innerHTML = `<div class="page-heading"><h1>Profile Settings</h1></div>
+  root.innerHTML = `<header class="settings-hero settings-profile-hero" data-settings-tone="account">
+    <span class="settings-section-icon">${icon('nav-portrait',25)}</span>
+    <div><span class="settings-kicker">Settings</span><h1>Profile Settings</h1><p>Make your Leyra profile yours.</p></div>
+    <span class="settings-hero-mark" aria-hidden="true">${icon('nav-portrait',122)}</span>
+    </header>
     <div class="profile-settings-sections">
       <section class="panel details settings-content"><h2>Profile</h2>${userEditor(profile)}</section>
       <section class="panel details profile-showcase-settings" id="featured-build-settings">
@@ -58,8 +62,7 @@ export function profileSettingsPage(root, profile, request, setDirty, loadCharac
 
 export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts} = {}) {
   key = Object.hasOwn(categories, key) ? key : 'appearance';
-  const identity = guest ? {} : account.identity();
-  const tab = categories[key];
+  const identity = guest || key === 'data' ? {} : account.identity();
   const content = {
     appearance: () => {
       const motion = settingsGroup('Motion', 'Applies immediately in this browser.', 'spark', [
@@ -69,12 +72,13 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       const navigation = settingsGroup('Navigation', 'Customize your account button.', 'nav-portrait', [
         checkbox('headerName','Show my Leyra display name',identity.headerName,'Display your Leyra name next to your profile picture.'),
       ],guest);
-      return `<div class="settings-group-grid settings-appearance-groups">${motion}
-        <p class="settings-motion-status" data-motion-status role="status"></p>
-        ${guest ? navigation : settingsForm([navigation])}
+      return `<div class="settings-group-grid settings-appearance-groups has-columns">
+        <div class="settings-motion-panel">${motion}<p class="settings-motion-status" data-motion-status role="status"></p></div>
+        ${guest ? navigation : settingsForm([navigation],false,false,'Save navigation')}
       </div>`;
     },
-    linked: () => '<div class="settings-card settings-management-card"><div id="account-management"></div></div>',
+    linked: () => `<div class="settings-card settings-management-card settings-linked-card">
+      <div id="account-management"></div></div>`,
     privacy: () => settingsForm([
       settingsGroup('Build Card privacy','These preferences are saved in this browser.','builds',[
         checkbox('showName','Show player name',cardSettings.showName,'Include the name on Build Cards and PNG exports.'),
@@ -86,22 +90,29 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         checkbox('showFeatured','Show Featured Builds that visitors can access',profile.showFeatured),
       ],guest),
     ],false,true),
-    account: () => `<div class="settings-card settings-management-card">${guest
-      ? '<div class="settings-discord settings-locked"><strong>No Discord account connected</strong></div>'
-      : `<div class="settings-discord">${identity.avatar ? `<img class="avatar" src="${escapeText(identity.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}
-      <div><strong>${escapeText(identity.name)}</strong><p>Connected Discord account</p></div></div>
-      <p>Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}</p>`}
-      <div id="account-management"></div></div>${backupSettings()}`,
+    account: () => `<div class="settings-account-grid">
+      <section class="settings-card settings-identity-card" aria-labelledby="settings-identity-title">
+        <div class="settings-card-heading"><span class="settings-card-icon">${icon('discord',20)}</span>
+          <div><h3 id="settings-identity-title">Discord connection</h3><p>Your sign-in method for Leyra.</p></div></div>
+        <div class="settings-discord">
+          ${guest || !identity.avatar ? `<span class="settings-identity-fallback" aria-hidden="true">${icon('nav-portrait',22)}</span>`
+            : `<img class="avatar" src="${escapeText(identity.avatar)}" alt="" referrerpolicy="no-referrer">`}
+          <div><strong>${guest ? 'Not connected' : escapeText(identity.name)}</strong>
+            <p>${guest ? 'Sign in to manage your account.'
+              : `Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}`}</p></div>
+        </div>
+      </section>
+      ${guest ? '' : '<div class="settings-card settings-account-actions" id="account-management"></div>'}
+    </div>`,
+    data: backupSettings,
   };
   const markup = `<div class="settings-tabs-view">
     ${settingsSwitch(key)}
-    <div class="page-heading settings-page-heading"><h1>Settings</h1></div>
     <div class="settings-layout settings-redesign settings-tabs-layout">
       <section class="settings-content settings-workspace" aria-labelledby="settings-heading">
-        <header class="settings-section-heading"><span class="settings-section-icon">${icon(tab.glyph,22)}</span>
-          <div><h2 id="settings-heading">${tab.label}</h2><p>${tab.description}</p></div></header>
+        ${settingsHeader(key)}
         ${content[key]()}
-        ${guest ? `<div class="settings-guest-note settings-guest-footer">
+        ${guest && key !== 'data' ? `<div class="settings-guest-note settings-guest-footer">
           <div><strong>Account settings</strong><p>Sign in with Discord to change settings tied to your Leyra account.</p></div>
           <button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>
         </div>` : ''}
@@ -139,9 +150,10 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     root.querySelector('[data-motion-status]').textContent = stored ? 'Saved in this browser.' :
       'Applied for this visit. Browser storage is unavailable.';
   });
-  if (key === 'account') connectBackupSettings(root, {getOwner:() => account?.currentUser(), linkedAccounts});
+  if (key === 'data') connectBackupSettings(root, {getOwner:() => guest ? undefined : account?.currentUser(), linkedAccounts});
   if (key === 'linked' || key === 'account') {
     const management = root.querySelector('#account-management');
+    if (!management) return;
     management.append(document.querySelector('#account-settings-panels').content.cloneNode(true));
     management.querySelector(`[data-account-panel="${key === 'linked' ? 'link' : 'account'}"]`).hidden = false;
     if (guest) {

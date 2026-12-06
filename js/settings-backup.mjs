@@ -1,16 +1,17 @@
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { applyBackup, backupMaxBytes, makeBackup, parseBackup, planBackup } from './settings-backup-data.mjs?v=20261206.backup';
 import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261206.backup';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261206.dev-review';
 
 export function backupSettings() {
-  return `<section class="settings-card" data-leyra-backup aria-labelledby="leyra-backup-heading">
-    <div class="settings-card-heading"><div><h3 id="leyra-backup-heading">Data backup</h3>
-      <p>Save your local Wish Counter, My Collection, achievement progress and Showcase and Calculator favorites in one JSON file.</p>
-    </div></div>
-    <p>Backups may contain Genshin UIDs. Keep them private. Logins and data stored only on Leyra’s servers are not included.</p>
-    <div class="actions">
-      <button type="button" class="button primary" data-leyra-export>Export JSON</button>
-      <button type="button" class="button" data-leyra-import>Import JSON</button>
+  return `<div class="settings-data-grid"><section class="settings-card settings-backup-card" data-leyra-backup aria-labelledby="leyra-backup-heading">
+    <div class="settings-card-heading"><span class="settings-card-icon">${icon('download',20)}</span>
+      <div><h3 id="leyra-backup-heading">Data backup</h3><p>Export one file or review a backup before restoring it.</p></div>
+      <span class="settings-state">JSON</span>
+    </div>
+    <div class="actions settings-backup-actions">
+      <button type="button" class="button primary" data-leyra-export>${icon('download',17)} Export JSON</button>
+      <button type="button" class="button" data-leyra-import>${icon('share',17)} Import JSON</button>
       <input type="file" accept=".json,application/json" hidden data-leyra-file>
     </div>
     ${driveClientId ? `<details data-drive-backup><summary>Google Drive</summary>
@@ -34,7 +35,17 @@ export function backupSettings() {
         <button type="button" class="button primary" data-leyra-apply>Restore data</button>
       </div>
     </dialog>
-  </section>`;
+  </section>
+  <section class="settings-card settings-backup-scope" aria-labelledby="leyra-backup-scope-title">
+    <div class="settings-card-heading"><span class="settings-card-icon">${icon('shield',20)}</span>
+      <div><h3 id="leyra-backup-scope-title">What’s in the file?</h3><p>Progress saved in this browser.</p></div>
+    </div>
+    <ul class="settings-backup-items">
+      <li>${icon('star',16)} Wish Counter</li><li>${icon('builds',16)} My Collection</li>
+      <li>${icon('nav-medal',16)} Achievements</li><li>${icon('bookmark',16)} Showcase and Calculator favorites</li>
+    </ul>
+    <p>Keep this file private: it may contain Genshin UIDs. It doesn’t include logins or data stored only on Leyra’s servers. Restoring linked collections requires signing in to the account that owns those links.</p>
+  </section></div>`;
 }
 const filename = backup => 'Leyra-Backup-' + backup.createdAt.replace(/[:.]/g,'-') + '.json';
 function download(backup) {
