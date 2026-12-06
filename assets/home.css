@@ -504,12 +504,25 @@
 .home-ending-more a { color:var(--accent); font-weight:650; }
 .home-empty { color:var(--home-muted); font-size:.85rem; padding:.4rem; }
 
-/* Toolkit */
-.home-tool-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:clamp(.5rem,1vw,.85rem); }
+/* Toolkit: three groups of Genshin item cards with a capped card size. */
+.home-tool-groups {
+  display:flex; flex-wrap:wrap; gap:1rem clamp(1rem,2.4vw,2.2rem);
+  padding:clamp(.9rem,1.6vw,1.4rem); border:1px solid var(--home-line); border-radius:17px;
+  background:radial-gradient(ellipse at 0% 0%,#c6883f14,transparent 55%),#171221;
+}
+.home-tool-group { flex:var(--tools) 1 0; min-width:0; }
+.home-tool-group + .home-tool-group { border-inline-start:1px solid #3a2c4d; padding-inline-start:clamp(1rem,2.4vw,2.2rem); }
+.home-tool-group h3 { margin:0 0 .65rem; color:#d9c8ee; font-size:.78rem; font-weight:760; letter-spacing:.12em; text-transform:uppercase; }
+.home-tool-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(var(--tools),minmax(0,8.2rem)); gap:clamp(.5rem,.9vw,.8rem); }
 .home-tool { display:block; color:var(--home-ink); text-decoration:none; border-radius:8px 8px 23px 8px; }
 .home-tool .gi-card { transition:transform .16s ease,box-shadow .16s ease; }
 .home-tool:hover .gi-card { transform:translateY(-3px); box-shadow:0 0 0 2px #f3e6c7,0 8px 18px #0a061266; }
 .home-tool-copy { display:none; }
+.gi-stars {
+  position:absolute; z-index:1; left:0; right:0; bottom:.1rem; text-align:center;
+  color:#ffcc32; font-size:.66rem; letter-spacing:.02em; line-height:1; text-shadow:0 1px 2px #5a3a0aaa;
+}
+.home-tool .gi-card-art > img:first-child { width:66%; height:66%; margin-bottom:.45rem; }
 .leyra-home :is(.home-tool,.home-event-row,.home-news-card):focus-visible { outline:2px solid #d5b2ff; outline-offset:3px; }
 
 /* Account band */
@@ -519,16 +532,25 @@
 .home-account-icon { display:grid; place-items:center; width:2.2rem; height:2.2rem; border-radius:8px; background:#2a1f3a; }
 .home-account-icon img { width:26px; height:26px; object-fit:contain; }
 
-@media (max-width:900px) {
-  .home-tool-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+@media (min-width:741px) and (max-width:1100px) {
+  .home-tool-groups { gap:1.1rem 2rem; }
+  .home-tool-group { flex:0 0 auto; }
+  .home-tool-group + .home-tool-group { border-inline-start:0; padding-inline-start:0; }
+  .home-tool-grid { grid-template-columns:repeat(var(--tools),6.6rem); }
+}
+@media (max-width:740px) {
+  .home-tool-group + .home-tool-group { border-inline-start:0; padding-inline-start:0; border-top:1px solid #3a2c4d; padding-top:.9rem; }
+  .home-tool-group { flex-basis:100%; }
 }
 @media (max-width:740px) {
   .home-tool-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5rem; }
+  .home-tool-groups { padding:.8rem; }
   .home-tool { display:grid; grid-template-columns:3.4rem minmax(0,1fr); align-items:center; gap:.65rem;
     padding:.45rem; border:1px solid #3c2d50; border-radius:12px; background:#1b1426; }
   .home-tool .gi-card { aspect-ratio:1; grid-template-rows:1fr; border-radius:6px 6px 14px 6px; }
   .home-tool .gi-card-art { border-radius:0; }
-  .home-tool .gi-card-name { display:none; }
+  .home-tool .gi-card-name, .home-tool .gi-stars { display:none; }
+  .home-tool .gi-card-art > img:first-child { width:78%; height:78%; margin:0; }
   .home-tool-copy { display:grid; gap:.1rem; min-width:0; }
   .home-tool-copy strong { font-size:.86rem; }
   .home-tool-copy span { color:var(--home-muted); font-size:.72rem; line-height:1.3; }
@@ -541,4 +563,14 @@
 @media (prefers-reduced-motion:reduce) {
   .home-tool .gi-card { transition:none; }
   .home-tool:hover .gi-card { transform:none; }
+}
+@media (max-width:1100px) {
+  .home-account-band { grid-template-columns:minmax(0,1fr); }
+  .home-account-lead { grid-template-columns:minmax(0,1fr) auto; align-items:end; justify-items:stretch; }
+  .home-account-lead .home-eyebrow { grid-column:1 / -1; }
+  .home-account-lead .home-sign-in { margin-top:0; }
+}
+@media (max-width:460px) {
+  .home-account-lead { grid-template-columns:minmax(0,1fr); justify-items:start; }
+  .home-account-lead .home-sign-in { margin-top:.5rem; }
 }
