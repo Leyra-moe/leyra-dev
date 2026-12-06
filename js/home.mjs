@@ -1,6 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261206.console-roles';
+import { escapeText as e } from './views.mjs?v=20261206.site-polish';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
@@ -26,9 +26,9 @@ const exploreLinks = [
   ['nav-podium', 'Leaderboards', 'Compare artifact builds for individual characters.', '#build-score', 'gold'],
 ];
 const databaseLinks = [
-  ['users', 'Characters', 'Talents, constellations and ascension', '#characters'],
-  ['sword', 'Weapons', 'Stats, passives and refinement', '#weapons'],
-  ['builds', 'Artifacts', 'Set bonuses and piece details', '#artifacts'],
+  ['users', 'Characters', 'Talents, constellations and ascension', '#characters', 'iris', 'assets/database-category/traveler.webp'],
+  ['sword', 'Weapons', 'Stats, passives and refinement', '#weapons', 'iris', 'assets/database-category/aquila-favonia.webp'],
+  ['builds', 'Artifacts', 'Set bonuses and piece details', '#artifacts', 'iris', 'assets/database-category/harmonic-whimsy.webp'],
 ];
 const progressLinks = [
   ['nav-checklist', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements', 'iris', 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],

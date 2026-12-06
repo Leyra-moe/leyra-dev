@@ -149,7 +149,7 @@ function teamCard(team, index, skeleton) {
 }
 
 export function teamTierList(root, skeleton = false) {
-  root.innerHTML=`${tierListHeading('Tier List Teams', 'Ranked by measured team DPS', patch.version, 'Reviewed ' + patch.reviewed)}
+  root.innerHTML=`${tierListHeading('Team Tier List', 'Ranked by measured team DPS', patch.version, 'Reviewed ' + patch.reviewed)}
     <div class="tier-controls">${tierListSwitch('teams')}${tierElementFilter('Carry element',skeleton)}
       <label class="tier-element-filter tier-toolbar-search"><span class="sr-only">Search teams</span><input type="search" data-team-search aria-label="Search teams" placeholder="Search any character…"></label>
     </div>

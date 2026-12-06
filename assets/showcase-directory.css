@@ -377,3 +377,12 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
   .showcase-card-skeleton .showcase-sk-mode { height: 9px; }
   .showcase-card-skeleton .showcase-sk-value { height: 10px; }
 }
+
+/* Polish: one-line identity, unbroken region badges and equal card heights. */
+.showcase-directory-grid > li { display: flex; min-width: 0; }
+.showcase-directory-grid > li > .showcase-player-card { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.showcase-directory-grid .showcase-player-card > .showcase-endgame { margin-top: auto; }
+.showcase-card-profile strong { display: inline-block; vertical-align: middle; max-width: calc(100% - 1.4rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.showcase-card-profile small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.showcase-card-server .region-tag { white-space: nowrap; display: inline-block; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+@media (min-width: 751px) and (max-width: 1500px) { .showcase-card-heading { --directory-avatar: 58px; gap: 8px; } }
