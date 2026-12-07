@@ -1,8 +1,8 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261207.build-card-meta';
+import { escapeText as e } from './views.mjs?v=20261207.in-game-showcase-filter';
 import { isGameAsset } from './game.mjs';
-import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261207.build-card-meta';
+import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261207.in-game-showcase-filter';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
 import { routeHref } from './routes.mjs?v=20261206.dev-review';
 

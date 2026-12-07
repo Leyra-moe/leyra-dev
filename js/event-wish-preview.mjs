@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261207.build-card-meta';
+import { rankingDetail } from './game-database.mjs?v=20261207.in-game-showcase-filter';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

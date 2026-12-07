@@ -323,7 +323,7 @@ export function profile(player, { canLinkAccount = false } = {}) {
       </div>
       ${player ? endgame(player.stats) : ''}
       ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>
-        ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> Only Current Builds</label>' : ''}</div>
+        ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label>' : ''}</div>
         <div id="profile-builds"><div class="profile-character-strip">
           <nav class="character-selector" aria-label="Showcase characters">${characterSelector(player.showcase ?? [])}</nav>
         </div><p id="profile-characters-status" role="status"></p>
@@ -355,7 +355,7 @@ export function build(build, settings, embedded = false) {
   return `${embedded ? '' : `<h1 class="${build.savedName ? 'saved-title' : 'sr-only'}">${escapeText(build.savedName ?? build.name)}</h1>`}
     ${build.savedName ? `<p class="saved-build-caption">Saved ${date(build.savedAt)} · ${build.public ? 'Public' : 'Private'}</p>` : ''}
     ${!embedded ? `<div class="build-section-heading"><h2>${build.savedName ? 'Saved Builds' : 'Character Builds'}</h2>
-      ${build.savedName ? '' : '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> Current Builds</label>'}</div>` : ''}
+      ${build.savedName ? '' : '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label>'}</div>` : ''}
     <div class="build-switcher">
       ${embedded ? '' : `<nav class="character-selector" id="build-characters" aria-label="${build.savedName ? 'Saved builds' : 'Showcase characters'}">${characterSelector([build], build)}</nav>`}
       <div class="build-view-switch" role="group" aria-label="Showcase view">

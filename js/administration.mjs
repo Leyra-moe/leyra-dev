@@ -1,11 +1,11 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261207.build-card-meta';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.lazy-pages';
+import { listSkeleton } from './skeleton.mjs?v=20261207.in-game-showcase-filter';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.in-game-showcase-filter';
 export { consoleAccessTtl, consolePageSkeleton };
-import { connectGameAdmin } from './game-admin.mjs?v=20261207.build-card-meta';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.build-card-meta';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.build-card-meta';
-import { escapeText as e } from './views.mjs?v=20261207.build-card-meta';
+import { connectGameAdmin } from './game-admin.mjs?v=20261207.in-game-showcase-filter';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.in-game-showcase-filter';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.in-game-showcase-filter';
+import { escapeText as e } from './views.mjs?v=20261207.in-game-showcase-filter';
 import { isGameAsset } from './game.mjs';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';

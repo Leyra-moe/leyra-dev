@@ -140,14 +140,21 @@ export function revealMobileSelection(nav, smooth=false) {
   });
 }
 
+// Only a confirmed flag from the last successful Genshin showcase refresh counts.
+export function showcaseBuilds(builds, onlyCurrent = false) {
+  return onlyCurrent ? builds.filter(build => build.current === true) : builds;
+}
+
 export function paintCharacters(nav, builds, selected, status) {
-  const items = currentOnly ? builds.filter(build => build.current !== false) : builds;
+  const items = showcaseBuilds(builds, currentOnly);
   nav.innerHTML = characterSelector(items, selected);
   const focus = nav.querySelector('[aria-current]');
   if (matchMedia('(max-width: 890px)').matches) revealMobileSelection(nav);
   else if (focus && focus.offsetLeft + focus.offsetWidth > nav.clientWidth) nav.scrollLeft = focus.offsetLeft - nav.clientWidth / 2;
-  if (status) status.textContent = items.length ? '' : currentOnly ? 'No current builds were reported.' : 'No character builds are available.';
-  else if (!items.length) nav.textContent = 'No current builds were reported.';
+  const message = currentOnly ? 'No builds in the latest in-game showcase.' : 'No character builds are available.';
+  if (status) status.textContent = items.length ? '' : message;
+  else if (!items.length) nav.textContent = message;
+  return items;
 }
 
 export function paintSaved(nav, builds, selected) {
