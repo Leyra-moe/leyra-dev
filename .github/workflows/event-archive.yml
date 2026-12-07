@@ -1,0 +1,43 @@
+name: Event archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/event-archive.yml'
+      - 'scripts/sync-event-archive.mjs'
+      - 'js/event-calendar-archive.mjs'
+      - 'js/event-calendar-data.mjs'
+      - 'js/event-calendar-feed.mjs'
+  schedule:
+    - cron: '37 3,11,19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: leyra-event-archive
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Record calendar entries
+        run: node scripts/sync-event-archive.mjs
+      - name: Publish archive snapshot
+        run: |
+          git add assets/event-archive/history.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Keep Leyra event and banner archive current"
+          git pull --rebase origin main
+          git push

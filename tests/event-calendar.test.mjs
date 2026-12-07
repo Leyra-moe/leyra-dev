@@ -67,14 +67,15 @@ test('legacy Progress links map to standalone Events with the query retained', a
   assert.equal(routeHref('#tools'),'/leyra-dev/progress');
 });
 
-test('archive uses the previous two patches and never shows a live event as ended', async () => {
+test('archive keeps every recorded version and never shows a live event as ended', async () => {
   const { buildArchives } = await import('../js/event-calendar-archive.mjs');
   const date = stamp => new Date(stamp).toISOString().slice(0, 10);
   assert.deepEqual(buildArchives('7.2',Date.parse('2026-12-05'), 'europe',date).map(x=>x.version),['7.1','7.0']);
   const next=buildArchives('7.3',Date.parse('2026-12-17'),'europe',date);
-  assert.deepEqual(next.map(x=>x.version),['7.2','7.1']);
+  assert.deepEqual(next.map(x=>x.version),['7.2','7.1','7.0']);
   assert.ok(next[0].entries.some(row=>row[0]==='Long Night'));
-  assert.ok(!buildArchives('7.5',Date.parse('2027-01-19'),'europe',date).length);
+  assert.deepEqual(buildArchives('7.5',Date.parse('2027-01-19'),'europe',date).map(x=>x.version),['7.2','7.1','7.0']);
+  assert.ok(!next[0].entries.some(row=>row[0]==='Where Kristall Roots Run Deep'));
 });
 
 test('patch news shows official current and upcoming posts without duplicate links or rumours', async () => {
@@ -259,4 +260,31 @@ test('Chronicled Wish keeps both full rosters below unlinked artwork', () => {
   assert.match(body, /calendar-wish-characters/);
   assert.match(body, /calendar-wish-weapons/);
   assert.equal((body.match(/data-rarity="5"/g) ?? []).length, 10);
+});
+
+test('archive snapshots preserve dated entries when the feed drops them and deduplicate refreshed rows', async () => {
+  const { archiveFeedRows, buildArchives, mergeEventHistory } = await import('../js/event-calendar-archive.mjs');
+  const row = { id:'event-feed-99', feedId:99, kind:'event',title:'Recorded event',
+    start:'2027-02-01T04:00:00Z',end:'2027-02-05T04:00:00Z',asiaOnly:true };
+  const banner = { id:'banner-feed-98',kind:'banner',title:'Example banner',version:'7.4',
+    start:'2027-01-30T04:00:00Z',end:'2027-02-14T04:00:00Z' };
+  const history = mergeEventHistory([],archiveFeedRows([row,banner]));
+  assert.equal(history.find(x=>x.id===row.id).version,'7.4');
+  assert.equal(mergeEventHistory(history,[]).length,2);
+  assert.equal(mergeEventHistory(history,archiveFeedRows([row,banner])).length,2);
+  const date = stamp => new Date(stamp).toISOString().slice(0,10);
+  assert.ok(!buildArchives('7.4',Date.parse('2027-02-05T08:00:00Z'),'america',date,history)
+    .some(group=>group.entries.some(entry=>entry[0]==='Recorded event')));
+  assert.equal(buildArchives('8.0',Date.parse('2027-10-01'),'america',date,history)
+    .find(group=>group.version==='7.4').entries.filter(entry=>entry[0]==='Recorded event').length,1);
+});
+
+test('Upcoming waits for published next-version details rather than a stream announcement', async () => {
+  const { groupNews } = await import('../js/event-patch-news.mjs');
+  const now = Date.parse('2027-02-01');
+  const rows = [{title:'Genshin Impact Version 7.4 Special Program Preview',url:'https://www.hoyolab.com/article/123',created_at:now/1000-60}];
+  assert.equal(groupNews(rows,'7.3',now)[1].version,undefined);
+  rows.push({title:'Version 7.4 Event Calendar',url:'https://www.hoyolab.com/article/124',created_at:now/1000-20});
+  assert.equal(groupNews(rows,'7.3',now)[1].version,'7.4');
+  assert.equal(groupNews(rows,'7.4',now)[1].version,undefined);
 });

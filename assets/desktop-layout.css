@@ -10,7 +10,7 @@
   }
 
   /* Keep the same centered width for the home skeleton and the rendered homepage. */
-  main#content.shell:has(> .leyra-home) {
+  main#content.shell:is(:has(> .leyra-home), [data-page="events"]) {
     width: calc(min(calc(100% - 40px), var(--leyra-desktop-content-max, min(2240px, calc(84.375vw + 80px)))) - clamp(52px, 5vw, 144px));
   }
 

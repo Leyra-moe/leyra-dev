@@ -1,4 +1,4 @@
-import { compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-roster';
+import { compareVersions } from './event-calendar-archive.mjs?v=20261208.events-archive-upcoming';
 const sources = ['info','notices'].map(type => `https://api.ennead.cc/mihoyo/genshin/news/${type}?lang=en-us`);
 const newsKey = 'leyra.events.patch-news.v2';
 export const patchNewsTtl = 30 * 60 * 1000;
@@ -61,7 +61,12 @@ export function groupNews(rows,currentVersion,now) {
   const officialCovers = new Map(normalizeNews(fallback,now).map(row=>[row.url,row.cover]));
   const entries = normalizeNews([...(rows ?? []), ...fallback],now).map(row =>
     row.cover ? row : { ...row, cover:officialCovers.get(row.url) ?? '' });
-  const upcoming = entries.map(x=>x.version).filter(v=>compareVersions(v,currentVersion)>0).sort(compareVersions)[0];
+  const [major,minor] = currentVersion.split('.').map(Number);
+  const immediate = new Set([`${major}.${minor+1}`,`${major+1}.0`]);
+  const confirmedPreview = row => row.kind === 'Trailer' || row.kind === 'Calendar' ||
+    row.kind === 'Patch notes' || (row.kind === 'Special program' && /recap|replay|highlights|summary/i.test(row.name));
+  const upcoming = entries.filter(row=>immediate.has(row.version) && confirmedPreview(row))
+    .map(row=>row.version).sort(compareVersions)[0];
   return [
     { title:'Current patch', version:currentVersion, entries:entries.filter(x=>x.version===currentVersion).slice(0,6) },
     { title:'Upcoming patch', version:upcoming, entries:entries.filter(x=>x.version===upcoming).slice(0,6) },

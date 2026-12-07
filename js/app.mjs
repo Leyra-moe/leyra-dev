@@ -57,7 +57,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261207.uid-keep-card';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.teyvat-relic-hero';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261208.events-archive-upcoming';
 
 // Dev: hide the rotating public directory, while leaving direct name/UID search available.
 const showcasePlayerDirectoryEnabled = false;
@@ -431,7 +431,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261207.rank-no-count2');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.events-archive-upcoming');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
@@ -445,7 +445,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.data-backup-hub');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.direct-wish-transfer');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
