@@ -26,8 +26,8 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.edit-dialog-glass';
-import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-position-color';
+import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.live-art-preview';
+import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.live-art-preview';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.card-stable-cv';
@@ -1262,13 +1262,17 @@ function connectBuild(build, isCurrent, embedded = false) {
   void showBuildPlacement(build, isCurrent);
   const settings = content.querySelector('#card-settings');
   const status = content.querySelector('#build-status');
-  content.querySelector('#display-card').addEventListener('click', () => settings.showModal());
+  let splashEditor;
+  content.querySelector('#display-card').addEventListener('click', () => {
+    settings.showModal();
+    splashEditor?.refreshPreviewAspect();
+  });
   settings.addEventListener('change', event => {
     if (!saveBuildCardEdit(build, event.target.name, event.target.checked)) return;
     disconnectCard?.();
     card.innerHTML = personalCard(build, settingsForBuild(build),true);
     placeDesktopCV(card);
-    void paintLocalSplash(card, build);
+    if (!splashEditor?.paintDraft()) void paintLocalSplash(card, build);
     void linkBuildDatabase(null,build,card);
     disconnectCard = connectRankingDetails(card);
   });
@@ -1306,7 +1310,7 @@ function connectBuild(build, isCurrent, embedded = false) {
       label.replaceChildren(title, input);
     }
   }
-  connectLocalSplashControls(settings, card, build, invalidateExport);
+  splashEditor = connectLocalSplashControls(settings, card, build, invalidateExport);
   if (footer) {
     footer.className = 'card-edit-note';
     footer.textContent = 'Changes stay in this browser and apply to PNG exports.';

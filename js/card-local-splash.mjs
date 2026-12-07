@@ -172,10 +172,10 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
         <button type="button" class="button" data-art-reset hidden>Restore original</button>
         <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
       </div>
-      <details class="card-art-position" data-art-position hidden>
-        <summary>Adjust artwork</summary>
+      <div class="card-art-position" data-art-position hidden>
+        <h4>Adjust artwork</h4>
         <div class="card-art-preview" data-art-preview><img alt="" draggable="false"></div>
-        <p class="card-art-hint">Drag the image or use the sliders to position it.</p>
+        <p class="card-art-hint">Drag or use the sliders to preview changes on the card.</p>
         <div class="card-art-axes">
           <label>Horizontal <input type="range" min="0" max="100" data-art-x></label>
           <label>Vertical <input type="range" min="0" max="100" data-art-y></label>
@@ -185,7 +185,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
           <button type="button" class="button primary" data-art-save>Save adjustments</button>
           <button type="button" class="button" data-art-center>Reset position</button>
         </div>
-      </details>
+      </div>
       <p data-art-status role="status"></p>
     </div>`;
   const input = section.querySelector('input[type="file"]');
@@ -213,6 +213,15 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     const rect = art?.getBoundingClientRect();
     if (rect?.width > 0 && rect.height > 0) frame.style.setProperty('--card-art-preview-ratio', String(rect.width / rect.height));
   };
+  const paintCard = artwork => {
+    const art = root?.querySelector('.card-character');
+    if (!art) return false;
+    paints.delete(art);
+    applySplash(art, artwork);
+    return true;
+  };
+  const paintDraft = () => container.open && selected
+    ? paintCard({ ...selected, ...draft, color: previewColor }) : false;
   const paintPreview = () => {
     preview.style.objectPosition = draft.x + '% ' + draft.y + '%';
     horizontal.value = draft.x;
@@ -220,6 +229,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     adaptive.checked = draft.adaptive;
     if (draft.adaptive && previewColor) frame.style.setProperty('--card-art-preview-color', previewColor);
     else frame.style.removeProperty('--card-art-preview-color');
+    paintDraft();
   };
   const samplePreview = () => {
     if (!selected || !draft.adaptive || previewColor || !preview.naturalWidth) return;
@@ -227,13 +237,12 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     paintPreview();
   };
   preview.addEventListener('load', samplePreview);
-  adjust.addEventListener('toggle', () => { if (adjust.open) previewAspect(); });
   const showState = artwork => {
     selected = artwork;
     const hasCustom = Boolean(artwork);
     adjust.hidden = reset.hidden = !hasCustom;
     choose.textContent = hasCustom ? 'Replace image' : 'Choose file';
-    if (!hasCustom) { preview.removeAttribute('src'); adjust.open = false; return; }
+    if (!hasCustom) { preview.removeAttribute('src'); return; }
     previewColor = artwork.color;
     draft = { ...splashPosition(artwork), adaptive: artwork.adaptive };
     if (preview.getAttribute('src') !== artwork.src) preview.src = artwork.src;
@@ -252,11 +261,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   const persist = async artwork => {
     const { src, ...record } = artwork ?? {};
     await useStore('readwrite', store => artwork ? store.put(record, key) : store.delete(key));
-    const art = root?.querySelector('.card-character');
-    if (art) {
-      paints.delete(art);
-      applySplash(art, artwork);
-    }
+    paintCard(artwork);
     showState(artwork);
     onChange();
   };
@@ -269,7 +274,6 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
       const artwork = file ? await normalizeImage(file) : null;
       if (artwork) artwork.src = await imageDataUrl(artwork.blob);
       await persist(artwork);
-      if (artwork) adjust.open = true;
       status.textContent = artwork ? 'Custom artwork saved.' : 'Original artwork restored.';
     } catch (error) {
       status.textContent = error.message || 'Artwork could not be saved in this browser.';
@@ -323,5 +327,14 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   });
   paste.addEventListener('input', () => { paste.value = ''; });
   reset.addEventListener('click', () => void change(null));
+  container.addEventListener('close', () => {
+    if (container.open) return;
+    if (selected) {
+      paintCard(selected);
+      showState(selected);
+    }
+    if (!busy) status.textContent = '';
+  });
   container.append(section);
+  return { paintDraft, refreshPreviewAspect: previewAspect };
 }

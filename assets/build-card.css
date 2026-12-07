@@ -1000,7 +1000,7 @@
   --card-art-edge: color-mix(in srgb, var(--card-art-color) 29%, #101019);
 }
 #card-settings .card-art-position { margin-top: 9px; border-top: 1px solid #cdb5ff28; padding-top: 8px; }
-#card-settings .card-art-position summary { font-size: .85rem; font-weight: 650; cursor: pointer; }
+#card-settings .card-art-position h4 { margin: 0; font-size: .85rem; font-weight: 650; }
 #card-settings .card-art-preview {
   position: relative; overflow: hidden; width: min(100%, 300px, calc(158px * var(--card-art-preview-ratio, 1.5)));
   aspect-ratio: var(--card-art-preview-ratio, 1.5); margin-top: 9px; border: 1px solid #cdb5ff35; border-radius: 9px;
