@@ -93,6 +93,12 @@ export function setRankingBoards(list, records = []) {
     if (entries.length > 1) extraModes[character] = boards.map(board => [board.key, board.mode]);
   }
 }
+// Ranked builds per character (the largest of its modes), once the server reported them.
+const characterBuildCount = name => {
+  if (!activeBoards) return null;
+  const counts = activeBoards.filter(board => board.character === name && Number.isFinite(Number(board.total))).map(board => Number(board.total));
+  return counts.length ? Math.max(...counts) : null;
+};
 const rankingCharacter = id => Object.entries(allModes()).find(([, modes]) => modes.some(([mode]) => mode === id))?.[0] ?? id;
 export const isBuildScoreCharacter = name => Boolean(boardForKey(name)) || currentPreviews().some(([character]) => character === rankingCharacter(name));
 export function characterBuildScoreLink(name, element, characterId) {
@@ -416,7 +422,7 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
     <div class="picker-elements" role="group" aria-label="Filter by element">${pickerElementButtons()}</div>
     <div class="picker-list-heading"><span>Available rankings</span><span class="picker-count" role="status">${pickerOptions.length} characters</span></div></div>
     <div class="picker-scroll"><div data-leaderboard-favorites hidden></div><nav class="build-ranking-filters character-filter-grid" aria-label="Leaderboard categories">
-  ${[...pickerOptions].sort(compareRankingRelease).map(([name,asset,element])=>`<div class="build-ranking-filter-group" data-board-option="${escapeHtml(name)}" data-character-option="${escapeHtml(name.toLowerCase())}"${name === 'Cryo Traveler' ? ' data-character-aliases="aether lumine"' : ''} data-element="${escapeHtml(element.toLowerCase())}"><a class="build-ranking-filter ranking-element--${element.toLowerCase()}" href="${url(name)}" aria-label="${name}${isPreviewName(name) ? ' (Preview)' : ''}" title="${name}${isPreviewName(name) ? ' (Preview)' : ''}" ${selectedCharacter===name?'aria-current="true"':''}><span class="picker-portrait">${portraitMarkup(name, asset, 44, '', true)}</span><span class="build-ranking-name">${escapeHtml(name)}${isPreviewName(name) ? ' <small class="picker-preview-tag" aria-hidden="true">Preview</small>' : ''}</span><span class="picker-selected-mark" aria-hidden="true">✓</span></a></div>`).join('')}
+  ${[...pickerOptions].sort(compareRankingRelease).map(([name,asset,element])=>`<div class="build-ranking-filter-group" data-board-option="${escapeHtml(name)}" data-character-option="${escapeHtml(name.toLowerCase())}"${name === 'Cryo Traveler' ? ' data-character-aliases="aether lumine"' : ''} data-element="${escapeHtml(element.toLowerCase())}"><a class="build-ranking-filter ranking-element--${element.toLowerCase()}${characterBuildCount(name) === 0 && !isPreviewName(name) ? ' is-empty-board' : ''}" href="${url(name)}" aria-label="${name}${isPreviewName(name) ? ' (Preview)' : ''}" title="${name}${isPreviewName(name) ? ' (Preview)' : ''}" ${selectedCharacter===name?'aria-current="true"':''}><span class="picker-portrait">${portraitMarkup(name, asset, 44, '', true)}</span><span class="build-ranking-name">${escapeHtml(name)}${isPreviewName(name) ? ' <small class="picker-preview-tag" aria-hidden="true">Preview</small>' : ''}${(() => { const count = isPreviewName(name) ? null : characterBuildCount(name); return count === null ? '' : `<small class="picker-build-count${count ? '' : ' is-empty'}">${count ? `${count} build${count === 1 ? '' : 's'}` : 'No builds yet'}</small>`; })()}</span><span class="picker-selected-mark" aria-hidden="true">✓</span></a></div>`).join('')}
   </nav>
     <div class="character-filter-empty" hidden><span>${icon('search')}</span><strong>No matching characters</strong><p>Try a different name or element.</p><button class="button" type="button" data-picker-reset>Clear filters</button></div></div>
   </${picker}>`;
