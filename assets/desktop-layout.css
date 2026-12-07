@@ -1,7 +1,7 @@
 /* Shared desktop shell. Keep Full HD close to the Tier List and use more room on QHD. */
 @media (min-width: 1051px) {
   main#content.shell:is([data-page], :has(> .leyra-home)) {
-    width: min(calc(100% - 40px), clamp(1800px, 87.5vw, 2240px));
+    width: min(calc(100% - 40px), var(--leyra-desktop-content-max, clamp(1800px, 87.5vw, 2240px)));
   }
 
   /* Measure the large headings and spacing against the content, not the unused side gutters. */
@@ -34,4 +34,9 @@
   .calendar-page .calendar-hero h1 {
     font-size: clamp(1.85rem, 4cqi, 3.8rem);
   }
+}
+
+/* Grow gradually from QHD (2240px of content) to 4K (2800px), then stop. */
+@media (min-width: 2560px) {
+  :root { --leyra-desktop-content-max: clamp(2240px, calc(43.75vw + 1120px), 2800px); }
 }
