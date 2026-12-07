@@ -1,10 +1,11 @@
+import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.dev-account-parity';
 import { canOpenConsole } from './console-access.mjs?v=20261206.console-staff';
 import { isDevPreview } from './dev-host.mjs';
 import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261206.dev-uid-import';
+import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261207.dev-account-parity';
 import { directoryProfiles, isDirectoryProfile, openDevShowcaseUid } from './dev-showcase.mjs?v=20261206.dev-uid-import';
 import { isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
@@ -19,7 +20,7 @@ import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261207.console-settings-nav';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261207.dev-account-parity';
 import { api, setApiSessionProvider } from './api.mjs?v=20261206.open-showcase-endgame';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
@@ -30,16 +31,16 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.card-stable-cv';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.card-stable-cv';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.dev-account-parity';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.dev-account-parity';
 // Page modules that only some visitors need load when their page opens.
-const consoleModule = () => import('./administration.mjs?v=20261207.card-stable-cv');
-const settingsModule = () => import('./settings.mjs?v=20261207.card-stable-cv');
-const achievementsModule = () => import('./achievements.mjs?v=20261207.card-stable-cv');
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
+const consoleModule = () => import('./administration.mjs?v=20261207.dev-account-parity');
+const settingsModule = () => import('./settings.mjs?v=20261207.dev-account-parity');
+const achievementsModule = () => import('./achievements.mjs?v=20261207.dev-account-parity');
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.dev-account-parity';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261207.card-stable-cv';
-import { connectProfileLink } from './profile-link.mjs?v=20261206.isolated-dev';
+import { connectProfileLink } from './profile-link.mjs?v=20261207.dev-account-parity';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261207.card-stable-cv';
@@ -49,7 +50,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261207.local-elements';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.card-stable-cv';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.dev-account-parity';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.tier-icons';
@@ -206,9 +207,9 @@ function routeKey(rawId, extra) {
 }
 
 async function route(moveFocus = false, refreshedPlayerId = null) {
-  const legacyEditor = currentRoute().match(/^#profileedit(\?.*)?$/);
-  if (legacyEditor) {
-    navigate('#settings/profile' + (legacyEditor[1] ?? ''), { replace:true });
+  const settingsTarget = settingsEntryRoute(currentRoute());
+  if (settingsTarget) {
+    navigate(settingsTarget, { replace:true });
     return;
   }
   if (currentRoute().split('?')[0] === '#changelog') {
@@ -432,7 +433,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.wish-powershell');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.dev-account-parity');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -465,7 +466,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261207.local-elements');
+      const { showCollection } = await import('./collection.mjs?v=20261207.dev-account-parity');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});
@@ -577,7 +578,13 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       content.innerHTML = views.players({favoritesTab,playerDirectoryEnabled:showcasePlayerDirectoryEnabled});
       const stopFavorites = connectPlayerFavorites(content, views.showcaseCards, {include:isDirectoryProfile});
       const stopShowcaseEndgame = connectShowcaseEndgame(content, isCurrent);
-      const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, false, {recent:true}), {include:isDirectoryProfile});
+      const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, false, {recent:true}), {
+        include:isDirectoryProfile,
+        loadUid:async id => {
+          const player = await api('profile',{id});
+          return player?.id === id && isDirectoryProfile(player) ? player.uid : null;
+        },
+      });
       const stopDragging = [...content.querySelectorAll('[data-showcase-shelf-scroll]')].map(connectShowcaseShelfDrag);
       const stopPlayers = connectPlayers(isCurrent, favoritesTab);
       const stopShowcaseHero = connectShowcaseHero(content);
@@ -619,6 +626,16 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (holdContent && moveFocus && !switchAdminTab && !keepTierShell && !keptRankingShell && !switchSettingsTab) window.scrollTo(0, 0);
     if (switchSettingsTab && moveFocus && window.scrollY > content.offsetTop) {
       window.scrollTo(0, Math.max(0, content.offsetTop - siteHeader.offsetHeight - 8));
+    }
+    const settingsSection = section === 'settings' && rawId === 'account' && params.get('section');
+    if (['profile','featured-builds'].includes(settingsSection)) {
+      requestAnimationFrame(() => {
+        if (!isCurrent()) return;
+        const target = content.querySelector(settingsSection === 'featured-builds' ? '#featured-build-settings' : '#settings-profile-section') ||
+          content.querySelector('#settings-profile-section') || content.querySelector('#settings-discord-section');
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:'start'});
+      });
     }
     if (favoritesTab && !showcasePlayerDirectoryEnabled) {
       requestAnimationFrame(() => {
@@ -920,7 +937,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     const { settingsPage } = section === 'settings' && !extra ? await settingsModule() : {};
     if (isCurrent()) {
       if (section === 'settings' && !extra) {
-        settingsPage(content, value ?? 'appearance', {}, accountSettings, null, cardSettings, saveCardSettings, setDirty,
+        settingsPage(content, value ?? 'account', {}, accountSettings, null, cardSettings, saveCardSettings, setDirty,
           {guest:true,signIn:() => accountSettings?.reauthenticate()});
       } else {
         content.innerHTML = views.errorPage('Sign in with Discord to open your Leyra account.');
@@ -942,7 +959,8 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     const { settingsPage } = await settingsModule();
     if (!isCurrent()) return;
     settingsPage(content, value, profile, accountSettings, userRequest, cardSettings, saveCardSettings, setDirty,
-      {linkedAccounts:active => readCollectionAccounts(api, active), loadCharacters:publishedCharacterOptions, savedBuilds:enabled('saved')});
+      {linkedAccounts:active => readCollectionAccounts(api, active), loadCharacters:publishedCharacterOptions, savedBuilds:enabled('saved'),
+        getDriveRole:async () => availability.suspended ? null : ['Owner','Developer','Supporter'].includes(availability.role) ? availability.role : (await userRequest('me')).profile?.role});
     const verification = content.querySelector('#ownership-form');
     if (!enabled('verification') || availability.suspended) {
       verification?.setAttribute('hidden','');

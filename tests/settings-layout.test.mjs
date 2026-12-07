@@ -1,18 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { paintSettingsSwitch, settingsCategories, settingsHeader, settingsSwitch } from '../js/settings-switch.mjs';
+import { paintSettingsSwitch, settingsEntryRoute, settingsCategories, settingsHeader, settingsSwitch } from '../js/settings-switch.mjs';
 import { pageSkeleton } from '../js/skeleton.mjs';
 import { backupSettings } from '../js/settings-backup.mjs';
 
-test('settings has six distinct keyboard-accessible routes including Data', () => {
+test('settings has five distinct keyboard-accessible routes including Data', () => {
   assert.equal(Object.keys(settingsCategories)[0], 'account');
-  assert.match(settingsSwitch(), /data-settings-tab="appearance" aria-current="page"/);
+  assert.match(settingsSwitch(), /data-settings-tab="account" aria-current="page"/);
   const tabs = settingsSwitch('data');
   assert.match(tabs, /<aside class="console-sidebar settings-sidebar-panel"/);
   assert.match(tabs, /<details class="console-menu"><summary>/);
   assert.match(tabs, /<nav class="console-nav"/);
-  assert.equal((tabs.match(/href="#settings\//g) ?? []).length,12);
+  assert.equal((tabs.match(/href="#settings\//g) ?? []).length,10);
   assert.match(tabs, /href="#settings\/data" data-settings-tab="data" aria-current="page"/);
   assert.equal((tabs.match(/aria-current="page"/g) ?? []).length,2);
 });
@@ -59,4 +59,29 @@ test('Appearance no longer offers the header name switch and signed-in navigatio
   const menu = readFileSync(new URL('../js/account-menu.mjs', import.meta.url), 'utf8');
   assert.match(menu, /displayName\?\.trim\(\) \|\| discordName/);
   assert.doesNotMatch(menu, /leyra_show_header_name/);
+});
+
+test('general Settings and legacy editor links land in the combined Account tab',()=>{
+  assert.equal(settingsEntryRoute('#settings'),'#settings/account');
+  assert.equal(settingsEntryRoute('#settings/profile?keep=1'),'#settings/account?keep=1&section=profile');
+  assert.equal(settingsEntryRoute('#profileedit'),'#settings/account?section=profile');
+  for (const route of ['#settings/account','#settings/account?section=featured-builds','#settings/privacy','#settings/data','#settings/appearance'])
+    assert.equal(settingsEntryRoute(route),'');
+  assert.doesNotMatch(settingsSwitch(), /data-settings-tab="profile"/);
+  const skeleton=pageSkeleton('settings-layout',{settingsGuest:false});
+  assert.equal((skeleton.match(/Display name/g) ?? []).length,1);
+  assert.match(skeleton,/Featured Builds/);
+  const source=readFileSync(new URL('../js/settings.mjs',import.meta.url),'utf8');
+  assert.doesNotMatch(source,/leyraAccountProfile|connectLeyraAccountProfile/);
+  assert.match(source,/id="settings-profile-section"/);
+});
+
+test('desktop, mobile, and profile links point into the combined Account settings',()=>{
+  const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  assert.match(read('index.html'),/id="guest-settings"[^>]+href="#settings\/account"/);
+  assert.match(read('js/account-menu.mjs'),/settings: 'settings\/account'/);
+  assert.match(read('js/mobile-navigation.mjs'),/routeHref\('#settings\/account'\)/);
+  assert.match(read('js/user-profile.mjs'),/href="#settings\/account\?section=profile">Profile Settings/);
+  assert.match(read('js/user-profile.mjs'),/href="#settings\/account\?section=featured-builds">Manage Builds/);
+  assert.match(read('settings/index.html'),/location\.replace\("\/leyra-dev\/#settings\/account"/);
 });

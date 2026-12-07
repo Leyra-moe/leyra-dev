@@ -316,7 +316,7 @@ export function showWishCounter(root, active) {
     pendingIdentities.set(uid, requested);
     try {
       // Only visible account cards query public profile metadata. Pulls never leave the browser.
-      const profile = await resolveIndexedUid((action, options) => api(action, options, ''), uid);
+      const profile = await resolveIndexedUid(api, uid);
       if (!active() || pendingIdentities.get(uid) !== requested) return;
       const identity = publicIdentity(profile);
       if (!identity.avatar && !identity.name && !identity.namecard) return;

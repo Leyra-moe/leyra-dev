@@ -60,7 +60,7 @@ export function connectAccountMenu({ signOut, mobile }) {
     }
   });
   window.addEventListener('leyra:routechange', () => setOpen(false));
-  const destinations = { profile: 'myprofile', settings: 'settings/appearance', support: 'support', admin: 'admin/dashboard' };
+  const destinations = { profile: 'myprofile', settings: 'settings/account', support: 'support', admin: 'admin/dashboard' };
   for (const link of menu.querySelectorAll('[data-account-view]')) {
     link.addEventListener('click', () => {
       if (!user) return;

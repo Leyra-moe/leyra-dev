@@ -106,7 +106,7 @@ export function connectMobileNavigation({ nav }) {
       for (const item of document.querySelectorAll('.desktop-guest-actions a')) {
         if (item.closest('li[hidden]')) continue;
         const link = item.cloneNode(true);
-        if (linkRoute(item) === '#settings/privacy') link.href = routeHref('#settings/appearance');
+        if (linkRoute(item) === '#settings/privacy') link.href = routeHref('#settings/account');
         decorate(link);
         guest.append(link);
       }

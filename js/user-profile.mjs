@@ -61,7 +61,7 @@ export function userProfile(profile, discordName, { savedBuilds = true } = {}) {
           ${since ? `<p class="leyra-member-since">Member since ${escapeText(since)}</p>` : ''}
         </div>
         <div class="actions">
-          ${isOwner ? '<a class="button" href="#settings/profile">Profile Settings</a>' : ''}
+          ${isOwner ? '<a class="button" href="#settings/account?section=profile">Profile Settings</a>' : ''}
           ${profile.public ? '<button class="button" id="share-profile" type="button">Share Profile</button>' : ''}
         </div>
       </div>
@@ -86,7 +86,7 @@ export function userProfile(profile, discordName, { savedBuilds = true } = {}) {
         </a></li>`).join('')}</ul>
     </section>` : ''}
     ${visibleBuilds.length || isOwner ? `<section class="panel details user-profile-section">
-      <div class="user-section-heading"><h2>Featured Builds</h2>${isOwner ? '<a class="button" href="#settings/profile">Manage Builds</a>' : ''}</div>
+      <div class="user-section-heading"><h2>Featured Builds</h2>${isOwner ? '<a class="button" href="#settings/account?section=featured-builds">Manage Builds</a>' : ''}</div>
       ${isOwner && !profile.showFeatured ? '<p>Hidden from visitors.</p>' : ''}
       ${visibleBuilds.length ? `<ul class="user-profile-list user-build-grid">${visibleBuilds.map(featuredCard).join('')}</ul>` : '<p>No featured builds yet.</p>'}
     </section>` : ''}

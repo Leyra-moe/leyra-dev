@@ -1,5 +1,4 @@
-import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.card-stable-cv';
-import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.profile-in-settings';
+import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.dev-account-parity';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
 const repeat = (count, render) => Array.from({ length: count }, render).join('');
@@ -231,7 +230,7 @@ function settingsManagementSkeleton(key) {
 }
 
 function settingsPageSkeleton(key, guest) {
-  key = Object.hasOwn(settingsCategories, key) ? key : 'appearance';
+  key = Object.hasOwn(settingsCategories, key) ? key : 'account';
   const panels = {
     appearance: () => {
       const motion = settingsCard('Motion', 'Applies immediately in this browser.', [
@@ -253,17 +252,16 @@ function settingsPageSkeleton(key, guest) {
       ], guest),
     ], true),
     linked: () => `<div class="settings-card settings-management-card settings-linked-card">${settingsManagementSkeleton('link')}</div>`,
-    account: () => `<div class="settings-account-grid">
-      ${leyraAccountProfile({}, {guest,loading:true,placeholder:settingsSilhouette})}
+    account: () => `<div class="settings-account-unified">
       <div class="settings-card settings-identity-card">
         <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
           <div><h3>${settingsSilhouette('Discord connection')}</h3><p>${settingsSilhouette('Your sign-in method for Leyra.')}</p></div></div>
         <div class="settings-discord">${block('settings-icon')}<div><strong>${settingsSilhouette(guest ? 'Not connected' : 'Discord account')}</strong>
           <p>${settingsSilhouette(guest ? 'Sign in to manage your account.' : 'Joined •••••••••')}</p></div></div>
+        ${guest ? settingsButton('Sign in') : ''}
       </div>
-      ${guest ? '' : `<div class="settings-card settings-account-actions">${settingsManagementSkeleton('account')}</div>`}
+      ${guest ? '' : `${profileSettingsBodySkeleton(false)}<div class="settings-card settings-account-actions">${settingsManagementSkeleton('account')}</div>`}
     </div>`,
-    profile: () => profileSettingsBodySkeleton(guest),
     data: () => `<div class="settings-data-grid">
       <div class="settings-card settings-backup-card">
         <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
@@ -284,7 +282,7 @@ function settingsPageSkeleton(key, guest) {
       <section class="settings-content settings-workspace">
         ${settingsHeader(key,settingsSilhouette)}
         ${panels[key]()}
-        ${guest && key !== 'data' ? `<div class="settings-guest-note settings-guest-footer"><div><strong>${settingsSilhouette('Account settings')}</strong>
+        ${guest && !['data','account'].includes(key) ? `<div class="settings-guest-note settings-guest-footer"><div><strong>${settingsSilhouette('Account settings')}</strong>
           <p>${settingsSilhouette('Sign in with Discord to change settings tied to your Leyra account.')}</p></div>
           <span class="button settings-sk-button">${block('settings-discord-icon')} Sign in</span></div>` : ''}
       </section>

@@ -1,6 +1,6 @@
 // Set this to the public Web application OAuth client ID to enable Drive for this site.
 // Never put a Google client secret in the frontend.
-export const driveClientId = '';
+export const driveClientId = ''; // Dev OAuth is configured separately; never use the production client here.
 const scope = 'https://www.googleapis.com/auth/drive.file';
 const api = 'https://www.googleapis.com/drive/v3/files';
 const upload = 'https://www.googleapis.com/upload/drive/v3/files';
@@ -8,6 +8,14 @@ const tag = 'leyra-backup-v1';
 const folderType = 'application/vnd.google-apps.folder';
 const validId = id => typeof id === 'string' && /^[\w-]{1,200}$/.test(id);
 let pendingSdk;
+export function maskDriveEmail(value) {
+  if (typeof value !== 'string') return '';
+  const at = value.lastIndexOf('@');
+  if (at < 1 || at === value.length-1) return '';
+  const name = Array.from(value.slice(0,at));
+  const domain = value.slice(at+1).toLowerCase() === 'gmail.com' ? 'gmail.com' : '…';
+  return (name.length >= 2 ? name[0] : '') + '•••••' + (name.length >= 4 ? name.slice(-2).join('') : '') + '@' + domain;
+}
 
 export function loadDriveSignIn() {
   if (globalThis.google?.accounts?.oauth2) return Promise.resolve(globalThis.google.accounts.oauth2);
@@ -91,19 +99,23 @@ export function connectDriveFiles(session, send = fetch) {
     return folderFlight;
   }
   return {
+    async maskedAccount() {
+      const about = await (await request('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).json();
+      return maskDriveEmail(about?.user?.emailAddress);
+    },
     async list({ autoOnly = false } = {}) {
       const query = new URLSearchParams({ q:`trashed = false and appProperties has { key='leyraType' and value='${tag}' }${autoOnly ? " and appProperties has { key='leyraMode' and value='auto' }" : ''}`,
         pageSize:'30',orderBy:'createdTime desc',fields:'files(id,name,size,createdTime,appProperties)' });
       const {files} = await (await request(api + '?' + query)).json();
       return Array.isArray(files) ? files.filter(f => /^[\w-]{1,200}$/.test(f?.id ?? '') && typeof f.name === 'string') : [];
     },
-    async save(backup, filename, { fingerprint } = {}) {
+    async save(backup, filename, { fingerprint, automatic = false } = {}) {
       const parent = await backupFolder();
       const body = new Blob([JSON.stringify(backup)],{type:'application/json'});
       const start = await request(upload + '?uploadType=resumable&fields=id,name', {
         method:'POST', headers:{'Content-Type':'application/json','X-Upload-Content-Type':'application/json',
           'X-Upload-Content-Length':String(body.size)},
-        body:JSON.stringify({name:filename,mimeType:'application/json',parents:[parent],appProperties:{leyraType:tag,...(fingerprint ? {leyraMode:'auto',leyraFingerprint:fingerprint} : {})}}),
+        body:JSON.stringify({name:filename,mimeType:'application/json',parents:[parent],appProperties:{leyraType:tag,...(fingerprint ? {leyraMode:automatic ? 'auto' : 'manual',leyraFingerprint:fingerprint} : {})}}),
       });
       const location = start.headers.get('Location');
       const target = location && new URL(location, upload);

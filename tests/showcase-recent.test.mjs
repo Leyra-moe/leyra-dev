@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rememberShowcase, recentShowcases, recentShowcaseLimit, removeRecentShowcase, clearRecentShowcases } from '../js/showcase-recent.mjs';
+import { rememberShowcase, recentShowcases, recentShowcaseLimit, fillRecentShowcaseUid, removeRecentShowcase, clearRecentShowcases } from '../js/showcase-recent.mjs';
 
 const profile = n => ({id:'p-'+n.toString(16).padStart(32,'0'), name:`Fictional test ${n}`});
 const browserStorage = () => {
@@ -18,11 +18,11 @@ test('Only eight unique successful visits remain, newest first', () => {
   assert.equal(new Set(recentShowcases(storage).map(row=>row.id)).size,8);
 });
 
-test('Demos and unrelated data are not stored', () => {
+test('Only public profile information is kept; demos and unrelated data are not stored', () => {
   const storage=browserStorage();
   rememberShowcase({id:'DEMO-001',name:'Not real'},storage);
   rememberShowcase({...profile(1),uid:'700000000',stats:{abyss:{floor:10}}},storage);
-  assert.deepEqual(recentShowcases(storage),[profile(1)]);
+  assert.deepEqual(recentShowcases(storage),[{...profile(1),uid:'700000000'}]);
 });
 
 test('History entries can be removed individually or cleared', () => {
@@ -33,4 +33,15 @@ test('History entries can be removed individually or cleared', () => {
   assert.deepEqual(recentShowcases(storage),[profile(2)]);
   clearRecentShowcases(storage);
   assert.deepEqual(recentShowcases(storage),[]);
+});
+
+test('recent UID backfill uses only valid public UIDs and does not recreate cleared cards',()=>{
+  const storage=browserStorage();
+  rememberShowcase(profile(1),storage);
+  assert.equal(fillRecentShowcaseUid(profile(1).id,'XXX1234',storage),false);
+  assert.equal(fillRecentShowcaseUid(profile(1).id,'700000001',storage),true);
+  rememberShowcase(profile(1),storage);
+  assert.equal(recentShowcases(storage)[0].uid,'700000001');
+  clearRecentShowcases(storage);
+  assert.equal(fillRecentShowcaseUid(profile(1).id,'700000001',storage),false);
 });

@@ -11,9 +11,9 @@ test('The directory accepts game namecards only', () => {
   assert.equal(showcaseNamecard('https://enka.network/ui/UI_AvatarIcon_Ayaka.png'), null);
   assert(showcaseDemoRows().rows.every(row=>showcaseNamecard(row.namecard)));
 });
-test('A visited profile keeps only its safe public namecard link locally', () => {
+test('A visited profile keeps its safe public namecard and UID locally', () => {
   let value;
   const store={getItem:()=>value,setItem:(_,data)=>{value=data;}};
   rememberShowcase({id:'p-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',name:'Test',namecard:approved,uid:'743000002'},store);
-  assert.deepEqual(recentShowcases(store),[{id:'p-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',name:'Test',namecard:approved}]);
+  assert.deepEqual(recentShowcases(store),[{id:'p-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',name:'Test',namecard:approved,uid:'743000002'}]);
 });

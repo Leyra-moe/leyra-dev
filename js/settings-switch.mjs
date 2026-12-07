@@ -2,18 +2,25 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 export const settingsCategories = Object.freeze({
   account: {label:'Account',glyph:'nav-portrait',description:'Edit your Leyra profile, view your Discord connection and manage your account.'},
-  profile: {label:'Profile',glyph:'nav-portrait',description:'Customize your profile, featured builds and team.'},
   appearance: {label:'Appearance',glyph:'spark',description:'Choose how much motion Leyra uses.'},
   linked: {label:'Linked Accounts',glyph:'users',description:'Verify and manage the Genshin UIDs connected to your Leyra account.'},
   privacy: {label:'Privacy',glyph:'shield',description:'Choose what appears on your Build Cards and what others can see on your profile.'},
   data: {label:'Data',glyph:'notes',description:'Back up your progress and move it to another browser.'},
 });
 
+export function settingsEntryRoute(route) {
+  const match = route.match(/^#(settings|settings\/profile|profileedit)(?:\?(.*))?$/);
+  if (!match) return '';
+  const params = new URLSearchParams(match[2]);
+  if (match[1] !== 'settings' && !['profile','featured-builds'].includes(params.get('section')))
+    params.set('section','profile');
+  return '#settings/account' + (params.size ? '?' + params : '');
+}
 const settingsLinks = active => `<div class="console-nav-group"><p>Sections</p>
   ${Object.entries(settingsCategories).map(([key,{label,glyph}]) => `<a class="console-section-link" href="#settings/${key}" data-settings-tab="${key}"${key === active ? ' aria-current="page"' : ''}>${icon(glyph,16)}<span>${label}</span></a>`).join('')}
 </div>`;
 
-export function settingsSwitch(active = 'appearance', loading = false) {
+export function settingsSwitch(active = 'account', loading = false) {
   const {label,glyph} = settingsCategories[active];
   const links = settingsLinks(active);
   return `<aside class="console-sidebar settings-sidebar-panel" data-settings-sidebar${loading ? ' inert aria-hidden="true"' : ''}>
@@ -42,7 +49,7 @@ export function paintSettingsSwitch(sidebar, active) {
 
 export function settingsHeader(key, placeholder) {
   const {label,glyph,description} = settingsCategories[key];
-  const title = key === 'profile' ? 'Profile Settings' : label;
+  const title = label;
   const text = placeholder || (value => value);
   return `<header class="settings-section-heading settings-hero" data-settings-tone="${key}">
     <span class="settings-section-icon">${placeholder ? '<span class="skeleton-shape skeleton-settings-icon"></span>' : icon(glyph,25)}</span>

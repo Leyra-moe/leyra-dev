@@ -311,3 +311,38 @@
 @media (min-width:1180px) {
   .settings-profile-layout { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); }
 }
+
+/* Google Drive connection and sync status */
+.drive-sync-overview { display:grid; gap:.45rem; margin:.8rem 0; padding:.7rem .8rem; border:1px solid var(--line); border-radius:9px; background:var(--raised); font-size:.84rem; }
+.drive-sync-overview p { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .65rem; margin:0; }
+.drive-sync-overview p > span { min-width:5rem; color:var(--muted); }
+.drive-sync-overview time { font-variant-numeric:tabular-nums; }
+.drive-sync-badge { display:inline-flex; align-items:center; gap:.4rem; border-radius:100px; padding:.14rem .55rem; background:color-mix(in srgb,currentColor 10%,transparent); font-size:.77rem; font-weight:650; }
+.drive-sync-badge::before { content:''; width:.4rem; height:.4rem; border-radius:50%; background:currentColor; }
+.drive-sync-badge[data-drive-state="synced"] { color:#97e7bb; }
+.drive-sync-badge[data-drive-state="syncing"] { color:#aabfff; }
+.drive-sync-badge:is([data-drive-state="review"],[data-drive-state="limited"],[data-drive-state="reconnect"]) { color:#ffd58b; }
+.drive-sync-overview .drive-sync-detail { color:var(--muted); line-height:1.45; }
+.drive-sync-detail:empty { display:none; }
+
+.drive-choice-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin:.8rem 0; }
+.drive-choice-options section { background:var(--raised); border:1px solid var(--line); border-radius:9px; padding:.7rem; display:flex; flex-direction:column; gap:.4rem; }
+.drive-choice-options section :is(h3,p) { margin:0; }
+.drive-choice-options section p { color:var(--muted); line-height:1.45; }
+.drive-choice-options section .button { margin-top:auto; }
+[data-drive-choice-status]:empty { display:none; }
+@media (max-width:560px) { .drive-choice-options { grid-template-columns:1fr; } }
+
+.settings-account-unified { display:grid; gap:.9rem; }
+.settings-account-unified .settings-discord { margin:1rem 0 0; gap:.75rem; }
+.settings-account-unified .settings-identity-card > .button { margin-top:.75rem; }
+#settings-discord-section, #settings-profile-section, #featured-build-settings { scroll-margin-top:6rem; }
+
+/* Keep Drive status, sync and restore separate. */
+[data-drive-backup] > summary, .settings-backup-card .drive-previous > summary { cursor:pointer; font-weight:650; }
+[data-drive-backup] > [data-drive-intro] { margin:.65rem 0 0; color:var(--muted); line-height:1.55; }
+.drive-auto-control:not([hidden]) { display:flex; align-items:center; gap:.45rem; margin:.75rem 0 .25rem; color:var(--muted); font-size:.84rem; }
+.drive-sync-overview [hidden] { display:none; }
+.settings-backup-card .drive-previous { margin-top:.85rem; background:var(--raised); }
+.drive-previous .actions { margin-top:.65rem; flex-wrap:wrap; }
+.drive-choice-options button { white-space:normal; }

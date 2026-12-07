@@ -1,5 +1,12 @@
-export const syncCooldown = 120_000;
-const remotePoll = 5 * 60_000;
+export const syncCooldown = 5 * 60_000;
+export const manualSyncCooldown = 2 * 60_000;
+export const usesDriveAutoSync = role => ['supporter','developer','owner'].includes(String(role ?? '').trim().toLowerCase());
+export function driveSyncDecision(remote, fingerprint, chosenRemoteId) {
+  if (!remote?.id) return 'upload';
+  if (remote.appProperties?.leyraFingerprint === fingerprint) return 'current';
+  return remote.id === chosenRemoteId ? 'upload' : 'review';
+}
+const remotePoll = syncCooldown;
 const retryCap = 30 * 60_000;
 
 export async function driveFingerprint(backup) {
@@ -11,8 +18,8 @@ export async function driveFingerprint(backup) {
 // Each upload creates an immutable restore point. Never replace a remote file or apply it silently.
 export function createDriveSync({ readLocal, latest, upload, publish = () => {}, now = Date.now, jitter = Math.random, valid = () => true }) {
   let state = 'off', lastFingerprint, lastRemote, conflict, nextLocal = 0, nextRemote = 0, retryAt = 0, failures = 0, running = false, enabled = false, generation = 0;
-  const report = (next, message, file) => {
-    if (state !== next || next === 'limited') publish({state:next,message,file});
+  const report = (next, message, file, syncedAt) => {
+    if (state !== next || next === 'limited' || Number.isFinite(syncedAt)) publish({state:next,message,file,syncedAt});
     state = next;
   };
   return {
@@ -32,6 +39,11 @@ export function createDriveSync({ readLocal, latest, upload, publish = () => {},
       report('ready','Drive backup reviewed. Auto-sync can continue.');
       return true;
     },
+    keepLocal(id) {
+      if (!this.accepts(id)) return false;
+      lastFingerprint = undefined;
+      return this.accept(id);
+    },
     async tick() {
       if (!enabled || running || now() < retryAt || conflict) return;
       if (!valid()) { enabled = false; report('reconnect','Drive auto-sync paused. Reconnect in Settings → Data. Your data is still saved here.'); return; }
@@ -44,24 +56,29 @@ export function createDriveSync({ readLocal, latest, upload, publish = () => {},
         const changed = fingerprint !== lastFingerprint;
         if (changed && now() < nextLocal && now() < nextRemote) return;
         if (!changed && now() < nextRemote) return;
+        report('syncing','Checking Google Drive…');
         const remote = await latest();
         if (!live()) return;
         nextRemote = now() + remotePoll;
-        if (remote?.id && remote.id !== lastRemote && remote.appProperties?.leyraFingerprint !== fingerprint) {
+        const decision = driveSyncDecision(remote,fingerprint,lastRemote);
+        if (decision === 'review') {
           conflict = remote;
           report('review','A different backup is on Drive. Review it in Settings → Data before syncing. Nothing was overwritten.',remote);
           return;
         }
-        if (remote?.appProperties?.leyraFingerprint === fingerprint) {
+        let syncedAt;
+        if (decision === 'current') {
+          if (remote.id !== lastRemote || lastFingerprint !== fingerprint) syncedAt = now();
           lastRemote = remote.id; lastFingerprint = fingerprint;
         } else if (changed && now() >= nextLocal) {
           const result = await upload(backup,fingerprint);
           if (!live()) return;
           if (!result?.id) throw new Error('Google Drive did not confirm the upload.');
-          lastRemote = result.id; lastFingerprint = fingerprint; nextLocal = now() + syncCooldown;
+          lastRemote = result.id; lastFingerprint = fingerprint; syncedAt = now(); nextLocal = syncedAt + syncCooldown;
         }
         failures = 0; retryAt = 0;
-        if (lastFingerprint === fingerprint) report('synced','Drive sync is up to date.');
+        if (lastFingerprint === fingerprint) report('synced','Drive sync is up to date.',undefined,syncedAt);
+        else report('ready','Changes are queued for the next sync.');
       } catch (error) {
         if (generation !== current || !enabled) return;
         if (error?.code === 'drive-expired') {

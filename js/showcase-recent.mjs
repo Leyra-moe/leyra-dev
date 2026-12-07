@@ -1,5 +1,5 @@
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { regions } from './regions.mjs';
+import { regions, uidRegion } from './regions.mjs';
 
 const key = 'leyra:showcase-recent:v1';
 export const recentShowcaseLimit = 8;
@@ -11,6 +11,7 @@ function record(player) {
   const avatar = safeAvatar(player.avatar);
   const achievements = player.achievements ?? player.stats?.achievements;
   return { id: player.id, name: name || 'Player profile', ...(namecard ? { namecard } : {}), ...(avatar ? { avatar } : {}),
+    ...(uidRegion(player.uid) ? { uid: String(player.uid) } : {}),
     ...(Object.hasOwn(regions, player.region) ? { region: player.region } : {}),
     ...(Number.isSafeInteger(player.rank) && player.rank >= 0 ? { rank: player.rank } : {}),
     ...(Number.isSafeInteger(achievements) && achievements >= 0 ? { achievements } : {}),
@@ -31,8 +32,22 @@ export function rememberShowcase(player, storage) {
   if (!item) return;
   try {
     const currentStorage = storage ?? globalThis.localStorage;
-    currentStorage.setItem(key, JSON.stringify([item, ...recentShowcases(currentStorage).filter(row => row.id !== item.id)].slice(0, recentShowcaseLimit)));
+    const rows = recentShowcases(currentStorage);
+    const previous = rows.find(row => row.id === item.id);
+    // Keep an already public UID if a later read omits it.
+    if (!item.uid && previous?.uid) item.uid = previous.uid;
+    currentStorage.setItem(key, JSON.stringify([item, ...rows.filter(row => row.id !== item.id)].slice(0, recentShowcaseLimit)));
   } catch { /* Optional, browser-local history. */ }
+}
+
+export function fillRecentShowcaseUid(id, uid, storage = globalThis.localStorage) {
+  if (!uidRegion(uid)) return false;
+  const rows = recentShowcases(storage);
+  const match = rows.find(row => row.id === id);
+  if (!match || match.uid) return false; // Never restore cleared items or overwrite a known UID.
+  match.uid = String(uid);
+  storage.setItem(key, JSON.stringify(rows));
+  return true;
 }
 
 export function removeRecentShowcase(id, storage) {
@@ -45,7 +60,7 @@ export function clearRecentShowcases(storage) {
   (storage ?? globalThis.localStorage).removeItem(key);
 }
 
-export function connectRecentShowcases(root, renderCards, { demoRows = null, include = () => true } = {}) {
+export function connectRecentShowcases(root, renderCards, { demoRows = null, include = () => true, loadUid } = {}) {
   const shell = root.querySelector('[data-showcase-history]');
   if (!shell) return;
   const shelf = shell.querySelector('[data-showcase-recent]');
@@ -93,5 +108,32 @@ export function connectRecentShowcases(root, renderCards, { demoRows = null, inc
     if (!demo && (event.key === key || event.key === null)) paint();
   }, options);
   paint();
+  // Older history entries predate UID storage. Refresh only those missing it,
+  // with at most two public profile reads at a time.
+  if (!demo && loadUid) {
+    const missing = rows.filter(row => !row.uid).map(row => row.id);
+    let next = 0, changed = false;
+    const recover = async () => {
+      while (next < missing.length && !options.signal.aborted) {
+        const id = missing[next++];
+        try {
+          const uid = await loadUid(id);
+          if (!options.signal.aborted && fillRecentShowcaseUid(id,uid)) changed = true;
+        } catch { /* The public profile may be unavailable; leave the row as-is. */ }
+      }
+    };
+    void Promise.all([recover(),recover()]).then(() => {
+      if (!changed || options.signal.aborted || !list.isConnected) return;
+      const focused = document.activeElement;
+      const entry = list.contains(focused) ? focused.closest('li') : null;
+      const removeId = entry?.querySelector('[data-recent-remove]')?.dataset.recentRemove;
+      const actionClass = focused?.matches('[data-recent-remove]') ? '[data-recent-remove]' : '.showcase-profile-link';
+      paint();
+      if (removeId) {
+        const row = [...list.children].find(li => li.querySelector('[data-recent-remove]')?.dataset.recentRemove === removeId);
+        (row?.querySelector(actionClass) ?? heading).focus({preventScroll:true});
+      }
+    });
+  }
   return () => controller.abort();
 }

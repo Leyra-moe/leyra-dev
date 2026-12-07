@@ -339,11 +339,14 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
     if (fixedUid) return;
     for (const entry of entries) {
       const row = document.createElement('li');
-      const name = document.createElement(entry.published ? 'a' : 'strong');
-      if (entry.published) {
+      const published = entry.published && !entry.banned && !entry.removed;
+      const name = document.createElement(published ? 'a' : 'strong');
+      if (published) {
         name.href = `#players/${entry.id}`;
       }
-      name.textContent = `${entry.name || 'Genshin account'} · ${publicUid(entry.uid)}`;
+      const fullUid = publicUid(entry.uid);
+      const suffix = String(entry.uidLastFour ?? '');
+      name.textContent = `${entry.name || 'Genshin account'} · ${fullUid === '—' && /^\d{4}$/.test(suffix) ? 'UID ending in ' + suffix : fullUid}`;
       const state = document.createElement('small');
       state.textContent = entry.banned ? 'UID banned' : entry.removed ? 'Showcase removed' : entry.published ? 'Public showcase' : 'No public showcase';
       const badges = document.createElement('div');
@@ -360,9 +363,21 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
         mutate(button, entry, 'primary', null, 'Primary account updated.')));
       buttons.append(action('Unlink', button => mutate(button, entry, 'unlink',
         'Unlink this Genshin account? This permanently deletes its Leyra achievement progress. Its public showcase will remain available.', 'Genshin account unlinked.'), true));
-      if (entry.published) {
+      if (published) {
+        const open = document.createElement('a');
+        open.className = 'button';
+        open.href = name.getAttribute('href');
+        open.textContent = 'Open showcase';
+        buttons.prepend(open);
         buttons.append(action('Remove public showcase', button => mutate(button, entry, 'remove',
           'Remove this public showcase and its builds? Imports and refreshes will be blocked until you opt in again.', 'Public showcase removed.'), true));
+      }
+      if (!published && !entry.removed && !entry.banned) {
+        const importLink = document.createElement('a');
+        importLink.className = 'button';
+        importLink.href = '#players';
+        importLink.textContent = 'Import UID in Showcase';
+        buttons.prepend(importLink);
       }
       if (entry.removed && !entry.banned) buttons.append(action('Restore showcase', () => {
         restoreId = entry.id;
@@ -388,7 +403,7 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
         img.onload = () => { if (row.isConnected) avatar.replaceChildren(img); };
         img.src = source.replace('/UI_AvatarIcon_Side_Xiao.png','/UI_AvatarIcon_Xiao.png');
       };
-      if (entry.published) {
+      if (published) {
         void api('profile',{id:entry.id}).then(profile => showAvatar(profile?.avatar)).catch(() => {});
       }
       list.append(row);

@@ -1,14 +1,13 @@
-import { connectLeyraAccountProfile, leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.card-stable-cv';
-import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261207.drive-sync-review';
+import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261207.dev-account-parity';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
 import { escapeText } from './views.mjs?v=20261207.card-stable-cv';
-import { connectPrivacy } from './account-privacy.mjs?v=20261206.scoring-v2';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261207.card-stable-cv';
+import { connectPrivacy } from './account-privacy.mjs?v=20261207.dev-account-parity';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261207.dev-account-parity';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { settingsCategories as categories, settingsHeader, settingsSwitch, paintSettingsSwitch } from './settings-switch.mjs?v=20261207.profile-in-settings';
+import { settingsCategories as categories, settingsHeader, settingsSwitch, paintSettingsSwitch } from './settings-switch.mjs?v=20261207.dev-account-parity';
 
 const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
   <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
@@ -39,7 +38,7 @@ export function profileSettingsContent(profile, guest = false) {
       <a class="button" href="#myprofile">${icon('eye',17)} View my profile</a>
     </section>
     <div class="settings-profile-features">
-      <section class="settings-card profile-showcase-settings" id="featured-build-settings">
+      <section class="settings-card profile-showcase-settings" id="featured-build-settings" tabindex="-1">
         ${profileCardHeading('Featured Builds', 'Choose up to three public Build Cards and set their order.', 'builds')}
         <ol class="profile-edit-order"></ol>
         <div class="actions"><select aria-label="Public build"></select><button class="button" type="button" data-add>Add build</button></div>
@@ -73,8 +72,8 @@ function connectProfileSettings(root, profile, request, setDirty, loadCharacters
   connectFeaturedTeam(root.querySelector('#featured-team-form'), team, request, loadCharacters, track('team'));
 }
 
-export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts, loadCharacters, savedBuilds = true} = {}) {
-  key = Object.hasOwn(categories, key) ? key : 'appearance';
+export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts, loadCharacters, savedBuilds = true, getDriveRole} = {}) {
+  key = Object.hasOwn(categories, key) ? key : 'account';
   const identity = !guest && key === 'account' ? account.identity() : {};
   const content = {
     appearance: () => {
@@ -99,9 +98,8 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         checkbox('showFeatured','Show Featured Builds that visitors can access',profile.showFeatured),
       ],guest),
     ],false,true),
-    account: () => `<div class="settings-account-grid">
-      ${leyraAccountProfile(profile,{guest})}
-      <section class="settings-card settings-identity-card" aria-labelledby="settings-identity-title">
+    account: () => `<div class="settings-account-unified">
+      <section class="settings-card settings-identity-card" aria-labelledby="settings-identity-title" id="settings-discord-section" tabindex="-1">
         <div class="settings-card-heading"><span class="settings-card-icon">${icon('discord',20)}</span>
           <div><h3 id="settings-identity-title">Discord connection</h3><p>Your sign-in method for Leyra.</p></div></div>
         <div class="settings-discord">
@@ -111,10 +109,11 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
             <p>${guest ? 'Sign in to manage your account.'
               : `Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}`}</p></div>
         </div>
+        ${guest ? `<button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>` : ''}
       </section>
-      ${guest ? '' : '<div class="settings-card settings-account-actions" id="account-management"></div>'}
+      ${guest ? '' : `<div id="settings-profile-section" tabindex="-1">${profileSettingsContent(profile)}</div>
+        <div class="settings-card settings-account-actions" id="account-management"></div>`}
     </div>`,
-    profile: () => profileSettingsContent(profile,guest),
     data: backupSettings,
   };
   const markup = `<div class="settings-tabs-view console-layout settings-console-layout">
@@ -123,7 +122,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       <section class="settings-content settings-workspace" aria-labelledby="settings-heading">
         ${settingsHeader(key)}
         ${content[key]()}
-        ${guest && key !== 'data' ? `<div class="settings-guest-note settings-guest-footer">
+        ${guest && !['data','account'].includes(key) ? `<div class="settings-guest-note settings-guest-footer">
           <div><strong>Account settings</strong><p>Sign in with Discord to change settings tied to your Leyra account.</p></div>
           <button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>
         </div>` : ''}
@@ -158,11 +157,10 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     root.querySelector('[data-motion-status]').textContent = stored ? 'Saved in this browser.' :
       'Applied for this visit. Browser storage is unavailable.';
   });
-  if (key === 'profile' && !guest && request && root.querySelector('[data-settings-profile-editor]')) {
+  if (key === 'account' && !guest && request && root.querySelector('[data-settings-profile-editor]')) {
     connectProfileSettings(root,profile,request,setDirty,loadCharacters,savedBuilds);
   }
-  if (key === 'account' && !guest) connectLeyraAccountProfile(root,profile,request,setDirty,() => account.currentUser());
-  if (key === 'data') connectBackupSettings(root, {getOwner:() => guest ? undefined : account?.currentUser(), linkedAccounts});
+  if (key === 'data') connectBackupSettings(root, {getOwner:() => guest ? undefined : account?.currentUser(), getDriveRole, linkedAccounts});
   if (key === 'linked' || key === 'account') {
     const management = root.querySelector('#account-management');
     if (!management) return;
