@@ -39,7 +39,7 @@ const settingsModule = () => import('./settings.mjs?v=20261207.leaderboard-start
 const achievementsModule = () => import('./achievements.mjs?v=20261207.rank-no-count2');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
-import * as views from './views.mjs?v=20261207.uid-profile-v2k';
+import * as views from './views.mjs?v=20261207.uid-profile-v2l';
 import { connectProfileLink } from './profile-link.mjs?v=20261207.dev-account-parity';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
@@ -55,7 +55,7 @@ import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, bui
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.profile-url-reload';
 
-import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261207.uid-profile-v2';
+import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261207.uid-keep-card';
 
 import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.teyvat-relic-hero';
 
