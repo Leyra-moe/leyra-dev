@@ -384,8 +384,9 @@
     border-color:transparent; background:transparent; box-shadow:none; color:#e7d6fb;
   }
   #mobile-drawer > [data-close-drawer]:hover { color:#fff; }
+  /* The close icon sits over the trigger; keep its chip visible underneath. */
   .site-header .header-actions :is(.mobile-toggle,#account-toggle)[data-mobile-close-aligned] {
-    background:transparent; border-color:transparent; box-shadow:none;
+    background:var(--raised); border-color:#55426c; box-shadow:none;
   }
   .site-header .mobile-toggle[data-mobile-close-aligned] > svg,
   .site-header #account-toggle[data-mobile-close-aligned] > .desktop-menu-icon { visibility:hidden; }
