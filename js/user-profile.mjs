@@ -81,7 +81,7 @@ export function userProfile(profile, discordName) {
     </section>` : ''}
     ${featuredTeam(profile.featuredTeam)}
     ${!showAccounts && !profile.featuredTeam?.characters?.length && isOwner ? `<section class="leyra-profile-section leyra-profile-empty">
-      <p>Link your Genshin account to show it here.</p><a class="button" href="#settings/account?section=linked">Link account</a>
+      <p>Link your Genshin account to show it here.</p><a class="button" href="#settings/linked">Link account</a>
     </section>` : ''}
   </section>`;
 }

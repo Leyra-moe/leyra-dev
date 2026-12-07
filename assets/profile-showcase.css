@@ -43,7 +43,7 @@
 .leyra-profile-banner { position: relative; height: clamp(120px, 21vw, 230px); background: var(--raised); }
 .leyra-profile-banner .user-cover-art { z-index: auto; }
 .leyra-profile-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(16 13 24 / .72)); }
-.leyra-profile-banner--empty { background: radial-gradient(120% 140% at 85% 0%, rgb(173 124 255 / .38), transparent 60%), linear-gradient(135deg, #2a1f45, #171225 70%); }
+.leyra-profile-banner--empty { height: clamp(84px, 11vw, 120px); background: radial-gradient(120% 140% at 85% 0%, rgb(173 124 255 / .38), transparent 60%), linear-gradient(135deg, #2a1f45, #171225 70%); }
 .leyra-profile-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: .4rem 1.1rem; padding: 0 1.4rem 1.1rem; }
 .leyra-profile-avatar { position: relative; z-index: 1; margin-top: calc(clamp(84px, 11vw, 124px) / -2); }
 .leyra-profile-avatar .user-profile-avatar { display: block; width: clamp(84px, 11vw, 124px); border: 4px solid var(--surface); background: var(--raised); box-shadow: 0 0 0 2px rgb(217 192 255 / .55), 0 10px 28px rgb(0 0 0 / .35); }
@@ -88,6 +88,7 @@
 @media (max-width: 640px) {
   .leyra-profile { gap: .8rem; }
   .leyra-profile-banner { height: 118px; }
+  .leyra-profile-banner--empty { height: 76px; }
   .leyra-profile-main { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 0 1rem 1rem; }
   .leyra-profile-avatar { margin-top: -46px; }
   .leyra-profile-avatar .user-profile-avatar { width: 92px; }
