@@ -1721,14 +1721,21 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 #content .uid-v2 .uid-banner .uid-profile-identity img.avatar {
   padding: 0; background: #1d1630; border: 2px solid #c6a9ff66; box-shadow: 0 8px 24px -10px #000c;
 }
-/* UID page: everything follows the build card's column, and the header stays compact. */
+/* Keep the Showcase profile framing a little wider than the card on larger desktops. */
+@media (min-width: 1051px) {
+  #content:has(> section.panel.details.uid-v2) {
+    --uid-showcase-block-width: min(94.5%, 1224px);
+  }
+}
+
+/* The UID header stays compact; the build card keeps its own width. */
 @media (min-width: 891px) {
   #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .uid-banner,
   #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .endgame,
   #content > section.panel.details.uid-v2 > #profile-character-builds .build-section-heading,
   #content > section.panel.details.uid-v2 > #profile-character-builds .profile-character-strip,
   #content > .uid-profile-toolbar:has(+ .uid-v2) {
-    width: min(92%, 1176px); max-width: none; margin-inline: auto; box-sizing: border-box;
+    width: var(--uid-showcase-block-width, min(92%, 1176px)); max-width: none; margin-inline: auto; box-sizing: border-box;
   }
   #content .uid-v2 .uid-banner.has-namecard { min-height: 0; }
   #content .uid-v2 .uid-profile-header { padding: 56px 22px 12px; }
