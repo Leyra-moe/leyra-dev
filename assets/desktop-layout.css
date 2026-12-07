@@ -83,6 +83,26 @@
   :root { --leyra-desktop-content-max: clamp(2240px, calc(43.75vw + 1120px), 2800px); }
 }
 
+/* Keep the section label available to screen readers without showing a second title. */
+#content #profile-character-builds-title {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+#content #profile-character-builds > .build-section-heading:not(:has(.current-builds-toggle)) {
+  display: none;
+}
+#content :is(#profile-character-builds > .build-section-heading, .skeleton-uid-build-heading) {
+  justify-content: flex-end;
+}
+#content .skeleton-uid-build-heading > h2 {
+  display: none;
+}
+
 /* Compact character picker: reserve the same row height for one build, many builds, or loading. */
 #content :is(#profile-character-builds, .skeleton-uid-page) .profile-character-strip {
   --showcase-portrait-size: 46px;
