@@ -1759,3 +1759,25 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
     width: min(96%, calc(1240px + var(--uid-showcase-qhd-extra, 0px)));
   }
 }
+
+/* ===== Calm Genshin-style tiles (Home + Database hub): gradient, stars, no frame (the gold frame stays in page headers) ===== */
+:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-account-band, .home-updates, .database-atlas-card) {
+  --calm-tint:#c6a9ff;
+  border:1px solid #c6a9ff2e !important; box-shadow:0 22px 50px -34px #000;
+  background:
+    radial-gradient(circle, #ffffff70 0 1px, transparent 1.6px) 30px 20px / 120px 90px,
+    radial-gradient(circle, #e6d8ff55 0 1px, transparent 1.6px) 80px 60px / 170px 110px,
+    radial-gradient(55% 110% at 88% 40%, color-mix(in srgb, var(--calm-tint) 18%, transparent), transparent 70%),
+    radial-gradient(80% 140% at 0% 100%, #2a1d46 0%, transparent 60%),
+    linear-gradient(100deg, #150f22, #1b132d 60%, #1d1530) !important;
+}
+.home-featured-entry { --calm-tint:#9fe0c9; }
+.home-ending { --calm-tint:#f3cd6b; }
+.home-tier-intro { --calm-tint:#f1bdd4; }
+.home-account-band { --calm-tint:#7fd3ff; }
+.database-atlas-weapons { --calm-tint:#ffd88f; }
+.database-atlas-artifacts { --calm-tint:#a8f0dd; }
+a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-account-band, .home-updates, .database-atlas-card):hover { border-color:color-mix(in srgb, var(--calm-tint) 50%, transparent) !important; }
+.database-atlas-card .database-atlas-scene { background:radial-gradient(70% 80% at 50% 55%, color-mix(in srgb, var(--calm-tint) 22%, transparent), transparent 70%) !important; }
+.database-atlas-card .database-atlas-foot { border-top:1px solid #d9bf8626; background:#0d091626; }
+.home-news-card { background:#ffffff08 !important; border-color:#d9bf8626 !important; }

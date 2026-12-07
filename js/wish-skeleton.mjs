@@ -1,3 +1,4 @@
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.tiles-calm3';
 const bar = (width, height) => `<span class="skeleton-shape" style="width:${width};height:${height}"></span>`;
 const repeat = (count, f) => Array.from({ length:count }, (_, i) => f(i)).join('');
 
@@ -28,9 +29,7 @@ export function wishDashboardSkeleton() {
 }
 
 export function wishPageSkeleton() {
-  return `<header class="page-heading game-heading wish-heading" aria-hidden="true"><div><h1>Wish Counter</h1>
-      <p>Your Genshin wish history stays in this browser.</p></div>
-    </header>
+  return `${databaseCategoryHero('wish')}
     <section class="wish-account-section wish-account-toolbar" aria-hidden="true">
       <div class="wish-account-strip">${wishAccountSkeleton()}</div>
       <div class="wish-actions wish-account-actions skeleton-shell">${repeat(4, () => bar('7.2rem','2.3rem'))}</div>

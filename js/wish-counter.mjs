@@ -1,3 +1,4 @@
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.tiles-calm3';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -11,7 +12,7 @@ import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208
 import { buildLeyraWishExport, readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.tiles-calm3';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishJson(snapshot, filename) {
@@ -163,9 +164,7 @@ function activityMarkup(activity, chosen) {
 
 export function showWishCounter(root, active) {
   const emptyAccount = { pulls: [], coverage: [] };
-  root.innerHTML = `<header class="page-heading game-heading wish-heading">
-      <div><h1>Wish Counter</h1><p>Your Genshin wish history stays in this browser.</p></div>
-    </header>
+  root.innerHTML = `${databaseCategoryHero('wish')}
     <section class="wish-account-section wish-account-toolbar" aria-label="Wish accounts and file actions">
       <div class="wish-account-strip" data-wish-account-host role="group" aria-label="Wish accounts" aria-busy="true">${wishAccountSkeleton()}</div>
       <div class="wish-actions wish-account-actions" role="group" aria-label="Wish file actions">
@@ -268,8 +267,20 @@ export function showWishCounter(root, active) {
       paintAccountIdentity(card, uid);
       return card;
     });
-    const emptySlots = Array.from({length:Math.max(0, 3 - cards.length)}, () => {
+    const emptySlots = Array.from({length:Math.max(0, 3 - cards.length)}, (_, index) => {
       const slot = document.createElement('div');
+      // With no history yet, the first slot looks like a real account card with empty values.
+      if (!cards.length && index === 0) {
+        slot.className = 'wish-account-card wish-account-placeholder';
+        slot.innerHTML = `<span class="wish-account-identity">
+          <span class="wish-account-portrait" aria-hidden="true">${icon('users', 34)}</span>
+          <span class="wish-account-copy"><span class="wish-account-kicker">Wish history</span>
+            <strong class="wish-account-name">Genshin account</strong>
+            <span class="wish-identity-meta"><span class="wish-uid-chip">UID —</span></span>
+          </span>
+        </span>`;
+        return slot;
+      }
       slot.className = 'wish-account-card wish-account-empty';
       slot.innerHTML = `<span class="wish-account-identity">
         <span class="wish-account-portrait" aria-hidden="true">${icon('users', 34)}</span>
@@ -280,7 +291,7 @@ export function showWishCounter(root, active) {
     const mobile = document.createElement('div');
     mobile.className = 'wish-account-card wish-account-mobile';
     if (!accounts.length) {
-      mobile.classList.add('wish-account-empty');
+      mobile.classList.add('wish-account-placeholder');
       mobile.innerHTML = emptySlots[0].innerHTML;
     } else {
       mobile.innerHTML = '<div data-wish-mobile-identity></div>';
