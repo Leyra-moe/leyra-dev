@@ -638,6 +638,9 @@
   .personal-card .card-character-meta :is(.card-owner-name, .card-owner-uid) {
     font-size: clamp(11px, 1.22cqw, 17px);
   }
+  .personal-card .card-character-meta .card-owner-uid {
+    margin-inline-end: -4px;
+  }
   /* The right-hand UID/CV row must not lift the left-hand identity block. */
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-character-info {
     bottom: 0;
