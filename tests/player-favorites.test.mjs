@@ -10,16 +10,21 @@ test('the Showcase button adds and removes a favorite without touching other ent
     getItem: key => values.get(key),
     setItem: (key, value) => values.set(key, value),
   } });
-  t.after(() => { delete globalThis.localStorage; });
+
   const window = new EventTarget();
   Object.defineProperty(globalThis, 'window', { value: window, configurable: true });
-  t.after(() => { delete globalThis.window; });
+
   const button = new EventTarget();
   const attributes = new Map();
   button.setAttribute = (key, value) => attributes.set(key, value);
   const feedback = { dataset: {} };
   const root = { querySelector: selector => selector === '[data-player-favorite]' ? button : feedback };
-  t.after(connectProfileFavorite(root, { id: 'new-player', name: 'New player' }));
+  const disconnect = connectProfileFavorite(root, { id: 'new-player', name: 'New player' });
+  t.after(() => {
+    disconnect();
+    delete globalThis.window;
+    delete globalThis.localStorage;
+  });
   assert.equal(attributes.get('aria-pressed'), 'false');
 
   button.dispatchEvent(new Event('click'));
