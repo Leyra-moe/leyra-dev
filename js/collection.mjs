@@ -93,6 +93,32 @@ const editDescription = row => {
     .map(([key, label]) => `${label} ${show(row.talents?.[key])}`).join(' · ')}` : base;
 };
 
+const elementColors = { Pyro:'#ff9d6b', Hydro:'#6cc4ff', Dendro:'#9ad16b', Electro:'#c59bff', Anemo:'#7fe0c2', Cryo:'#a6e4ff', Geo:'#f2c76b' };
+function characterHead(item, isTraveler, observed) {
+  const icon = isTraveler ? gameAsset(travelerPortraitFiles[0]) : gameAsset(item?.icon);
+  const rarity = Number([item?.rarity, ...(item?.rarities ?? [])].find(value => Number(value) >= 4)) || 0;
+  const meta = [item?.element, item?.weapon].filter(Boolean).join(' · ');
+  const source = observed ? `From Showcase${Number.isFinite(Date.parse(observed.observedAt)) ? ' · ' + new Date(observed.observedAt).toLocaleDateString() : ''}` : 'Saved manually';
+  return `<header class="cdlg-head" data-rarity="${rarity}" style="--cdlg-element:${elementColors[item?.element] ?? '#cdb6ff'}">
+    <span class="cdlg-portrait">${icon ? `<img draggable="false" src="${icon}" alt="" width="96" height="96">` : ''}</span>
+    <span class="cdlg-title"><h2 id="collection-dialog-title">${e(item?.name ?? 'Character')}</h2>
+      <span class="cdlg-meta">${rarity ? `<span class="cdlg-stars">${'★'.repeat(rarity)}</span>` : ''}${meta ? e(meta) : ''}</span>
+      <span class="cdlg-source${observed ? ' is-showcase' : ''}">${e(source)}</span></span>
+    <button type="button" class="cdlg-close" data-cancel aria-label="Close">×</button>
+  </header>`;
+}
+function characterStats(row, showDetails) {
+  const value = (v, prefix = '') => v == null ? '<span class="cdlg-unknown">—</span>' : e(prefix + v);
+  const cons = row.constellation;
+  return `<div class="cdlg-stats">
+    <div class="cdlg-stat"><span class="cdlg-label">Level</span><strong>${value(row.level)}</strong></div>
+    ${showDetails ? `<div class="cdlg-stat"><span class="cdlg-label">Constellation</span><strong>${value(cons, 'C')}</strong>
+      <span class="cdlg-pips" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i${cons != null && i < cons ? ' class="on"' : ''}></i>`).join('')}</span></div>
+    <div class="cdlg-stat cdlg-stat--talents"><span class="cdlg-label">Talents</span><strong>${['normal', 'skill', 'burst'].map(key => value(row.talents?.[key])).join('<span class="cdlg-sep">/</span>')}</strong>
+      <span class="cdlg-sub">Normal · Skill · Burst</span></div>` : ''}
+  </div>`;
+}
+
 function buildMarkup(build) {
   const values = pairs => `<dl class="collection-stats">${pairs.map(([label, value]) =>
     `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
@@ -687,8 +713,9 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
       .map(id => ({ section:'characters', id, before:rows[id], after:{ ...rows[id], owned:ownedValue } }));
   }
 
-  function editor(id, copy, travelerChoice) {
+  function editor(id, copy, travelerChoice, editNow = false) {
     const category = section;
+    const edit = editing || editNow;
     const item = index().items.get(id);
     const isCharacter = category === 'characters';
     const isTraveler = isCharacter && id === travelerId;
@@ -714,34 +741,70 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
       </select></label>` : '';
     const connectElement = () => dialog.querySelector('[data-collection-traveler-element]')?.addEventListener('change', event => {
       // Changing the detail view never saves or discards typed edits without confirmation.
-      if (editing && dialog.querySelector('form')?.dataset.travelerDirty === 'true' &&
+      if (edit && dialog.querySelector('form')?.dataset.travelerDirty === 'true' &&
           !window.confirm('Discard unsaved Traveler changes?')) { event.target.value = element; return; }
-      editor(id, copy, event.target.value);
+      editor(id, copy, event.target.value, edit);
       dialog.querySelector('[data-collection-traveler-element]')?.focus();
     });
-    if (!editing) {
+    const head = isCharacter ? characterHead(item, isTraveler, observations[0]) : '';
+    if (!edit) {
       if (!isCharacter || !ownedByDefault) return;
       const snapshot = observations[0];
-      const summary = { ...snapshot, ...row, ...(isTraveler ? {level} : {}), owned: true, talents: { ...snapshot?.talents, ...row?.talents } };
-      open(`<h2 id="collection-dialog-title">${e(item.name)}</h2>
+      const summary = { ...snapshot, ...row, ...(isTraveler ? {level} : {}), talents: { ...snapshot?.talents, ...row?.talents } };
+      open(`<div class="cdlg">${head}
         ${elementChoice}
-        <p>${e(editDescription(summary))}</p>
-        ${observations.map(buildMarkup).join('')}
-        <button type="button" class="button" data-cancel>Close</button>`);
+        ${characterStats(summary, !isTraveler || element)}
+        ${observations.length ? `<div class="cdlg-builds">${observations.map(buildMarkup).join('')}</div>` : ''}
+        <div class="collection-actions cdlg-actions">
+          <button type="button" class="button primary" data-dialog-edit autofocus>Edit</button>
+          <button type="button" class="button" data-cancel>Close</button>
+        </div></div>`);
+      dialog.querySelector('[data-dialog-edit]').addEventListener('click', () => {
+        editor(id, copy, element || travelerChoice, true);
+        dialog.querySelector('input[name="level"]')?.focus();
+      });
       connectElement();
       return;
     }
-    open(`<form>
-      <h2 id="collection-dialog-title">${e(item.name)}${!isCharacter ? ' · Weapon copy' : ''}</h2>
+    if (isCharacter) {
+      const showDetails = !isTraveler || element;
+      open(`<form class="cdlg">${head}
+        <p class="cdlg-hint">${observations.length ? 'Values come from your Showcase. Change anything that is different.' : 'Set what you have in game.'}</p>
+        <div class="cdlg-fields">
+          ${elementChoice}
+          ${!isTraveler ? `<label class="cdlg-owned"><input name="owned" type="checkbox" ${ownedByDefault ? 'checked' : ''}><span>Owned</span></label>` : ''}
+          <div class="cdlg-field cdlg-level"><span class="cdlg-label">Level</span>
+            <div class="cdlg-level-row"><input name="level" type="number" min="1" max="100" step="1" value="${level ?? ''}" placeholder="—" aria-label="Level">
+            ${[70, 80, 90, 100].map(value => `<button type="button" class="cdlg-quick" data-level-quick="${value}">${value}</button>`).join('')}</div></div>
+          ${showDetails ? `<fieldset class="cdlg-field cdlg-cons"><legend class="cdlg-label">Constellation</legend><div class="cdlg-cons-row">
+            ${Array.from({ length: 7 }, (_, value) => `<label><input type="radio" name="constellation" value="${value}"${displayed?.constellation === value ? ' checked' : ''}><span>C${value}</span></label>`).join('')}
+            <label class="cdlg-cons-unknown"><input type="radio" name="constellation" value=""${displayed?.constellation == null ? ' checked' : ''}><span>?</span></label>
+          </div></fieldset>
+          <div class="cdlg-field"><span class="cdlg-label">Talents</span><div class="cdlg-talents">
+            ${Object.entries(talentLabels).map(([field, label]) => `<label><span>${({ normal:'Normal', skill:'Skill', burst:'Burst' })[field]}</span>
+              <input name="${field}" type="number" min="1" max="15" step="1" value="${displayed?.talents?.[field] ?? ''}" placeholder="—" aria-label="${label}"></label>`).join('')}
+          </div></div>` : ''}
+        </div>
+        ${observations.length ? `<div class="cdlg-builds">${observations.map(buildMarkup).join('')}</div>` : ''}
+        <p role="status" data-dialog-status></p>
+        <div class="collection-actions cdlg-actions">
+          <button type="submit" class="button primary">Save</button>
+          <button type="button" class="button" data-cancel>Cancel</button>
+        </div>
+      </form>`);
+      dialog.querySelector('.cdlg-level-row')?.addEventListener('click', event => {
+        const quick = event.target.closest('[data-level-quick]');
+        if (!quick) return;
+        const input = dialog.querySelector('input[name="level"]');
+        input.value = quick.dataset.levelQuick;
+        input.dispatchEvent(new Event('input', { bubbles:true }));
+      });
+    } else open(`<form>
+      <h2 id="collection-dialog-title">${e(item.name)} · Weapon copy</h2>
       <div class="collection-edit-fields">
-        ${elementChoice}
-        ${isCharacter && !isTraveler ? `<label class="collection-owned"><input name="owned" type="checkbox" ${ownedByDefault ? 'checked' : ''}> Owned</label>` : ''}
         ${number('Level', 'level', level, 100)}
-        ${isCharacter ? (!isTraveler || element ? select('Constellation', 'constellation', displayed?.constellation, 0, 6, 'C') : '') :
-          select('Refinement', 'refinement', row?.refinement, 1, 5, 'R')}
-        ${isCharacter && (!isTraveler || element) ? Object.entries(talentLabels).map(([field, label]) => number(label, field, displayed?.talents?.[field], 20)).join('') : ''}
+        ${select('Refinement', 'refinement', row?.refinement, 1, 5, 'R')}
       </div>
-      ${observations.map(buildMarkup).join('')}
       <p role="status" data-dialog-status></p>
       <div class="collection-actions">
         <button type="submit" class="button primary">Save</button>
