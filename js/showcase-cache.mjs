@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261207.favorite-characters';
+import { api } from './api.mjs?v=20261207.leaderboard-start';
 
 const builds = new Map();
 const lifetimes = new Map();

@@ -3,7 +3,7 @@ import { bannerImageUrl } from './banner-image.mjs';
 import { escapeText } from './views.mjs?v=20261207.rank-no-count2';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
-import { gameAsset, gameImage, isGameAsset, catalogue } from './game.mjs?v=20261207.tier-icons';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 
@@ -21,67 +21,6 @@ function art(source, className) {
     : `<span class="${className} image-placeholder">${icon('star')}</span>`;
 }
 
-const favoriteLimit = 4;
-const favoriteIdPattern = /^\d{1,10}(?:-\d{1,10})?$/;
-const elementIcons = { Pyro:'Fire', Hydro:'Water', Cryo:'Ice', Electro:'Electric', Anemo:'Wind', Geo:'Rock', Dendro:'Grass' };
-const elementIcon = element => elementIcons[element] ? gameImage(gameAsset('UI_Buff_Element_' + elementIcons[element])) : null;
-export const favoriteIds = value => Array.isArray(value)
-  ? [...new Set(value.filter(id => typeof id === 'string' && favoriteIdPattern.test(id)))].slice(0, favoriteLimit) : [];
-// Enka catalogue keyed by the plain character id ("10000089" or "10000005-504").
-let favoriteCatalogue;
-export function favoriteCharacterCatalogue() {
-  favoriteCatalogue ??= catalogue().then(list => new Map(list.map(character => [character.id.slice(2), character])))
-    .catch(error => { favoriteCatalogue = undefined; throw error; });
-  return favoriteCatalogue;
-}
-
-function favoritesSection(profile) {
-  const ids = favoriteIds(profile.favoriteCharacters);
-  const edit = '#settings/account?section=favorites';
-  if (!ids.length) return profile.isOwner ? `<section class="leyra-profile-section leyra-favorites" aria-labelledby="profile-favorites-title">
-    <div class="leyra-profile-section-heading"><h2 id="profile-favorites-title">Favorite Characters</h2>
-      <span class="leyra-profile-chip">Preview · only you see this</span></div>
-    <div class="leyra-favorites-empty">
-      <ul class="leyra-favorites-grid" aria-hidden="true">${Array.from({length:favoriteLimit},()=>`<li class="leyra-favorite leyra-favorite--slot"><span>${icon('heart',22)}</span></li>`).join('')}</ul>
-      <div class="leyra-genshin-preview-cta"><p>Show off up to four characters you love the most.</p>
-        <a class="button primary" href="${edit}">Choose favorites</a></div>
-    </div>
-  </section>` : '';
-  return `<section class="leyra-profile-section leyra-favorites" data-profile-favorites="${escapeText(ids.join(','))}" aria-labelledby="profile-favorites-title">
-    <div class="leyra-profile-section-heading"><h2 id="profile-favorites-title">Favorite Characters</h2>
-      ${profile.isOwner ? `<a class="leyra-profile-edit-link" href="${edit}">${icon('pencil',14)}Edit</a>` : ''}</div>
-    <ul class="leyra-favorites-grid" aria-busy="true">${ids.map(()=>'<li class="leyra-favorite skeleton-shape"></li>').join('')}</ul>
-  </section>`;
-}
-
-function favoriteCard(character) {
-  const element = character.element ?? 'None';
-  const badge = elementIcon(character.element);
-  return `<li class="leyra-favorite" data-element="${escapeText(element.toLowerCase())}">
-    <a href="#characters/${encodeURIComponent(character.id)}">
-      <span class="leyra-favorite-art">${art(character.portrait ?? character.artwork, 'leyra-favorite-portrait')}</span>
-      <span class="leyra-favorite-info">
-        ${badge ? `<img class="leyra-favorite-element" src="${escapeText(badge)}" alt="${escapeText(element)}" width="20" height="20">` : ''}
-        <strong>${escapeText(character.name)}</strong>
-        <small aria-label="${character.rarity} stars">${'★'.repeat(character.rarity)}</small>
-      </span>
-    </a></li>`;
-}
-
-// Fills the Favorite Characters section once the character catalogue is available.
-export function connectProfileFavorites(root, isCurrent = () => true) {
-  const section = root.querySelector('[data-profile-favorites]');
-  if (!section) return;
-  const list = section.querySelector('ul');
-  const ids = favoriteIds(section.dataset.profileFavorites.split(','));
-  void favoriteCharacterCatalogue().then(characters => {
-    if (!isCurrent() || !section.isConnected) return;
-    const items = ids.map(id => characters.get(id)).filter(Boolean);
-    if (!items.length) { section.hidden = true; return; }
-    list.innerHTML = items.map(favoriteCard).join('');
-    list.removeAttribute('aria-busy');
-  }).catch(() => { if (section.isConnected) section.hidden = true; });
-}
 
 export function userProfile(profile, discordName) {
   const { displayName, bio, role, isOwner, memberSince } = profile;
@@ -152,7 +91,6 @@ export function userProfile(profile, discordName) {
         </div>
       </div></div>
     </section>` : ''}
-    ${favoritesSection(profile)}
     ${overviewAccount ? `<section class="leyra-profile-section" data-profile-overview="${escapeText(overviewAccount.id)}" aria-labelledby="profile-overview-title">
       <div class="leyra-profile-section-heading"><h2 id="profile-overview-title">Teyvat Overview</h2>${accounts.length > 1
         ? `<div class="leyra-overview-tabs" role="tablist" aria-label="Genshin account">${accounts.map(account => `<button type="button" role="tab" data-overview-tab="${escapeText(account.id)}" aria-selected="${account === overviewAccount}" tabindex="${account === overviewAccount ? 0 : -1}">${art(account.avatar, 'leyra-overview-tab-avatar')}<span>${escapeText(account.name)}</span></button>`).join('')}</div>`
@@ -506,102 +444,4 @@ export function connectFeatured(panel, profile, request, setDirty, { savedBuilds
     finally{busy=false;paint();}
   };
   void load();
-}
-
-
-export function favoriteSettingsCard(heading) {
-  return `<section class="settings-card profile-showcase-settings favorite-settings" id="favorite-characters-settings" tabindex="-1">
-    ${heading}
-    <ol class="favorite-picks" aria-label="Your favorite characters"></ol>
-    <div class="favorite-toolbar">
-      <label class="favorite-search">${icon('search',16)}<span class="sr-only">Search characters</span>
-        <input type="search" placeholder="Search characters" autocomplete="off" data-favorite-search></label>
-      <div class="favorite-elements" role="group" aria-label="Filter by element" data-favorite-elements></div>
-    </div>
-    <ul class="favorite-options" data-favorite-options aria-busy="true">${Array.from({length:12},()=>'<li class="favorite-option skeleton-shape"></li>').join('')}</ul>
-    <div class="favorite-save-row"><p role="status"></p><button class="button primary" type="button" data-save disabled>Save favorites</button></div>
-  </section>`;
-}
-
-const favoriteElements = ['Pyro','Hydro','Anemo','Electro','Dendro','Cryo','Geo'];
-export function connectFavoriteCharacters(panel, favorites, request, setDirty = () => {}) {
-  if (!panel) return;
-  const picks=panel.querySelector('.favorite-picks'), options=panel.querySelector('[data-favorite-options]');
-  const search=panel.querySelector('[data-favorite-search]'), filters=panel.querySelector('[data-favorite-elements]');
-  const save=panel.querySelector('[data-save]'), status=panel.querySelector('[role=status]');
-  let selected=favoriteIds(favorites), stored=selected.join(','), characters=new Map(), element='', busy=false;
-  const base=id=>id.split('-')[0];
-  const changed=()=>selected.join(',')!==stored;
-  filters.innerHTML=['', ...favoriteElements].map(name=>`<button type="button" class="favorite-element" data-element="${name}" aria-pressed="${name===''}" title="${name||'All elements'}">
-    ${name ? `<img src="${escapeText(elementIcon(name))}" alt="${name}" width="20" height="20">` : 'All'}</button>`).join('');
-  function paintPicks() {
-    picks.innerHTML=Array.from({length:favoriteLimit},(_,index)=>{
-      const id=selected[index], character=id && characters.get(id);
-      if(!id)return `<li class="favorite-pick favorite-pick--empty"><span class="favorite-pick-art">${icon('heart',20)}</span><span>Slot ${index+1}</span></li>`;
-      const name=character?.name ?? 'Unavailable character';
-      return `<li class="favorite-pick" data-element="${escapeText((character?.element??'none').toLowerCase())}">
-        <span class="favorite-pick-art">${character ? art(character.portrait ?? character.artwork,'favorite-pick-portrait') : ''}</span>
-        <strong>${escapeText(name)}</strong>
-        <span class="favorite-pick-actions">
-          <button type="button" class="favorite-icon-button" data-move="-1" data-index="${index}" aria-label="Move ${escapeText(name)} left"${index===0||busy?' disabled':''}>‹</button>
-          <button type="button" class="favorite-icon-button" data-move="1" data-index="${index}" aria-label="Move ${escapeText(name)} right"${index===selected.length-1||busy?' disabled':''}>›</button>
-          <button type="button" class="favorite-icon-button favorite-remove" data-move="0" data-index="${index}" aria-label="Remove ${escapeText(name)}"${busy?' disabled':''}>×</button>
-        </span></li>`;
-    }).join('');
-  }
-  function paintOptions() {
-    if(!characters.size)return;
-    const query=search.value.trim().toLowerCase();
-    const rows=[...characters.entries()].filter(([,character])=>(!element||character.element===element)&&(!query||character.name.toLowerCase().includes(query)));
-    options.removeAttribute('aria-busy');
-    options.innerHTML=rows.length ? rows.map(([id,character])=>{
-      const chosen=selected.includes(id);
-      const blocked=!chosen&&(selected.length>=favoriteLimit||selected.some(pick=>base(pick)===base(id)));
-      return `<li><button type="button" class="favorite-option" data-id="${escapeText(id)}" title="${escapeText(character.name + (character.element ? ' · ' + character.element : ''))}" data-element="${escapeText((character.element??'none').toLowerCase())}" aria-pressed="${chosen}"${blocked||busy?' disabled':''}>
-        <img src="${escapeText(gameImage(character.portrait ?? character.artwork))}" alt="" loading="lazy" width="56" height="56" referrerpolicy="no-referrer">
-        <span>${escapeText(character.name)}</span>${chosen?`<b class="favorite-option-rank">${selected.indexOf(id)+1}</b>`:''}</button></li>`;
-    }).join('') : '<li class="favorite-options-empty">No characters match.</li>';
-  }
-  function paint() {
-    paintPicks(); paintOptions();
-    save.disabled=busy||!characters.size||!changed();
-  }
-  function update() { setDirty(changed()); status.textContent=''; paint(); }
-  options.addEventListener('click',event=>{
-    const button=event.target.closest('button[data-id]');
-    if(!button||button.disabled||busy)return;
-    const id=button.dataset.id;
-    if(selected.includes(id))selected=selected.filter(pick=>pick!==id);
-    else if(selected.length<favoriteLimit&&!selected.some(pick=>base(pick)===base(id)))selected.push(id);
-    update();
-    options.querySelector(`button[data-id="${CSS.escape(id)}"]`)?.focus();
-  });
-  picks.addEventListener('click',event=>{
-    const button=event.target.closest('button[data-move]');
-    if(!button||busy)return;
-    reorder(selected,button);update();
-    (picks.querySelector('.favorite-pick:not(.favorite-pick--empty) button:not(:disabled)')??search).focus();
-  });
-  filters.addEventListener('click',event=>{
-    const button=event.target.closest('button[data-element]');
-    if(!button)return;
-    element=button.dataset.element;
-    for(const item of filters.children)item.setAttribute('aria-pressed',String(item===button));
-    paintOptions();
-  });
-  search.addEventListener('input',paintOptions);
-  save.addEventListener('click',async()=>{
-    if(busy||!changed())return;
-    busy=true;paint();status.textContent='Saving…';
-    try {
-      await request('patch',{category:'favorites',favorites:[...selected]});
-      stored=selected.join(',');setDirty(false);status.textContent='Favorite characters saved.';
-    } catch(error){status.textContent=error.message;}
-    finally{busy=false;paint();}
-  });
-  paint();
-  void favoriteCharacterCatalogue().then(list=>{
-    characters=list;
-    paint();
-  }).catch(()=>{options.removeAttribute('aria-busy');options.innerHTML='<li class="favorite-options-empty">The character list is unavailable right now. Try again later.</li>';});
 }

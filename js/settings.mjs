@@ -3,7 +3,7 @@ import { motionPreference, setReducedMotion, userReducedMotion } from './motion-
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261207.rank-no-count2';
 import { connectPrivacy } from './account-privacy.mjs?v=20261207.main-account';
-import { userEditor, connectUserEditor, favoriteSettingsCard, connectFavoriteCharacters } from './user-profile.mjs?v=20261207.rank-no-count2';
+import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261207.leaderboard-start';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
@@ -37,7 +37,6 @@ export function profileSettingsContent(profile, guest = false) {
       <a class="button" href="#myprofile">${icon('eye',17)} View my profile</a>
     </section>
     <div class="settings-profile-features">
-      ${favoriteSettingsCard(profileCardHeading('Favorite Characters', 'Pick up to four characters to show at the top of your profile.', 'heart'))}
     </div>
   </div>`;
 }
@@ -50,7 +49,6 @@ function connectProfileSettings(root, profile, request, setDirty) {
     setDirty(dirty.size>0);
   };
   connectUserEditor(root, profile, request, track('profile'));
-  connectFavoriteCharacters(root.querySelector('#favorite-characters-settings'), profile.favoriteCharacters, request, track('favorites'));
 }
 
 export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts, loadCharacters, savedBuilds = true, getDriveRole} = {}) {
