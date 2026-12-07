@@ -657,6 +657,7 @@
     align-content: stretch;
     top: var(--card-stats-start);
     min-block-size: 0;
+    padding-inline-end: clamp(12px, 1.15cqw, 20px);
   }
   :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats::before {
     content: "";
