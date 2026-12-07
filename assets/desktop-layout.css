@@ -232,7 +232,7 @@
 
   #content .skeleton-uid-page #build-card-view,
   #content .skeleton-uid-page #build-card-view + .skeleton-build-actions {
-    width: min(94%, calc(1208px + var(--uid-showcase-qhd-extra)));
+    width: min(96%, calc(1240px + var(--uid-showcase-qhd-extra)));
   }
   #content .skeleton-uid-page > .panel.details > #build-card-view { margin-block-start: 9px; }
 }

@@ -1756,6 +1756,6 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 @media (min-width: 1051px) {
   #content .uid-v2 #profile-build-content #build-card-view,
   #content .uid-v2 #profile-build-content #build-card-view + .card-actions {
-    width: min(94%, calc(1208px + var(--uid-showcase-qhd-extra, 0px)));
+    width: min(96%, calc(1240px + var(--uid-showcase-qhd-extra, 0px)));
   }
 }
