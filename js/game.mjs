@@ -19,7 +19,10 @@ const localIconDir = new URL('../assets/game/', import.meta.url).href;
 export function gameImage(value) {
   if (!isGameAsset(value)) return value;
   const name = value.slice('https://enka.network/ui/'.length).replace(/\.(?:png|jpe?g)$/i, '');
-  return localGameIcons.has(name) ? localIconDir + name + '.webp' : value;
+  if (localGameIcons.has(name)) return localIconDir + name + '.webp';
+  // Round "_Circle" badges fall back to the square portrait when only that is stored.
+  const square = name.replace(/_Circle$/, '');
+  return square !== name && localGameIcons.has(square) ? localIconDir + square + '.webp' : value;
 }
 
 export function isGameAsset(value) {

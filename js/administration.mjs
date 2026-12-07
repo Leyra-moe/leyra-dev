@@ -6,7 +6,7 @@ import { connectGameAdmin } from './game-admin.mjs?v=20261207.card-stable-cv';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.card-stable-cv';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.card-stable-cv';
 import { escapeText as e } from './views.mjs?v=20261207.card-stable-cv';
-import { isGameAsset } from './game.mjs?v=20261207.local-icons';
+import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
 

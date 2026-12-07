@@ -1,4 +1,4 @@
-import { isGameAsset } from './game.mjs?v=20261207.local-icons';
+import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-elements';

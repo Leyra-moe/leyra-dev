@@ -23,7 +23,7 @@ import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } 
 import { api, setApiSessionProvider } from './api.mjs?v=20261206.open-showcase-endgame';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
-import { catalogue } from './game.mjs?v=20261207.local-icons';
+import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261207.card-weapon-layout';
@@ -51,7 +51,7 @@ import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gam
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.card-stable-cv';
 
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.local-icons';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.tier-icons';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 

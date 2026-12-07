@@ -9,7 +9,7 @@ import { leaderboardsEnabled } from './features.mjs';
 import { characterBuildScoreLink } from './build-score.mjs?v=20261207.local-elements';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
-import { gameImage, isGameAsset } from './game.mjs?v=20261207.local-icons';
+import { gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

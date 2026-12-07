@@ -2,7 +2,7 @@ import runs from './team-benchmark-data.mjs?v=20261203.binfa1';
 import teams, { patch, benchmarkSource } from './team-tier-data.mjs?v=20261203.ainoc6';
 import { weapons, testLoadouts } from './team-test-loadouts.mjs?v=20261203.signature-icons1';
 import { characters } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
-import { gameAsset, gameImage } from './game.mjs?v=20261207.local-icons';
+import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { routeHref } from './routes.mjs?v=20261206.dev-review';
 
