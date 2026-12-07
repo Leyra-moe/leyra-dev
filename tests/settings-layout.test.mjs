@@ -70,7 +70,7 @@ test('general Settings and legacy editor links land in the combined Account tab'
   assert.doesNotMatch(settingsSwitch(), /data-settings-tab="profile"/);
   const skeleton=pageSkeleton('settings-layout',{settingsGuest:false});
   assert.equal((skeleton.match(/Display name/g) ?? []).length,1);
-  assert.match(skeleton,/Favorite Characters/);
+  assert.doesNotMatch(skeleton,/Favorite Characters/);
   const source=readFileSync(new URL('../js/settings.mjs',import.meta.url),'utf8');
   assert.doesNotMatch(source,/leyraAccountProfile|connectLeyraAccountProfile/);
   assert.match(source,/id="settings-profile-section"/);

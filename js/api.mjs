@@ -22,7 +22,6 @@ const messages = {
 
   invalid_profile: 'Check the username, display name, and biography. Leave full UIDs out of profile text.',
   username_taken: 'That Leyra username is already taken.',
-  invalid_favorites: 'Choose up to four different characters and try again.',
   invalid_featured: 'A featured build is no longer available. Reload the editor and try again.',
   invalid_profile_image: 'One of the images is invalid or too large. Try choosing it again.',
 

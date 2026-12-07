@@ -308,11 +308,6 @@ function profileSettingsBodySkeleton(guest) {
         </div>
       </section>
       <div class="settings-profile-features">
-      <section class="settings-card profile-showcase-settings">
-        ${header('Favorite Characters', 'Pick up to four characters for your profile.')}
-        <div class="actions">${field('Search characters')}</div>
-        ${button('Save favorites')}<p></p>
-      </section>
       </div>
     </div>`;
 }

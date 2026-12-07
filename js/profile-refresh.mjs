@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261207.favorite-characters';
+import { api } from './api.mjs?v=20261207.leaderboard-start';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

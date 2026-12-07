@@ -14,14 +14,14 @@ import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normal
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261207.rank-no-count2';
-import { rankingPageFor, buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261207.rank-no-count2';
+import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261207.leaderboard-start';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.scoring-v2';
 import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261207.profile-url-reload';
-import { api, setApiSessionProvider } from './api.mjs?v=20261207.favorite-characters';
+import { api, setApiSessionProvider } from './api.mjs?v=20261207.leaderboard-start';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
@@ -31,11 +31,11 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, connectProfileFavorites, initialAvatar } from './user-profile.mjs?v=20261207.rank-no-count2';
+import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261207.leaderboard-start';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.discord-account-bottom';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.rank-no-count2');
-const settingsModule = () => import('./settings.mjs?v=20261207.rank-no-count2');
+const settingsModule = () => import('./settings.mjs?v=20261207.leaderboard-start');
 const achievementsModule = () => import('./achievements.mjs?v=20261207.rank-no-count2');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
@@ -50,7 +50,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261207.rank-no-count2';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.main-account';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.profile-url-reload';
@@ -65,6 +65,16 @@ const discovery = createShowcaseDiscovery();
 const content = document.querySelector('#content');
 // Active leaderboards come from the server (Console › Leaderboards); the built-in list stays if it is unavailable.
 let rankingBoardsRequest;
+// The overview shows each newest board's #1; reuse those reads for a few minutes.
+const rankingLeaderReads = new Map();
+function readRankingLeader(slug) {
+  const cached = rankingLeaderReads.get(slug);
+  if (cached && cached.expires > Date.now()) return cached.request;
+  const request = api('rankings', { operation: 'board', slug, offset: 0 });
+  rankingLeaderReads.set(slug, { request, expires: Date.now() + 5 * 60 * 1000 });
+  request.catch(() => rankingLeaderReads.delete(slug));
+  return request;
+}
 function loadRankingBoards() {
   rankingBoardsRequest ??= api('rankings', { operation: 'boards' }).then(async data => {
     const rows = Array.isArray(data?.rows) ? data.rows : [];
@@ -512,6 +522,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       keptRankingShell = switchRanking && replaceRankingResults(content, markup);
       if (!keptRankingShell) content.innerHTML = markup;
       connectCharacterFilter(content);
+      if (!selected) void connectRankingLeaders(content, readRankingLeader, isCurrent);
       if (!demo) disconnectLeaderboardFavorites = connectLeaderboardFavorites(content, () => accountSettings, selected);
       void authReady.then(() => {
         if (!isCurrent()) return;
@@ -630,10 +641,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       window.scrollTo(0, Math.max(0, content.offsetTop - siteHeader.offsetHeight - 8));
     }
     const settingsSection = section === 'settings' && rawId === 'account' && params.get('section');
-    if (['profile','featured-builds','favorites'].includes(settingsSection)) {
+    if (settingsSection === 'profile') {
       requestAnimationFrame(() => {
         if (!isCurrent()) return;
-        const target = content.querySelector(settingsSection === 'profile' ? '#settings-profile-section' : '#favorite-characters-settings') ||
+        const target = content.querySelector('#settings-profile-section') ||
           content.querySelector('#settings-profile-section') || content.querySelector('#settings-discord-section');
         target?.focus({preventScroll:true});
         target?.scrollIntoView({block:'start'});
@@ -905,7 +916,7 @@ async function readLinkedPreview(reader, isCurrent) {
   const token = await accessToken();
   if (!active() || !token) return null;
   // Explicit authentication keeps this read-only preview client independent.
-  const { api: readApi } = await import('./api.mjs?v=20261207.favorite-characters');
+  const { api: readApi } = await import('./api.mjs?v=20261207.leaderboard-start');
   return reader((action, options) => readApi(action, options, token), active);
 }
 let initializingProfile;
@@ -986,7 +997,6 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
     connectUserShare(content, profile.username);
     connectProfileOverview(content, api, isCurrent);
-    connectProfileFavorites(content, isCurrent);
     if (profile.isOwner) connectMainAccount(content, api, isCurrent);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
     if (availability.role && profile.public && !profile.isOwner && enabled('reports')) void consoleModule().then(({connectReport}) => { if (isCurrent()) connectReport(content,profile,api); });

@@ -6,7 +6,7 @@ import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261207.rank-no-count2';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261207.leaderboard-start';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
