@@ -5,7 +5,7 @@ import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-eleme
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.card-cv-top', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.card-element-stars', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {

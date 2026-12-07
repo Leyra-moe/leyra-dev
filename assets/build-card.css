@@ -813,3 +813,32 @@
     color: var(--total-cv-color, #e6e5ec);
   }
 }
+
+/* Leave the original left-hand artwork fade intact. The small glows begin inside the stats area. */
+@container leyra-wide-card (min-width: 821px) {
+  :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats {
+    isolation: isolate;
+  }
+  :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 4% 2%;
+    inset-inline: 29% 9%;
+    pointer-events: none;
+    --stat-star: color-mix(in srgb, var(--card-accent) 33%, transparent);
+    --stat-halo: color-mix(in srgb, var(--card-accent) 13%, transparent);
+    background:
+      radial-gradient(ellipse 2px 8px at 57% 31%, var(--stat-star), transparent 100%),
+      radial-gradient(ellipse 9px 2px at 57% 31%, var(--stat-star), transparent 100%),
+      radial-gradient(circle 13px at 57% 31%, var(--stat-halo), transparent 100%),
+      radial-gradient(ellipse 2px 7px at 83% 73%, var(--stat-star), transparent 100%),
+      radial-gradient(ellipse 7px 2px at 83% 73%, var(--stat-star), transparent 100%),
+      radial-gradient(circle 11px at 83% 73%, var(--stat-halo), transparent 100%),
+      radial-gradient(circle 3px at 32% 17%, var(--stat-star), transparent 100%),
+      radial-gradient(circle 4px at 44% 69%, var(--stat-star), transparent 100%),
+      radial-gradient(circle 3px at 89% 19%, var(--stat-star), transparent 100%),
+      radial-gradient(circle 2px at 67% 87%, var(--stat-star), transparent 100%),
+      radial-gradient(ellipse 45% 59% at 63% 55%, var(--stat-halo), transparent 100%);
+  }
+}
