@@ -143,7 +143,7 @@
   box-shadow: 0 0 0 2px #b69aff48;
 }
 
-#content .skeleton-uid-page .skeleton-uid-strip .character-selector .portrait-choice:nth-child(n+6),
+#content :is(#profile-character-builds, .skeleton-uid-page) .skeleton-uid-strip .character-selector .portrait-choice:nth-child(n+6),
 #content .skeleton-uid-page .skeleton-build-analysis,
 #content #profile-build-content > .skeleton-build-analysis {
   display: none;
@@ -195,6 +195,6 @@
 
   #content .skeleton-uid-page #build-card-view,
   #content .skeleton-uid-page #build-card-view + .skeleton-build-actions {
-    width: min(92%, calc(1176px + var(--uid-showcase-qhd-extra)));
+    width: min(94%, calc(1208px + var(--uid-showcase-qhd-extra)));
   }
 }
