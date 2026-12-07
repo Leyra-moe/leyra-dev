@@ -533,7 +533,7 @@
       grid-template-columns: 1.22em calc(5.2ch + 17px);
       justify-content: end;
       align-items: center;
-      column-gap: .4em;
+      column-gap: calc(.4em + 4px);
       font-size: clamp(11px, 1.34cqw, 18px);
     }
     :is(#content, #leyra-export-frame) .personal-card .card-substats :is(dt, dd) {
