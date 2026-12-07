@@ -788,17 +788,23 @@
   }
 }
 
-/* Keep the footer width stable while placing the wide-card CV by the weapon. */
+/* Align the wide-card CV and player information just left of the loadout. */
 .personal-card .card-top-cv { display: none; }
 @container leyra-wide-card (min-width: 821px) {
-  .personal-card .card-character:has(> .card-top-cv) .card-character-cv {
-    visibility: hidden;
+  :is(#content, #leyra-export-frame) .personal-card {
+    --card-side-badge-edge: calc(3px - var(--card-loadout-inset) - var(--card-edge-trim));
+  }
+  :is(#content, #leyra-export-frame) .personal-card .card-character-meta {
+    inset-inline-end: var(--card-side-badge-edge);
+  }
+  .personal-card .card-character-meta .card-character-cv {
+    display: none;
   }
   .personal-card .card-top-cv {
     position: absolute;
     z-index: 3;
-    inset-block-start: max(8px, var(--artifact-edge));
-    inset-inline-end: clamp(6px, .7cqw, 12px);
+    inset-block-start: max(11px, calc(var(--artifact-edge) + 3px));
+    inset-inline-end: var(--card-side-badge-edge);
     display: block;
     padding: .18em .42em;
     border-radius: .38em;
