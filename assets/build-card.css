@@ -500,8 +500,8 @@
     :is(#content, #leyra-export-frame) .personal-card img.card-artifact-icon {
       inset-inline-start: calc(-1.85cqw - 27px);
       inset-block-end: calc(-.85cqw - 32px);
-      width: calc(14cqw + 6px);
-      height: calc(14cqw + 6px);
+      width: calc(16.5cqw + 6px);
+      height: calc(16.5cqw + 6px);
       opacity: .96;
       mask-image: linear-gradient(to right, #000 34%, #000e 55%, #0004 75%, transparent 93%);
     }
