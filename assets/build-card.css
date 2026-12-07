@@ -443,7 +443,7 @@
       height: 3.8cqw;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-talents {
-      right: calc(1.15cqw - 30px);
+      right: calc(1.15cqw - 27px);
       top: auto;
       bottom: calc(.2cqw + 13px);
     }
@@ -633,7 +633,10 @@
 }
 @container leyra-wide-card (min-width: 821px) {
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-talents {
-    inset-inline-end: calc(8px - var(--card-loadout-inset) - var(--card-edge-trim));
+    inset-inline-end: calc(11px - var(--card-loadout-inset) - var(--card-edge-trim));
+  }
+  .personal-card .card-character-meta :is(.card-owner-name, .card-owner-uid) {
+    font-size: clamp(11px, 1.22cqw, 17px);
   }
   /* The right-hand UID/CV row must not lift the left-hand identity block. */
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-character-info {
