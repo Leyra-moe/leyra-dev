@@ -3,8 +3,8 @@ import { release } from './data.mjs?v=20261205.alpha-031';
 import { escapeText as e } from './views.mjs?v=20261207.hero-no-count';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
-import { connectHomeLive } from './home-live.mjs?v=20261207.perf-pass';
+import { connectHomeWishes } from './home-wishes.mjs?v=20261207.perf-pass-2';
+import { connectHomeLive } from './home-live.mjs?v=20261207.perf-pass-2';
 import { tierTeaser } from './home-tier.mjs?v=20261206.home-tier-mobile';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
