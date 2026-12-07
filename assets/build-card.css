@@ -718,3 +718,71 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* Reflow the desktop weapon content without changing the existing art-sized tile. */
+@container leyra-wide-card (min-width: 821px) {
+  :is(#content, #leyra-export-frame) .personal-card .card-weapon[data-build-weapon] {
+    display: grid;
+    grid-template-columns: 8cqw minmax(0, 1fr) max-content;
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: .85cqw;
+    row-gap: 0;
+    align-items: center;
+    block-size: calc(8cqw + .38em + .7cqw + 2px);
+    flex-shrink: 0;
+  }
+  .personal-card .card-weapon[data-build-weapon] > :is(.card-weapon-art, .card-weapon-info) {
+    display: contents;
+  }
+  .personal-card .card-weapon-art > .card-weapon-icon {
+    grid-area: 1 / 1 / -1 / 2;
+    justify-self: center;
+  }
+  :is(#content, #leyra-export-frame) .personal-card .card-weapon[data-build-weapon] .card-weapon-info > strong {
+    grid-area: 2 / 2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .personal-card .card-weapon[data-build-weapon] .card-weapon-stars {
+    position: static;
+    grid-area: 3 / 2 / 4 / -1;
+    justify-self: start;
+    margin-block-start: .2em;
+  }
+  .personal-card .card-weapon[data-build-weapon] .card-weapon-tags {
+    grid-area: 2 / 3;
+    flex-flow: row-reverse nowrap;
+    justify-self: end;
+    gap: .36em;
+  }
+  .personal-card .card-weapon[data-build-weapon] .card-weapon-values {
+    grid-area: 4 / 2 / 5 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45em;
+    margin-block-start: .4em;
+  }
+  .personal-card .card-weapon-values > .card-weapon-stat {
+    min-width: 0;
+    padding: .36em .54em;
+  }
+  .personal-card .card-weapon-values > .card-weapon-stat:only-child {
+    grid-column: 1 / -1;
+  }
+  .personal-card .card-weapon-stat > svg {
+    flex: none;
+  }
+  .personal-card .card-weapon-stat > .card-stat-label {
+    position: static;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    margin: 0 auto 0 0;
+    clip-path: none;
+    text-overflow: ellipsis;
+    color: var(--secondary);
+    font-size: .9em;
+    font-weight: 580;
+  }
+}
