@@ -18,6 +18,12 @@ export function wishExportFilename(uid) {
   return uidRegion(uid) ? `leyra-wish-${uid}.json` : 'leyra-wish.json';
 }
 
+export async function buildWishAccountExport(snapshot, uid) {
+  const account = uidRegion(uid) && snapshot?.accounts?.find(entry => entry.uid === uid);
+  if (!account) return null;
+  return buildLeyraWishExport({ format:'leyra.wishes', version:1, accounts:[account] });
+}
+
 function downloadWishJson(snapshot, uid) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type:'application/json' }));
   const link = document.createElement('a');
@@ -543,8 +549,9 @@ export function showWishCounter(root, active) {
     backup.onclick = async () => {
       backup.disabled = true;
       try {
-        const { document } = await buildLeyraWishExport(snapshot.document);
-        downloadWishJson(document, uid);
+        const result = await buildWishAccountExport(snapshot.document, uid);
+        if (!result) throw new Error('The selected UID is no longer available.');
+        downloadWishJson(result.document, uid);
       } catch {
         if (backup.isConnected) backup.textContent = 'Backup failed. Try again.';
       } finally { backup.disabled = false; }
@@ -822,15 +829,13 @@ export function showWishCounter(root, active) {
     status.textContent = '';
     try {
       if (!await refreshStorage() || !active() || dialog.open || historyDialog.open) return;
-      if (!saved.document.accounts.length) {
-        status.textContent = 'No wish history to export.';
+      const result = await buildWishAccountExport(saved.document, uid);
+      if (!active() || dialog.open || historyDialog.open) return;
+      if (!result) {
+        status.textContent = 'No wish history to export for this UID.';
         return;
       }
-      const snapshot = saved.document;
-      const filenameUid = snapshot.accounts.some(account => account.uid === uid) ? uid : selected;
-      const { document } = await buildLeyraWishExport(snapshot);
-      if (!active() || dialog.open || historyDialog.open) return;
-      downloadWishJson(document, filenameUid);
+      downloadWishJson(result.document, uid);
       status.textContent = 'Backup download started.';
     } catch {
       if (active()) status.textContent = 'Could not create the backup. Try again.';

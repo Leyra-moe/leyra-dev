@@ -226,3 +226,20 @@ test('labels Wish Counter backups with the selected Genshin UID', async () => {
   assert.equal(wishExportFilename('../private'), 'leyra-wish.json');
   assert.equal(wishExportFilename(undefined), 'leyra-wish.json');
 });
+
+test('Wish Counter exports only the chosen UID in both JSON formats', async () => {
+  const { buildWishAccountExport } = await import('../js/wish-counter.mjs');
+  const { readLeyraWishSnapshot } = await import('../js/wish-paimon-export.mjs');
+  const selected = '1812345678';
+  const snapshot = { format:'leyra.wishes', version:1, accounts:[
+    account(data([wish(1)], uid)), account(data([wish(2)], selected)),
+  ] };
+  const result = await buildWishAccountExport(snapshot, selected);
+  const wrapped = JSON.stringify(result.document);
+  assert.match(wrapped, new RegExp(selected));
+  assert.doesNotMatch(wrapped, new RegExp(uid));
+  assert.deepEqual((await readLeyraWishSnapshot(result.document)).accounts, [snapshot.accounts[1]]);
+  assert.deepEqual(readPaimonExport(result.document).map(entry => entry.uid), [selected]);
+  assert.equal(await buildWishAccountExport(snapshot, other), null);
+  assert.equal(snapshot.accounts.length, 2);
+});
