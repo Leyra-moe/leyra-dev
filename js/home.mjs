@@ -4,7 +4,7 @@ import { escapeText as e } from './views.mjs?v=20261207.hero-no-count';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
-import { connectHomeLive } from './home-live.mjs?v=20261206.showcase-single';
+import { connectHomeLive } from './home-live.mjs?v=20261207.perf-pass';
 import { tierTeaser } from './home-tier.mjs?v=20261206.home-tier-mobile';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
@@ -21,6 +21,11 @@ const landscapesFor = artwork => artwork === 'illustrated' ? landscapes.slice(0,
 const landscapeInterval = 3000;
 const landscapeSrc = (scene, style) => style === 'illustrated'
   ? `assets/home/leyra-${scene.id}.svg` : `assets/home/official-${scene.id}.webp`;
+// Phones get an 800px landscape; wide screens keep the full 1440px artwork.
+const landscapeSrcset = (scene, style) => style === 'illustrated' ? ''
+  : `assets/home/official-${scene.id}-800.webp 800w, assets/home/official-${scene.id}.webp 1440w`;
+// Small copies of the menu art (shown at 56px or less).
+const thumb = art => art.endsWith('.webp') ? `assets/home/thumbs/${art.split('/').pop()}` : art;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
 // In-game Paimon menu: round icons with a gold ring and the name below.
 const toolkit = [
@@ -36,10 +41,10 @@ const toolkit = [
   ['Collection', 'Characters and weapons', '#my-collection', 'assets/home/progress/collection-chest.webp'],
 ];
 const toolLink = ([title, description, href, art]) => `<li><a class="home-menu-item" href="${href}" title="${description}">
-  <span class="home-menu-icon"><img src="${art}" alt="" width="56" height="56" decoding="async" draggable="false"></span>
+  <span class="home-menu-icon"><img src="${thumb(art)}" alt="" width="56" height="56" decoding="async" draggable="false"></span>
   <span class="home-menu-label">${title}</span>
 </a></li>`;
-const eyebrow = (art, text) => `<p class="home-eyebrow"><img src="${art}" alt="" width="18" height="18" draggable="false">${text}</p>`;
+const eyebrow = (art, text) => `<p class="home-eyebrow"><img src="${thumb(art)}" alt="" width="18" height="18" draggable="false">${text}</p>`;
 const placeholders = (count, className) => Array.from({length:count}, () => `<li class="${className} skeleton-shape" aria-hidden="true"></li>`).join('');
 const homeOrbit = `<svg class="home-orbit" width="420" height="300" viewBox="0 0 420 300" fill="none" aria-hidden="true">
   <g stroke="currentColor"><circle cx="238" cy="147" r="95" opacity=".25"/><circle cx="238" cy="147" r="121" stroke-dasharray="2 7" opacity=".39"/>
@@ -63,7 +68,7 @@ export function home({ enabled, signedIn = false }) {
   return `<div class="leyra-home">
     <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt" data-artwork="${artwork}">
       <div class="home-landscape" aria-hidden="true">
-        <img src="${landscapeSrc(landscapes[0],artwork)}" width="${imageWidth}" height="${imageHeight}" data-landscape="mondstadt" draggable="false" alt="" fetchpriority="high" decoding="async">
+        <img src="${landscapeSrc(landscapes[0],artwork)}"${artwork==='official' ? ` srcset="${landscapeSrcset(landscapes[0],artwork)}" sizes="100vw"` : ''} width="${imageWidth}" height="${imageHeight}" data-landscape="mondstadt" draggable="false" alt="" fetchpriority="high" decoding="async">
       </div>
       <div class="home-landscape-controls" role="group" aria-label="Teyvat landscapes">
         <span class="home-landscape-location" aria-hidden="true"><span>TEYVAT</span><strong data-scene-name>Mondstadt</strong></span>
@@ -189,6 +194,8 @@ function connectHeroArtwork(hero) {
     next.alt = '';
     next.draggable = false;
     next.decoding = 'async';
+    const srcset = landscapeSrcset(scene,hero.dataset.artwork);
+    if (srcset) { next.sizes = '100vw'; next.srcset = srcset; }
     next.src = landscapeSrc(scene,hero.dataset.artwork);
     try {
       await next.decode();

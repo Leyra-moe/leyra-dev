@@ -33,11 +33,19 @@ export function liveCalendar(remote, server, now) {
   return { wish: liveWish ?? nextWish ?? null, featured, events: [...ending.slice(0,4), ...starting].slice(0,4) };
 }
 
+// Event covers are large remote banners shown tiny; fetch them only after the
+// page has loaded so they don't compete with the hero image and stylesheets.
+let pageLoaded = document.readyState === 'complete';
+if (!pageLoaded) addEventListener('load', () => setTimeout(() => {
+  pageLoaded = true;
+  document.querySelectorAll('img[data-defer-src]').forEach(img => { img.src = img.dataset.deferSrc; img.removeAttribute('data-defer-src'); });
+}, 300), { once:true });
+
 const eventRow = ({entry,timing}, now) => {
   const cover = remoteImage(entry.cover) || (entry.cover?.startsWith?.(location.origin) ? entry.cover : '');
   const starting = timing.state === 'upcoming';
   return `<li><a class="home-event-row" href="#events">
-    <span class="home-event-cover">${cover ? `<img src="${e(cover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
+    <span class="home-event-cover">${cover ? `<img ${pageLoaded ? 'src' : 'data-defer-src'}="${e(cover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
     <span class="home-event-copy"><strong>${e(entry.title)}</strong><span>${e(entry.subtitle || entry.tag || 'Event')}</span></span>
     <span class="home-event-time${starting ? ' is-upcoming' : ''}"><small>${starting ? 'Starts in' : 'Ends in'}</small>${countdown(timing.target, now)}</span>
   </a></li>`;
