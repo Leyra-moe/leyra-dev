@@ -1,10 +1,10 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261207.build-card-meta';
+import { escapeText as e } from './views.mjs?v=20261207.local-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.perf-pass-2';
-import { connectHomeLive } from './home-live.mjs?v=20261207.build-card-meta';
+import { connectHomeLive } from './home-live.mjs?v=20261207.card-weapon-summary';
 import { tierTeaser } from './home-tier.mjs?v=20261206.home-tier-mobile';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];

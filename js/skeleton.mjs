@@ -1,4 +1,4 @@
-import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.build-card-meta';
+import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.card-weapon-summary';
 import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.profile-in-settings';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
@@ -111,7 +111,7 @@ export function buildCardSkeleton() {
       <div class="card-character-meta"><span class="card-owner-uid skeleton-uid-label">&nbsp;</span><span class="card-character-cv skeleton-uid-label">&nbsp;</span></div>
     </div>
     <div class="card-loadout">
-      <div class="card-weapon"><span class="card-weapon-icon skeleton-shape"></span><div><strong class="skeleton-uid-label">&nbsp;</strong><p class="skeleton-uid-label">&nbsp;</p></div></div>
+      <div class="card-weapon"><span class="card-weapon-art"><span class="card-weapon-icon skeleton-shape"></span></span><div class="card-weapon-info"><strong class="skeleton-uid-label">&nbsp;</strong><div class="card-weapon-values"><span class="card-weapon-stat skeleton-uid-label">&nbsp;</span></div><div class="card-weapon-tags"><span class="skeleton-uid-label">&nbsp;</span></div></div></div>
       <dl class="card-stats">${repeat(8, () => skeletonStat('4rem'))}</dl>
     </div>
     <div class="card-equipment">

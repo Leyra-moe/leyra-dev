@@ -4,7 +4,7 @@ import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v=20261206.scoring-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { gameAsset, gameImage, isGameAsset } from './game.mjs';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.local-icons';
 // Scores are calculated by the server with scoring v2 (js/scoring-v2.mjs).
 const builtInPreviews = [
   ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],

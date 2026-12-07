@@ -1,6 +1,6 @@
-import { escapeText as e } from './views.mjs?v=20261207.build-card-meta';
+import { escapeText as e } from './views.mjs?v=20261207.local-icons';
 
-import { accountSkeleton } from './skeleton.mjs?v=20261207.build-card-meta';
+import { accountSkeleton } from './skeleton.mjs?v=20261207.card-weapon-summary';
 
 const time=value=>value?new Date(value).toLocaleString('en-GB'):'—';
 const metric = ([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value??'—')}</dd></div>`;

@@ -4,12 +4,12 @@ import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-na
 import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector } from './personal-card.mjs?v=20261207.build-card-meta';
+import { personalCard, characterSelector } from './personal-card.mjs?v=20261207.card-weapon-summary';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261207.hero-no-count';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261207.local-icons';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
-import { gameImage, isGameAsset } from './game.mjs';
+import { gameImage, isGameAsset } from './game.mjs?v=20261207.local-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -323,7 +323,7 @@ export function profile(player, { canLinkAccount = false } = {}) {
       </div>
       ${player ? endgame(player.stats) : ''}
       ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>
-        ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> Only Current Builds</label>' : ''}</div>
+        ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label>' : ''}</div>
         <div id="profile-builds"><div class="profile-character-strip">
           <nav class="character-selector" aria-label="Showcase characters">${characterSelector(player.showcase ?? [])}</nav>
         </div><p id="profile-characters-status" role="status"></p>
@@ -355,7 +355,7 @@ export function build(build, settings, embedded = false) {
   return `${embedded ? '' : `<h1 class="${build.savedName ? 'saved-title' : 'sr-only'}">${escapeText(build.savedName ?? build.name)}</h1>`}
     ${build.savedName ? `<p class="saved-build-caption">Saved ${date(build.savedAt)} · ${build.public ? 'Public' : 'Private'}</p>` : ''}
     ${!embedded ? `<div class="build-section-heading"><h2>${build.savedName ? 'Saved Builds' : 'Character Builds'}</h2>
-      ${build.savedName ? '' : '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> Current Builds</label>'}</div>` : ''}
+      ${build.savedName ? '' : '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label>'}</div>` : ''}
     <div class="build-switcher">
       ${embedded ? '' : `<nav class="character-selector" id="build-characters" aria-label="${build.savedName ? 'Saved builds' : 'Showcase characters'}">${characterSelector([build], build)}</nav>`}
       <div class="build-view-switch" role="group" aria-label="Showcase view">

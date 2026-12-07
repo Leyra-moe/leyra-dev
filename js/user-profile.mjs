@@ -1,9 +1,9 @@
 import { routeHref } from './routes.mjs?v=20261206.dev-review';
 import { bannerImageUrl } from './banner-image.mjs';
-import { escapeText } from './views.mjs?v=20261207.build-card-meta';
+import { escapeText } from './views.mjs?v=20261207.local-icons';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
-import { gameAsset, gameImage, isGameAsset } from './game.mjs';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.local-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const imagePattern = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
