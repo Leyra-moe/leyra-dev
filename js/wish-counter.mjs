@@ -44,6 +44,8 @@ const wishTransferIcon = up => `<svg width="30" height="30" viewBox="0 0 24 24" 
   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="${up ? 'M12 14V3m-4 4 4-4 4 4' : 'M12 3v11m-4-4 4 4 4-4'} M4 16v4h16v-4"/>
 </svg>`;
+// Copied into PowerShell; pinned to a reviewed commit of Leyra-org/LeyraWishExport.
+const wishExportCommand = 'iex (irm "https://raw.githubusercontent.com/Leyra-org/LeyraWishExport/6187afbd469f4b2ead6a7cd3e348e68428a1690e/LeyraWishExport.ps1")';
 const pageSize = 25;
 const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
@@ -709,14 +711,14 @@ export function showWishCounter(root, active) {
       <h2 id="wish-import-title">How Wish Counter works</h2>
       <h3>Import a Leyra Wish Export file</h3>
       <div class="wish-help-link-marker">
-        <span><small>Link placeholder</small><br><code data-wish-help-marker>link-wish-api</code></span>
+        <span><small>PowerShell command</small><br><code data-wish-help-marker>${e(wishExportCommand)}</code></span>
         <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
       </div>
       <div class="wish-help-copy-toast" data-wish-help-copy-toast>
         <span class="wish-help-toast-icon" data-wish-help-toast-icon aria-hidden="true">✓</span>
         <span role="status" aria-atomic="true" data-wish-help-copy-status></span>
       </div>
-      <p>Your export is saved as <strong>Leyra-Wish-History.json</strong> in <strong>Documents → Leyra</strong>.</p>
+      <p>Run the command above in PowerShell. Your export is saved as <strong>Leyra-Wish-History_UID_date.json</strong> in <strong>Documents → Leyra</strong>.</p>
       <ol>
         <li>Click <strong>Import</strong> and select the JSON file.</li>
         <li>Check your UID and the number of pulls for each banner.</li>
@@ -739,10 +741,10 @@ export function showWishCounter(root, active) {
     if (dialog.open || historyDialog.open || !active()) return;
     dialog.innerHTML = `<form method="dialog" class="wish-import-dialog">
       <h2 id="wish-import-title">Import wishes</h2>
-      <section class="wish-import-route" aria-label="Export guide placeholder">
-        <h3>Export guide</h3>
+      <section class="wish-import-route" aria-label="Export your wish history">
+        <h3>Export your wish history</h3>
       <div class="wish-help-link-marker">
-        <span><small>Link placeholder</small><br><code data-wish-help-marker>link-wish-api</code></span>
+        <span><small>PowerShell command</small><br><code data-wish-help-marker>${e(wishExportCommand)}</code></span>
         <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
       </div>
       <div class="wish-help-copy-toast" data-wish-help-copy-toast>
@@ -750,15 +752,16 @@ export function showWishCounter(root, active) {
         <span role="status" aria-atomic="true" data-wish-help-copy-status></span>
       </div>
         <ol>
-          <li>Test</li>
-          <li>Test 2</li>
-          <li>Test 3</li>
+          <li>Start Genshin Impact on your PC, open <strong>Wish → History</strong> and wait until the page has loaded.</li>
+          <li>Press the <strong>Windows key</strong>, type <strong>PowerShell</strong> and open it. Click <strong>Copy</strong> above, paste the command with a <strong>right-click</strong> and press <strong>Enter</strong>.</li>
+          <li>When <strong>EXPORT COMPLETE</strong> appears, the file is saved in <strong>Documents → Leyra</strong> and the folder opens. Import it below.</li>
         </ol>
+        <p class="wish-import-note">The script only reads your game cache and talks to HoYoverse. Nothing is sent to Leyra. Never share the file or your wish history link.</p>
       </section>
       <section class="wish-import-route" aria-label="Import a JSON file">
         <h3>Import your JSON file</h3>
         <ol>
-          <li>Click <strong>Import JSON</strong> and select <strong>Leyra-Wish-History.json</strong> from <strong>Documents → Leyra</strong>. A Leyra or Paimon.moe JSON backup works too.</li>
+          <li>Click <strong>Import JSON</strong> and select your <strong>Leyra-Wish-History</strong> file from <strong>Documents → Leyra</strong>. A Leyra or Paimon.moe JSON backup works too.</li>
           <li>Check your UID and the pull counts by banner, then click <strong>Apply import</strong>.</li>
         </ol>
         <div class="wish-import-destinations">
