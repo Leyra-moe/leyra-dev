@@ -55,7 +55,7 @@
   .site-header #navigation > a > svg, .site-header #navigation .nav-flyout > a > svg { display:none; }
 }
 @media (min-width:891px) and (max-width:930px) {
-  .site-header #header-account-name { display:none; }
+  .site-header #account-toggle #header-account-name { max-width:42px; }
 }
 /* Below 1241px the actions slot is at most 185px: Share, a labelled Sign in and
    Menu do not fit, so the Discord button becomes icon-only (it keeps its aria-label). */

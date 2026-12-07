@@ -101,11 +101,11 @@ export function connectAccountMenu({ signOut, mobile }) {
     const discordName = identity.name.replace(/#0$/, '').trim() || 'Discord account';
     menu.querySelector('#account-menu-name').textContent = discordName;
     const name = nav.querySelector('#header-account-name');
-    const headerName = displayName?.trim() || (mobile.isMobile() ? discordName : '');
-    name.hidden = !headerName || user.user_metadata?.leyra_show_header_name === false;
-    name.textContent = name.hidden ? '' : headerName;
-    name.title = name.hidden ? '' : headerName;
-    toggle.setAttribute('aria-label', name.hidden ? 'Account options' : `Account options for ${headerName}`);
+    const headerName = displayName?.trim() || discordName;
+    name.hidden = false;
+    name.textContent = headerName;
+    name.title = headerName;
+    toggle.setAttribute('aria-label', `Account options for ${headerName}`);
     for (const avatar of nav.querySelectorAll('[data-account-avatar]')) renderAvatar(avatar, identity.avatar);
   };
 }

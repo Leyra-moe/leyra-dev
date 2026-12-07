@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { settingsCategories, settingsHeader, settingsSwitch } from '../js/settings-switch.mjs';
+import { readFileSync } from 'node:fs';
+import { paintSettingsSwitch, settingsCategories, settingsHeader, settingsSwitch } from '../js/settings-switch.mjs';
 import { pageSkeleton } from '../js/skeleton.mjs';
 import { backupSettings } from '../js/settings-backup.mjs';
 
@@ -8,9 +9,12 @@ test('settings has five distinct keyboard-accessible routes including Data', () 
   assert.equal(Object.keys(settingsCategories)[0], 'account');
   assert.match(settingsSwitch(), /data-settings-tab="appearance" aria-current="page"/);
   const tabs = settingsSwitch('data');
-  assert.equal((tabs.match(/<a href=/g) ?? []).length,5);
+  assert.match(tabs, /<aside class="console-sidebar settings-sidebar-panel"/);
+  assert.match(tabs, /<details class="console-menu"><summary>/);
+  assert.match(tabs, /<nav class="console-nav"/);
+  assert.equal((tabs.match(/href="#settings\//g) ?? []).length,10);
   assert.match(tabs, /href="#settings\/data" data-settings-tab="data" aria-current="page"/);
-  assert.equal((tabs.match(/aria-current="page"/g) ?? []).length,1);
+  assert.equal((tabs.match(/aria-current="page"/g) ?? []).length,2);
 });
 test('all Settings routes have matching themed loading layouts for guests and members', () => {
   for (const key of Object.keys(settingsCategories)) {
@@ -28,4 +32,31 @@ test('Data keeps the export, import and privacy guidance together', () => {
   assert.match(view, /data-leyra-export/);
   assert.match(view, /data-leyra-import/);
   assert.match(view, /Genshin UIDs/);
+});
+
+
+test('switching a Settings section updates both menus and closes the mobile list', () => {
+  function item(name) {
+    return {dataset:{settingsTab:name}, setAttribute(k,v){this[k]=v;}, removeAttribute(k){delete this[k];}};
+  }
+  const a = item('account'), d = item('data');
+  const summary={focus(){this.focused=true;}}, text={}, icon={};
+  const menu={open:true,contains:()=>true,querySelector(selector){return selector==='summary' ? summary : selector.includes('icon') ? icon : text;}};
+  paintSettingsSwitch({querySelectorAll:()=>[a,d],querySelector:()=>menu,ownerDocument:{activeElement:a}},'data');
+  assert.equal(a['aria-current'],undefined);
+  assert.equal(d['aria-current'],'page');
+  assert.equal(text.textContent,'Data');
+  assert.match(icon.innerHTML,/<svg/);
+  assert.equal(menu.open,false);
+  assert.equal(summary.focused,true);
+});
+
+
+test('Appearance no longer offers the header name switch and signed-in navigation ignores old settings', () => {
+  const appearance = pageSkeleton('settings-layout', {settingsTab:'appearance'});
+  assert.match(appearance, /Reduce motion/);
+  assert.doesNotMatch(appearance, /Show my Leyra display name/);
+  const menu = readFileSync(new URL('../js/account-menu.mjs', import.meta.url), 'utf8');
+  assert.match(menu, /displayName\?\.trim\(\) \|\| discordName/);
+  assert.doesNotMatch(menu, /leyra_show_header_name/);
 });

@@ -151,15 +151,15 @@
 .console-nav { display:grid; gap:.55rem; }
 .console-nav-group { display:grid; gap:.12rem; }
 .console-nav-group > p { margin:.1rem .55rem .15rem; color:var(--console-muted); font-size:.66rem; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
-.console-sidebar a[data-console-nav] {
+.console-sidebar a:is([data-console-nav], .console-section-link) {
   display:flex; align-items:center; gap:.6rem; min-height:38px; padding:.38rem .6rem;
   border:1px solid transparent; border-radius:8px; color:var(--console-muted);
   font-size:.86rem; font-weight:650; line-height:1.2; text-decoration:none;
 }
-.console-sidebar a[data-console-nav] svg { flex:none; color:var(--console-accent); }
-.console-sidebar a[data-console-nav] > span:first-of-type { flex:1 1 auto; min-width:0; }
-.console-sidebar a[data-console-nav]:hover { color:var(--text); background:#2a2138; }
-.console-sidebar a[data-console-nav][aria-current] { color:var(--text); border-color:#634682; background:#342541; }
+.console-sidebar a:is([data-console-nav], .console-section-link) svg { flex:none; color:var(--console-accent); }
+.console-sidebar a:is([data-console-nav], .console-section-link) > span:first-of-type { flex:1 1 auto; min-width:0; }
+.console-sidebar a:is([data-console-nav], .console-section-link):hover { color:var(--text); background:#2a2138; }
+.console-sidebar a:is([data-console-nav], .console-section-link)[aria-current] { color:var(--text); border-color:#634682; background:#342541; }
 .console-count { min-inline-size:1.35rem; padding:.05rem .4rem; border-radius:99px; text-align:center; font-size:.7rem; font-weight:800; color:#1d1606; background:#f0c873; }
 .console-menu { display:none; }
 
@@ -254,14 +254,14 @@ details.admin-role-note > summary { cursor:pointer; color:var(--text); font-weig
 details.admin-role-note > p { margin:.45rem 0 0; }
 
 /* ——— Polish: alignment, density and focus states (same look) ——— */
-.console-sidebar a[data-console-nav] { position:relative; }
-.console-sidebar a[data-console-nav][aria-current]::before {
+.console-sidebar a:is([data-console-nav], .console-section-link) { position:relative; }
+.console-sidebar a:is([data-console-nav], .console-section-link)[aria-current]::before {
   content:''; position:absolute; inset-block:.45rem; inset-inline-start:-.6rem; inline-size:3px; border-radius:0 3px 3px 0; background:var(--console-accent);
 }
-.console-menu a[data-console-nav][aria-current]::before { display:none; }
-.console-sidebar a[data-console-nav]:focus-visible, .console-menu > summary:focus-visible,
+.console-menu a:is([data-console-nav], .console-section-link)[aria-current]::before { display:none; }
+.console-sidebar a:is([data-console-nav], .console-section-link):focus-visible, .console-menu > summary:focus-visible,
 .admin-list-row:focus-visible, .admin-attention-card:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-.console-sidebar a[data-console-nav]:not([aria-current]) .console-count { background:#f0c873; }
+.console-sidebar a:is([data-console-nav], .console-section-link):not([aria-current]) .console-count { background:#f0c873; }
 .console-nav-group + .console-nav-group { padding-top:.35rem; border-top:1px solid #2b2438; }
 
 /* Account rows: fixed columns so role, UIDs and notes line up from row to row. */

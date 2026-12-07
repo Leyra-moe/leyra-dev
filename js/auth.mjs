@@ -1,6 +1,6 @@
 import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261206.dev-review';
 import { api } from './api.mjs?v=20261206.open-showcase-endgame';
-import { connectAccountMenu } from './account-menu.mjs?v=20261206.dev-review';
+import { connectAccountMenu } from './account-menu.mjs?v=20261207.console-settings-nav';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { devProject, devPublishableKey, devSite, isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
 import { forgetVerification, readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
@@ -79,7 +79,7 @@ export async function connectAccount(mobile) {
 
   accountSettings = {
     currentUser: () => user?.id,
-    identity: () => user ? { ...accountIdentity(user), joinedAt: user.created_at, headerName: user.user_metadata?.leyra_show_header_name !== false } : null,
+    identity: () => user ? { ...accountIdentity(user), joinedAt: user.created_at } : null,
     leaderboardSyncEnabled: isDevWriteLocation(location),
     async fetchLeaderboardFavorites(owner) {
       if (!user || owner !== user.id) throw new Error('Sign in again to sync favorites.');

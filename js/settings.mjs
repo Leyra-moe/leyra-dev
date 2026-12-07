@@ -8,7 +8,7 @@ import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } f
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { settingsCategories as categories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-profile';
+import { settingsCategories as categories, settingsHeader, settingsSwitch, paintSettingsSwitch } from './settings-switch.mjs?v=20261207.console-settings-nav';
 
 const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
   <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
@@ -20,9 +20,9 @@ const settingsGroup = (title, description, glyph, rows, locked = false) =>
       <span class="settings-card-icon">${icon(glyph,18)}</span><div><h3>${title}</h3><p>${description}</p></div>
       ${locked ? '<span class="settings-state">Sign-in required</span>' : ''}
     </div><div class="settings-switch-list">${rows.join('')}</div></fieldset>`;
-const settingsForm = (groups, locked = false, grouped = false, action = 'Save Changes') => `<form class="account-form settings-form" id="settings-form">
+const settingsForm = (groups, locked = false, grouped = false) => `<form class="account-form settings-form" id="settings-form">
   <div class="settings-group-grid${grouped ? ' has-columns' : ''}">${groups.join('')}</div>
-  <div class="settings-save-row"><p role="status"></p><button class="button primary" type="submit"${locked ? ' disabled' : ''}>${action}</button></div></form>`;
+  <div class="settings-save-row"><p role="status"></p><button class="button primary" type="submit"${locked ? ' disabled' : ''}>Save Changes</button></div></form>`;
 export function profileSettingsPage(root, profile, request, setDirty, loadCharacters, { savedBuilds = true } = {}) {
   const team=profile.featuredTeam;
   root.innerHTML = `<header class="settings-hero settings-profile-hero" data-settings-tone="account">
@@ -70,12 +70,8 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         checkbox('reduceMotion','Reduce motion',userReducedMotion(),
           'Pause rotating icons and artwork and reduce visual effects. Your device’s reduced-motion setting is always respected.'),
       ]);
-      const navigation = settingsGroup('Navigation', 'Customize your account button.', 'nav-portrait', [
-        checkbox('headerName','Show my Leyra display name',identity.headerName,'Display your Leyra name next to your profile picture.'),
-      ],guest);
-      return `<div class="settings-group-grid settings-appearance-groups has-columns">
+      return `<div class="settings-group-grid settings-appearance-groups">
         <div class="settings-motion-panel">${motion}<p class="settings-motion-status" data-motion-status role="status"></p></div>
-        ${guest ? navigation : settingsForm([navigation],false,false,'Save navigation')}
       </div>`;
     },
     linked: () => `<div class="settings-card settings-management-card settings-linked-card">
@@ -108,7 +104,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     </div>`,
     data: backupSettings,
   };
-  const markup = `<div class="settings-tabs-view">
+  const markup = `<div class="settings-tabs-view console-layout settings-console-layout">
     ${settingsSwitch(key)}
     <div class="settings-layout settings-redesign settings-tabs-layout">
       <section class="settings-content settings-workspace" aria-labelledby="settings-heading">
@@ -126,17 +122,14 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     const next = document.createElement('template');
     next.innerHTML = markup;
     currentPanel.replaceWith(next.content.querySelector('.settings-workspace'));
-    for (const link of root.querySelectorAll('.settings-tabs-switch a')) {
-      if (linkRoute(link) === '#settings/' + key) link.setAttribute('aria-current','page');
-      else link.removeAttribute('aria-current');
-    }
+    paintSettingsSwitch(root.querySelector('[data-settings-sidebar]'), key);
     const panel = root.querySelector('.settings-workspace');
     if (!motionPreference.matches)
       panel.animate([{ opacity:0.65, transform:'translateY(3px)' },{ opacity:1, transform:'none' }],
         { duration:180, easing:'ease-out' });
   } else {
     root.innerHTML = markup;
-    root.querySelector('.settings-tabs-switch').addEventListener('click', event => {
+    root.querySelector('[data-settings-sidebar]').addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest('a[href]');
       const route = link && linkRoute(link);
@@ -167,14 +160,13 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     }
     const privacy = connectPrivacy(management, account);
     if (key === 'linked') void privacy.loadOwnership();
-  } else {
+  } else if (key === 'privacy') {
     const form = root.querySelector('#settings-form');
     if (!form) return;
-    if (!guest || key === 'privacy') form.addEventListener('change', () => setDirty(true));
+    form.addEventListener('change', () => setDirty(true));
     form.onsubmit = async event => {
       event.preventDefault();
       if (guest) {
-        if (key !== 'privacy') return;
         const stored = saveCardSettings({showName:form.elements.showName.checked,showUid:form.elements.showUid.checked});
         setDirty(false);
         form.querySelector('[role=status]').textContent = stored ? 'Saved in this browser.' : 'Applied for this visit. Browser storage is unavailable.';
@@ -185,12 +177,9 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       const status = form.querySelector('[role=status]');
       const checks = Object.fromEntries([...form.querySelectorAll('input')].map(input => [input.name,input.checked]));
       try {
-        if (key === 'appearance') await account.update({ leyra_show_header_name: checks.headerName }, account.currentUser());
-        else {
-          const { showName,showUid,...privacy } = checks;
-          await request('patch', { category: 'privacy', ...privacy });
-          saveCardSettings({ showName,showUid });
-        }
+        const { showName,showUid,...privacy } = checks;
+        await request('patch', { category: 'privacy', ...privacy });
+        saveCardSettings({ showName,showUid });
         if (form.isConnected) { setDirty(false); status.textContent = 'Settings saved.'; }
       } catch (error) {
         status.textContent = error.message;

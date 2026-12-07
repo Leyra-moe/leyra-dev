@@ -1,5 +1,5 @@
 import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.account-profile';
-import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-profile';
+import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.console-settings-nav';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
 const repeat = (count, render) => Array.from({ length: count }, render).join('');
@@ -237,11 +237,9 @@ function settingsPageSkeleton(key, guest) {
       const motion = settingsCard('Motion', 'Applies immediately in this browser.', [
         settingsControl('Reduce motion', 'Pause rotating icons and artwork and reduce visual effects. Your device’s reduced-motion setting is always respected.'),
       ]);
-      const navigation = settingsCard('Navigation', 'Customize your account button.', [
-        settingsControl('Show my Leyra display name', 'Display your Leyra name next to your profile picture.'),
-      ], guest);
-      return `<div class="settings-group-grid settings-appearance-groups has-columns">${motion}
-        ${guest ? navigation : settingsForm([navigation])}</div>`;
+      return `<div class="settings-group-grid settings-appearance-groups">
+        <div class="settings-motion-panel">${motion}</div>
+      </div>`;
     },
     privacy: () => settingsForm([
       settingsCard('Build Card privacy', 'These preferences are saved in this browser.', [
@@ -279,7 +277,7 @@ function settingsPageSkeleton(key, guest) {
       </div>
     </div>`,
   };
-  return shell('settings-loading', `<div class="settings-tabs-view">
+  return shell('settings-loading', `<div class="settings-tabs-view console-layout settings-console-layout">
     ${settingsSwitch(key,true)}
     <div class="settings-layout settings-redesign settings-tabs-layout">
       <section class="settings-content settings-workspace">

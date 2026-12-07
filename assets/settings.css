@@ -173,20 +173,8 @@
   .settings-redesign #account-management .ownership-visual-steps > p { grid-column: 1 / -1; }
 }
 
-/* Settings shares the Database tab rail; account panels remain in one column. */
+/* Keep the settings panels single-column inside the shared Console workspace. */
 #content .settings-tabs-layout { grid-template-columns:minmax(0,1fr); }
-.settings-tabs-switch { --switch-sections:4; }
-@media (max-width:890px) {
-  #content .settings-tabs-view > .settings-tabs-switch {
-    position:sticky; top:calc(var(--site-header-height,60px) + 6px); z-index:4;
-  }
-}
-@media (max-width:560px) {
-  #content .settings-tabs-switch a {
-    min-height:44px; padding-inline:4px; white-space:normal;
-    font-size:clamp(.65rem,2.7vw,.82rem); line-height:1.15;
-  }
-}
 
 .settings-redesign .settings-guest-footer { margin-block:1.15rem 0; max-width:850px; }
 .settings-guest-footer button { flex:none; }
@@ -196,29 +184,17 @@
   .settings-redesign .settings-guest-footer { flex-direction:row; align-items:center; }
 }
 
-/* Settings uses its own five-tab rail and a category header shared with loading states. */
+/* The Settings page keeps its own content and shares the Console navigation. */
 .settings-tabs-view, .profile-settings-sections, .settings-profile-hero {
   width: min(100%, 1260px); margin-inline: auto;
 }
-#content .settings-tabs-switch {
-  --switch-sections: 5; width: 100%; display: grid;
-  grid-template-columns: repeat(5,minmax(0,1fr));
-  gap: 5px; background: var(--surface); padding: 5px;
-}
-#content .settings-tabs-switch a {
-  display:flex; align-items:center; justify-content:center; gap:7px; padding: 5px 8px; min-height:42px;
-}
-.settings-tabs-switch a svg { flex:none; color: var(--setting-tone,#e2c6fc); }
-#content .settings-tabs-switch a[aria-current] {
-  border-color: color-mix(in srgb,var(--setting-tone,#e2c6fc) 36%,var(--line));
-  background: color-mix(in srgb,var(--setting-tone,#e2c6fc) 14%,var(--surface));
-  color: var(--text);
-}
-:is([data-settings-tone],[data-settings-tab]) { --setting-tone:#e2c6fc; }
-:is([data-settings-tone="linked"],[data-settings-tab="linked"]) { --setting-tone:#9ad5ee; }
-:is([data-settings-tone="privacy"],[data-settings-tab="privacy"]) { --setting-tone:#a7dfca; }
-:is([data-settings-tone="account"],[data-settings-tab="account"]) { --setting-tone:#c6c7ff; }
-:is([data-settings-tone="data"],[data-settings-tab="data"]) { --setting-tone:#f2d295; }
+.settings-sidebar-panel [data-settings-current-icon] { display:inline-grid; place-items:center; flex:none; }
+.settings-tabs-layout { min-width:0; }
+[data-settings-tone] { --setting-tone:#e2c6fc; }
+[data-settings-tone="linked"] { --setting-tone:#9ad5ee; }
+[data-settings-tone="privacy"] { --setting-tone:#a7dfca; }
+[data-settings-tone="account"] { --setting-tone:#c6c7ff; }
+[data-settings-tone="data"] { --setting-tone:#f2d295; }
 #content .settings-tabs-layout { gap:0; }
 .settings-hero {
   position:relative; isolation:isolate; display:flex; align-items:center; gap:clamp(.65rem,1.8vw,1.2rem);
@@ -299,9 +275,6 @@
   .settings-tabs-layout .settings-data-grid { grid-template-columns:minmax(0,1fr) minmax(0,.82fr); }
 }
 @media (max-width: 560px) {
-  #content .settings-tabs-switch { gap:3px; padding:4px; }
-  #content .settings-tabs-switch a { flex-direction:column; gap:4px; padding:4px 2px; min-height:54px; }
-  #content .settings-tabs-switch a span { font-size:clamp(.61rem,2.7vw,.76rem); line-height:1.15; }
   .settings-hero-mark { right:-7%; }
   .settings-backup-actions .button { flex:1 1 124px; }
 }
