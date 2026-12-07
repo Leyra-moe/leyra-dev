@@ -1750,3 +1750,13 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
   #content .uid-v2 .endgame-value { font-size: 1.3rem; }
   #content .uid-v2 .endgame-card.is-empty .endgame-value { font-size: .95rem; }
 }
+/* UID page column: a bit wider on large screens; the build card follows. */
+@media (min-width: 891px) {
+  #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .uid-banner,
+  #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .endgame,
+  #content > section.panel.details.uid-v2 > #profile-character-builds .build-section-heading,
+  #content > section.panel.details.uid-v2 > #profile-character-builds .profile-character-strip,
+  #content > .uid-profile-toolbar:has(+ .uid-v2),
+  #content .uid-v2 #profile-build-content #build-card-view,
+  #content .uid-v2 #profile-build-content #build-card-view + .card-actions { width: min(94%, 1400px); }
+}
