@@ -1,4 +1,5 @@
-import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-first';
+import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.account-profile';
+import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-profile';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
 const repeat = (count, render) => Array.from({ length: count }, render).join('');
@@ -255,6 +256,7 @@ function settingsPageSkeleton(key, guest) {
     ], true),
     linked: () => `<div class="settings-card settings-management-card settings-linked-card">${settingsManagementSkeleton('link')}</div>`,
     account: () => `<div class="settings-account-grid">
+      ${leyraAccountProfile({}, {guest,loading:true,placeholder:settingsSilhouette})}
       <div class="settings-card settings-identity-card">
         <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
           <div><h3>${settingsSilhouette('Discord connection')}</h3><p>${settingsSilhouette('Your sign-in method for Leyra.')}</p></div></div>

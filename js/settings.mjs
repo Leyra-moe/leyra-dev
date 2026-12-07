@@ -1,3 +1,4 @@
+import { connectLeyraAccountProfile, leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.account-profile';
 import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261206.settings-refresh';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
@@ -7,7 +8,7 @@ import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } f
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { settingsCategories as categories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-first';
+import { settingsCategories as categories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-profile';
 
 const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
   <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
@@ -91,6 +92,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       ],guest),
     ],false,true),
     account: () => `<div class="settings-account-grid">
+      ${leyraAccountProfile(profile,{guest})}
       <section class="settings-card settings-identity-card" aria-labelledby="settings-identity-title">
         <div class="settings-card-heading"><span class="settings-card-icon">${icon('discord',20)}</span>
           <div><h3 id="settings-identity-title">Discord connection</h3><p>Your sign-in method for Leyra.</p></div></div>
@@ -150,6 +152,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     root.querySelector('[data-motion-status]').textContent = stored ? 'Saved in this browser.' :
       'Applied for this visit. Browser storage is unavailable.';
   });
+  if (key === 'account' && !guest) connectLeyraAccountProfile(root,profile,request,setDirty,() => account.currentUser());
   if (key === 'data') connectBackupSettings(root, {getOwner:() => guest ? undefined : account?.currentUser(), linkedAccounts});
   if (key === 'linked' || key === 'account') {
     const management = root.querySelector('#account-management');

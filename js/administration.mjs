@@ -1,6 +1,6 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261207.account-first';
-import { connectGameAdmin } from './game-admin.mjs?v=20261207.account-first';
+import { listSkeleton } from './skeleton.mjs?v=20261207.account-profile';
+import { connectGameAdmin } from './game-admin.mjs?v=20261207.account-profile';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.showcase-single';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.showcase-single';
 import { escapeText as e } from './views.mjs?v=20261206.showcase-single';

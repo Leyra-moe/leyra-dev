@@ -305,3 +305,16 @@
   .settings-hero-mark { right:-7%; }
   .settings-backup-actions .button { flex:1 1 124px; }
 }
+
+/* The Leyra profile editor and Discord identity are separate on Account. */
+.settings-tabs-layout .settings-account-grid .settings-account-actions { grid-column:1 / -1; }
+.settings-tabs-layout .settings-profile-form { margin: .95rem 0 0; gap: .75rem; }
+.settings-profile-form textarea { resize:vertical; }
+.settings-profile-actions { display:flex; flex-wrap:wrap; gap:.55rem; }
+.settings-profile-actions :is(a,button) { justify-content:center; min-height:40px; }
+.settings-profile-form [data-settings-profile-status] { margin:0; color:var(--muted); font-size:.84rem; }
+.settings-profile-form [data-settings-profile-status]:empty { display:none; }
+.settings-profile-note { margin: .9rem 0 0; color: var(--muted); font-size:.85rem; }
+@media (min-width: 891px) {
+  .settings-tabs-layout .settings-account-grid { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); }
+}
