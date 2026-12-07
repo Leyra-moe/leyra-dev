@@ -1,4 +1,4 @@
-import { maxWishFileBytes, parseWishFile } from './wish-data.mjs?v=20261206.wish-json-formats';
+import { maxWishFileBytes, parseWishFile } from './wish-data.mjs?v=20261208.wish-cross-import';
 
 export const wishKey = 'leyra.wish-counter.v1';
 const dbName = 'leyra-wish-history';

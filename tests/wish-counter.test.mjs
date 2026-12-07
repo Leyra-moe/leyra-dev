@@ -93,14 +93,46 @@ test('Paimon backup uses item slugs not Wish IDs, ignores unrelated keys and req
   assert.throws(() => readPaimonExport({ 'wish-uid':uid, 'wish-counter-standard':{pulls:[{...legacy('debate_club'),uid:other}]} }), /UID/);
 });
 
-test('overlapping original-ID and Paimon history is blocked, disjoint history is preserved', () => {
-  const groups = readPaimonExport({ 'wish-uid':uid, 'wish-counter-character-event':{ pulls:[legacy('debate_club')] } },wishItems);
-  const first = mergeWishFile(empty,assignPaimonUids(groups, [])).document;
-  assert.throws(() => mergeWishFile(first,data([wish(1)])), /cannot be combined safely/);
-  const older = { ...wish(1), time:'2026-12-03 10:00:00' };
-  const result = mergeWishFile(first,data([older])).document;
-  assert.equal(account(result).pulls.length,2);
-  assert.equal(account(result).pulls[0].id,older.id);
+const legacyDocument = (pulls, uidForImport = uid) => assignPaimonUids(readPaimonExport({
+  'wish-uid':uidForImport, 'wish-counter-character-event':{ pulls },
+}, wishItems), []);
+
+test('Paimon first, Leyra JSON after: keep old wishes, replace overlaps, add only new pulls', () => {
+  const oldest = {...legacy('debate_club'),time:'2026-12-03 10:00:00'};
+  const first = mergeWishFile(empty,legacyDocument([oldest,legacy('debate_club')])).document;
+  const incoming = parseWishFile({uid,wishes:[
+    { id:id(1), gacha_type:'400', item_id:'12305', rank_type:'3', name:'Debate Club', time:'2026-12-04 10:00:00' },
+    { id:id(2), gacha_type:'301', item_id:'12305', rank_type:'3', name:'Debate Club', time:'2026-12-05 10:00:00' },
+  ]});
+  const result = mergeWishFile(first,incoming);
+  assert.deepEqual(result.preview,[{uid,added:1,duplicates:1,previous:2,total:3}]);
+  assert.deepEqual(account(result.document).pulls.map(p=>p.id),[account(first).pulls[0].id,id(1),id(2)]);
+  const roundTrip = parseWishFile(JSON.parse(JSON.stringify(result.document)));
+  assert.equal(mergeWishFile(roundTrip,incoming).preview[0].added,0);
+  assert.equal(mergeWishFile(roundTrip,legacyDocument([oldest,legacy('debate_club')])).preview[0].added,0);
+  assert.equal(mergeWishFile(data([wish(1)]),legacyDocument([legacy('debate_club')])).preview[0].total,1);
+});
+
+test('same-second identical pulls reconcile one at a time even across backups and imports', () => {
+  const paimon = legacyDocument([legacy('debate_club'),legacy('debate_club')]);
+  const first = mergeWishFile(paimon,data([wish(1)])).document;
+  assert.equal(account(first).pulls.length,2);
+  const loaded = parseWishFile(JSON.parse(JSON.stringify(first)));
+  assert.equal(account(mergeWishFile(loaded,data([wish(1)])).document).pulls.length,2);
+  assert.equal(account(mergeWishFile(loaded,paimon).document).pulls.length,2);
+  const full = mergeWishFile(loaded,data([wish(1),wish(2),wish(3)]));
+  assert.deepEqual(full.preview,[{uid,added:1,duplicates:2,previous:2,total:3}]);
+  assert.deepEqual(account(full.document).pulls.map(row=>row.id),[1,2,3].map(id));
+});
+
+test('preserves ambiguous pulls and never reconciles across banners or UIDs', () => {
+  const before = legacyDocument([legacy('unknown_3_star','unknown_3_star'),legacy('cool_steel')]);
+  const result = mergeWishFile(before,data([wish(1)]));
+  assert.equal(result.preview[0].unmatchedOverlap,true);
+  assert.equal(result.preview[0].total,3);
+  assert.equal(result.preview[0].duplicates,0);
+  assert.equal(mergeWishFile(before,data([wish(1,'302')])).preview[0].unmatchedOverlap,undefined);
+  assert.equal(mergeWishFile(before,data([wish(1)],other)).document.accounts.length,2);
 });
 
 test('10,000 Paimon pulls can be replayed and overlapping newer rows append exactly once', () => {

@@ -1,4 +1,4 @@
-import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261206.wish-json-formats';
+import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261208.wish-cross-import';
 
 const keyPattern = /^(?:([a-z0-9_-]{1,80})-)?wish-counter-(character-event|weapon-event|standard|chronicled|beginners)$/i;
 const pools = { 'character-event':'301', 'weapon-event':'302', standard:'200', chronicled:'500', beginners:'100' };

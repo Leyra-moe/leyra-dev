@@ -5,9 +5,9 @@ import { api } from './api.mjs?v=20261207.leaderboard-start';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261206.wish-json-formats';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261206.dev-review';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261206.dev-review';
+import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-cross-import';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-cross-import';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-cross-import';
 import { buildLeyraWishExport, readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
@@ -635,7 +635,8 @@ export function showWishCounter(root, active) {
     const pullsByUid = new Map(incoming.accounts.map(account => [account.uid, account.pulls]));
     dialog.innerHTML = `<form>
       <h2 id="wish-import-title">Review wish import</h2>
-      ${paimon ? '<p>Paimon.moe does not export original wish IDs. Reimports of this format are matched by item, time and occurrence. Overlapping history with original IDs is not merged. Available pity counters are kept for matching histories.</p>' : ''}
+      ${paimon ? '<p>Paimon.moe backups do not include original wish IDs. Leyra matches copies by banner, item, rarity and time, including repeated identical pulls.</p>' : ''}
+      ${preview.some(row => row.unmatchedOverlap) ? '<p>Some overlapping Paimon.moe wishes could not be matched reliably. They are kept rather than deleted, so totals may include duplicates.</p>' : ''}
       <ul class="wish-preview-accounts">${preview.map(row => `<li><strong>UID ${row.uid}</strong>
         <p>${row.added} new · ${row.duplicates} duplicate · ${row.previous} previously saved · ${row.total} after import</p>
         ${importBannerCounts(pullsByUid.get(row.uid) ?? [])}
