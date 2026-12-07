@@ -844,15 +844,9 @@
       radial-gradient(circle 3.5px at 58% 86%, var(--card-star), transparent 100%),
       radial-gradient(circle 4.7px at 62% 24%, var(--card-star), transparent 100%),
       radial-gradient(circle 3.5px at 69% 46%, var(--card-star-soft), transparent 100%),
-      radial-gradient(ellipse 2.6px 8.5px at 77% 36%, var(--card-star), transparent 100%),
-      radial-gradient(ellipse 8.5px 2.6px at 77% 36%, var(--card-star), transparent 100%),
-      radial-gradient(circle 13.5px at 77% 36%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 3.5px at 80% 75%, var(--card-star), transparent 100%),
       radial-gradient(circle 4.7px at 86% 16%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 3.5px at 89% 51%, var(--card-star), transparent 100%),
-      radial-gradient(ellipse 2.6px 8.5px at 94% 63%, var(--card-star), transparent 100%),
-      radial-gradient(ellipse 8.5px 2.6px at 94% 63%, var(--card-star), transparent 100%),
-      radial-gradient(circle 13.5px at 94% 63%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 3.5px at 93% 92%, var(--card-star), transparent 100%),
       radial-gradient(circle 2.2px at 6.6% 16.1%, var(--card-star-dust), transparent 100%),
       radial-gradient(circle 2.4px at 15.1% 4.4%, var(--card-star-dust), transparent 100%),
@@ -900,5 +894,20 @@
       radial-gradient(circle 2.8px at 86.6% 96.5%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 2.1px at 95.2% 82.4%, var(--card-star-soft), transparent 100%);
     background-color: color-mix(in srgb, var(--card-shade) 16%, transparent);
+  }
+}
+
+.personal-card .card-background-sparkles { display: none; }
+@container leyra-wide-card (min-width: 821px) {
+  :is(#content, #leyra-export-frame) .personal-card > .card-background-sparkles {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--card-accent);
+    opacity: .38;
+    pointer-events: none;
   }
 }

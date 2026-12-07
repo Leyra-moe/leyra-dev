@@ -5,7 +5,7 @@ import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-eleme
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.card-even-tint', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.card-leyra-sparkles', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -152,6 +152,10 @@ function styleExportIcons(frame) {
 
 export function placeDesktopCV(root) {
   for (const art of root.querySelectorAll('.card-character')) {
+    const card = art.closest('.personal-card');
+    if (card && !card.querySelector('.card-background-sparkles')) {
+      card.insertAdjacentHTML('beforeend', '<svg class="card-background-sparkles" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true" focusable="false" fill="currentColor"><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(118 95) scale(0.65)"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(295 218) scale(0.8)"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(510 395) scale(0.62)"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(754 167) scale(0.73)"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(863 259) scale(0.64)"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(921 350) scale(0.76)"></path></svg>');
+    }
     if (art.querySelector(':scope > .card-top-cv')) continue;
     const value = art.querySelector('.card-character-cv:not(.card-cv-placeholder) .card-total-cv-value');
     if (!value || value.textContent.trim() === '—') continue;
