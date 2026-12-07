@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { artworkColor, imageFromClipboard, splashKey, splashPosition } from '../js/card-local-splash.mjs';
+import { artworkColor, artworkPalette, imageFromClipboard, splashKey, splashPosition } from '../js/card-local-splash.mjs';
 
 test('local artwork is keyed by character, independent of player or build', () => {
   assert.equal(splashKey({characterId:'c-10000014',id:'b-first'}), splashKey({characterId:10000014,id:'b-second'}));
@@ -48,7 +48,15 @@ test('adaptive artwork tint samples visible pixels and ignores transparent pixel
 test('live artwork drafts are shown without writing them until saved', () => {
   const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
   assert.match(local, /const paintDraft = \(\) => container\.open && selected\s*\? paintCard/);
-  assert.match(local, /await persist\(\{ \.\.\.selected, \.\.\.draft, color: previewColor \}\)/);
+  assert.match(local, /await persist\(\{ \.\.\.selected, \.\.\.draft, palette: previewPalette,/);
   assert.match(local, /addEventListener\('close', \(\) => \{\s*if \(container\.open\) return;\s*if \(selected\) \{\s*paintCard\(selected\);/);
   assert.doesNotMatch(local, /<details class="card-art-position"/);
+});
+
+test('adaptive background keeps distinct hues from different regions', () => {
+  const rgb = new Uint8ClampedArray([240, 32, 24, 255, 24, 160, 60, 255, 24, 32, 240, 255]);
+  assert.deepEqual(artworkPalette(rgb, 1), ['#f02018', '#18a03c', '#1820f0']);
+  assert.equal(artworkPalette(new Uint8ClampedArray(12), 1), null);
+  const partial = new Uint8ClampedArray([200, 30, 30, 255, 0, 0, 0, 0, 24, 32, 240, 255]);
+  assert.deepEqual(artworkPalette(partial, 1), ['#c81e1e', '#c81e1e', '#1820f0']);
 });

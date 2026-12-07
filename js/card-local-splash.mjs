@@ -74,15 +74,52 @@ export function artworkColor(pixels) {
   return total > 0 ? '#' + sums.map(sum => Math.round(sum / total).toString(16).padStart(2, '0')).join('') : null;
 }
 
-function sampleColor(image) {
+// Pick a dominant hue separately in each third, rather than averaging unlike colors into grey.
+export function artworkPalette(pixels, width) {
+  if (!Number.isInteger(width) || width < 1) return null;
+  const height = Math.floor(pixels.length / (4 * width));
+  if (height < 3) return null;
+  const zones = Array.from({length: 3}, () => ({ all: [], hues: Array.from({length: 12}, () => []), weights: Array(12).fill(0) }));
+  for (let i = 0; i < width * height * 4; i += 4) {
+    const [r, g, b, alpha] = [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]];
+    if (alpha < 16) continue;
+    const zone = zones[Math.floor(Math.floor(i / (4 * width)) / height * 3)];
+    zone.all.push(r, g, b, alpha);
+    const max = Math.max(r,g,b), min = Math.min(r,g,b), delta = max - min;
+    if (delta < 18 || max < 26) continue;
+    const hue = max === r ? (g - b) / delta : max === g ? 2 + (b - r) / delta : 4 + (r - g) / delta;
+    const bucket = Math.round(((hue + 6) % 6) * 2) % 12;
+    zone.hues[bucket].push(r, g, b, alpha);
+    zone.weights[bucket] += alpha / 255 * delta / 255;
+  }
+  const colors = zones.map(zone => {
+    const dominant = Math.max(...zone.weights);
+    return artworkColor(dominant > 0 ? zone.hues[zone.weights.indexOf(dominant)] : zone.all);
+  });
+  const first = colors.find(Boolean);
+  return first ? [colors[0] ?? colors[1] ?? first, colors[1] ?? first, colors[2] ?? colors[1] ?? first] : null;
+}
+
+function samplePalette(image) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 32;
+  canvas.width = 48;
+  canvas.height = 32;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
   try {
-    context.drawImage(image, 0, 0, 32, 32);
-    return artworkColor(context.getImageData(0, 0, 32, 32).data);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return artworkPalette(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width);
   } catch { return null; }
+}
+
+const isHexColor = color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color);
+const validPalette = palette => Array.isArray(palette) && palette.length === 3 && palette.every(isHexColor) ? palette : null;
+function paintPalette(element, palette, prefix) {
+  if (!element) return;
+  for (const [index, name] of ['top','mid','bottom'].entries()) {
+    if (palette) element.style.setProperty(prefix + name, palette[index]);
+    else element.style.removeProperty(prefix + name);
+  }
 }
 
 async function normalizeImage(file) {
@@ -101,10 +138,10 @@ async function normalizeImage(file) {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('This browser could not prepare the image.');
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const color = sampleColor(image);
+    const palette = samplePalette(image);
     const blob = await new Promise((resolve, reject) => canvas.toBlob(
       blob => blob ? resolve(blob) : reject(new Error('This image could not be saved.')), 'image/webp', .94));
-    return { blob, color, ...defaultPosition, adaptive: false };
+    return { blob, palette, color: palette?.[1] ?? null, ...defaultPosition, adaptive: false };
   } finally { URL.revokeObjectURL(src); }
 }
 
@@ -115,15 +152,28 @@ async function readSplash(key) {
   catch { return null; }
   const blob = stored instanceof Blob ? stored : stored?.blob; // Keep existing local images.
   if (!(blob instanceof Blob) || !rasterTypes.has(blob.type)) return null;
-  return { blob, ...splashPosition(stored), adaptive: stored.adaptive === true,
-    color: /^#[0-9a-f]{6}$/i.test(stored.color ?? '') ? stored.color : null,
-    src: await imageDataUrl(blob) };
+  const src = await imageDataUrl(blob);
+  const adaptive = stored.adaptive === true;
+  let palette = validPalette(stored.palette);
+  // Existing one-color artwork upgrades locally, with no re-upload or change to crop.
+  if (!palette && adaptive) {
+    try {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      palette = samplePalette(image);
+    } catch { /* Keep the saved fallback color if decoding fails. */ }
+  }
+  return { blob, ...splashPosition(stored), adaptive, palette,
+    color: isHexColor(stored.color) ? stored.color : null, src };
 }
 
 function applySplash(art, artwork) {
   const card = art.closest('.personal-card');
-  if (artwork?.adaptive && artwork.color) card?.style.setProperty('--card-art-color', artwork.color);
-  else card?.style.removeProperty('--card-art-color');
+  const palette = artwork?.adaptive
+    ? validPalette(artwork.palette) ?? (isHexColor(artwork.color) ? Array(3).fill(artwork.color) : null)
+    : null;
+  paintPalette(card, palette, '--card-art-color-');
   let current = art.querySelector(':scope > .card-splash--custom');
   if (!artwork) {
     const original = originals.get(art);
@@ -180,7 +230,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
           <label>Horizontal <input type="range" min="0" max="100" data-art-x></label>
           <label>Vertical <input type="range" min="0" max="100" data-art-y></label>
         </div>
-        <label class="card-art-match"><input type="checkbox" data-art-adaptive> Match background to artwork</label>
+        <label class="card-art-match"><input type="checkbox" data-art-adaptive> Adaptive background</label>
         <div class="card-art-actions">
           <button type="button" class="button primary" data-art-save>Save adjustments</button>
           <button type="button" class="button" data-art-center>Reset position</button>
@@ -205,7 +255,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   let selected = null;
   let busy = false;
   let draft = { ...defaultPosition, adaptive: false };
-  let previewColor = null;
+  let previewPalette = null;
   let drag = null;
 
   const previewAspect = () => {
@@ -221,19 +271,18 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     return true;
   };
   const paintDraft = () => container.open && selected
-    ? paintCard({ ...selected, ...draft, color: previewColor }) : false;
+    ? paintCard({ ...selected, ...draft, palette: previewPalette }) : false;
   const paintPreview = () => {
     preview.style.objectPosition = draft.x + '% ' + draft.y + '%';
     horizontal.value = draft.x;
     vertical.value = draft.y;
     adaptive.checked = draft.adaptive;
-    if (draft.adaptive && previewColor) frame.style.setProperty('--card-art-preview-color', previewColor);
-    else frame.style.removeProperty('--card-art-preview-color');
+    paintPalette(frame, draft.adaptive ? previewPalette : null, '--card-art-preview-');
     paintDraft();
   };
   const samplePreview = () => {
-    if (!selected || !draft.adaptive || previewColor || !preview.naturalWidth) return;
-    try { previewColor = sampleColor(preview); } catch { previewColor = null; }
+    if (!selected || !draft.adaptive || previewPalette || !preview.naturalWidth) return;
+    previewPalette = samplePalette(preview);
     paintPreview();
   };
   preview.addEventListener('load', samplePreview);
@@ -243,7 +292,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     adjust.hidden = reset.hidden = !hasCustom;
     choose.textContent = hasCustom ? 'Replace image' : 'Choose file';
     if (!hasCustom) { preview.removeAttribute('src'); return; }
-    previewColor = artwork.color;
+    previewPalette = artwork.palette;
     draft = { ...splashPosition(artwork), adaptive: artwork.adaptive };
     if (preview.getAttribute('src') !== artwork.src) preview.src = artwork.src;
     previewAspect();
@@ -283,7 +332,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     if (!selected || busy) return;
     setBusy(true);
     try {
-      await persist({ ...selected, ...draft, color: previewColor });
+      await persist({ ...selected, ...draft, palette: previewPalette, color: previewPalette?.[1] ?? selected.color });
       status.textContent = 'Artwork adjustments saved.';
     } catch {
       status.textContent = 'Artwork adjustments could not be saved in this browser.';
