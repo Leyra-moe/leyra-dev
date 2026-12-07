@@ -1517,3 +1517,6 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .character-rankings-selected .ranking-character-meta .ranking-find { flex:1 1 18rem; max-width:26rem; margin:0; }
 .character-rankings-selected .ranking-character-meta > .ranking-mode-tabs { flex-basis:100%; }
 }
+/* Cryo Traveler in the Newest row: Aether and Lumine halves, like in the grid. */
+.ranking-newest-portrait .ranking-split-portrait { width:100%; height:100%; }
+.ranking-newest-portrait .ranking-split-portrait > .ranking-traveler-half { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
