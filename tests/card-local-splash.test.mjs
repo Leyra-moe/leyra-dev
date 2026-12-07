@@ -87,3 +87,14 @@ test('adaptive background samples both sides and retains meaningful accent color
   ]);
   assert.equal(artworkSpectrum(withAccent, 4)[1], '#e1d210');
 });
+
+test('changing Build Card visibility patches only metadata and CV, never the mounted artwork', () => {
+  const app = readFileSync(new URL('../js/app.mjs', import.meta.url), 'utf8');
+  const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
+  const settings = app.slice(app.indexOf("  settings.addEventListener('change'", app.indexOf('function connectBuild')), app.indexOf('  let exportVersion', app.indexOf('function connectBuild')));
+  assert.match(settings, /updateBuildCardDisplay\(card, build, settingsForBuild\(build\), field\)/);
+  assert.doesNotMatch(settings, /\.innerHTML|paintLocalSplash|paintDraft/);
+  const update = card.slice(card.indexOf('export function updateBuildCardDisplay'), card.indexOf('export async function downloadCard'));
+  assert.match(update, /oldMeta\.replaceWith\(newMeta\)/);
+  assert.doesNotMatch(update, /root\.innerHTML|oldArt\.replaceWith|card-splash/);
+});

@@ -167,6 +167,34 @@ export function placeDesktopCV(root) {
   }
 }
 
+// Update only privacy-controlled nodes. The current splash (and a live crop) stays mounted.
+export function updateBuildCardDisplay(root, build, settings, field) {
+  const template = root.ownerDocument.createElement('template');
+  template.innerHTML = personalCard(build, settings, true);
+  const oldArt = root.querySelector('.card-character');
+  const newArt = template.content.querySelector('.card-character');
+  if (!oldArt || !newArt) return;
+  const oldMeta = oldArt.querySelector(':scope > .card-character-meta');
+  const newMeta = newArt.querySelector(':scope > .card-character-meta');
+  if (oldMeta && newMeta) oldMeta.replaceWith(newMeta);
+  else if (oldMeta) oldMeta.remove();
+  else if (newMeta) oldArt.append(newMeta);
+  if (field !== 'showCv') return;
+
+  oldArt.querySelector(':scope > .card-top-cv')?.remove();
+  placeDesktopCV(root);
+  const nextPieces = template.content.querySelectorAll('.card-artifact');
+  root.querySelectorAll('.card-artifact').forEach((piece, index) => {
+    const next = nextPieces[index];
+    if (!next) return;
+    if (next.hasAttribute('data-piece')) piece.setAttribute('data-piece', next.getAttribute('data-piece'));
+    else piece.removeAttribute('data-piece');
+    const oldCv = piece.querySelector('.card-artifact-cv');
+    const newCv = next.querySelector('.card-artifact-cv');
+    if (oldCv && newCv) oldCv.replaceWith(newCv);
+  });
+}
+
 export async function downloadCard(build, settings) {
   const template = document.createElement('template');
   template.innerHTML = personalCard(build, settings);
