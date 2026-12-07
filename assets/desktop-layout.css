@@ -180,7 +180,16 @@
     box-sizing: border-box;
   }
 
-  #content .skeleton-uid-page .uid-banner.has-namecard { min-height: 0; }
+  #content .skeleton-uid-page .uid-profile-toolbar { min-block-size: 44px; }
+  #content .skeleton-uid-page .uid-banner.skeleton-player.has-namecard {
+    min-block-size: 0;
+    block-size: 256px;
+    max-block-size: 256px;
+  }
+  #content .skeleton-uid-page .endgame-grid { margin: 0; gap: 12px; }
+  #content .skeleton-uid-page .endgame-card { border-radius: 16px; }
+  #content .skeleton-uid-page .endgame-card .facts > div:not(:first-child) { display: none; }
+  #content .skeleton-uid-page > .panel.details > #build-card-view { margin-block-start: 21px; }
   #content .skeleton-uid-page .uid-profile-header { padding: 56px 22px 12px; }
   #content .skeleton-uid-page .skeleton-profile-avatar { width: 104px; height: 104px; }
   #content .skeleton-uid-page .uid-profile-stats { margin: 0 22px 18px; }
