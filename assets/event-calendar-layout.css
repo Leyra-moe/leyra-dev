@@ -1,25 +1,11 @@
-/* Standalone Events keeps the same outer shell as its former Progress route. */
-#content[data-page="events"] { width:min(1120px, calc(100% - 32px)) }
-@media (max-width: 480px) {
-  #content[data-page="events"] { width:calc(100% - 24px) }
-}
-@media (min-width: 891px) {
-  #content[data-page="events"] {
-    width:min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px));
-  }
-}
-@media (min-width: 891px) and (max-width: 1050px) {
-  #content[data-page="events"] { width:calc(100% - 28px) }
-}
-
+/* Match Home's outer gutters; the desktop cap is shared in desktop-layout.css. */
+#content[data-page="events"] { width:calc(100% - 28px); max-width:none; }
 .calendar-page {
   width: min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px));
   margin: 0 auto clamp(35px, 7vw, 88px);
 }
-@media (min-width: 891px) {
-  /* The shell already provides the same outer gutters as Tier List. */
-  #content[data-page="events"] .calendar-page { width:100%; }
-}
+#content[data-page="events"] .calendar-page { width:100%; }
+#content[data-page="events"] .calendar-switch { --switch-sections:4; }
 .calendar-hero {
   isolation:isolate; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap;
   gap:20px; padding:clamp(20px,4vw,48px); border-radius:20px; border:1px solid #85a9de42;
@@ -582,3 +568,5 @@ a.calendar-wish-featured-link:focus-visible { outline:2px solid #ffdf94; outline
 .calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="2"] { --wish-row-count:2; }
 .calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="3"] { --wish-row-count:3; }
 .calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="4"] { --wish-row-count:4; --wish-row-max:86px; }
+
+#content .calendar-news-columns.calendar-news-single { grid-template-columns:minmax(0,1fr); }

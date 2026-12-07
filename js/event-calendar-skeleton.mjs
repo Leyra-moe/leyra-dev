@@ -10,7 +10,7 @@ function wishPlaceholder() {
 export function eventCalendarSkeleton() {
   return `<div class="skeleton-shell calendar-route-loading" aria-hidden="true" inert>
     <div class="calendar-page">
-    <div class="calendar-switch"><button type="button" disabled>Current events</button><button type="button" disabled>Archive</button><button type="button" disabled>Patch news</button></div>
+    <div class="calendar-switch"><button type="button" disabled>Current events</button><button type="button" disabled>Upcoming</button><button type="button" disabled>Archive</button><button type="button" disabled>Patch news</button></div>
     <header class="calendar-hero">
       ${eventHeroArtwork}
       <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
@@ -30,9 +30,9 @@ function newsPlaceholder(featured=false) {
       <div class="calendar-news-copy calendar-skeleton-copy">${copy()}</div></div>
   </article>`;
 }
-export function patchNewsSkeleton() {
-  return `<div class="skeleton-shell calendar-news-loading calendar-news-columns" aria-hidden="true" inert>
-    ${['Current patch','Upcoming patch'].map(title=>`<section class="calendar-news-group">
+export function patchNewsSkeleton(titles = ['Current patch','Upcoming patch']) {
+  return `<div class="skeleton-shell calendar-news-loading calendar-news-columns${titles.length === 1 ? ' calendar-news-single' : ''}" aria-hidden="true" inert>
+    ${titles.map(title=>`<section class="calendar-news-group">
       <header class="calendar-news-group-title"><h3>${title}</h3>${shape('calendar-skeleton-tag')}</header>
       ${newsPlaceholder(true)}<div class="calendar-news-grid">${repeat(2,()=>newsPlaceholder())}</div>
     </section>`).join('')}

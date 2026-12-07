@@ -5,7 +5,7 @@ const coverRoot = 'https://upload-os-bbs.hoyolab.com/upload/';
 const cover = file => coverRoot + file;
 const article = id => 'https://www.hoyolab.com/article/' + id;
 
-// A dated selection of past limited-time events, not an exhaustive catalog.
+// Earlier, manually verified entries available before archive snapshots began.
 const archived = {
   '7.1': { title: 'A Rekviem for the Underworld', entries: [
     ['Tabletop Troupe: A Gathering on Adventure’s Eve', 'Sep 23 – Nov 3, 2026', 'https://www.hoyolab.com/article/46791577'],
@@ -30,18 +30,109 @@ export const compareVersions = (a,b) => {
   const [majorB,minorB] = b.split('.').map(Number);
   return majorA - majorB || minorA - minorB;
 };
-export function buildArchives(currentVersion, now, server, regionDate) {
-  const date = event => regionDate(eventTiming(event, server, now).target);
-  const archived72 = calendar.filter(item => item.kind === 'event' && item.end &&
-    eventTiming(item, server, now).state === 'ended').map(item =>
-    [item.title, 'Ended ' + date(item), item.source, item.subtitle, item.cover]);
-  const all = { ...archived, '7.2': { title: 'Hour of Ruin', entries: archived72 } };
-  const [major, minor] = currentVersion.split('.').map(Number);
-  return Object.keys(all).filter(version => {
-    const [m,n] = version.split('.').map(Number);
-    return compareVersions(version,currentVersion) < 0 && (m === major ? minor-n <= 2 :
-      // Crossing to a new major is unusual. Only accept latest available
-      // previous-major entries in that window, never fill with distant patches.
-      m === major-1 && minor <= 1 && n >= Math.max(...Object.keys(all).filter(x=>x.startsWith(m+'.')).map(x=>Number(x.split('.')[1]))) - (1-minor));
-  }).sort((a,b)=>compareVersions(b,a)).slice(0,2).map(version=>({version,...all[version]}));
+const versionPattern = /^\d{1,2}\.\d{1,2}$/;
+const unversioned = 'other';
+const timePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})?$/;
+const names = { '7.2':'Hour of Ruin', '7.3':'The World She Loves' };
+const text = (value, limit) => typeof value === 'string' ? value.trim().slice(0,limit) : '';
+const link = (value, hosts) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && hosts.includes(url.host) ? url.origin + url.pathname : '';
+  } catch { return ''; }
+};
+function normalizeArchiveRow(row) {
+  if (!row || !['banner','event'].includes(row.kind) || (!versionPattern.test(row.version) && row.version !== unversioned) ||
+      !timePattern.test(row.end) || !Number.isFinite(Date.parse(row.end)) ||
+      typeof row.id !== 'string' || !/^[\w-]{1,100}$/.test(row.id)) return null;
+  const title = text(row.title,150);
+  if (!title) return null;
+  return {id:row.id,version:row.version,kind:row.kind,title,
+    tag:text(row.tag,36),subtitle:text(row.subtitle,160),end:row.end,
+    ...(Number.isSafeInteger(row.feedId) ? {feedId:row.feedId} : {}),
+    source:link(row.source,['www.hoyolab.com','genshin.hoyoverse.com']),
+    cover:(/\/assets\/event-art\/([\w-]+\.(?:webp|jpe?g|png))$/i.exec(row.cover ?? '')?.[1]
+      ? 'assets/event-art/' + /\/assets\/event-art\/([\w-]+\.(?:webp|jpe?g|png))$/i.exec(row.cover)[1]
+      : /^assets\/event-art\/[\w-]+\.(?:webp|jpe?g|png)$/i.test(row.cover ?? '') ? row.cover
+      : link(row.cover,['sdk.hoyoverse.com','upload-os-bbs.hoyolab.com','static.wikia.nocookie.net'])),
+    ...(row.asiaOnly ? {asiaOnly:true} : {})};
+}
+
+export function curatedArchiveRows(entries = calendar) {
+  const phase = entries.find(item => item.kind === 'banner' && versionPattern.test(item.version));
+  return entries.map(item => ({...item,version:item.version || phase?.version,
+    end:item.end || (item.window ? phase?.end : undefined)}));
+}
+
+export function archiveFeedRows(entries) {
+  const phases = entries.filter(row=>row.kind === 'banner' && versionPattern.test(row.version))
+    .map(row=>({version:row.version,start:Date.parse(row.start),end:Date.parse(row.end)}));
+  const curated = curatedArchiveRows();
+  return entries.map(row=>{
+    if (versionPattern.test(row.version)) return row;
+    const match = curated.find(item=>item.kind === row.kind && item.feedId === row.feedId);
+    if (match?.version) return {...row,version:match.version};
+    const start = Date.parse(row.start), end = Date.parse(row.end);
+    const phase = phases.find(p=>start >= p.start && start < p.end) ??
+      phases.find(p=>start < p.end && end > p.start);
+    return {...row,version:phase?.version ?? unversioned};
+  });
+}
+
+export function mergeEventHistory(earlier, incoming = []) {
+  const records = new Map();
+  const identity = row => [row.kind,row.feedId === undefined ? row.id : 'feed-' + row.feedId].join(':');
+  const rows = [...earlier,...incoming].map(normalizeArchiveRow).filter(Boolean);
+  const known = new Set(rows.filter(row=>row.version !== unversioned).map(identity));
+  for (const row of rows) {
+    const id = identity(row);
+    if (row.version === unversioned && known.has(id)) continue;
+    const key = row.version + ':' + id;
+    const before = records.get(key);
+    if (!before || !row.asiaOnly || before.asiaOnly) records.set(key,{
+      ...row,cover:row.cover || before?.cover || '',subtitle:row.subtitle || before?.subtitle || '',
+    });
+  }
+  return [...records.values()].sort((a,b)=>a.end.localeCompare(b.end) || a.id.localeCompare(b.id));
+}
+
+export function buildArchives(currentVersion, now, server, regionDate, history = [], feed = []) {
+  const groups = new Map();
+  for (const [version, group] of Object.entries(archived)) {
+    if (compareVersions(version,currentVersion) < 0) groups.set(version,{...group,entries:[...group.entries]});
+  }
+  const dated = mergeEventHistory(history,[...archiveFeedRows(feed),...curatedArchiveRows()]);
+  for (const row of dated.reverse()) {
+    if (row.version !== unversioned && compareVersions(row.version,currentVersion) > 0) continue;
+    // Feed dates are only confirmed on Asia. Keep entries in the archive for every
+    // visitor, but wait until they are over on every game server before doing so.
+    const timing = eventTiming(row,server,row.asiaOnly ? now-13*3600000 : now);
+    if (timing.state !== 'ended') continue;
+    const group = groups.get(row.version) ?? {title:row.version === unversioned ? 'Other recorded events' : names[row.version] ?? 'Version '+row.version,entries:[]};
+    const date = 'Ended ' + regionDate(timing.target) + (row.asiaOnly ? ' · Asia schedule' : '');
+    if (group.entries.some(item => item[0] === row.title && (row.version in archived || item[1] === date))) continue;
+    group.entries.push([row.title,date,row.source,row.subtitle,row.cover,row.kind === 'banner' ? row.tag : 'Ended']);
+    groups.set(row.version,group);
+  }
+  return [...groups].sort(([a],[b])=>a === unversioned ? 1 : b === unversioned ? -1 : compareVersions(b,a)).map(([version,group])=>({version,...group}));
+}
+
+export async function fetchArchiveHistory(signal, fetcher = fetch) {
+  const bundled = new URL('../assets/event-archive/history.json', import.meta.url);
+  // A scheduled bot commit does not republish branch-based GitHub Pages. On Dev
+  // read the durable journal directly, with the deployed snapshot as fallback.
+  const urls = bundled.hostname === 'leyra-org.github.io'
+    ? ['https://raw.githubusercontent.com/Leyra-org/leyra-dev/main/assets/event-archive/history.json', bundled]
+    : [bundled];
+  for (const url of urls) {
+    try {
+      const response = await fetcher(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+      if (!response.ok) continue;
+      const rows = await response.json();
+      if (Array.isArray(rows)) return mergeEventHistory(rows);
+    } catch (error) {
+      if (signal?.aborted) throw error;
+    }
+  }
+  throw new Error('Saved history could not be loaded.');
 }
