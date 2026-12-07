@@ -31,7 +31,7 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, connectProfileOverview, connectProfileFavorites, initialAvatar } from './user-profile.mjs?v=20261207.favorite-characters';
+import { userProfile, connectUserShare, connectProfileOverview, connectProfileFavorites, initialAvatar } from './user-profile.mjs?v=20261207.accounts-first';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.profile-url-reload';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.profile-url-reload');
