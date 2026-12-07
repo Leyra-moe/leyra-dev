@@ -247,7 +247,6 @@ function settingsPageSkeleton(key, guest) {
       ]),
       settingsCard('Profile visibility','Control what other players can see.', [
         settingsControl('Show verified Genshin accounts and profile links'),
-        settingsControl('Show Featured Builds that visitors can access'),
       ], guest),
     ], true),
     linked: () => `<div class="settings-card settings-management-card settings-linked-card">${settingsManagementSkeleton('link')}</div>`,

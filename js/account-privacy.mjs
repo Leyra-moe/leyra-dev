@@ -351,7 +351,7 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
       state.textContent = entry.banned ? 'UID banned' : entry.removed ? 'Showcase removed' : entry.published ? 'Public showcase' : 'No public showcase';
       const badges = document.createElement('div');
       badges.className = 'privacy-badges';
-      for (const label of entry.primary ? ['Verified', 'Primary'] : ['Verified']) {
+      for (const label of entry.primary ? ['Verified', 'Main'] : ['Verified']) {
         const badge = document.createElement('span');
         badge.className = 'privacy-badge';
         badge.textContent = label;
@@ -359,8 +359,8 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
       }
       const buttons = document.createElement('div');
       buttons.className = 'privacy-actions';
-      if (!entry.primary) buttons.append(action('Make primary', button =>
-        mutate(button, entry, 'primary', null, 'Primary account updated.')));
+      if (!entry.primary) buttons.append(action('Set as main', button =>
+        mutate(button, entry, 'primary', null, 'Main account updated.')));
       buttons.append(action('Unlink', button => mutate(button, entry, 'unlink',
         'Unlink this Genshin account? This permanently deletes its Leyra achievement progress. Its public showcase will remain available.', 'Genshin account unlinked.'), true));
       if (published) {

@@ -2,8 +2,8 @@ import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=2
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261207.card-stable-cv';
-import { connectPrivacy } from './account-privacy.mjs?v=20261207.dev-account-parity';
-import { userEditor, connectUserEditor, favoriteSettingsCard, connectFavoriteCharacters } from './user-profile.mjs?v=20261207.no-featured-team';
+import { connectPrivacy } from './account-privacy.mjs?v=20261207.main-account';
+import { userEditor, connectUserEditor, favoriteSettingsCard, connectFavoriteCharacters } from './user-profile.mjs?v=20261207.main-account';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
@@ -75,7 +75,6 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       ]),
       settingsGroup('Profile visibility','Control what other players can see.','shield',[
         checkbox('showAccounts','Show verified Genshin accounts and profile links',profile.showAccounts),
-        checkbox('showFeatured','Show Featured Builds that visitors can access',profile.showFeatured),
       ],guest),
     ],false,true),
     account: () => `<div class="settings-account-unified">
@@ -176,7 +175,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         const { profile: latest } = await request('me');
         if (typeof latest?.public !== 'boolean' || account?.currentUser() !== owner)
           throw new Error('Could not confirm your profile visibility. Try again.');
-        await request('patch', { category: 'privacy', ...privacy, public:latest.public });
+        await request('patch', { category: 'privacy', ...privacy, public:latest.public, showFeatured:latest.showFeatured === true });
         saveCardSettings({ showName,showUid });
         if (form.isConnected) { setDirty(false); status.textContent = 'Settings saved.'; }
       } catch (error) {
