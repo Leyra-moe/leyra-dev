@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { imageFromClipboard, splashKey } from '../js/card-local-splash.mjs';
+import { artworkColor, imageFromClipboard, splashKey, splashPosition } from '../js/card-local-splash.mjs';
 
 test('local artwork is keyed by character, independent of player or build', () => {
   assert.equal(splashKey({characterId:'c-10000014',id:'b-first'}), splashKey({characterId:10000014,id:'b-second'}));
@@ -31,4 +31,16 @@ test('clipboard accepts an image file without interpreting copied links or HTML'
   assert.equal(imageFromClipboard({ files: [png] }), png);
   assert.equal(imageFromClipboard({ files: [gif], items: [text, item] }), png);
   assert.equal(imageFromClipboard({ files: [gif] }), gif); // Normal validation shows the supported formats.
+});
+
+test('saved artwork position defaults for old uploads and clamps drag offsets', () => {
+  assert.deepEqual(splashPosition(new Blob()), { x: 50, y: 40 });
+  assert.deepEqual(splashPosition({ x: -72, y: 1000 }), { x: 0, y: 100 });
+  assert.deepEqual(splashPosition({ x: Infinity, y: '50' }), { x: 50, y: 40 });
+  assert.deepEqual(splashPosition({ x: 34.8, y: 15.2 }), { x: 35, y: 15 });
+});
+
+test('adaptive artwork tint samples visible pixels and ignores transparent pixels', () => {
+  assert.equal(artworkColor(new Uint8ClampedArray([255, 0, 0, 0])), null);
+  assert.equal(artworkColor(new Uint8ClampedArray([255, 0, 0, 0, 23, 45, 205, 255])), '#172dcd');
 });

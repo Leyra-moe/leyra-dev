@@ -52,6 +52,39 @@ export function imageFromClipboard(data) {
     files.find(file => file.type.startsWith('image/')) ?? null;
 }
 
+const defaultPosition = Object.freeze({ x: 50, y: 40 });
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+export function splashPosition(value) {
+  return Object.fromEntries(Object.entries(defaultPosition).map(([axis, fallback]) =>
+    [axis, typeof value?.[axis] === 'number' && Number.isFinite(value[axis])
+      ? Math.round(clamp(value[axis], 0, 100)) : fallback]));
+}
+
+export function artworkColor(pixels) {
+  const sums = [0, 0, 0];
+  let total = 0;
+  for (let i = 0; i + 3 < pixels.length; i += 4) {
+    const channels = [pixels[i], pixels[i + 1], pixels[i + 2]];
+    const [max, min] = [Math.max(...channels), Math.min(...channels)];
+    const light = (max + min) / 510;
+    const weight = pixels[i + 3] / 255 * (.1 + (max - min) / 255) * (1 - .8 * Math.abs(light - .48));
+    total += weight;
+    for (let j = 0; j < 3; j++) sums[j] += channels[j] * weight;
+  }
+  return total > 0 ? '#' + sums.map(sum => Math.round(sum / total).toString(16).padStart(2, '0')).join('') : null;
+}
+
+function sampleColor(image) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return null;
+  try {
+    context.drawImage(image, 0, 0, 32, 32);
+    return artworkColor(context.getImageData(0, 0, 32, 32).data);
+  } catch { return null; }
+}
+
 async function normalizeImage(file) {
   if (!rasterTypes.has(file.type) || !file.size || file.size > maxFileSize) {
     throw new Error('Choose a PNG, JPG or WebP up to 10 MB.');
@@ -68,38 +101,49 @@ async function normalizeImage(file) {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('This browser could not prepare the image.');
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return await new Promise((resolve, reject) => canvas.toBlob(
+    const color = sampleColor(image);
+    const blob = await new Promise((resolve, reject) => canvas.toBlob(
       blob => blob ? resolve(blob) : reject(new Error('This image could not be saved.')), 'image/webp', .94));
+    return { blob, color, ...defaultPosition, adaptive: false };
   } finally { URL.revokeObjectURL(src); }
 }
 
 async function readSplash(key) {
   if (!key) return null;
-  let blob;
-  try { blob = await useStore('readonly', store => store.get(key)); }
+  let stored;
+  try { stored = await useStore('readonly', store => store.get(key)); }
   catch { return null; }
-  return blob instanceof Blob && rasterTypes.has(blob.type) ? imageDataUrl(blob) : null;
+  const blob = stored instanceof Blob ? stored : stored?.blob; // Keep existing local images.
+  if (!(blob instanceof Blob) || !rasterTypes.has(blob.type)) return null;
+  return { blob, ...splashPosition(stored), adaptive: stored.adaptive === true,
+    color: /^#[0-9a-f]{6}$/i.test(stored.color ?? '') ? stored.color : null,
+    src: await imageDataUrl(blob) };
 }
 
-function applySplash(art, src) {
-  const current = art.querySelector(':scope > .card-splash--custom');
-  if (!src) {
+function applySplash(art, artwork) {
+  const card = art.closest('.personal-card');
+  if (artwork?.adaptive && artwork.color) card?.style.setProperty('--card-art-color', artwork.color);
+  else card?.style.removeProperty('--card-art-color');
+  let current = art.querySelector(':scope > .card-splash--custom');
+  if (!artwork) {
     const original = originals.get(art);
     if (current && original) current.replaceWith(original);
     else current?.remove();
     originals.delete(art);
     return;
   }
-  if (current) { current.src = src; return; }
-  const original = art.querySelector(':scope > .card-splash');
-  if (original) originals.set(art, original);
-  const image = art.ownerDocument.createElement('img');
-  image.className = 'card-splash card-splash--custom';
-  image.alt = '';
-  image.draggable = false;
-  image.src = src;
-  if (original) original.replaceWith(image);
-  else art.prepend(image);
+  if (!current) {
+    const original = art.querySelector(':scope > .card-splash');
+    if (original) originals.set(art, original);
+    current = art.ownerDocument.createElement('img');
+    current.className = 'card-splash card-splash--custom';
+    current.alt = '';
+    current.draggable = false;
+    if (original) original.replaceWith(current);
+    else art.prepend(current);
+  }
+  if (current.getAttribute('src') !== artwork.src) current.src = artwork.src;
+  current.style.objectPosition = artwork.x + '% ' + artwork.y + '%';
 }
 
 export async function paintLocalSplash(root, build) {
@@ -107,8 +151,8 @@ export async function paintLocalSplash(root, build) {
   if (!art) return;
   const token = {};
   paints.set(art, token);
-  const src = await readSplash(splashKey(build)).catch(() => null);
-  if (paints.get(art) === token && root.contains(art)) applySplash(art, src);
+  const artwork = await readSplash(splashKey(build)).catch(() => null);
+  if (paints.get(art) === token && root.contains(art)) applySplash(art, artwork);
 }
 
 export function connectLocalSplashControls(container, root, build, onChange = () => {}) {
@@ -128,6 +172,20 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
         <button type="button" class="button" data-art-reset hidden>Restore original</button>
         <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
       </div>
+      <details class="card-art-position" data-art-position hidden>
+        <summary>Adjust artwork</summary>
+        <div class="card-art-preview" data-art-preview><img alt="" draggable="false"></div>
+        <p class="card-art-hint">Drag the image or use the sliders to position it.</p>
+        <div class="card-art-axes">
+          <label>Horizontal <input type="range" min="0" max="100" data-art-x></label>
+          <label>Vertical <input type="range" min="0" max="100" data-art-y></label>
+        </div>
+        <label class="card-art-match"><input type="checkbox" data-art-adaptive> Match background to artwork</label>
+        <div class="card-art-actions">
+          <button type="button" class="button primary" data-art-save>Save adjustments</button>
+          <button type="button" class="button" data-art-center>Reset position</button>
+        </div>
+      </details>
       <p data-art-status role="status"></p>
     </div>`;
   const input = section.querySelector('input[type="file"]');
@@ -135,49 +193,119 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   const choose = section.querySelector('[data-art-choose]');
   const reset = section.querySelector('[data-art-reset]');
   const status = section.querySelector('[data-art-status]');
+  const adjust = section.querySelector('[data-art-position]');
+  const frame = section.querySelector('[data-art-preview]');
+  const preview = frame.querySelector('img');
+  const horizontal = section.querySelector('[data-art-x]');
+  const vertical = section.querySelector('[data-art-y]');
+  const adaptive = section.querySelector('[data-art-adaptive]');
+  const save = section.querySelector('[data-art-save]');
+  const center = section.querySelector('[data-art-center]');
   let editVersion = 0;
-  let hasCustom = false;
+  let selected = null;
   let busy = false;
-  const showState = () => {
-    reset.hidden = !hasCustom;
+  let draft = { ...defaultPosition, adaptive: false };
+  let previewColor = null;
+  let drag = null;
+
+  const previewAspect = () => {
+    const art = root?.querySelector('.card-character');
+    const rect = art?.getBoundingClientRect();
+    if (rect?.width > 0 && rect.height > 0) frame.style.setProperty('--card-art-preview-ratio', String(rect.width / rect.height));
+  };
+  const paintPreview = () => {
+    preview.style.objectPosition = draft.x + '% ' + draft.y + '%';
+    horizontal.value = draft.x;
+    vertical.value = draft.y;
+    adaptive.checked = draft.adaptive;
+    if (draft.adaptive && previewColor) frame.style.setProperty('--card-art-preview-color', previewColor);
+    else frame.style.removeProperty('--card-art-preview-color');
+  };
+  const samplePreview = () => {
+    if (!selected || !draft.adaptive || previewColor || !preview.naturalWidth) return;
+    try { previewColor = sampleColor(preview); } catch { previewColor = null; }
+    paintPreview();
+  };
+  preview.addEventListener('load', samplePreview);
+  adjust.addEventListener('toggle', () => { if (adjust.open) previewAspect(); });
+  const showState = artwork => {
+    selected = artwork;
+    const hasCustom = Boolean(artwork);
+    adjust.hidden = reset.hidden = !hasCustom;
     choose.textContent = hasCustom ? 'Replace image' : 'Choose file';
+    if (!hasCustom) { preview.removeAttribute('src'); adjust.open = false; return; }
+    previewColor = artwork.color;
+    draft = { ...splashPosition(artwork), adaptive: artwork.adaptive };
+    if (preview.getAttribute('src') !== artwork.src) preview.src = artwork.src;
+    previewAspect();
+    paintPreview();
   };
   const initialVersion = editVersion;
-  readSplash(key).then(src => {
-    if (editVersion !== initialVersion) return;
-    hasCustom = Boolean(src);
-    showState();
+  readSplash(key).then(artwork => {
+    if (editVersion === initialVersion) showState(artwork);
   }).catch(() => {});
   choose.addEventListener('click', () => input.click());
+  const setBusy = value => {
+    busy = value;
+    for (const control of [choose, reset, horizontal, vertical, adaptive, save, center]) control.disabled = value;
+  };
+  const persist = async artwork => {
+    const { src, ...record } = artwork ?? {};
+    await useStore('readwrite', store => artwork ? store.put(record, key) : store.delete(key));
+    const art = root?.querySelector('.card-character');
+    if (art) {
+      paints.delete(art);
+      applySplash(art, artwork);
+    }
+    showState(artwork);
+    onChange();
+  };
   const change = async file => {
     if (busy) return;
-    busy = true;
+    setBusy(true);
     editVersion++;
-    choose.disabled = reset.disabled = true;
     status.textContent = file ? 'Saving artwork…' : 'Restoring artwork…';
     try {
-      const blob = file ? await normalizeImage(file) : null;
-      const src = blob ? await imageDataUrl(blob) : null;
-      try {
-        await useStore('readwrite', store => blob ? store.put(blob, key) : store.delete(key));
-      } catch {
-        throw new Error('The image could not be saved in this browser. Check available storage and try again.');
-      }
-      const art = root?.querySelector('.card-character');
-      if (art) {
-        paints.delete(art);
-        applySplash(art, src);
-      }
-      hasCustom = Boolean(blob);
-      showState();
-      status.textContent = blob ? 'Custom artwork saved.' : 'Original artwork restored.';
-      onChange();
-    } catch (error) { status.textContent = error.message || 'Artwork could not be changed.'; }
-    finally {
-      busy = false;
-      choose.disabled = reset.disabled = false;
-    }
+      const artwork = file ? await normalizeImage(file) : null;
+      if (artwork) artwork.src = await imageDataUrl(artwork.blob);
+      await persist(artwork);
+      if (artwork) adjust.open = true;
+      status.textContent = artwork ? 'Custom artwork saved.' : 'Original artwork restored.';
+    } catch (error) {
+      status.textContent = error.message || 'Artwork could not be saved in this browser.';
+    } finally { setBusy(false); }
   };
+  save.addEventListener('click', async () => {
+    if (!selected || busy) return;
+    setBusy(true);
+    try {
+      await persist({ ...selected, ...draft, color: previewColor });
+      status.textContent = 'Artwork adjustments saved.';
+    } catch {
+      status.textContent = 'Artwork adjustments could not be saved in this browser.';
+    } finally { setBusy(false); }
+  });
+  const setPosition = value => { Object.assign(draft, splashPosition(value)); paintPreview(); };
+  horizontal.addEventListener('input', () => setPosition({ ...draft, x: +horizontal.value }));
+  vertical.addEventListener('input', () => setPosition({ ...draft, y: +vertical.value }));
+  adaptive.addEventListener('change', () => { draft.adaptive = adaptive.checked; samplePreview(); paintPreview(); });
+  center.addEventListener('click', () => setPosition(defaultPosition));
+  frame.addEventListener('pointerdown', event => {
+    if (busy || drag || event.button !== 0 || !preview.naturalWidth) return;
+    const width = frame.clientWidth, height = frame.clientHeight;
+    const scale = Math.max(width / preview.naturalWidth, height / preview.naturalHeight);
+    drag = { id: event.pointerId, px: event.clientX, py: event.clientY, x: draft.x, y: draft.y,
+      dx: preview.naturalWidth * scale - width, dy: preview.naturalHeight * scale - height };
+    frame.setPointerCapture(event.pointerId);
+  });
+  frame.addEventListener('pointermove', event => {
+    if (busy || !drag || drag.id !== event.pointerId) return;
+    setPosition({
+      x: drag.dx > 1 ? drag.x - (event.clientX - drag.px) * 100 / drag.dx : drag.x,
+      y: drag.dy > 1 ? drag.y - (event.clientY - drag.py) * 100 / drag.dy : drag.y
+    });
+  });
+  frame.addEventListener('lostpointercapture', event => { if (drag?.id === event.pointerId) drag = null; });
   input.addEventListener('change', () => {
     const file = input.files?.[0];
     input.value = '';

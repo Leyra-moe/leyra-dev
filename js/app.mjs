@@ -26,8 +26,8 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.edit-card-panel';
-import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.edit-card-panel';
+import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.artwork-position-color';
+import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-position-color';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.card-stable-cv';
@@ -1285,7 +1285,7 @@ function connectBuild(build, isCurrent, embedded = false) {
     if (status.querySelector('[data-png-actions]')) status.replaceChildren();
   };
   settings.addEventListener('change', event => {
-    if (event.target.matches('input[type="checkbox"]')) invalidateExport();
+    if (event.target.matches('.account-form input[type="checkbox"]')) invalidateExport();
   });
   settings.classList.add('card-edit-dialog');
   const visibility = settings.querySelector('.account-form');

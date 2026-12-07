@@ -14,10 +14,10 @@
   color: var(--ink);
   font: 500 1.15cqw/1.2 system-ui, sans-serif;
   background:
-    radial-gradient(ellipse at 40% 45%, color-mix(in srgb, var(--card-shade) 75%, #080914), transparent 68%),
+    radial-gradient(ellipse at 40% 45%, color-mix(in srgb, var(--card-art-shade, var(--card-shade)) 75%, #080914), transparent 68%),
     linear-gradient(153deg, transparent 30%, #ffffff08 47%, transparent 64%),
-    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--card-shade) 45%, #090b18), transparent 75%),
-    linear-gradient(125deg, #090a15, var(--card-base) 58%, #10121e);
+    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--card-art-shade, var(--card-shade)) 45%, #090b18), transparent 75%),
+    linear-gradient(125deg, #090a15, var(--card-art-base, var(--card-base)) 58%, #10121e);
 }
 .personal-card *, .personal-card *::before, .personal-card *::after { box-sizing: border-box; }
 .personal-card :is(h2,p,dl,dd) { margin: 0; color: inherit; }
@@ -145,7 +145,7 @@
 
 /* V4 approved concept: generous equipment tiles and a continuous artwork backdrop. */
 @container (min-width: 821px) {
-.personal-card { aspect-ratio: 1.95; grid-template: minmax(0,1fr) 17cqw 2cqw / 46% 54%; border: 1px solid color-mix(in srgb,var(--card-accent) 28%,transparent); background: radial-gradient(ellipse at 24% 32%,var(--card-shade),transparent 58%),linear-gradient(115deg,var(--card-base),#101019 82%); }
+.personal-card { aspect-ratio: 1.95; grid-template: minmax(0,1fr) 17cqw 2cqw / 46% 54%; border: 1px solid color-mix(in srgb,var(--card-accent) 28%,transparent); background: radial-gradient(ellipse at 24% 32%,var(--card-art-shade, var(--card-shade)),transparent 58%),linear-gradient(115deg,var(--card-art-base, var(--card-base)),#101019 82%); }
 .card-character { overflow: visible; }
 .card-splash { inset: -18% -22%; width: 144%; height: 140%; object-fit: cover; --splash-fade-start: 58%; --splash-fade-end: 84%; mask-image: linear-gradient(90deg, #000 var(--splash-fade-start), transparent var(--splash-fade-end)); }
 .card-character-info { inset: 1.2cqw auto auto 1.5cqw; padding: .6cqw; border-radius: .5cqw; background: linear-gradient(110deg,#090912b0,transparent); }
@@ -896,7 +896,7 @@
       radial-gradient(circle 1.8px at 70.4% 93.4%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 2.8px at 86.6% 96.5%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 2.1px at 95.2% 82.4%, var(--card-star-soft), transparent 100%);
-    background-color: color-mix(in srgb, var(--card-shade) 16%, transparent);
+    background-color: color-mix(in srgb, var(--card-art-shade, var(--card-shade)) 16%, transparent);
   }
 }
 
@@ -988,3 +988,23 @@
 #card-settings .card-edit-note, #card-settings [data-art-status] { margin: 11px 0 0; color: #c5b9d1; font-size: .78rem; line-height: 1.5; }
 #card-settings .card-local-art [hidden], #card-settings [data-art-status]:empty { display: none; }
 @media (max-width: 380px) { #card-settings .card-art-shortcut { display: none; } }
+
+.personal-card[style*="--card-art-color"] {
+  --card-art-shade: color-mix(in srgb, var(--card-art-color) 33%, #171521);
+  --card-art-base: color-mix(in srgb, var(--card-art-color) 22%, #101019);
+}
+#card-settings .card-art-position { margin-top: 9px; border-top: 1px solid #cdb5ff28; padding-top: 8px; }
+#card-settings .card-art-position summary { font-size: .85rem; font-weight: 650; cursor: pointer; }
+#card-settings .card-art-preview {
+  position: relative; overflow: hidden; width: min(100%, 300px, calc(158px * var(--card-art-preview-ratio, 1.5)));
+  aspect-ratio: var(--card-art-preview-ratio, 1.5); margin-top: 9px; border: 1px solid #cdb5ff35; border-radius: 9px;
+  background: color-mix(in srgb, var(--card-art-preview-color, #292239) 42%, #171521);
+  touch-action: none; cursor: grab; user-select: none;
+}
+#card-settings .card-art-preview:active { cursor: grabbing; }
+#card-settings .card-art-preview > img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; mask-image: linear-gradient(90deg, #000 65%, #0004); }
+#card-settings .card-art-hint { margin: 6px 0; color: #c5b9d1; font-size: .75rem; }
+#card-settings .card-art-axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#card-settings .card-art-axes label { display: grid; gap: 2px; min-width: 0; font-size: .76rem; }
+#card-settings .card-art-axes input { width: 100%; min-width: 0; padding: 0; accent-color: #b796eb; }
+#card-settings .card-art-match { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: .83rem; }
