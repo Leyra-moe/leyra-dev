@@ -45,12 +45,15 @@ test('adaptive artwork tint samples visible pixels and ignores transparent pixel
   assert.equal(artworkColor(new Uint8ClampedArray([255, 0, 0, 0, 23, 45, 205, 255])), '#172dcd');
 });
 
-test('live artwork drafts are shown without writing them until saved', () => {
+test('artwork adjustments autosave locally and keep their controls visible', () => {
   const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.mjs', import.meta.url), 'utf8');
   assert.match(local, /const paintDraft = \(\) => container\.open && selected\s*\? paintCard/);
-  assert.match(local, /await persist\(\{ \.\.\.selected, \.\.\.draft, palette: previewPalette,/);
-  assert.match(local, /addEventListener\('close', \(\) => \{\s*if \(container\.open\) return;\s*if \(selected\) \{\s*paintCard\(selected\);/);
-  assert.doesNotMatch(local, /<details class="card-art-position"/);
+  assert.match(local, /return writeArtwork\(artwork\)\.then/);
+  assert.match(local, /setTimeout\(flushAdjustments, 350\)/);
+  assert.match(local, /addEventListener\('close', \(\) => void flushAdjustments\(\)\)/);
+  assert.match(app, /await splashEditor\?\.flushAdjustments\(\);/);
+  assert.doesNotMatch(local, /<details class="card-art-position"|data-art-save/);
 });
 
 test('adaptive background keeps distinct hues from different regions', () => {

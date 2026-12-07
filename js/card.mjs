@@ -3,7 +3,7 @@ import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-wea
 import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-elements';
 
-import { paintLocalSplash, setWideSplashExtent } from './card-local-splash.mjs?v=20261207.rich-artwork-colors';
+import { paintLocalSplash, setWideSplashExtent } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 
 const width = 1216;
 

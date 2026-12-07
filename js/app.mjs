@@ -26,8 +26,8 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.rich-artwork-colors';
-import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.rich-artwork-colors';
+import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.artwork-autosave';
+import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.card-stable-cv';
@@ -1313,14 +1313,16 @@ function connectBuild(build, isCurrent, embedded = false) {
   splashEditor = connectLocalSplashControls(settings, card, build, invalidateExport);
   if (footer) {
     footer.className = 'card-edit-note';
-    footer.textContent = 'Changes stay in this browser and apply to PNG exports.';
+    footer.textContent = 'Changes save automatically in this browser and apply to PNG exports.';
     settings.append(footer);
   }
   content.querySelector('#export-card').addEventListener('click', async event => {
     const button = event.currentTarget;
+    button.disabled = true;
+    await splashEditor?.flushAdjustments();
+    if (!isCurrent()) return;
     const version = ++exportVersion;
     closePngDialog();
-    button.disabled = true;
     status.textContent = 'Preparing high-resolution PNG…';
     try {
       const { download, file } = await downloadCard(build, settingsForBuild(build));

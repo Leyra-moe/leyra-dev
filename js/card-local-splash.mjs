@@ -279,7 +279,6 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
         </div>
         <label class="card-art-match"><input type="checkbox" data-art-adaptive> Adaptive background</label>
         <div class="card-art-actions">
-          <button type="button" class="button primary" data-art-save>Save adjustments</button>
           <button type="button" class="button" data-art-center>Reset position</button>
         </div>
       </div>
@@ -296,7 +295,6 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   const horizontal = section.querySelector('[data-art-x]');
   const vertical = section.querySelector('[data-art-y]');
   const adaptive = section.querySelector('[data-art-adaptive]');
-  const save = section.querySelector('[data-art-save]');
   const center = section.querySelector('[data-art-center]');
   let editVersion = 0;
   let selected = null;
@@ -304,6 +302,10 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   let draft = { ...defaultPosition, adaptive: false };
   let previewPalette = null;
   let drag = null;
+  let saveTimer;
+  let unsaved = false;
+  let adjustmentVersion = 0;
+  let writeTail = Promise.resolve();
 
   const previewAspect = () => {
     const art = root?.querySelector('.card-character');
@@ -337,7 +339,12 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     previewPalette = samplePalette(preview);
     paintPreview();
   };
-  preview.addEventListener('load', () => { previewAspect(); samplePreview(); });
+  preview.addEventListener('load', () => {
+    previewAspect();
+    const previous = previewPalette;
+    samplePreview();
+    if (!previous && previewPalette && container.open) scheduleAdjustment();
+  });
   const showState = artwork => {
     selected = artwork;
     const hasCustom = Boolean(artwork);
@@ -357,44 +364,83 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   choose.addEventListener('click', () => input.click());
   const setBusy = value => {
     busy = value;
-    for (const control of [choose, reset, horizontal, vertical, adaptive, save, center]) control.disabled = value;
+    for (const control of [choose, reset, horizontal, vertical, adaptive, center]) control.disabled = value;
   };
-  const persist = async artwork => {
+  const writeArtwork = artwork => {
     const { src, ...record } = artwork ?? {};
-    await useStore('readwrite', store => artwork ? store.put(record, key) : store.delete(key));
-    paintCard(artwork);
-    showState(artwork);
+    const write = writeTail.then(() => useStore('readwrite', store => artwork ? store.put(record, key) : store.delete(key)));
+    writeTail = write.catch(() => {});
+    return write;
+  };
+  const flushAdjustments = () => {
+    clearTimeout(saveTimer);
+    if (!selected || !unsaved || busy) return writeTail;
+    const artwork = { ...selected, ...draft, palette: previewPalette, color: previewPalette?.[2] ?? selected.color };
+    const version = adjustmentVersion;
+    unsaved = false;
+    return writeArtwork(artwork).then(() => {
+      selected = artwork;
+      if (version === adjustmentVersion && !busy) status.textContent = 'Changes saved.';
+    }).catch(() => {
+      if (version !== adjustmentVersion || busy) return;
+      status.textContent = 'Changes could not be saved in this browser.';
+      if (container.open) unsaved = true;
+      else {
+        paintCard(selected);
+        showState(selected);
+      }
+    });
+  };
+  const scheduleAdjustment = () => {
+    if (busy || !selected) return;
+    if (!unsaved && status.textContent !== 'Saving changes…') status.textContent = 'Saving changes…';
+    unsaved = true;
+    adjustmentVersion++;
     onChange();
+    clearTimeout(saveTimer);
+    if (!drag) saveTimer = setTimeout(flushAdjustments, 350);
   };
   const change = async file => {
     if (busy) return;
+    void flushAdjustments();
     setBusy(true);
     editVersion++;
     status.textContent = file ? 'Saving artwork…' : 'Restoring artwork…';
     try {
       const artwork = file ? await normalizeImage(file) : null;
       if (artwork) artwork.src = await imageDataUrl(artwork.blob);
-      await persist(artwork);
+      await writeArtwork(artwork);
+      unsaved = false;
+      paintCard(artwork);
+      showState(artwork);
+      onChange();
       status.textContent = artwork ? 'Custom artwork saved.' : 'Original artwork restored.';
     } catch (error) {
       status.textContent = error.message || 'Artwork could not be saved in this browser.';
     } finally { setBusy(false); }
   };
-  save.addEventListener('click', async () => {
-    if (!selected || busy) return;
-    setBusy(true);
-    try {
-      await persist({ ...selected, ...draft, palette: previewPalette, color: previewPalette?.[2] ?? selected.color });
-      status.textContent = 'Artwork adjustments saved.';
-    } catch {
-      status.textContent = 'Artwork adjustments could not be saved in this browser.';
-    } finally { setBusy(false); }
-  });
-  const setPosition = value => { Object.assign(draft, splashPosition(value)); paintPreview(); };
+  const setPosition = value => {
+    const next = splashPosition(value);
+    if (draft.x === next.x && draft.y === next.y) return;
+    Object.assign(draft, next);
+    paintPreview();
+    scheduleAdjustment();
+  };
   horizontal.addEventListener('input', () => setPosition({ ...draft, x: +horizontal.value }));
   vertical.addEventListener('input', () => setPosition({ ...draft, y: +vertical.value }));
-  adaptive.addEventListener('change', () => { draft.adaptive = adaptive.checked; samplePreview(); paintPreview(); });
-  center.addEventListener('click', () => setPosition(defaultPosition));
+  horizontal.addEventListener('change', () => void flushAdjustments());
+  vertical.addEventListener('change', () => void flushAdjustments());
+  adaptive.addEventListener('change', () => {
+    draft.adaptive = adaptive.checked;
+    samplePreview();
+    paintPreview();
+    scheduleAdjustment();
+    void flushAdjustments();
+  });
+  center.addEventListener('click', () => {
+    setPosition(defaultPosition);
+    void flushAdjustments();
+  });
   frame.addEventListener('pointerdown', event => {
     if (busy || drag || event.button !== 0 || !preview.naturalWidth) return;
     const width = frame.clientWidth, height = frame.clientHeight;
@@ -410,7 +456,11 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
       y: drag.dy > 1 ? drag.y - (event.clientY - drag.py) * 100 / drag.dy : drag.y
     });
   });
-  frame.addEventListener('lostpointercapture', event => { if (drag?.id === event.pointerId) drag = null; });
+  frame.addEventListener('lostpointercapture', event => {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    void flushAdjustments();
+  });
   input.addEventListener('change', () => {
     const file = input.files?.[0];
     input.value = '';
@@ -428,14 +478,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   });
   paste.addEventListener('input', () => { paste.value = ''; });
   reset.addEventListener('click', () => void change(null));
-  container.addEventListener('close', () => {
-    if (container.open) return;
-    if (selected) {
-      paintCard(selected);
-      showState(selected);
-    }
-    if (!busy) status.textContent = '';
-  });
+  container.addEventListener('close', () => void flushAdjustments());
   container.append(section);
-  return { paintDraft, refreshPreviewAspect: previewAspect };
+  return { paintDraft, refreshPreviewAspect: previewAspect, flushAdjustments };
 }
