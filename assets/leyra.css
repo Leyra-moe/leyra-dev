@@ -1511,12 +1511,18 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   .build-ranking-layout.character-rankings-selected .ranking-desktop-picker { display:none; }
   .character-rankings-selected .character-filter-trigger { display:inline-flex !important; }
 }
-@media (min-width: 1051px) {
-.character-rankings-selected .ranking-filter-actions { justify-content:flex-start; }
+/* Board toolbar: [Change character][★] / mode tabs / player search. */
 .character-rankings-selected .ranking-character-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
-.character-rankings-selected .ranking-character-meta .ranking-find { flex:1 1 18rem; max-width:26rem; margin:0; }
-.character-rankings-selected .ranking-character-meta > .ranking-mode-tabs { flex-basis:100%; }
-}
+.character-rankings-selected .ranking-character-meta > .ranking-filter-actions { order:1; display:flex; margin:0; }
+.character-rankings-selected .ranking-character-meta > .leaderboard-title-line { order:2; margin:0; }
+.character-rankings-selected .ranking-character-meta > .ranking-mode-tabs { order:3; flex-basis:100%; margin:0; }
+.character-rankings-selected .ranking-character-meta > p { order:4; flex-basis:100%; margin:0; }
+.character-rankings-selected .ranking-character-meta > .ranking-find { order:5; flex:1 1 100%; max-width:none; margin:0; }
+.character-rankings-selected .ranking-character-meta .character-filter-trigger { display:inline-flex !important; min-height:42px; }
+.character-rankings-selected .leaderboard-title-line button { min-height:42px; min-width:42px; }
+.character-rankings-selected .ranking-character-meta + .ranking-stat-focus, .character-rankings-selected .ranking-stat-focus { margin-top:.9rem; }
 /* Cryo Traveler in the Newest row: Aether and Lumine halves, like in the grid. */
 .ranking-newest-portrait .ranking-split-portrait { width:100%; height:100%; }
 .ranking-newest-portrait .ranking-split-portrait > .ranking-traveler-half { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.character-rankings-selected .ranking-character-header .ranking-character-meta { flex-direction:row; flex-wrap:wrap; justify-content:flex-start; align-content:center; }
+.character-rankings-selected .ranking-character-meta > .ranking-find label { flex:1 1 auto; max-width:none; }
