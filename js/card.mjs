@@ -7,7 +7,7 @@ import { paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-pos
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.custom-fade-right', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.stronger-art-tint', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
