@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261207.board-toolbar';
+import { escapeText as e } from './views.mjs?v=20261207.board-hero';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });
