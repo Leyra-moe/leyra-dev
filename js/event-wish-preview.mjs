@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261207.in-game-showcase-filter';
+import { rankingDetail } from './game-database.mjs?v=20261207.card-weapon-summary';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

@@ -1,6 +1,6 @@
 import { routeHref } from './routes.mjs?v=20261206.dev-review';
 import { bannerImageUrl } from './banner-image.mjs';
-import { escapeText } from './views.mjs?v=20261207.in-game-showcase-filter';
+import { escapeText } from './views.mjs?v=20261207.card-weapon-summary';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, isGameAsset } from './game.mjs';

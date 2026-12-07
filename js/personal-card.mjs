@@ -69,6 +69,14 @@ export function visibleCharacterStats(stats, element) {
   });
 }
 
+export function weaponCardStatChips({base, secondary, secondaryLabel} = {}) {
+  const values = [
+    base == null ? null : ['Base ATK','ATK',base],
+    secondary == null || !secondaryLabel ? null : [secondaryLabel,secondaryLabel,secondary],
+  ].filter(Boolean);
+  return values.map(([label, glyph, value]) => `<span class="card-weapon-stat" title="${cardText(label)}">${statGlyph(glyph)}<span class="card-stat-label">${cardText(label)}: </span>${cardText(displayStat(value))}</span>`).join('');
+}
+
 function statList(entries, className, iconsOnly = false) {
   return `<dl class="${className}">${entries.map(([label, value]) => `<div><dt${iconsOnly ? ' title="'+cardText(label)+'"' : ''}>${statGlyph(label)}${iconsOnly ? '<span class="card-stat-label">'+cardText(label)+'</span>' : cardText(label)}</dt><dd>${cardText(displayStat(value))}</dd></div>`).join('')}</dl>`;
 }
@@ -145,8 +153,12 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
       </div>` : ''}
       </div>
     <div class="card-loadout" aria-label="Weapon and character stats">
-      ${weapon ? `<div class="card-weapon"${hover('weapons',weapon.itemId,{level:weapon.level,refinement:weapon.refinement,promote:weapon.promote},weapon.name+' details')}>${asset(weapon.icon, 'card-weapon-icon')}<div><strong>${cardText(weapon.name)}</strong>
-        <p>${[weapon.level != null ? `Lv. ${cardText(weapon.level)}` : null, weapon.refinement != null ? `R${cardText(weapon.refinement)}` : null].filter(Boolean).join(' · ')}</p></div></div>`
+      ${weapon ? `<div class="card-weapon" data-build-weapon="${cardText(weapon.itemId ?? '')}" data-build-weapon-level="${cardText(weapon.level ?? '')}" data-build-weapon-promote="${cardText(weapon.promote ?? '')}"${hover('weapons',weapon.itemId,{level:weapon.level,refinement:weapon.refinement,promote:weapon.promote},weapon.name+' details')}>
+        <span class="card-weapon-art">${asset(weapon.icon, 'card-weapon-icon')}<span class="card-weapon-stars" data-weapon-stars hidden></span></span>
+        <div class="card-weapon-info"><strong>${cardText(weapon.name)}</strong>
+          <div class="card-weapon-values" data-weapon-values></div>
+          <div class="card-weapon-tags">${weapon.refinement != null ? `<span>R${cardText(weapon.refinement)}</span>` : ''}${weapon.level != null ? `<span>Lv. ${cardText(weapon.level)}</span>` : ''}</div>
+        </div></div>`
         : '<p class="card-unavailable">Weapon unavailable</p>'}
       ${stats.length ? statList(stats, stats.length > 11 ? 'card-stats card-stats-dense' : 'card-stats') : '<p class="card-unavailable">Stats unavailable</p>'}
     </div>

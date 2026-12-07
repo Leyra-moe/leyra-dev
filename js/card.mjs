@@ -1,10 +1,11 @@
 import { isGameAsset } from './game.mjs';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261207.build-card-meta';
+import { personalCard } from './personal-card.mjs?v=20261207.card-weapon-summary';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.card-weapon-summary';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.card-stat-divider', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.card-weapon-summary', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -154,6 +155,7 @@ export async function downloadCard(build, settings) {
   template.innerHTML = personalCard(build, settings);
   const frame = template.content.firstElementChild;
   frame.id = 'leyra-export-frame';
+  const weaponDetails = fillBuildCardWeapons(frame,{detached:true,timeoutMs:2200});
   const css = await fetch(stylesheet).then(response => {
     if (!response.ok) throw new Error('Card styling is unavailable');
     return response.text();
@@ -162,7 +164,7 @@ export async function downloadCard(build, settings) {
   style.textContent = fixedExportCss(css) + '\n#leyra-export-frame .card-constellations .card-skill.export-has-lock::after { display: none; }';
   frame.prepend(style);
   frame.style.width = `${width}px`;
-  await Promise.all([...frame.querySelectorAll('img')].map(inlineImage));
+  await Promise.all([weaponDetails,...[...frame.querySelectorAll('img')].map(inlineImage)]);
   styleExportIcons(frame);
 
   frame.style.position = 'absolute';

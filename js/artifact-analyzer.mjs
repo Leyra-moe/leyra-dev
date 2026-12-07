@@ -1,5 +1,5 @@
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
-import { escapeText as e } from './views.mjs?v=20261207.in-game-showcase-filter';
+import { escapeText as e } from './views.mjs?v=20261207.card-weapon-summary';
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits:2 });
 const points = value => number.format(value);

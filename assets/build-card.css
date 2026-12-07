@@ -336,6 +336,7 @@
     /* Keep attribution in the character area without bringing back a footer row. */
     :is(#content, #leyra-export-frame) .personal-card {
       grid-template-columns: minmax(0, 59.3fr) minmax(0, 40.7fr);
+      --card-loadout-inset: 8px;
       --card-top-cut: clamp(5px, calc(1.6cqw - 12px), 12px);
       --artifact-lift: 6px;
       --artifact-bottom-padding: max(0px, calc(.5cqw - var(--artifact-lift)));
@@ -349,7 +350,6 @@
       grid-template-rows: minmax(calc(39cqw - 14px - var(--card-top-cut) - var(--card-edge-trim)), auto) auto;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
-      --card-loadout-inset: 8px;
       --card-stat-inset: 8px;
       top: var(--card-loadout-nudge);
       margin-block-start: calc(-1 * var(--card-edge-trim));
@@ -392,7 +392,7 @@
     :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats dt {
       display: flex;
       align-items: center;
-      gap: .45em;
+      gap: calc(.45em + 5px);
       line-height: 1.2;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats dt > svg {
@@ -616,7 +616,7 @@
 }
 @container leyra-wide-card (min-width: 821px) {
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-talents {
-    inset-inline-end: max(2px, calc(var(--card-meta-inset) - 7px));
+    inset-inline-end: calc(8px - var(--card-loadout-inset) - var(--card-edge-trim));
   }
   /* The right-hand UID/CV row must not lift the left-hand identity block. */
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-character-info {
@@ -651,3 +651,37 @@
     pointer-events: none;
   }
 }
+
+/* The weapon follows the in-game layout: art and rarity left; equipped stats right. */
+.personal-card .card-weapon-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding-block-end: .38em;
+}
+.personal-card .card-weapon-stars {
+  position: absolute;
+  inset: auto 0 -.16em;
+  color: #ffd269;
+  text-shadow: 0 1px 3px #110c13;
+  line-height: 1;
+  text-align: center;
+  font-size: clamp(10px,1.05cqw,17px);
+  white-space: nowrap;
+}
+.personal-card .card-weapon-info { display: grid; min-width: 0; gap: .20em; }
+.personal-card .card-weapon-info > strong { min-width: 0; }
+.personal-card .card-weapon-values, .personal-card .card-weapon-tags {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .23em;
+  font-size: .73em; line-height: 1.15;
+}
+.personal-card .card-weapon-values { min-block-size: 1.6em; }
+.personal-card .card-weapon-stat, .personal-card .card-weapon-tags > span {
+  display: inline-flex; align-items: center; gap: .28em; white-space: nowrap;
+  padding: .18em .36em; border-radius: .3em; font-weight: 720; font-variant-numeric: tabular-nums;
+}
+.personal-card .card-weapon-stat { background: color-mix(in srgb, var(--card-accent) 15%, transparent); }
+.personal-card .card-weapon-stat svg { width: 1.0em; height: 1.0em; }
+.personal-card .card-weapon-tags > span { background: #0808118c; color: var(--secondary); }
+.personal-card .card-weapon-values .skeleton-uid-label { min-inline-size: 3em; }

@@ -1,6 +1,7 @@
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, isGameAsset } from './game.mjs';
-import { escapeText as e } from './views.mjs?v=20261207.in-game-showcase-filter';
+import { escapeText as e } from './views.mjs?v=20261207.card-weapon-summary';
+import { weaponCardStatChips } from './personal-card.mjs?v=20261207.card-weapon-summary';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261206.dev-review';
@@ -400,6 +401,50 @@ export async function rankingDetail(category,id) {
   }
   return entry.promise;
 }
+export function buildWeaponSummary(item, level, promote) {
+  const detail = item?.detail ?? {};
+  const levels = Array.isArray(detail.levels) ? detail.levels : [];
+  const matches = levels.filter(row => parseInt(String(row.label),10) === level);
+  const step = [20,40,50,60,70,80].indexOf(level);
+  const ascensionKnown = Number.isInteger(promote) && promote >= 0 && promote <= 6;
+  const row = matches.length === 1 ? matches[0] :
+    ascensionKnown && step >= 0 ? matches.find(entry => String(entry.label) === (promote > step ? level + '+' : String(level))) : null;
+  const base = row?.atk ?? (level === 90 ? item?.baseAtk : null);
+  const rarity = Number(item?.rarity);
+  return {
+    base: Number.isFinite(base) ? base : null,
+    secondary: Number.isFinite(row?.special) && detail.secondaryType ? statLabel(row.special,detail.secondaryType) : null,
+    secondaryLabel: typeof item?.secondary === 'string' ? item.secondary : null,
+    stars: Number.isInteger(rarity) && rarity >= 1 && rarity <= 5 ? rarity : 0,
+  };
+}
+
+// Share the existing weapon-detail cache with hover and the PNG renderer.
+export async function fillBuildCardWeapons(root, { detached = false, timeoutMs = 0 } = {}) {
+  const numberOrUnknown = raw => raw == null || raw === '' ? NaN : Number(raw);
+  await Promise.all([...root.querySelectorAll('.card-weapon[data-build-weapon]')].map(async weapon => {
+    const id = weapon.dataset.buildWeapon;
+    if (!/^\d{1,8}$/.test(id)) return;
+    let timer;
+    try {
+      const request = rankingDetail('weapons',id);
+      const data = await (timeoutMs > 0 ? Promise.race([request,new Promise(resolve => {
+        timer = setTimeout(()=>resolve(null),timeoutMs);
+      })]) : request);
+      if (!data?.item || (!detached && !weapon.isConnected)) return;
+      const summary = buildWeaponSummary(data.item,
+        numberOrUnknown(weapon.dataset.buildWeaponLevel), numberOrUnknown(weapon.dataset.buildWeaponPromote));
+      weapon.querySelector('[data-weapon-values]').innerHTML = weaponCardStatChips(summary);
+      if (!summary.stars) return;
+      const stars = weapon.querySelector('[data-weapon-stars]');
+      stars.textContent = '★'.repeat(summary.stars);
+      stars.setAttribute('aria-label',summary.stars+'-star weapon');
+      stars.hidden = false;
+    } catch { /* The weapon name, image and equipped level remain available. */ }
+    finally { clearTimeout(timer); }
+  }));
+}
+
 function rankingDetailMarkup(item,category,trigger) {
   const d=item.detail??{};
   const heading='<div class="ranking-preview-title">'+image(item.icon,'ranking-preview-icon','eager')+'<div><strong>'+e(item.name)+'</strong><small>'+e(rarity(item))+(item.weapon?' · '+e(item.weapon):'')+'</small></div></div>';
@@ -429,13 +474,7 @@ function rankingDetailMarkup(item,category,trigger) {
     return heading+(context ? '<p class="ranking-preview-meta">'+e(context)+'</p>' : '')+(d.bonuses??[]).map(b=>'<section class="ranking-preview-effect"><strong>'+e(b.pieces)+'-Piece Bonus</strong><p>'+e(b.description)+'</p></section>').join('')+'<a class="ranking-preview-link" href="'+url(category,item.id)+'">Open Database</a>';
   }
   const level=Number(trigger.dataset.level),refinement=Number(trigger.dataset.refinement),promote=Number(trigger.dataset.promote);
-  const levels=Array.isArray(d.levels)?d.levels:[];
-  const matches=levels.filter(x=>parseInt(String(x.label),10)===level);
-  const breakpoints=[20,40,50,60,70,80];
-  const ascended=breakpoints.includes(level)&&promote>breakpoints.indexOf(level);
-  const row=matches.find(x=>String(x.label)===(ascended?level+'+':String(level)))??(matches.length===1?matches[0]:null);
-  const base= row?.atk ?? (level===90?item.baseAtk:null);
-  const secondary=row?statLabel(row.special,d.secondaryType):null;
+  const {base,secondary}=buildWeaponSummary(item,level,promote);
   const effect=(d.refinements??[]).find(x=>Number(x.rank)===refinement);
   return heading+'<div class="ranking-preview-meta">'+(level>0?'Lv. '+level:'Level unavailable')+(refinement>=1&&refinement<=5?' · R'+refinement:'')+'</div>'+
     '<dl class="ranking-preview-stats"><div><dt>Base ATK</dt><dd>'+e(base==null?'—':n(base))+'</dd></div>'+(item.secondary?'<div><dt>'+e(item.secondary)+'</dt><dd>'+e(secondary??'—')+'</dd></div>':'')+'</dl>'+
@@ -479,6 +518,7 @@ function rankingPieceMarkup(trigger,item) {
 }
 let rankingPreviewId=0;
 export function connectRankingDetails(root) {
+  void fillBuildCardWeapons(root);
   const panel=document.createElement('aside');
   panel.className='ranking-preview'; panel.setAttribute('popover','manual'); panel.id='ranking-preview-'+(++rankingPreviewId); panel.hidden=true;
   panel.setAttribute('aria-label','Game database details');

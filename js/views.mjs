@@ -4,7 +4,7 @@ import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-na
 import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector } from './personal-card.mjs?v=20261207.build-card-meta';
+import { personalCard, characterSelector } from './personal-card.mjs?v=20261207.card-weapon-summary';
 import { leaderboardsEnabled } from './features.mjs';
 import { characterBuildScoreLink } from './build-score.mjs?v=20261207.hero-no-count';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
