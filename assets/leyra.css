@@ -1440,7 +1440,7 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .ranking-stats-toggle input { accent-color:var(--accent); width:16px; height:16px; }
 /* Stats hidden by default: fewer columns, full player names. */
 .ranking-empty-slot .ranking-empty-player { color:var(--muted); }
-@media (min-width: 891px) { .build-ranking-results .ranking-table th.ranking-constellation-cell { padding-inline-start:10px; }
+@media (min-width: 891px) { .build-ranking-results .ranking-table th.ranking-constellation-cell { padding-inline-start:10px; } }
 @media (max-width: 890px) { .ranking-stats-toggle { display:none; } }
 /* Phones: drop the server badge so Top % fits without sideways scrolling. */
 @media (max-width: 520px) {
@@ -1556,3 +1556,6 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   .ranking-hero-orbs { display:none; }
   .ranking-hero > p { max-width:none; }
 }
+
+/* Page stylesheets load after first paint; keep non-Home pages hidden until they are in. */
+html[data-lazy-css]:not([data-home-boot]) #content,html[data-lazy-css] #content[data-page]:not([data-page="home"]){visibility:hidden}
