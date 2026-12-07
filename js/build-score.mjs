@@ -426,14 +426,12 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   const newest = [...pickerOptions].filter(([name]) => !isPreviewName(name)).sort(compareRankingRelease).slice(0, 4);
   const newestRow = `<section class="ranking-newest" aria-labelledby="ranking-newest-title"><h2 id="ranking-newest-title">Newest characters</h2><ul role="list">${newest.map(([name, asset, element]) => `<li><a class="ranking-newest-card ranking-element--${escapeHtml(element.toLowerCase())}" href="${url(name)}"><span class="ranking-newest-portrait">${portraitMarkup(name, asset, 56, '', false, false)}</span><span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(element)} · ${escapeHtml((allModes()[name] ?? [[name, boardForKey(name)?.mode ?? 'Leaderboard']]).map(([, label]) => label).join(' · '))}</small></span><span class="ranking-newest-arrow" aria-hidden="true">→</span></a></li>`).join('')}</ul></section>`;
   const elementIcon = element => element === 'Cryo' ? 'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png' : gameAsset('UI_Buff_Element_' + pickerElements[element]);
-  const builds = Number(total) || 0;
   const boardHero = `<div class="page-heading page-heading--board ranking-board-hero ranking-element--${escapeHtml((selectedElement ?? '').toLowerCase())}">
     <span class="ranking-board-hero-portrait">${portraitMarkup(selectedCharacter, selectedAsset, 88, '', false, false)}</span>
     <div class="ranking-board-hero-copy"><p class="eyebrow">Character Leaderboard</p><h1>${escapeHtml(selectedCharacter)}</h1>
       <ul class="ranking-board-hero-chips" role="list">
         ${selectedElement ? `<li><img src="${escapeHtml(elementIcon(selectedElement))}" alt="" width="16" height="16" referrerpolicy="no-referrer">${escapeHtml(selectedElement)}</li>` : ''}
         ${board?.mode ? `<li>${escapeHtml(board.mode)}</li>` : ''}
-        <li><strong>${builds.toLocaleString('en-GB')}</strong> ranked build${builds === 1 ? '' : 's'}</li>
       </ul></div>`;
   const newestArt = newest.slice(0, 3).map(([name, asset]) => `<span class="ranking-hero-orb">${portraitMarkup(name, asset, 72, '', false, false)}</span>`).join('');
   return `${selected ? boardHero : `<header class="reference-hero ranking-hero"><div class="reference-hero-kicker"><span aria-hidden="true">${icon('spark',16)}</span> Build Rankings</div><h1>Character Leaderboards</h1><p>Compare artifact builds for the same character. 100 = a realistic top build for the role.</p><div class="ranking-hero-orbs" aria-hidden="true">${newestArt}</div>`}${preview ? '<p class="eyebrow"><strong>Preview only · 50 fictional players</strong> · Not a real leaderboard</p>' : ''}${selected ? '</div>' : '</header>'}${selected || !newest.length ? '' : newestRow}
