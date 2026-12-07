@@ -911,3 +911,9 @@
 .card-local-art h3 { margin: 0 0 .45rem; }
 .card-local-art p { margin: .55rem 0 0; }
 .card-local-art [hidden], .card-local-art [data-art-status]:empty { display: none; }
+
+.card-art-paste { display: grid; gap: .35rem; margin-top: .75rem; }
+.card-art-paste > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; font-weight: 650; }
+.card-art-paste small { opacity: .8; font-weight: 500; }
+.card-art-paste > input { box-sizing: border-box; width: 100%; padding: .6rem .75rem; border: 1px dashed #ceb8ff66; border-radius: .55rem; background: #ceb8ff0a; color: inherit; }
+.card-art-paste > input:focus-visible { outline: 2px solid #ceb8ff; outline-offset: 2px; }

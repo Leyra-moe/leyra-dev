@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { splashKey } from '../js/card-local-splash.mjs';
+import { imageFromClipboard, splashKey } from '../js/card-local-splash.mjs';
 
 test('local artwork is keyed by character, independent of player or build', () => {
   assert.equal(splashKey({characterId:'c-10000014',id:'b-first'}), splashKey({characterId:10000014,id:'b-second'}));
@@ -19,4 +19,16 @@ test('custom artwork uses isolated browser storage and is painted before PNG ima
   const generate = card.slice(card.indexOf('export async function downloadCard'));
   assert.ok(generate.indexOf('await paintLocalSplash(frame, build)') >= 0);
   assert.ok(generate.indexOf('await paintLocalSplash(frame, build)') < generate.indexOf('.map(inlineImage)'));
+});
+
+test('clipboard accepts an image file without interpreting copied links or HTML', () => {
+  const png = { type: 'image/png' };
+  const gif = { type: 'image/gif' };
+  const item = { kind: 'file', type: 'image/png', getAsFile: () => png };
+  const text = { kind: 'string', type: 'text/html', getAsFile: () => assert.fail('must not read as a file') };
+  assert.equal(imageFromClipboard(null), null);
+  assert.equal(imageFromClipboard({ files: [{ type: 'text/plain' }], items: [text] }), null);
+  assert.equal(imageFromClipboard({ files: [png] }), png);
+  assert.equal(imageFromClipboard({ files: [gif], items: [text, item] }), png);
+  assert.equal(imageFromClipboard({ files: [gif] }), gif); // Normal validation shows the supported formats.
 });

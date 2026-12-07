@@ -40,6 +40,18 @@ function imageDataUrl(file) {
   });
 }
 
+export function imageFromClipboard(data) {
+  if (!data) return null;
+  const files = Array.from(data.files ?? []);
+  for (const item of data.items ?? []) {
+    if (item.kind !== 'file' || !item.type.startsWith('image/')) continue;
+    const file = item.getAsFile();
+    if (file) files.push(file);
+  }
+  return files.find(file => rasterTypes.has(file.type)) ??
+    files.find(file => file.type.startsWith('image/')) ?? null;
+}
+
 async function normalizeImage(file) {
   if (!rasterTypes.has(file.type) || !file.size || file.size > maxFileSize) {
     throw new Error('Choose a PNG, JPG or WebP up to 10 MB.');
@@ -104,13 +116,15 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   if (!container || !key) return;
   const section = container.ownerDocument.createElement('section');
   section.className = 'card-local-art';
-  section.innerHTML = '<h3>Artwork</h3><div class="actions"><button type="button" class="button" data-art-choose>Choose image</button><button type="button" class="button" data-art-reset hidden>Restore original</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden></div><p>Saved for this character in this browser only. Included in PNG downloads.</p><p data-art-status role="status"></p>';
-  const input = section.querySelector('input');
+  section.innerHTML = '<h3>Artwork</h3><div class="actions"><button type="button" class="button" data-art-choose>Choose image</button><button type="button" class="button" data-art-reset hidden>Restore original</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden></div><label class="card-art-paste"><span>Paste image <small>Ctrl+V / ⌘V</small></span><input type="text" data-art-paste placeholder="Paste an image here" autocomplete="off" spellcheck="false"></label><p>Saved for this character in this browser only. Included in PNG downloads.</p><p data-art-status role="status"></p>';
+  const input = section.querySelector('input[type="file"]');
+  const paste = section.querySelector('[data-art-paste]');
   const choose = section.querySelector('[data-art-choose]');
   const reset = section.querySelector('[data-art-reset]');
   const status = section.querySelector('[data-art-status]');
   let editVersion = 0;
   let hasCustom = false;
+  let busy = false;
   const showState = () => {
     reset.hidden = !hasCustom;
     choose.textContent = hasCustom ? 'Replace image' : 'Choose image';
@@ -123,8 +137,11 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   }).catch(() => {});
   choose.addEventListener('click', () => input.click());
   const change = async file => {
+    if (busy) return;
+    busy = true;
     editVersion++;
     choose.disabled = reset.disabled = true;
+    status.textContent = file ? 'Saving artwork…' : 'Restoring artwork…';
     try {
       const blob = file ? await normalizeImage(file) : null;
       const src = blob ? await imageDataUrl(blob) : null;
@@ -143,13 +160,27 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
       status.textContent = blob ? 'Custom artwork saved.' : 'Original artwork restored.';
       onChange();
     } catch (error) { status.textContent = error.message || 'Artwork could not be changed.'; }
-    finally { choose.disabled = reset.disabled = false; }
+    finally {
+      busy = false;
+      choose.disabled = reset.disabled = false;
+    }
   };
   input.addEventListener('change', () => {
     const file = input.files?.[0];
     input.value = '';
     if (file) void change(file);
   });
+  container.addEventListener('paste', event => {
+    if (event.defaultPrevented) return;
+    if (event.target !== paste && event.target.closest?.('input, textarea, [contenteditable="true"]')) return;
+    const file = imageFromClipboard(event.clipboardData);
+    if (!file && event.target !== paste) return;
+    event.preventDefault();
+    if (busy) return;
+    if (file) void change(file);
+    else status.textContent = 'Copy the image itself, not its URL or filename.';
+  });
+  paste.addEventListener('input', () => { paste.value = ''; });
   reset.addEventListener('click', () => void change(null));
   container.append(section);
 }
