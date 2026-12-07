@@ -83,17 +83,6 @@ export function connectProfileFavorites(root, isCurrent = () => true) {
   }).catch(() => { if (section.isConnected) section.hidden = true; });
 }
 
-function featuredTeam(team) {
-  if (team?.characters?.length !== 4 || team.characters.some(character=>!character.name)) return '';
-  return `<section class="leyra-profile-section user-featured-team">
-    <div class="leyra-profile-section-heading"><h2>Featured Team</h2></div>
-    ${team.name ? `<strong>${escapeText(team.name)}</strong>` : ''}
-    ${team.description ? `<p>${escapeText(team.description)}</p>` : ''}
-    <ul>${team.characters.map(character=>`<li><a href="#characters/c-${encodeURIComponent(character.id)}">
-      ${art(gameAsset(character.icon),'team-portrait')}<span>${escapeText(character.name)}</span></a></li>`).join('')}</ul>
-  </section>`;
-}
-
 export function userProfile(profile, discordName) {
   const { displayName, bio, role, isOwner, memberSince } = profile;
   const since = memberMonth(memberSince);
@@ -167,7 +156,6 @@ export function userProfile(profile, discordName) {
       <div class="leyra-profile-section-heading"><h2 id="profile-overview-title">Teyvat Overview</h2><span class="leyra-profile-chip">${escapeText(overviewAccount.name)}</span></div>
       <div class="leyra-overview" data-overview-body aria-busy="true">${overviewSkeleton()}</div>
     </section>` : ''}
-    ${featuredTeam(profile.featuredTeam)}
   </section>`;
 }
 
@@ -450,59 +438,6 @@ export function connectFeatured(panel, profile, request, setDirty, { savedBuilds
   void load();
 }
 
-export function connectFeaturedTeam(form, team, request, loadCharacters, setDirty) {
-  const select=form.elements.character, list=form.querySelector('ol');
-  const add=form.querySelector('[data-add]'), remove=form.querySelector('[data-remove-team]');
-  const save=form.querySelector('[type=submit]'), status=form.querySelector('[role=status]');
-  const selected=(team?.characters??[]).map(character=>character.id);
-  let stored=Boolean(team), busy=false, ready=false;
-  const entries=new Map((team?.characters??[]).map(character=>[character.id,character]));
-  function paint(){
-    list.innerHTML=selected.map((id,index)=>`<li><span>${escapeText(entries.get(id)?.name??'Unavailable character')}</span>
-      <div class="actions">${moveControls(index,selected.length)}</div></li>`).join('');
-    select.replaceChildren(new Option('Choose a character',''), ...[...entries.values()]
-      .filter(character=>character.name&&!selected.some(id=>id.split('-')[0]===character.id.split('-')[0]))
-      .map(character=>new Option(character.name,character.id)));
-    select.disabled=add.disabled=!ready||busy||selected.length>=4||select.options.length===1;
-    remove.disabled=!stored||busy;
-    save.disabled=!ready||busy||selected.length!==4;
-  }
-  add.onclick=()=>{
-    if(!select.value||selected.length>=4)return;
-    selected.push(select.value);setDirty(true);paint();
-  };
-  list.addEventListener('click',event=>{
-    const button=event.target.closest('button[data-move]');
-    if(!button||busy)return;
-    const index=Number(button.dataset.index), delta=Number(button.dataset.move);
-    reorder(selected,button);setDirty(true);paint();
-    const row=list.children[Math.min(index+delta,selected.length-1)];
-    (row?.querySelector(`button[data-move="${delta}"]:not(:disabled)`)??row?.querySelector('[data-move="0"]')??add).focus();
-  });
-  form.addEventListener('input',event=>{ if(event.target!==select)setDirty(true); });
-  async function persist(value) {
-    busy=true;paint();
-    form.elements.name.disabled=form.elements.description.disabled=true;
-    try {
-      await request('patch',{category:'team',team:value});
-      stored=value!==null;
-      if(!stored) {selected.length=0; form.elements.name.value=form.elements.description.value='';}
-      setDirty(false);status.textContent=stored?'Featured team saved.':'Featured team removed.';
-    } catch(error){status.textContent=error.message;}
-    finally{busy=false;form.elements.name.disabled=form.elements.description.disabled=false;paint();}
-  }
-  form.onsubmit=event=>{
-    event.preventDefault();
-    if(ready&&!busy&&selected.length===4)void persist({characters:[...selected],name:form.elements.name.value,description:form.elements.description.value});
-  };
-  remove.onclick=()=>void persist(null);
-  paint();
-  void loadCharacters().then(characters=>{
-    entries.clear();
-    for(const character of characters)entries.set(character.id,character);
-    ready=true;paint();
-  }).catch(error=>{status.textContent=error.message;});
-}
 
 export function favoriteSettingsCard(heading) {
   return `<section class="settings-card profile-showcase-settings favorite-settings" id="favorite-characters-settings" tabindex="-1">

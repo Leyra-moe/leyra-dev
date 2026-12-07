@@ -314,13 +314,6 @@ function profileSettingsBodySkeleton(guest) {
         <div class="actions">${field('Search characters')}</div>
         ${button('Save favorites')}<p></p>
       </section>
-      <section class="settings-card profile-showcase-settings">
-        ${header('Featured Team', 'Choose four characters for your public profile.')}
-        <div class="account-form">${field('Team name (optional)')}${field('Description (optional)')}
-          <div class="actions">${select('Choose a character')} ${button('Add character')}</div>
-          <div class="actions">${button('Save Featured Team')} ${button('Remove Team')}</div><p></p>
-        </div>
-      </section>
       </div>
     </div>`;
 }

@@ -1,6 +1,6 @@
 import { escapeText as e } from './views.mjs?v=20261207.card-stable-cv';
 
-import { accountSkeleton } from './skeleton.mjs?v=20261207.favorite-characters';
+import { accountSkeleton } from './skeleton.mjs?v=20261207.no-featured-team';
 
 const time=value=>value?new Date(value).toLocaleString('en-GB'):'—';
 const metric = ([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value??'—')}</dd></div>`;

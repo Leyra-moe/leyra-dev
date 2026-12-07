@@ -1,6 +1,6 @@
 // Kept apart from administration.mjs so the Console placeholder and access timeout
 // are available without loading the whole Console.
-import { listSkeleton } from './skeleton.mjs?v=20261207.favorite-characters';
+import { listSkeleton } from './skeleton.mjs?v=20261207.no-featured-team';
 
 export const consoleAccessTtl = 12_000;
 export function consolePageSkeleton(section) {
