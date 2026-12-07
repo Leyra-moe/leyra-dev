@@ -9,7 +9,7 @@ import { leaderboardsEnabled } from './features.mjs';
 import { characterBuildScoreLink } from './build-score.mjs?v=20261207.hero-no-count';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
-import { isGameAsset } from './game.mjs';
+import { gameImage, isGameAsset } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -25,7 +25,7 @@ const select = (name, label, options) => `<label class="select-label"><span>${la
 function image(source, className) {
   if (className === 'avatar' && typeof source === 'string' && source.endsWith('/UI_AvatarIcon_Side_Xiao.png')) source = source.replace('UI_AvatarIcon_Side_Xiao.png', 'UI_AvatarIcon_Xiao.png');
   return isGameAsset(source)
-    ? `<img class="${className}" data-fallback src="${escapeText(source)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    ? `<img class="${className}" data-fallback src="${escapeText(gameImage(source))}" alt="" loading="lazy" referrerpolicy="no-referrer">`
     : `<span class="${className} image-placeholder">${icon('star')}</span>`;
 }
 

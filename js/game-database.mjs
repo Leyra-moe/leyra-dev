@@ -1,5 +1,5 @@
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
-import { gameAsset, isGameAsset } from './game.mjs';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261207.build-card-meta';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
@@ -19,7 +19,7 @@ const text = value => value ? `<p class="game-description">${e(value)}</p>` : ''
 const image = (name,className='game-icon',loading='lazy') => {
   const src=gameAsset(name);
   const fallback=typeof name==='string' && name.endsWith('_HD') ? gameAsset(name.slice(0,-3)) : null;
-  return src ? `<img class="${className}" width="64" height="64" src="${src}" loading="${loading}" decoding="async" alt="" data-fallback${fallback?` data-game-icon-fallback="${fallback}"`: ''} referrerpolicy="no-referrer">` : `<span class="${className} image-placeholder">${icon('spark')}</span>`;
+  return src ? `<img class="${className}" width="64" height="64" src="${gameImage(src)}" loading="${loading}" decoding="async" alt="" data-fallback${fallback?` data-game-icon-fallback="${fallback}"`: ''} referrerpolicy="no-referrer">` : `<span class="${className} image-placeholder">${icon('spark')}</span>`;
 };
 let release;
 async function request(params={}){

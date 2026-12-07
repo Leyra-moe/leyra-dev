@@ -3,7 +3,7 @@ import { bannerImageUrl } from './banner-image.mjs';
 import { escapeText } from './views.mjs?v=20261207.build-card-meta';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
-import { gameAsset, isGameAsset } from './game.mjs';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const imagePattern = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -16,7 +16,7 @@ const bannerSource = value => bannerImageUrl(value) ?? (imagePattern.test(value 
 
 function art(source, className) {
   return isGameAsset(source) || imagePattern.test(source ?? '') || (className === 'user-cover-art' && bannerImageUrl(source))
-    ? `<img class="${className}" data-fallback src="${escapeText(source)}" alt="" referrerpolicy="no-referrer">`
+    ? `<img class="${className}" data-fallback src="${escapeText(gameImage(source))}" alt="" referrerpolicy="no-referrer">`
     : `<span class="${className} image-placeholder">${icon('star')}</span>`;
 }
 

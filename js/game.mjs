@@ -1,3 +1,5 @@
+import { localGameIcons } from './local-game-icons.mjs';
+
 const root = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/';
 const elements = { Fire: 'Pyro', Water: 'Hydro', Ice: 'Cryo', Electric: 'Electro', Wind: 'Anemo', Rock: 'Geo', Grass: 'Dendro' };
 const weapons = { WEAPON_SWORD_ONE_HAND: 'Sword', WEAPON_CLAYMORE: 'Claymore', WEAPON_POLE: 'Polearm', WEAPON_CATALYST: 'Catalyst', WEAPON_BOW: 'Bow' };
@@ -9,6 +11,15 @@ export function gameAsset(value) {
   let file = value.replace(/^\/ui\//, '');
   if (!file.includes('.')) file += '.png';
   return iconPattern.test(file) ? `https://enka.network/ui/${file}` : null;
+}
+
+// Small WebP copies of the most used Enka icons live in assets/game (see scripts/sync-game-icons.mjs).
+// Data keeps the Enka address; only what is drawn on screen switches to the local copy.
+const localIconDir = new URL('../assets/game/', import.meta.url).href;
+export function gameImage(value) {
+  if (!isGameAsset(value)) return value;
+  const name = value.slice('https://enka.network/ui/'.length).replace(/\.(?:png|jpe?g)$/i, '');
+  return localGameIcons.has(name) ? localIconDir + name + '.webp' : value;
 }
 
 export function isGameAsset(value) {

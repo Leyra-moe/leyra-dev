@@ -1,6 +1,6 @@
 import { characterRarity } from './tier-rarity.mjs?v=20261204.tier-rarity';
 import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
-import { gameAsset, catalogue } from './game.mjs';
+import { gameAsset, gameImage, catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261206.directory-card-room';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -51,7 +51,7 @@ export function tierList(root,active=()=>true,view,skeleton=false){
  const m=metadata.get(c.name.toLowerCase()+'|'+c.element)||metadata.get(c.name.toLowerCase()),art=m?.portrait||gameAsset('UI_AvatarIcon_'+c.asset),id=m?.id?.replace(/^c-/,'');
  const href=!skeleton&&/^\d+(?:-\d+)?$/.test(id??'')?'#characters/'+id:'';
  const label=`${c.name} · ${c.element} · C${c.constellation} · ${c.role} · ${c.tier}`;
- const content=`<span class="tier-avatar">${skeleton?'<span class="skeleton-shape tier-avatar-placeholder"></span>':`<img src="${e(art)}" alt="" width="68" height="68" loading="lazy" data-fallback referrerpolicy="no-referrer">`}<small class="tier-constellation">C${c.constellation}</small></span><strong class="tier-character-name">${e(c.name)}</strong>`;
+ const content=`<span class="tier-avatar">${skeleton?'<span class="skeleton-shape tier-avatar-placeholder"></span>':`<img src="${e(gameImage(art))}" alt="" width="68" height="68" loading="lazy" data-fallback referrerpolicy="no-referrer">`}<small class="tier-constellation">C${c.constellation}</small></span><strong class="tier-character-name">${e(c.name)}</strong>`;
  const team=c.role==='Main DPS'&&Object.hasOwn(synergyNotes,c.name)?synergyNotes[c.name]:null;
  const synergy=!skeleton&&team
   ? `<div class="tier-synergy-overlay"><button class="tier-synergy-trigger" type="button" data-tier-synergy="${e(c.name)}" aria-haspopup="dialog" aria-controls="tier-synergy" aria-label="${e('Team synergy: '+c.name+' + '+team.partner)}"><span class="tier-synergy-chip" aria-hidden="true"><img src="${e(partnerArt(team.partner))}" width="24" height="24" alt="" loading="lazy" referrerpolicy="no-referrer"></span></button></div>`:'';
