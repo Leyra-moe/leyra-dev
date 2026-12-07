@@ -834,8 +834,8 @@
     border-radius: inherit;
     pointer-events: none;
     --card-star: color-mix(in srgb, var(--card-accent) 25%, transparent);
-    --card-star-soft: color-mix(in srgb, var(--card-accent) 12%, transparent);
-    --card-star-dust: color-mix(in srgb, var(--card-accent) 17%, transparent);
+    --card-star-soft: color-mix(in srgb, var(--card-accent) 15%, transparent);
+    --card-star-dust: color-mix(in srgb, var(--card-accent) 23%, transparent);
     background:
       radial-gradient(circle 3.5px at 9% 9%, var(--card-star), transparent 100%),
       radial-gradient(circle 4.7px at 19% 46%, var(--card-star-soft), transparent 100%),
