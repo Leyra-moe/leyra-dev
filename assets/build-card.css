@@ -811,8 +811,6 @@
     inset-inline-end: var(--card-side-badge-edge);
     display: block;
     padding: .18em .42em;
-    border-radius: .38em;
-    background: #09091280;
     color: var(--total-cv-color, #e6e5ec);
     font-size: clamp(14px, 1.45cqw, 22px);
     font-variant-numeric: tabular-nums;
@@ -821,6 +819,7 @@
   }
   .personal-card .card-top-cv > strong {
     color: var(--total-cv-color, #e6e5ec);
+    text-shadow: 0 1px 3px #090912e0, 0 1px 6px #090912a8;
   }
 }
 
