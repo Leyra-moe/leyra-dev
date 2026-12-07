@@ -9,6 +9,16 @@
     width: min(calc(100% - 40px), var(--leyra-desktop-content-max, min(2240px, calc(84.375vw + 80px))));
   }
 
+  #content > .panel.details:has(> #profile-character-builds) > .uid-banner {
+    width: min(92%, 1176px);
+    margin-inline: auto;
+  }
+
+  #content > .uid-profile-toolbar {
+    width: min(calc(92% - 34px), 1176px);
+    margin-inline: auto;
+  }
+
   /* Leave room around the Showcase artwork without resizing its export canvas. */
   #content #build-card-view,
   #content #build-card-view + .card-actions {
