@@ -1462,3 +1462,10 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .picker-build-count.is-empty { color:var(--muted); font-weight:500; }
 .build-ranking-filter.is-empty-board .picker-portrait { opacity:.55; filter:grayscale(.5); }
 .build-ranking-filter.is-empty-board:hover .picker-portrait { opacity:1; filter:none; }
+/* Build window: rank in the title, links below the card. */
+.ranking-card-title { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .7rem; min-width:0; }
+.ranking-card-title h2 { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ranking-card-place { font-size:.8rem; }
+.ranking-card-place[hidden], .ranking-card-actions[hidden] { display:none; }
+.ranking-card-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; padding:.8rem 0 0; }
+.ranking-card-actions .button { text-decoration:none; }

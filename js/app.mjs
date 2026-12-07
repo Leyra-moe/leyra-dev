@@ -1128,7 +1128,7 @@ function connectRankingCards(isCurrent, demoBuild) {
   dialog.id = 'ranking-card-dialog';
   dialog.className = 'ranking-card-dialog';
   dialog.setAttribute('aria-labelledby','ranking-card-heading');
-  dialog.innerHTML = '<div class="ranking-card-header"><h2 id="ranking-card-heading">Build Card</h2><form method="dialog"><button class="button" type="submit" aria-label="Close build card">Close</button></form></div><div class="ranking-card-body" aria-live="polite"></div>';
+  dialog.innerHTML = '<div class="ranking-card-header"><div class="ranking-card-title"><h2 id="ranking-card-heading">Build Card</h2><span class="ranking-card-place" hidden></span></div><form method="dialog"><button class="button" type="submit" aria-label="Close build card">Close</button></form></div><div class="ranking-card-body" aria-live="polite"></div><nav class="ranking-card-actions" aria-label="Build links" hidden></nav>';
   content.append(dialog);
   if (demoBuild) dialog.querySelector('#ranking-card-heading').textContent = 'Preview Build Card';
   const body = dialog.querySelector('.ranking-card-body');
@@ -1160,6 +1160,21 @@ function connectRankingCards(isCurrent, demoBuild) {
     keyboardOpen = fromKeyboard;
     cardLoaded = false;
     const ticket=++request;
+    // Header: rank and placement from the row; links to the full build and the player.
+    const rank = Number(row.dataset.rank) || null;
+    const player = row.querySelector('.ranking-player-name')?.textContent.trim() ?? '';
+    const placement = row.querySelector('.ranking-rv-cell')?.textContent.trim() ?? '';
+    const placeTone = row.querySelector('.ranking-rv-cell .ranking-score')?.className.match(/ranking-score--\w+/)?.[0] ?? '';
+    dialog.querySelector('#ranking-card-heading').textContent = demoBuild ? 'Preview Build Card' : rank ? `#${rank} · ${player}` : 'Build Card';
+    const place = dialog.querySelector('.ranking-card-place');
+    place.hidden = !placement || Boolean(demoBuild);
+    place.textContent = placement;
+    place.className = 'ranking-card-place ranking-score ' + placeTone;
+    const actions = dialog.querySelector('.ranking-card-actions');
+    const profileId = row.querySelector('.ranking-player-link')?.getAttribute('href')?.match(/p-[a-f0-9]{32}/)?.[0];
+    const profile = profileId ? '#players/' + profileId : '';
+    actions.hidden = Boolean(demoBuild);
+    actions.innerHTML = demoBuild ? '' : `<a class="button" href="${routeHref('#builds/' + id)}">Full build &amp; artifact analysis →</a>${profile ? `<a class="button" href="${routeHref(profile)}">Player profile →</a>` : ''}`;
     body.textContent = 'Loading build card…';
     dialog.showModal();
     try {
