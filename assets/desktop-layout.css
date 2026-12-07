@@ -1,7 +1,41 @@
+/* The analyzer stays available on stand-alone build pages, not below the Showcase card. */
+#profile-build-content > [data-artifact-analysis] {
+  display: none;
+}
+
 /* Shared desktop shell: more breathing room at Full HD, with the same QHD and 4K widths. */
 @media (min-width: 1051px) {
   main#content.shell:is([data-page], :has(> .leyra-home)) {
     width: min(calc(100% - 40px), var(--leyra-desktop-content-max, min(2240px, calc(84.375vw + 80px))));
+  }
+
+  /* Leave room around the Showcase artwork without resizing its export canvas. */
+  #content #build-card-view,
+  #content #build-card-view + .card-actions {
+    width: min(88%, 1104px);
+    margin-inline: auto;
+  }
+
+  #content > .panel.details:has(> #profile-character-builds) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  #profile-character-builds .profile-character-strip {
+    padding: 4px 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  #profile-build-content:has(#build-card-view) {
+    margin-block-start: 24px;
+  }
+
+  #content > .panel.details:has(> #profile-character-builds) > .endgame {
+    width: min(88%, 1120px);
+    margin-inline: auto;
   }
 
   /* Measure the large headings and spacing against the content, not the unused side gutters. */
