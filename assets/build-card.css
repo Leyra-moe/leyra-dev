@@ -824,31 +824,35 @@
   }
 }
 
-/* Leave the original left-hand artwork fade intact. The small glows begin inside the stats area. */
+/* A single field behind the artwork, so the existing splash mask reveals it naturally. */
 @container leyra-wide-card (min-width: 821px) {
-  :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats {
-    isolation: isolate;
-  }
-  :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats::after {
+  :is(#content, #leyra-export-frame) .personal-card::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset-block: 4% 2%;
-    inset-inline: 29% 9%;
+    inset: 0;
+    border-radius: inherit;
     pointer-events: none;
-    --stat-star: color-mix(in srgb, var(--card-accent) 33%, transparent);
-    --stat-halo: color-mix(in srgb, var(--card-accent) 13%, transparent);
+    --card-star: color-mix(in srgb, var(--card-accent) 25%, transparent);
+    --card-star-soft: color-mix(in srgb, var(--card-accent) 12%, transparent);
     background:
-      radial-gradient(ellipse 2px 8px at 57% 31%, var(--stat-star), transparent 100%),
-      radial-gradient(ellipse 9px 2px at 57% 31%, var(--stat-star), transparent 100%),
-      radial-gradient(circle 13px at 57% 31%, var(--stat-halo), transparent 100%),
-      radial-gradient(ellipse 2px 7px at 83% 73%, var(--stat-star), transparent 100%),
-      radial-gradient(ellipse 7px 2px at 83% 73%, var(--stat-star), transparent 100%),
-      radial-gradient(circle 11px at 83% 73%, var(--stat-halo), transparent 100%),
-      radial-gradient(circle 3px at 32% 17%, var(--stat-star), transparent 100%),
-      radial-gradient(circle 4px at 44% 69%, var(--stat-star), transparent 100%),
-      radial-gradient(circle 3px at 89% 19%, var(--stat-star), transparent 100%),
-      radial-gradient(circle 2px at 67% 87%, var(--stat-star), transparent 100%),
-      radial-gradient(ellipse 45% 59% at 63% 55%, var(--stat-halo), transparent 100%);
+      radial-gradient(circle 3px at 9% 9%, var(--card-star), transparent 100%),
+      radial-gradient(circle 4px at 19% 46%, var(--card-star-soft), transparent 100%),
+      radial-gradient(circle 3px at 30% 73%, var(--card-star), transparent 100%),
+      radial-gradient(circle 2px at 42% 16%, var(--card-star), transparent 100%),
+      radial-gradient(circle 4px at 49% 53%, var(--card-star-soft), transparent 100%),
+      radial-gradient(circle 3px at 58% 86%, var(--card-star), transparent 100%),
+      radial-gradient(circle 4px at 62% 24%, var(--card-star), transparent 100%),
+      radial-gradient(circle 3px at 69% 46%, var(--card-star-soft), transparent 100%),
+      radial-gradient(ellipse 2px 6px at 77% 36%, var(--card-star), transparent 100%),
+      radial-gradient(ellipse 6px 2px at 77% 36%, var(--card-star), transparent 100%),
+      radial-gradient(circle 10px at 77% 36%, var(--card-star-soft), transparent 100%),
+      radial-gradient(circle 3px at 80% 75%, var(--card-star), transparent 100%),
+      radial-gradient(circle 4px at 86% 16%, var(--card-star-soft), transparent 100%),
+      radial-gradient(circle 3px at 89% 51%, var(--card-star), transparent 100%),
+      radial-gradient(ellipse 2px 6px at 94% 63%, var(--card-star), transparent 100%),
+      radial-gradient(ellipse 6px 2px at 94% 63%, var(--card-star), transparent 100%),
+      radial-gradient(circle 10px at 94% 63%, var(--card-star-soft), transparent 100%),
+      radial-gradient(circle 3px at 93% 92%, var(--card-star), transparent 100%);
   }
 }
