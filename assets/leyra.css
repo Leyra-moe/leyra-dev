@@ -1717,3 +1717,7 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
   #content .uid-v2 .endgame-sub { font-size: .74rem; }
   #content .uid-v2 .uid-banner .uid-profile-identity img.avatar { width: 84px; height: 84px; }
 }
+/* Keep the UID avatar calm: dark fill, one thin accent ring. */
+#content .uid-v2 .uid-banner .uid-profile-identity img.avatar {
+  padding: 0; background: #1d1630; border: 2px solid #c6a9ff66; box-shadow: 0 8px 24px -10px #000c;
+}

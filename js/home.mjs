@@ -1,6 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2l';
+import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2m';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.perf-pass-2';
