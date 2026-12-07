@@ -1721,3 +1721,25 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 #content .uid-v2 .uid-banner .uid-profile-identity img.avatar {
   padding: 0; background: #1d1630; border: 2px solid #c6a9ff66; box-shadow: 0 8px 24px -10px #000c;
 }
+/* UID page: everything follows the build card's column, and the header stays compact. */
+@media (min-width: 891px) {
+  #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .uid-banner,
+  #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .endgame,
+  #content > section.panel.details.uid-v2 > #profile-character-builds .build-section-heading,
+  #content > section.panel.details.uid-v2 > #profile-character-builds .profile-character-strip,
+  #content > .uid-profile-toolbar:has(+ .uid-v2) {
+    width: min(92%, 1176px); max-width: none; margin-inline: auto; box-sizing: border-box;
+  }
+  #content .uid-v2 .uid-banner.has-namecard { min-height: 0; }
+  #content .uid-v2 .uid-profile-header { padding: 56px 22px 12px; }
+  #content .uid-v2 .uid-banner .uid-profile-identity img.avatar { width: 104px; height: 104px; }
+  #content .uid-v2 .uid-profile-identity h1 { font-size: clamp(28px, 2.6vw, 38px); }
+  #content .uid-v2 .uid-banner .uid-profile-stats { margin: 0 22px 18px; }
+  #content .uid-v2 .uid-banner .uid-profile-stats > div { padding: 9px 12px; }
+  #content .uid-v2 .uid-profile-stats .uid-stat-icon { width: 34px; height: 34px; }
+  #content .uid-v2 .uid-profile-stats strong { font-size: 1.25rem; }
+  #content .uid-v2 .endgame-card { padding: 12px 16px; }
+  #content .uid-v2 .endgame-icon { width: 40px; height: 40px; }
+  #content .uid-v2 .endgame-value { font-size: 1.3rem; }
+  #content .uid-v2 .endgame-card.is-empty .endgame-value { font-size: .95rem; }
+}
