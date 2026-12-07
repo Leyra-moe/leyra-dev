@@ -15,7 +15,7 @@ export function connectDesktopCardScale(root) {
     if (!host?.isConnected || !desktop.matches) return;
     const available = host.getBoundingClientRect().width;
     if (available < 1) return;
-    const bleed = wideViewport.matches && host.closest('#profile-build-content, .skeleton-uid-page') ? 8 : 0;
+    const bleed = wideViewport.matches && host.closest('#profile-build-content, .skeleton-uid-page') && !host.closest('.uid-v2') ? 8 : 0;
     const { designWidth, scale, margin } = desktopCardGeometry(available, window.screen.width, bleed);
     host.style.setProperty('--desktop-card-width', designWidth + 'px');
     host.style.setProperty('--desktop-card-scale', String(scale));

@@ -1,6 +1,6 @@
 import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { bannerImageUrl } from './banner-image.mjs';
-import { escapeText } from './views.mjs?v=20261207.showcase-hero-v2';
+import { escapeText } from './views.mjs?v=20261207.uid-profile-v2k';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';

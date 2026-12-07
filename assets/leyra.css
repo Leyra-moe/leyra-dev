@@ -1592,3 +1592,134 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
   .ranking-section-note { display:none; }
   .ranking-newest-leader { font-size:.76rem; padding:.3rem .45rem; }
 }
+
+/* ===== UID profile v2 (Dec 2026): one width, glass stats, readable endgame ===== */
+#content .uid-v2 { padding: 0; background: none; border: 0; box-shadow: none; display: grid; gap: 16px; }
+#content .uid-v2 > * { margin: 0; }
+#content .uid-v2 .uid-banner { border-radius: 22px; border: 1px solid #c6a9ff2e; box-shadow: 0 26px 60px -34px #000; margin: 0; }
+#content .uid-v2 .uid-banner.has-namecard::before {
+  background:
+    linear-gradient(90deg, rgba(14,10,24,.82) 0%, rgba(14,10,24,.45) 42%, transparent 70%),
+    linear-gradient(180deg, rgba(14,10,24,.35), transparent 28%, rgba(14,10,24,.55) 62%, rgba(14,10,24,.94) 100%);
+}
+#content .uid-v2 .uid-profile-header { padding: 20px 24px 14px; align-items: flex-end; }
+#content .uid-v2 .uid-profile-identity { gap: 20px; align-items: flex-end; }
+#content .uid-v2 .uid-profile-identity .avatar {
+  width: clamp(96px, 10vw, 132px); height: clamp(96px, 10vw, 132px); padding: 4px; border: 0;
+  background: conic-gradient(from 210deg, #f3cd6b, #cdb6ff, #7fd3ff, #f3cd6b); box-shadow: 0 10px 30px -10px #000c;
+}
+#content .uid-v2 .uid-profile-identity h1 {
+  font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -.015em; translate: none;
+  text-shadow: 0 2px 14px #000a; -webkit-text-stroke: 0;
+}
+#content .uid-v2 .uid-profile-identity .uid-profile-meta { margin-top: 8px; gap: 6px; }
+#content .uid-v2 .uid-profile-meta > .uid-chip {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 9px;
+  font-size: .78rem; font-weight: 600; letter-spacing: .06em; color: #cbbfe2; text-shadow: none;
+  background: rgba(16,12,28,.72); border: 1px solid #ffffff1f; backdrop-filter: blur(6px);
+}
+#content .uid-v2 .uid-profile-meta > .uid-chip b { font-size: .98rem; letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
+#content .uid-v2 .uid-profile-meta .region-tag { font-size: .8rem; padding: 4px 10px; border-radius: 9px; translate: none; }
+#content .uid-v2 .uid-profile-identity .uid-profile-signature {
+  margin-top: 10px; padding: 6px 12px; max-width: 46ch; border-left: 2px solid #c6a9ff; border-radius: 0 8px 8px 0;
+  background: rgba(16,12,28,.55); color: #e9e1f8; font-size: .88rem; font-style: italic; text-shadow: none;
+}
+#content .uid-v2 .uid-banner .uid-profile-stats { margin: 0 24px 22px; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#content .uid-v2 .uid-banner .uid-profile-stats > div {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 12px;
+  padding: 12px 14px; text-align: left; border-radius: 14px; text-shadow: none;
+  background: rgba(16,12,28,.62); border: 1px solid #ffffff17; backdrop-filter: blur(8px);
+}
+#content .uid-v2 .uid-profile-stats .uid-stat-icon {
+  grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; margin: 0; border-radius: 11px;
+  background: #ffffff10; color: #d9c4ff; font-size: .8rem; font-weight: 800; letter-spacing: .04em;
+}
+#content .uid-v2 .uid-profile-stats .uid-stat-icon img { width: 26px; height: 26px; }
+#content .uid-v2 .uid-profile-stats strong { font-size: 1.45rem; line-height: 1.1; }
+#content .uid-v2 .uid-profile-stats > div > span:last-child { color: #b9add2; font-size: .76rem; }
+/* Endgame: icon, mode, one big result, one detail line. */
+#content .uid-v2 .endgame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+#content .uid-v2 .endgame-card {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  border-radius: 16px; border: 1px solid var(--line);
+  background: radial-gradient(120% 140% at 0% 0%, var(--endgame-tint, #8d6bd522), transparent 60%), var(--surface);
+}
+#content .uid-v2 .endgame-card--abyss { --endgame-tint: #6a8ee233; }
+#content .uid-v2 .endgame-card--theater { --endgame-tint: #c78be033; }
+#content .uid-v2 .endgame-card--stygian { --endgame-tint: #e0748f2e; }
+#content .uid-v2 .endgame-icon { flex: none; width: 48px; height: 48px; filter: drop-shadow(0 4px 10px #0008); }
+#content .uid-v2 .endgame-copy { min-width: 0; }
+#content .uid-v2 .endgame-card h3 { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+#content .uid-v2 .endgame-value { display: flex; align-items: center; gap: 7px; margin: 3px 0 0; font-size: 1.5rem; font-weight: 800; line-height: 1.15; color: var(--text); }
+#content .uid-v2 .endgame-medal { width: 26px; height: 26px; }
+#content .uid-v2 .endgame-sub { margin: 2px 0 0; color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
+#content .uid-v2 .endgame-star { color: #f3cd6b; }
+#content .uid-v2 .endgame-card.is-empty .endgame-value { font-size: 1rem; color: var(--muted); font-weight: 600; }
+#content .uid-v2 #profile-character-builds { margin: 6px 0 0; }
+@media (max-width: 890px) {
+  #content .uid-v2 .uid-banner .uid-profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 12px 14px; gap: 8px; }
+  #content .uid-v2 .uid-profile-header { padding: 14px; }
+  #content .uid-v2 .endgame-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #content .uid-v2 .endgame-card { padding: 12px 14px; }
+  #content .uid-v2 .endgame-value { font-size: 1.25rem; }
+}
+@media (max-width: 520px) {
+  #content .uid-v2 .uid-banner .uid-profile-stats > div { padding: 9px 10px; column-gap: 9px; }
+  #content .uid-v2 .uid-profile-stats .uid-stat-icon { width: 32px; height: 32px; }
+  #content .uid-v2 .uid-profile-stats strong { font-size: 1.2rem; }
+  #content .uid-v2 .uid-profile-identity { gap: 12px; }
+}
+/* UID v2 header: avatar + name left on a calm surface, namecard on the right fading into it. */
+#content .uid-v2 .uid-banner.has-namecard {
+  width: 100%; min-height: clamp(300px, 30vw, 360px);
+  background: radial-gradient(90% 120% at 0% 100%, #2a1d46 0%, transparent 60%), linear-gradient(90deg, #150f22 0%, #18112a 100%);
+}
+#content .uid-v2 .uid-banner .uid-namecard-backdrop {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover;
+  transform: scale(1.15); filter: blur(40px) saturate(1.1); opacity: .28; z-index: -3; pointer-events: none;
+}
+#content .uid-v2 .uid-banner .namecard {
+  inset: 0 0 0 auto; width: 66%; height: 100%; margin: 0; object-fit: cover; object-position: center 40%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #0006 14%, #000c 28%, #000 44%);
+          mask-image: linear-gradient(90deg, transparent 0%, #0006 14%, #000c 28%, #000 44%);
+}
+#content .uid-v2 .uid-banner.has-namecard::before {
+  background: linear-gradient(180deg, transparent 0%, transparent 52%, rgba(16,11,26,.55) 74%, rgba(16,11,26,.92) 100%);
+}
+#content .uid-v2 .uid-profile-header { padding: 26px 28px 16px; }
+#content .uid-v2 .uid-profile-identity { max-width: 58%; align-items: center; }
+#content .uid-v2 .uid-profile-identity h1,
+#content .uid-v2 .uid-profile-identity p { text-shadow: 0 2px 10px #0009; }
+@media (max-width: 890px) {
+  #content .uid-v2 .uid-banner.has-namecard { min-height: 0; padding-top: clamp(120px, 34vw, 200px); }
+  #content .uid-v2 .uid-banner .namecard {
+    inset: 0 0 auto 0; width: 100%; height: clamp(170px, 46vw, 270px);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, #0008 72%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 0%, #000 45%, #0008 72%, transparent 100%);
+  }
+  #content .uid-v2 .uid-banner.has-namecard::before { background: none; }
+  #content .uid-v2 .uid-profile-identity { max-width: none; align-items: flex-end; }
+}
+#content .uid-v2 { width: 100%; max-width: none; margin-inline: 0; box-sizing: border-box; }
+#content .uid-v2 .uid-banner.has-namecard { width: 100%; margin-inline: 0; }
+#content section.panel.uid-v2 { padding: 0; background: none; border: 0; grid-template-columns: minmax(0, 1fr); }
+#content .uid-v2 .uid-banner.has-namecard { margin-inline: 0; width: auto; min-width: 0; }
+#content > section.panel.details.uid-v2:has(> #profile-character-builds) > .uid-banner,
+#content > section.panel.details.uid-v2:has(> #profile-character-builds) > .endgame,
+#content > section.panel.details.uid-v2 > .endgame { width: auto; max-width: none; margin-inline: 0; }
+@media (max-width: 520px) {
+  #content .uid-v2 .endgame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #content .uid-v2 .endgame-card { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 6px; }
+  #content .uid-v2 .endgame-icon { width: 36px; height: 36px; }
+  #content .uid-v2 .endgame-card h3 { font-size: .6rem; letter-spacing: .05em; }
+  #content .uid-v2 .endgame-value { justify-content: center; font-size: 1.1rem; }
+  #content .uid-v2 .endgame-medal { width: 20px; height: 20px; }
+  #content .uid-v2 .endgame-sub { font-size: .74rem; }
+  #content .uid-v2 .uid-banner .uid-profile-identity img.avatar { width: 84px; height: 84px; }
+}
+/* One column width for every block on the UID page. */
+#content .uid-v2 #profile-build-content #build-card-view,
+#content .uid-v2 #profile-build-content #build-card-view + .card-actions { width: 100%; margin-inline: 0; }
+@media (min-width: 891px) {
+  #content .uid-v2 #profile-build-content #build-card-view:not([data-desktop-card-scale]) > .build-card-frame { width: 100%; margin-inline: 0; }
+}

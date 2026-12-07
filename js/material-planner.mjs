@@ -2,7 +2,7 @@ import { travelerBases, travelerElement as elementOf, travelerForm, travelerId, 
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
 import { collectionPlannerProgression, markedPlannerCollection, plannerCharacterBase, plannerScopeStorage, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, writePlannerFavorites } from './material-planner-characters.mjs?v=20261205.uid-collections';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
-import { escapeText as e } from './views.mjs?v=20261207.showcase-hero-v2';
+import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2k';
 import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-merged-traveler';
 
 const format = new Intl.NumberFormat('en-GB');
