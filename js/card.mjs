@@ -5,7 +5,7 @@ import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-eleme
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.card-uid-clear', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.card-dust-only', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -152,10 +152,6 @@ function styleExportIcons(frame) {
 
 export function placeDesktopCV(root) {
   for (const art of root.querySelectorAll('.card-character')) {
-    const card = art.closest('.personal-card');
-    if (card && !card.querySelector('.card-background-sparkles')) {
-      card.insertAdjacentHTML('beforeend', '<svg class="card-background-sparkles" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true" focusable="false" fill="currentColor"><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(709 195) scale(0.38)" opacity="0.72"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(756 175) scale(0.59)" opacity="0.92"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(787 126) scale(0.36)" opacity="0.68"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(836 219) scale(0.52)" opacity="0.86"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(875 346) scale(0.36)" opacity="0.75"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(921 350) scale(0.65)" opacity="0.88"></path><path d="M0 -12C1.8 -4.8 4.8 -1.8 12 0C4.8 1.8 1.8 4.8 0 12C-1.8 4.8 -4.8 1.8 -12 0C-4.8 -1.8 -1.8 -4.8 0 -12Z" transform="translate(970 232) scale(0.31)" opacity="0.66"></path></svg>');
-    }
     if (art.querySelector(':scope > .card-top-cv')) continue;
     const value = art.querySelector('.card-character-cv:not(.card-cv-placeholder) .card-total-cv-value');
     if (!value || value.textContent.trim() === '—') continue;
