@@ -1,5 +1,5 @@
-import { rankingDetail } from './game-database.mjs?v=20261207.card-weapon-summary';
-import { isGameAsset } from './game.mjs';
+import { rankingDetail } from './game-database.mjs?v=20261207.local-icons';
+import { isGameAsset } from './game.mjs?v=20261207.local-icons';
 
 export function connectEventWishPreview(page) {
   const panel = document.createElement('aside');

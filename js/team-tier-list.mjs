@@ -2,7 +2,7 @@ import runs from './team-benchmark-data.mjs?v=20261203.binfa1';
 import teams, { patch, benchmarkSource } from './team-tier-data.mjs?v=20261203.ainoc6';
 import { weapons, testLoadouts } from './team-test-loadouts.mjs?v=20261203.signature-icons1';
 import { characters } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
-import { gameAsset } from './game.mjs';
+import { gameAsset, gameImage } from './game.mjs?v=20261207.local-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { routeHref } from './routes.mjs?v=20261206.dev-review';
 
@@ -90,12 +90,12 @@ function memberPortrait(name, size = 58, skeleton = false) {
   const member = members.get(name === 'Shinobu' ? 'Kuki Shinobu' : name);
   const asset = name === 'Skirk' ? 'SkirkNew' : member?.asset;
   const src = asset && gameAsset('UI_AvatarIcon_'+asset);
-  const portrait = skeleton ? '<span class="skeleton-shape tier-avatar-placeholder"></span>' : src ? `<img src="${e(src)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback>` : `<span aria-hidden="true">${e(name.charAt(0))}</span>`;
+  const portrait = skeleton ? '<span class="skeleton-shape tier-avatar-placeholder"></span>' : src ? `<img src="${e(gameImage(src))}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback>` : `<span aria-hidden="true">${e(name.charAt(0))}</span>`;
   return `<span class="team-tier-avatar${member?.element?' ranking-element--'+e(member.element.toLowerCase()):''}">${portrait}</span>`;
 }
 
 function weaponIcon(weapon, size) {
-  return `<img src="${e(gameAsset('UI_EquipIcon_'+weapon[1]))}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback>`;
+  return `<img src="${e(gameImage(gameAsset('UI_EquipIcon_'+weapon[1])))}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback>`;
 }
 
 function testedMember(team, name, index, slot, skeleton) {

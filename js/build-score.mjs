@@ -4,7 +4,7 @@ import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v=20261206.scoring-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { gameAsset, isGameAsset } from './game.mjs';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.local-icons';
 // Scores are calculated by the server with scoring v2 (js/scoring-v2.mjs).
 const builtInPreviews = [
   ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],
@@ -114,7 +114,7 @@ function escapeHtml(value) {
 function rankingAvatar(source) {
   if (typeof source === 'string' && source.endsWith('/UI_AvatarIcon_Side_Xiao.png')) source = source.replace('UI_AvatarIcon_Side_Xiao.png', 'UI_AvatarIcon_Xiao.png');
   return isGameAsset(source)
-    ? `<img class="avatar" data-fallback src="${escapeHtml(source)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    ? `<img class="avatar" data-fallback src="${escapeHtml(gameImage(source))}" alt="" loading="lazy" referrerpolicy="no-referrer">`
     : `<span class="avatar image-placeholder">${icon('star')}</span>`;
 }
 const pointFormat = new Intl.NumberFormat('en-GB', {maximumFractionDigits: 2});
@@ -155,7 +155,7 @@ function constellationLabel(row) {
 }
 function weaponLabel(row) {
   const name=escapeHtml(row.weaponName ?? 'Equipped weapon');
-  const picture=isGameAsset(row.weaponIcon) ? '<img class="ranking-weapon" src="'+escapeHtml(row.weaponIcon)+'" alt="" loading="lazy" data-fallback referrerpolicy="no-referrer">' : '<span class="ranking-weapon ranking-weapon-empty">—</span>';
+  const picture=isGameAsset(row.weaponIcon) ? '<img class="ranking-weapon" src="'+escapeHtml(gameImage(row.weaponIcon))+'" alt="" loading="lazy" data-fallback referrerpolicy="no-referrer">' : '<span class="ranking-weapon ranking-weapon-empty">—</span>';
   if (!/^\d{1,10}$/.test(String(row.weaponId??''))) return '<span title="'+name+'">'+picture+'</span>';
   return '<button type="button" class="ranking-detail-trigger" title="'+name+'" data-ranking-category="weapons" data-ranking-id="'+Number(row.weaponId)+'" data-level="'+escapeHtml(row.weaponLevel??'')+'" data-refinement="'+escapeHtml(row.weaponRefinement??'')+'" data-promote="'+escapeHtml(row.weaponPromote??'')+'" aria-label="'+name+' details" aria-expanded="false">'+picture+'</button>';
 }
@@ -180,7 +180,7 @@ function artifactSetLabel(row) {
     const context=pieces+'-piece set equipped';
     const label=escapeHtml(set.name ? set.name+' · '+context : 'Artifact set · '+context);
     const src=isGameAsset(set.icon)?set.icon:gameAsset('UI_RelicIcon_'+id+'_4');
-    return '<button type="button" class="ranking-artifact-set ranking-detail-trigger" data-ranking-category="artifacts" data-ranking-id="'+id+'" data-ranking-set-context="'+context+'" aria-label="'+label+'" aria-expanded="false"><img src="'+escapeHtml(src)+'" alt="" data-fallback loading="lazy" referrerpolicy="no-referrer"><small aria-hidden="true">'+pieces+'</small></button>';
+    return '<button type="button" class="ranking-artifact-set ranking-detail-trigger" data-ranking-category="artifacts" data-ranking-id="'+id+'" data-ranking-set-context="'+context+'" aria-label="'+label+'" aria-expanded="false"><img src="'+escapeHtml(gameImage(src))+'" alt="" data-fallback loading="lazy" referrerpolicy="no-referrer"><small aria-hidden="true">'+pieces+'</small></button>';
   }).join('')+'</span>';
 }
 // Character stats shown beside each build, as on Akasha: the ranking's element bonus, HP, ATK,
@@ -395,7 +395,7 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   };
   const portraitMarkup = (name, asset, size, className = '', lazy = false, fromRows = true) => {
     const img = (src, css = '') => `<img${css ? ' class="' + css + '"' : ''}
-      src="${escapeHtml(src ?? '')}" alt="" width="${size}" height="${size}"${lazy ? ' loading="lazy"' : ''} data-fallback referrerpolicy="no-referrer">`;
+      src="${escapeHtml(gameImage(src) ?? '')}" alt="" width="${size}" height="${size}"${lazy ? ' loading="lazy"' : ''} data-fallback referrerpolicy="no-referrer">`;
     if (name === 'Cryo Traveler') {
       return `<span class="ranking-split-portrait${className ? ' ' + className : ''}" aria-hidden="true">
         ${img(gameAsset('UI_AvatarIcon_PlayerBoy'), 'ranking-traveler-half ranking-traveler-half--left')}

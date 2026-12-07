@@ -5,8 +5,8 @@ export { consoleAccessTtl, consolePageSkeleton };
 import { connectGameAdmin } from './game-admin.mjs?v=20261207.card-weapon-summary';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.card-weapon-summary';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.card-weapon-summary';
-import { escapeText as e } from './views.mjs?v=20261207.card-weapon-summary';
-import { isGameAsset } from './game.mjs';
+import { escapeText as e } from './views.mjs?v=20261207.local-icons';
+import { isGameAsset } from './game.mjs?v=20261207.local-icons';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
 

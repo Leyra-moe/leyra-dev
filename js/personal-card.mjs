@@ -1,7 +1,7 @@
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
-import { gameAsset, isGameAsset } from './game.mjs';
+import { gameAsset, isGameAsset } from './game.mjs?v=20261207.local-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const themes = {

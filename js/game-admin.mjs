@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261207.card-weapon-summary';
+import { escapeText as e } from './views.mjs?v=20261207.local-icons';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261207.card-weapon-summary';
 

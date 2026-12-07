@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261207.card-weapon-summary';
+import { escapeText as e } from './views.mjs?v=20261207.local-icons';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });
