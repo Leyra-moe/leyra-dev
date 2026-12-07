@@ -3,7 +3,7 @@ import { motionPreference, setReducedMotion, userReducedMotion } from './motion-
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261207.card-stable-cv';
 import { connectPrivacy } from './account-privacy.mjs?v=20261207.dev-account-parity';
-import { userEditor, connectUserEditor, connectFeaturedTeam, favoriteSettingsCard, connectFavoriteCharacters } from './user-profile.mjs?v=20261207.accounts-first';
+import { userEditor, connectUserEditor, favoriteSettingsCard, connectFavoriteCharacters } from './user-profile.mjs?v=20261207.no-featured-team';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
@@ -30,7 +30,6 @@ export function profileSettingsContent(profile, guest = false) {
   if (guest || !profile?.username) return `<section class="settings-card settings-profile-unavailable">
     ${profileCardHeading('Leyra profile', guest ? 'Sign in to edit your Leyra profile.' : 'Your Leyra profile is unavailable right now.', 'nav-portrait')}
   </section>`;
-  const team=profile.featuredTeam;
   return `<div class="settings-profile-layout" data-settings-profile-editor>
     <section class="settings-card settings-profile-main">
       ${profileCardHeading('Profile appearance', 'Edit the name, bio, profile picture and banner shown on Leyra.', 'nav-portrait')}
@@ -39,23 +38,11 @@ export function profileSettingsContent(profile, guest = false) {
     </section>
     <div class="settings-profile-features">
       ${favoriteSettingsCard(profileCardHeading('Favorite Characters', 'Pick up to four characters to show at the top of your profile.', 'heart'))}
-      <section class="settings-card profile-showcase-settings">
-        ${profileCardHeading('Featured Team', 'Choose four characters for your public profile.', 'users')}
-        <form class="account-form" id="featured-team-form">
-          <label>Team name (optional)<input name="name" maxlength="48" value="${escapeText(team?.name??'')}"></label>
-          <label>Description (optional)<input name="description" maxlength="120" value="${escapeText(team?.description??'')}"></label>
-          <ol class="profile-edit-order"></ol>
-          <div class="actions"><select name="character" aria-label="Team character"></select><button class="button" type="button" data-add>Add character</button></div>
-          <div class="actions"><button class="button primary" type="submit">Save Featured Team</button><button type="button" class="button" data-remove-team>Remove Team</button></div>
-          <p role="status"></p>
-        </form>
-      </section>
     </div>
   </div>`;
 }
 
-function connectProfileSettings(root, profile, request, setDirty, loadCharacters, savedBuilds) {
-  const team=profile.featuredTeam;
+function connectProfileSettings(root, profile, request, setDirty) {
   const dirty=new Set();
   const track=section=>value=>{
     if(value)dirty.add(section);
@@ -64,7 +51,6 @@ function connectProfileSettings(root, profile, request, setDirty, loadCharacters
   };
   connectUserEditor(root, profile, request, track('profile'));
   connectFavoriteCharacters(root.querySelector('#favorite-characters-settings'), profile.favoriteCharacters, request, track('favorites'));
-  connectFeaturedTeam(root.querySelector('#featured-team-form'), team, request, loadCharacters, track('team'));
 }
 
 export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts, loadCharacters, savedBuilds = true, getDriveRole} = {}) {
@@ -152,7 +138,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       'Applied for this visit. Browser storage is unavailable.';
   });
   if (key === 'account' && !guest && request && root.querySelector('[data-settings-profile-editor]')) {
-    connectProfileSettings(root,profile,request,setDirty,loadCharacters,savedBuilds);
+    connectProfileSettings(root,profile,request,setDirty);
   }
   if (key === 'data') connectBackupSettings(root, {getOwner:() => guest ? undefined : account?.currentUser(), getDriveRole, linkedAccounts});
   if (key === 'linked' || key === 'account') {
