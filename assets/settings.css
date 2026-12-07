@@ -274,8 +274,14 @@
   .settings-tabs-layout .settings-account-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .settings-tabs-layout .settings-data-grid { grid-template-columns:minmax(0,1fr) minmax(0,.82fr); }
 }
+/* On phones the tab switcher is the visible Settings header. Keep the headings for assistive tech. */
+@media (max-width: 890px) {
+  #content[data-page="settings"] .settings-hero {
+    position:absolute; inline-size:1px; block-size:1px; min-inline-size:0; min-block-size:0;
+    margin:0; padding:0; border:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; pointer-events:none;
+  }
+}
 @media (max-width: 560px) {
-  .settings-hero-mark { right:-7%; }
   .settings-backup-actions .button { flex:1 1 124px; }
 }
 
