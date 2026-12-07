@@ -739,6 +739,9 @@
     grid-area: 1 / 1 / -1 / 2;
     justify-self: center;
   }
+  .personal-card .card-weapon-art > img.card-weapon-icon {
+    transform: scale(1.15);
+  }
   :is(#content, #leyra-export-frame) .personal-card .card-weapon[data-build-weapon] .card-weapon-info > strong {
     grid-area: 2 / 2;
     white-space: nowrap;
