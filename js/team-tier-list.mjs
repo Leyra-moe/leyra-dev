@@ -4,7 +4,7 @@ import { weapons, testLoadouts } from './team-test-loadouts.mjs?v=20261203.signa
 import { characters } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { routeHref } from './routes.mjs?v=20261206.dev-review';
+import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const members = new Map(characters.map(({name,asset,element}) => [name,{asset,element}]));

@@ -1,8 +1,8 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261206.dev-review';
+import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { navigationGroups } from './desktop-navigation.mjs?v=20261206.dev-review';
+import { navigationGroups } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
 
 export function connectMobileNavigation({ nav }) {
   const breakpoint = matchMedia('(max-width: 890px)');

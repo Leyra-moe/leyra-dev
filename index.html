@@ -106,7 +106,7 @@
   <link rel="modulepreload" href="js/ranking-profile-data.mjs?v=20261205.yelan-leaderboard">
   <link rel="modulepreload" href="js/game.mjs?v=20261207.tier-icons">
   <link rel="modulepreload" href="js/local-game-icons.mjs">
-  <link rel="modulepreload" href="js/routes.mjs?v=20261206.dev-review">
+  <link rel="modulepreload" href="js/routes.mjs?v=20261207.profile-url-reload">
   <link rel="modulepreload" href="js/page-sky.mjs?v=20261205.quiet-route-skies">
   <link rel="modulepreload" href="js/artifact-analyzer.mjs?v=20261207.card-stable-cv">
   <link rel="modulepreload" href="js/rv-display.mjs?v=20261204.leyra-dev-rv-cap99">
@@ -121,8 +121,8 @@
   <link rel="modulepreload" href="js/showcase-cache.mjs?v=20261206.scoring-v2">
   <link rel="modulepreload" href="js/api.mjs?v=20261206.open-showcase-endgame">
   <link rel="modulepreload" href="js/profile-refresh.mjs?v=20261206.scoring-v2">
-  <link rel="modulepreload" href="js/auth.mjs?v=20261207.dev-account-parity">
-  <link rel="modulepreload" href="js/account-menu.mjs?v=20261207.dev-account-parity">
+  <link rel="modulepreload" href="js/auth.mjs?v=20261207.profile-url-reload">
+  <link rel="modulepreload" href="js/account-menu.mjs?v=20261207.profile-url-reload">
   <link rel="modulepreload" href="js/uid-verification.mjs?v=20261203.uid-resume1">
   <link rel="modulepreload" href="js/showcase-directory-tools.mjs?v=20261206.directory-tools">
   <link rel="modulepreload" href="js/collection-accounts.mjs?v=20261205.uid-collections">
@@ -134,12 +134,12 @@
   <link rel="modulepreload" href="js/database-category-hero.mjs?v=20261206.dev-review">
   <link rel="modulepreload" href="js/card-local-splash.mjs?v=20261207.artwork-autosave">
   <link rel="modulepreload" href="js/saved-builds.mjs?v=20261207.card-stable-cv">
-  <link rel="modulepreload" href="js/user-profile.mjs?v=20261207.profile-overview">
+  <link rel="modulepreload" href="js/user-profile.mjs?v=20261207.profile-overview-2">
   <link rel="modulepreload" href="js/banner-image.mjs">
-  <link rel="modulepreload" href="js/console-skeleton.mjs?v=20261207.dev-account-parity">
-  <link rel="modulepreload" href="js/skeleton.mjs?v=20261207.profile-redesign">
-  <link rel="modulepreload" href="js/mobile-navigation.mjs?v=20261207.dev-account-parity">
-  <link rel="modulepreload" href="js/desktop-navigation.mjs?v=20261206.dev-review">
+  <link rel="modulepreload" href="js/console-skeleton.mjs?v=20261207.profile-url-reload">
+  <link rel="modulepreload" href="js/skeleton.mjs?v=20261207.profile-url-reload">
+  <link rel="modulepreload" href="js/mobile-navigation.mjs?v=20261207.profile-url-reload">
+  <link rel="modulepreload" href="js/desktop-navigation.mjs?v=20261207.profile-url-reload">
   <link rel="modulepreload" href="js/profile-link.mjs?v=20261207.dev-account-parity">
   <link rel="modulepreload" href="js/account-privacy.mjs?v=20261207.dev-account-parity">
   <link rel="modulepreload" href="js/signature-refresh.mjs?v=20261204.uid-auto-signature1">
@@ -154,10 +154,10 @@
   <link rel="modulepreload" href="js/database-home.mjs?v=20261206.dev-review">
   <link rel="modulepreload" href="js/wish-skeleton.mjs?v=20261205.wish-pity-right">
   <link rel="modulepreload" href="js/progress-home.mjs?v=20261206.dev-review">
-  <link rel="modulepreload" href="js/tier-list.mjs?v=20261207.tier-icons">
+  <link rel="modulepreload" href="js/tier-list.mjs?v=20261207.profile-url-reload">
   <link rel="modulepreload" href="js/tier-rarity.mjs?v=20261204.tier-rarity">
   <link rel="modulepreload" href="js/tier-data.mjs?v=20261205.mavuika-after-vesna">
-  <link rel="modulepreload" href="js/team-tier-list.mjs?v=20261207.local-elements">
+  <link rel="modulepreload" href="js/team-tier-list.mjs?v=20261207.profile-url-reload">
   <link rel="modulepreload" href="js/team-benchmark-data.mjs?v=20261203.binfa1">
   <link rel="modulepreload" href="js/team-tier-data.mjs?v=20261203.ainoc6">
   <link rel="modulepreload" href="js/team-test-loadouts.mjs?v=20261203.signature-icons1">
@@ -165,7 +165,7 @@
   <link rel="modulepreload" href="js/event-calendar-skeleton.mjs?v=20261205.teyvat-relic-hero">
   <link rel="modulepreload" href="js/event-calendar-hero.mjs?v=20261205.teyvat-relic-hero">
   <!-- module-preloads:end -->
-  <script type="module" src="js/app.mjs?v=20261207.profile-overview"></script>
+  <script type="module" src="js/app.mjs?v=20261207.profile-overview-2"></script>
 </head>
 <body data-sky="home">
   <a class="skip" href="#content">Skip to content</a>
@@ -234,7 +234,7 @@
     <form method="dialog"><button class="button">Close</button></form>
   </dialog>
   <main class="shell" id="content" tabindex="-1">
-    <h1 class="sr-only">Beyond your build.</h1>
+    <template id="home-boot-template">
     <div class="leyra-home skeleton-shell skeleton-home skeleton-boot" aria-hidden="true" inert>
       <section class="home-hero">
         <div class="home-landscape home-skeleton-art"><img src="assets/home/official-mondstadt.webp" srcset="assets/home/official-mondstadt-800.webp 800w, assets/home/official-mondstadt.webp 1440w" sizes="100vw" width="1440" height="810" alt="" draggable="false" loading="lazy" decoding="async"></div>
@@ -262,6 +262,13 @@
         </div>
       </section>
     </div>
+    </template>
+    <script>
+      if (document.documentElement.hasAttribute('data-home-boot')) {
+        const template = document.getElementById('home-boot-template');
+        template.before(template.content.cloneNode(true));
+      }
+    </script>
     <noscript><p>Enable JavaScript to browse Leyra.</p></noscript>
   </main>
   <div id="refresh-toast" class="refresh-toast" role="status" aria-atomic="true">

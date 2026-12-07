@@ -1,8 +1,8 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261207.profile-redesign';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.dev-account-parity';
+import { listSkeleton } from './skeleton.mjs?v=20261207.profile-url-reload';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.profile-url-reload';
 export { consoleAccessTtl, consolePageSkeleton };
-import { connectGameAdmin } from './game-admin.mjs?v=20261207.dev-account-parity';
+import { connectGameAdmin } from './game-admin.mjs?v=20261207.profile-url-reload';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.card-stable-cv';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.card-stable-cv';
 import { escapeText as e } from './views.mjs?v=20261207.card-stable-cv';

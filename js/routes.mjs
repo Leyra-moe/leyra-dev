@@ -18,6 +18,7 @@ const favoritesPath = 'showcase/favourites';
 function routeKey(value) {
   const part = cleanRoute(value)
   .replace(/^showcase(?=\/|\?|$)/, 'players')
+  .replace(/^profile(?=\/|\?|$)/, 'users')
   .replace(/^progress\/collection(?=\?|$)/, 'my-collection')
   .replace(/^progress\/achievements(?=\/|\?|$)/, 'achievements')
   .replace(/^progress(?=\/|\?|$)/, 'tools')
@@ -34,6 +35,7 @@ function routeKey(value) {
 }
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
 const publicRoute = part => {
+  if (/^users\/[^/?]+(?:\?|$)/.test(part)) return part.replace(/^users\//, 'profile/');
   if (part.startsWith('players?')) {
     const params = new URLSearchParams(part.slice('players?'.length));
     if (params.get('tab') === 'favorites') {

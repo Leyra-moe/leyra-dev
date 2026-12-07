@@ -1,6 +1,6 @@
-import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261206.dev-review';
+import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261207.profile-url-reload';
 import { api } from './api.mjs?v=20261206.open-showcase-endgame';
-import { connectAccountMenu } from './account-menu.mjs?v=20261207.dev-account-parity';
+import { connectAccountMenu } from './account-menu.mjs?v=20261207.profile-url-reload';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { devProject, devPublishableKey, devSite, isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
 import { forgetVerification, readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
