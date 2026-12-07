@@ -3,9 +3,11 @@ import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-wea
 import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-elements';
 
+import { paintLocalSplash } from './card-local-splash.mjs?v=20261207.custom-splashart';
+
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.card-icon-tuning', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.custom-splashart', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -73,6 +75,7 @@ async function inlineLogo(response) {
 }
 
 async function inlineImage(image) {
+  if (image.classList.contains('card-splash--custom') && /^data:image\/(?:png|jpeg|webp);base64,/i.test(image.getAttribute('src') ?? '')) return;
   if (image.classList.contains('card-footer-brand')) return;
   if (image.getAttribute('src') === 'assets/leyra.svg') {
     try {
@@ -170,6 +173,7 @@ export async function downloadCard(build, settings) {
   const frame = template.content.firstElementChild;
   frame.id = 'leyra-export-frame';
   placeDesktopCV(frame);
+  await paintLocalSplash(frame, build);
   const weaponDetails = fillBuildCardWeapons(frame,{detached:true,timeoutMs:2200});
   const css = await fetch(stylesheet).then(response => {
     if (!response.ok) throw new Error('Card styling is unavailable');

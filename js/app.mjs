@@ -26,7 +26,8 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.card-icon-tuning';
+import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.custom-splashart';
+import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.custom-splashart';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.card-stable-cv';
@@ -1210,6 +1211,7 @@ function connectRankingCards(isCurrent, demoBuild) {
       if (!build) throw new Error('Build unavailable.');
       body.innerHTML = personalCard(build,settingsForBuild(build),true);
       placeDesktopCV(body);
+      void paintLocalSplash(body, build);
       cardLoaded = true;
       if (demoBuild) {
         const button = document.createElement('button');
@@ -1255,6 +1257,7 @@ function connectBuild(build, isCurrent, embedded = false) {
   disconnectTooltips = () => { disconnectCard?.(); };
   const card = content.querySelector('#build-card-view');
   placeDesktopCV(card);
+  void paintLocalSplash(card, build);
   void linkBuildDatabase(null,build,card);
   void showBuildPlacement(build, isCurrent);
   const settings = content.querySelector('#card-settings');
@@ -1265,6 +1268,7 @@ function connectBuild(build, isCurrent, embedded = false) {
     disconnectCard?.();
     card.innerHTML = personalCard(build, settingsForBuild(build),true);
     placeDesktopCV(card);
+    void paintLocalSplash(card, build);
     void linkBuildDatabase(null,build,card);
     disconnectCard = connectRankingDetails(card);
   });
@@ -1275,11 +1279,15 @@ function connectBuild(build, isCurrent, embedded = false) {
     pngDialog?.remove();
     pngDialog = undefined;
   };
-  settings.addEventListener('change', () => {
+  const invalidateExport = () => {
     exportVersion++;
     closePngDialog();
     if (status.querySelector('[data-png-actions]')) status.replaceChildren();
+  };
+  settings.addEventListener('change', event => {
+    if (event.target.matches('input[type="checkbox"]')) invalidateExport();
   });
+  connectLocalSplashControls(settings, card, build, invalidateExport);
   content.querySelector('#export-card').addEventListener('click', async event => {
     const button = event.currentTarget;
     const version = ++exportVersion;
