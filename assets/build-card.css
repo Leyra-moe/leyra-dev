@@ -615,16 +615,23 @@
   .personal-card .card-character-meta { inset-inline-start: max(var(--card-meta-inset), min(30%, 6.7rem)); }
 }
 @container leyra-wide-card (min-width: 821px) {
+  :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-talents {
+    inset-inline-end: max(2px, calc(var(--card-meta-inset) - 7px));
+  }
+  /* The right-hand UID/CV row must not lift the left-hand identity block. */
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-character-info {
-    bottom: calc(var(--card-meta-bottom) + var(--card-meta-height) + 1px);
+    bottom: 0;
   }
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta:has(.card-constellations) .card-character-info {
     inset: auto;
-    margin-block-end: calc(var(--card-meta-bottom) + var(--card-meta-height) + 1px);
+    margin-block-end: 0;
+  }
+  :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-character-meta {
+    inset-inline-start: clamp(7rem, 14cqw, 12rem);
   }
   :is(#content, #leyra-export-frame) .personal-card .card-loadout {
     --card-stats-start: calc(var(--card-weapon-drop) + 5px);
-    padding-block-end: calc(var(--artifact-lift) + var(--card-loadout-nudge) + var(--card-stats-start));
+    padding-block-end: calc(var(--artifact-lift) + var(--card-loadout-nudge) + var(--card-stats-start) + clamp(6px, .7cqw, 10px));
   }
   :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats {
     display: grid;
