@@ -44,6 +44,8 @@ test('different remote data pauses until that specific snapshot is reviewed',asy
   h.sync.start();
   await h.sync.tick();
   assert.equal(h.updates.at(-1).state,'review');
+  h.sync.stop(); h.sync.start();
+  assert.equal(h.updates.at(-1).state,'review');
   assert.equal(h.sync.accept('incorrect'),false);
   assert.deepEqual(h.uploads,[]);
   assert.equal(h.sync.accept('other'),true);

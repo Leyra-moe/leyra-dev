@@ -16,7 +16,12 @@ export function createDriveSync({ readLocal, latest, upload, publish = () => {},
     state = next;
   };
   return {
-    start() { if (enabled) return; enabled = true; generation++; nextRemote = 0; report('ready','Auto-sync is on for this tab.'); },
+    start() {
+      if (enabled) return;
+      enabled = true; generation++; nextRemote = 0;
+      if (conflict) report('review','A different backup is on Drive. Review it in Settings → Data before syncing. Nothing was overwritten.',conflict);
+      else report('ready','Auto-sync is on for this tab.');
+    },
     stop(message = 'Auto-sync is off. Your data stays saved in this browser.') {
       enabled = false; generation++; report('off',message);
     },

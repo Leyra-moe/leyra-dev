@@ -1,7 +1,7 @@
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { applyBackup, backupMaxBytes, makeBackup, parseBackup, planBackup } from './settings-backup-data.mjs?v=20261206.backup';
-import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.drive-autosync';
-import { createDriveSync, driveFingerprint } from './settings-drive-sync.mjs?v=20261207.drive-autosync';
+import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.drive-sync-review';
+import { createDriveSync, driveFingerprint } from './settings-drive-sync.mjs?v=20261207.drive-sync-review';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261206.dev-review';
 
 export function backupSettings() {

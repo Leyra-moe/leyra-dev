@@ -83,6 +83,13 @@ export function connectDriveFiles(session, send = fetch) {
     if (!validId(folder?.id)) throw new Error('Google Drive did not return a valid backup folder.');
     return folder.id;
   }
+  let folderFlight;
+  function backupFolder() {
+    if (!folderFlight) folderFlight = findOrCreateFolder('root','leyra.org','leyra-root-v1')
+      .then(leyra => findOrCreateFolder(leyra,'Backups','leyra-backups-v1'))
+      .finally(() => { folderFlight = undefined; });
+    return folderFlight;
+  }
   return {
     async list({ autoOnly = false } = {}) {
       const query = new URLSearchParams({ q:`trashed = false and appProperties has { key='leyraType' and value='${tag}' }${autoOnly ? " and appProperties has { key='leyraMode' and value='auto' }" : ''}`,
@@ -91,8 +98,7 @@ export function connectDriveFiles(session, send = fetch) {
       return Array.isArray(files) ? files.filter(f => /^[\w-]{1,200}$/.test(f?.id ?? '') && typeof f.name === 'string') : [];
     },
     async save(backup, filename, { fingerprint } = {}) {
-      const leyra = await findOrCreateFolder('root','leyra.org','leyra-root-v1');
-      const parent = await findOrCreateFolder(leyra,'Backups','leyra-backups-v1');
+      const parent = await backupFolder();
       const body = new Blob([JSON.stringify(backup)],{type:'application/json'});
       const start = await request(upload + '?uploadType=resumable&fields=id,name', {
         method:'POST', headers:{'Content-Type':'application/json','X-Upload-Content-Type':'application/json',
