@@ -3,7 +3,7 @@ import { motionPreference, setReducedMotion, userReducedMotion } from './motion-
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261207.card-stable-cv';
 import { connectPrivacy } from './account-privacy.mjs?v=20261207.dev-account-parity';
-import { userEditor, connectUserEditor, connectFeaturedTeam, favoriteSettingsCard, connectFavoriteCharacters } from './user-profile.mjs?v=20261207.favorite-characters';
+import { userEditor, connectUserEditor, connectFeaturedTeam, favoriteSettingsCard, connectFavoriteCharacters } from './user-profile.mjs?v=20261207.accounts-first';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 

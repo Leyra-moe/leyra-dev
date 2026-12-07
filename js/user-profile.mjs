@@ -123,7 +123,6 @@ export function userProfile(profile, discordName) {
       ${bio ? `<p class="user-bio leyra-profile-bio">${escapeText(bio)}</p>` : ''}
       <p id="user-share-status" role="status"></p>
     </header>
-    ${favoritesSection(profile)}
     ${showAccounts ? `<section class="leyra-profile-section" aria-labelledby="profile-accounts-title">
       <div class="leyra-profile-section-heading">
         <h2 id="profile-accounts-title">${accounts.length===1 ? 'Genshin Account' : 'Genshin Accounts'}</h2>
@@ -144,11 +143,6 @@ export function userProfile(profile, discordName) {
           </dl>
         </a></li>`).join('')}</ul>
     </section>` : ''}
-    ${overviewAccount ? `<section class="leyra-profile-section" data-profile-overview="${escapeText(overviewAccount.id)}" aria-labelledby="profile-overview-title">
-      <div class="leyra-profile-section-heading"><h2 id="profile-overview-title">Teyvat Overview</h2><span class="leyra-profile-chip">${escapeText(overviewAccount.name)}</span></div>
-      <div class="leyra-overview" data-overview-body aria-busy="true">${overviewSkeleton()}</div>
-    </section>` : ''}
-    ${featuredTeam(profile.featuredTeam)}
     ${!accounts.length && isOwner ? `<section class="leyra-profile-section" aria-labelledby="profile-accounts-title">
       <div class="leyra-profile-section-heading"><h2 id="profile-accounts-title">Genshin Account</h2>
         <span class="leyra-profile-chip">Preview · only you see this</span></div>
@@ -168,6 +162,12 @@ export function userProfile(profile, discordName) {
         </div>
       </div></div>
     </section>` : ''}
+    ${favoritesSection(profile)}
+    ${overviewAccount ? `<section class="leyra-profile-section" data-profile-overview="${escapeText(overviewAccount.id)}" aria-labelledby="profile-overview-title">
+      <div class="leyra-profile-section-heading"><h2 id="profile-overview-title">Teyvat Overview</h2><span class="leyra-profile-chip">${escapeText(overviewAccount.name)}</span></div>
+      <div class="leyra-overview" data-overview-body aria-busy="true">${overviewSkeleton()}</div>
+    </section>` : ''}
+    ${featuredTeam(profile.featuredTeam)}
   </section>`;
 }
 
