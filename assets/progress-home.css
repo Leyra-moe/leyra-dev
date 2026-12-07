@@ -69,3 +69,44 @@ a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outlin
     background-size:max(100%,17rem) auto;
   }
 }
+
+/* ===== Progress hub v2: live summaries from each tool ===== */
+.progress-hub-v2 .progress-hub-grid { gap:14px; }
+.progress-hub-v2 .progress-hub-card {
+  position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; min-height:230px;
+  text-decoration:none; color:var(--progress-ink); border-radius:20px;
+}
+.progress-hub-v2 .progress-hub-game-icon { position:absolute; z-index:-1; right:-4%; top:50%; transform:translateY(-58%); width:clamp(150px, 34%, 250px); height:auto; opacity:.16; pointer-events:none; }
+.progress-live-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:20px 22px 0; }
+.progress-live-head h2 { margin:0; font-size:clamp(1.15rem, 1.5vw, 1.45rem); color:var(--tool-accent); }
+.progress-live-badge { padding:3px 10px; border-radius:999px; font-size:.74rem; color:#eee0f4; background:#16102080; border:1px solid #eee4fb2c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:50%; }
+.progress-live { flex:1; display:grid; align-content:start; gap:10px; padding:12px 22px 18px; max-width:560px; }
+.progress-live-big { font-size:clamp(2rem, 3.2vw, 2.9rem); font-weight:800; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.progress-live-big small { margin-left:6px; font-size:.42em; font-weight:600; letter-spacing:0; color:var(--progress-muted); }
+.progress-live-bar { display:block; height:8px; border-radius:99px; background:#ffffff14; overflow:hidden; }
+.progress-live-bar i { display:block; height:100%; border-radius:inherit; background:var(--tool-accent); }
+.progress-live-bar.is-gold i { background:linear-gradient(90deg, #f3cd6b, #ffb35c); }
+.progress-live-bar.is-hot i { background:linear-gradient(90deg, #ffb35c, #ff6f8a); }
+.progress-live-bar.is-pink i { background:linear-gradient(90deg, #f1bdd4, #c6a9ff); }
+.progress-live-bar.is-mint i { background:linear-gradient(90deg, #a8e1d7, #7fd3ff); }
+.progress-live-row { color:var(--progress-muted); font-size:.9rem; line-height:1.4; }
+.progress-live-row b { color:var(--progress-ink); }
+.progress-live-pity { display:grid; grid-template-columns:5.5rem minmax(0, 1fr) 4.2rem; align-items:center; gap:10px; font-size:.86rem; color:var(--progress-muted); }
+.progress-live-pity b { text-align:right; color:var(--progress-ink); font-size:1.05rem; font-variant-numeric:tabular-nums; }
+.progress-live-pity b small { color:var(--progress-muted); font-weight:500; font-size:.75em; }
+.progress-live-empty { margin:0; color:var(--progress-muted); font-size:.95rem; line-height:1.45; max-width:40ch; }
+.progress-live-cta { justify-self:start; padding:6px 12px; border-radius:10px; font-size:.85rem; font-weight:650; color:var(--tool-accent);
+  background:color-mix(in srgb, var(--tool-accent) 12%, transparent); border:1px solid color-mix(in srgb, var(--tool-accent) 35%, transparent); }
+.progress-live-skeleton { display:grid; gap:10px; }
+.progress-live-skeleton .skeleton-shape { display:block; height:2.2rem; width:45%; border-radius:8px; }
+.progress-live-skeleton .skeleton-shape + .skeleton-shape { height:8px; width:80%; }
+.progress-hub-v2 .progress-hub-foot { margin-top:auto; }
+@media (max-width:740px) {
+  .progress-hub-v2 .progress-hub-card { min-height:0; }
+  .progress-live-head { padding:16px 16px 0; }
+  .progress-live { padding:10px 16px 14px; }
+  .progress-hub-v2 .progress-hub-game-icon { width:120px; right:-6%; }
+}
+.progress-live-faces { display:flex; align-items:center; }
+.progress-live-faces img, .progress-live-faces span { width:44px; height:44px; margin-right:-8px; border-radius:50%; object-fit:cover; border:2px solid var(--tool-base); background:#2b2235; }
+.progress-live-faces span { display:grid; place-items:center; font-size:.8rem; font-weight:700; color:var(--progress-muted); }

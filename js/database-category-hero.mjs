@@ -18,6 +18,11 @@ const banners = {
     kicker:'Database · The Arsenal', glyph:'sword', scene:'liyue', tint:'#ffd88f',
     medals:['database-rotation/homa', 'database-rotation/mistsplitter', 'database-rotation/moonshard'],
   },
+  progress: {
+    title:'Progress', subtitle:'Your achievements, pity, upgrade plans and collection at a glance.',
+    kicker:'Adventurer’s Toolkit', glyph:'nav-progress', scene:'sumeru', tint:'#f1bdd4',
+    medals:['achievement-icons/UI_AchievementIcon_O001', 'home/progress/collection-chest', 'home/progress/heros-wit'],
+  },
   artifacts: {
     title:'Artifacts', subtitle:'Explore artifact sets and their bonuses.',
     kicker:'Database · The Sets', glyph:'builds', scene:'inazuma', tint:'#a8f0dd',
@@ -57,6 +62,7 @@ function installCategoryStyles() {
 .database-category-medals img:nth-child(2) { width:clamp(54px, 5vw, 72px); height:clamp(54px, 5vw, 72px); z-index:1; align-self:center; }
 .database-category-hero--weapons { --banner-tint:#ffd88f; }
 .database-category-hero--artifacts { --banner-tint:#a8f0dd; }
+.database-category-hero--progress { --banner-tint:#f1bdd4; }
 @media (max-width:768px) {
   .database-category-hero { display:block; min-height:0; padding:clamp(108px, 30vw, 170px) 18px 18px; border-radius:18px; background:#150f22; }
   .database-category-scene { inset:0 0 auto; width:100%; height:clamp(140px, 40vw, 220px);

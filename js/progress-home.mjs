@@ -1,23 +1,23 @@
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.progress-live';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const cards = [
   { key:'achievements', title:'Achievement Tracker', to:'#achievements',
-    text:'Mark achievements as completed and see what’s left by category.', tags:['Checklist','Categories'],
+    text:'Mark achievements as completed and see what’s left by category.',
     art:'assets/achievement-icons/UI_AchievementIcon_O001.webp' },
   { key:'wish', title:'Wish Counter', to:'#tools/wish',
-    text:'Import your wish history, check pity and back up your pulls as JSON.', tags:['Pity','Wish history','Local backups'],
+    text:'Import your wish history, check pity and back up your pulls as JSON.',
     art:'assets/event-art/hero-fate.webp' },
   { key:'calculator', title:'Upgrade Calculator', to:'#tools/calculator',
-    text:'Work out the XP books, Mora and materials needed for ascensions and talents.', tags:['Levels','Ascension','Talents'],
+    text:'Work out the XP books, Mora and materials needed for ascensions and talents.',
     art:'assets/home/progress/heros-wit.webp' },
   { key:'collection', title:'My Collection', to:'#my-collection',
-    text:'Keep track of the characters and weapons you own.', tags:['Characters','Weapons'],
+    text:'Keep track of the characters and weapons you own.',
     art:'assets/home/progress/collection-chest.webp' },
 ];
 const arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
-const placeholder = key => `<span class="skeleton-shape skeleton-${key}"></span>`;
+const number = new Intl.NumberFormat('en-GB');
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
 
 export function progressSwitch(current, detail = false, loading = false) {
   const titles = { collection:'Collection', calculator:'Calculator', wish:'Wish Counter', achievements:'Achievements' };
@@ -25,25 +25,166 @@ export function progressSwitch(current, detail = false, loading = false) {
   return sectionSwitch('Progress',tabs,current,detail,loading);
 }
 
+const liveSkeleton = '<span class="progress-live-skeleton"><span class="skeleton-shape"></span><span class="skeleton-shape"></span></span>';
+
 export function progressHome(loading = false) {
-  return `<div class="progress-hub${loading ? ' progress-hub-loading skeleton-shell' : ''}"${loading ? ' aria-hidden="true" inert' : ''}>
-    <header class="reference-hero">
-      <div class="reference-hero-kicker">${icon('nav-progress', 17)} Adventurer’s Toolkit</div>
-      <h1>Progress</h1>
-      <p>Plan your next upgrade, keep track of your collection and see how far you’ve come.</p>
-    </header>
-    <div class="progress-hub-grid">${cards.map(({key,title,to,text,tags,art})=>`
+  return `<div class="progress-hub progress-hub-v2${loading ? ' progress-hub-loading skeleton-shell' : ''}"${loading ? ' aria-hidden="true" inert' : ''}>
+    ${databaseCategoryHero('progress')}
+    <div class="progress-hub-grid">${cards.map(({key,title,to,art})=>`
       <${loading ? 'div' : 'a'} class="progress-hub-card progress-hub-${key}"${loading ? '' : ` href="${to}"`}>
-        <div class="progress-hub-body">
-          <div class="progress-hub-copy">
-            <h2>${loading ? placeholder('title') : title}</h2><p>${loading ? placeholder('line') : text}</p>
-            <ul class="progress-hub-tags" aria-label="Features">${tags.map(tag=>`<li>${loading ? ' ' : tag}</li>`).join('')}</ul>
-          </div>
-          <div class="progress-hub-art" aria-hidden="true">
-            ${loading ? '' : `<img class="progress-hub-game-icon" src="${art}" alt="" width="365" height="365" decoding="async" draggable="false">`}
-          </div>
-        </div>
-        <div class="progress-hub-foot">${loading ? placeholder('short') : `Open ${title} ${arrow}`}</div>
+        <img class="progress-hub-game-icon" src="${art}" alt="" width="365" height="365" decoding="async" draggable="false" aria-hidden="true">
+        <div class="progress-live-head"><h2>${title}</h2><span class="progress-live-badge" data-live-badge="${key}" hidden></span></div>
+        <div class="progress-live" data-live="${key}" aria-live="polite">${liveSkeleton}</div>
+        <div class="progress-hub-foot">${loading ? '' : `Open ${title} ${arrow}`}</div>
       </${loading ? 'div' : 'a'}>`).join('')}</div>
   </div>`;
+}
+
+// ---- Live summaries: each one reads only data the tool already keeps, and fails quietly. ----
+const big = (value, unit = '') => `<span class="progress-live-big">${value}${unit ? `<small>${unit}</small>` : ''}</span>`;
+const bar = (value, max, tone = '') => {
+  const pct = max ? Math.max(0, Math.min(100, value / max * 100)) : 0;
+  return `<span class="progress-live-bar${tone ? ' is-' + tone : ''}"><i style="width:${pct.toFixed(1)}%"></i></span>`;
+};
+const empty = (text, cta) => `<p class="progress-live-empty">${esc(text)}</p><span class="progress-live-cta">${esc(cta)}</span>`;
+
+async function achievementsLive({ api, userId }) {
+  const catalogue = await api('achievements', { operation:'catalogue' });
+  const rows = Array.isArray(catalogue?.achievements) ? catalogue.achievements : [];
+  if (!rows.length) throw new Error('No achievements');
+  let completed = [];
+  let source = 'This browser';
+  const local = () => {
+    const saved = JSON.parse(localStorage.getItem(`leyra-achievement-progress:${userId || 'guest'}`) ?? 'null');
+    return Array.isArray(saved?.completed) ? saved.completed : [];
+  };
+  if (userId) {
+    try {
+      const state = await api('account', { operation:'state' });
+      const owned = Array.isArray(state?.owned) ? state.owned : [];
+      let remembered = null;
+      try { remembered = sessionStorage.getItem('leyra-achievement-account'); } catch {}
+      const account = owned.find(entry => entry.id === remembered) ?? owned.find(entry => entry.primary) ?? owned[0];
+      if (account && remembered !== 'local') {
+        const read = await api('achievements', { operation:'read', profile:account.id });
+        completed = Array.isArray(read?.completed) ? read.completed : [];
+        source = account.name || 'Linked account';
+      } else completed = local();
+    } catch { completed = local(); }
+  } else completed = local();
+  const done = new Set(completed);
+  const total = rows.length;
+  const count = rows.filter(item => done.has(item.id)).length;
+  const groups = new Map((catalogue.groups ?? []).map(group => [group.id, { name:group.name, total:0, done:0 }]));
+  for (const item of rows) {
+    const group = groups.get(item.group);
+    if (!group) continue;
+    group.total++;
+    if (done.has(item.id)) group.done++;
+  }
+  const close = [...groups.values()].filter(group => group.total && group.done < group.total)
+    .sort((a, b) => (b.done / b.total) - (a.done / a.total))[0];
+  if (!count) return { badge: source, html: `${big('0', ` / ${number.format(total)}`)}${empty('No achievements marked yet.', 'Start tracking')}` };
+  const pct = Math.round(count / total * 1000) / 10;
+  return {
+    badge: source,
+    html: `${big(number.format(count), ` / ${number.format(total)}`)}
+      ${bar(count, total, 'pink')}
+      <span class="progress-live-row"><b>${pct}%</b> complete${close && count ? ` · Closest: <b>${esc(close.name)}</b> ${close.done}/${close.total}` : ''}</span>`,
+  };
+}
+
+async function wishLive() {
+  const [{ loadWishes }, { bannerSummary }] = await Promise.all([
+    import('./wish-storage.mjs?v=20261206.dev-review'), import('./wish-data.mjs?v=20261206.wish-json-formats')]);
+  const { document } = await loadWishes();
+  const account = document?.accounts?.find(entry => entry.pulls?.length);
+  if (!account) return { html: empty('No wish history yet.', 'Import your wishes') };
+  const row = (banner, label, hard) => {
+    const summary = bannerSummary(account, banner);
+    const status = summary.fiveStatus;
+    const pity = Number.isFinite(status?.count) ? status.count : null;
+    const prefix = status?.kind === 'estimate' ? '~' : '';
+    return `<span class="progress-live-pity"><span>${label}</span>
+      ${bar(pity ?? 0, hard, pity != null && pity >= hard * .8 ? 'hot' : 'gold')}
+      <b>${pity == null ? '—' : prefix + pity}<small>/${hard}</small></b></span>`;
+  };
+  const fives = account.pulls.filter(pull => pull.rank === 5).length;
+  return {
+    badge: account.uid ? 'UID ' + account.uid : '',
+    html: `${big(number.format(account.pulls.length), ' wishes')}
+      ${row('301', 'Character', 90)}${row('302', 'Weapon', 80)}
+      <span class="progress-live-row"><b>${fives}</b> five-star ${fives === 1 ? 'pull' : 'pulls'} recorded</span>`,
+  };
+}
+
+async function calculatorLive() {
+  const { restorePlanner } = await import('./material-plan.mjs?v=20261204.planner-merged-traveler');
+  const state = restorePlanner();
+  const plans = [...state.plans.values()];
+  if (!plans.length) return { html: empty('No upgrade plans yet.', 'Plan a character') };
+  const stock = [...state.stock.values()].filter(Boolean).length;
+  let faces = '';
+  try {
+    const [{ publishedCatalogue }, { gameAsset }] = await Promise.all([
+      import('./collection-catalogue.mjs?v=20261204.collection-loading'), import('./game.mjs?v=20261207.tier-icons')]);
+    const byId = new Map((await publishedCatalogue('characters')).map(item => ['c-' + item.id, item]));
+    faces = [...state.plans.keys()].map(id => byId.get(id)).filter(Boolean).slice(0, 7)
+      .map(item => `<img src="${esc(gameAsset(item.icon))}" alt="${esc(item.name)}" title="${esc(item.name)}" width="44" height="44" loading="lazy" referrerpolicy="no-referrer">`).join('');
+  } catch {}
+  return {
+    html: `${big(plans.length, plans.length === 1 ? ' character planned' : ' characters planned')}
+      ${faces ? `<span class="progress-live-faces">${faces}${plans.length > 7 ? `<span>+${plans.length - 7}</span>` : ''}</span>` : ''}
+      <span class="progress-live-row"><b>${stock}</b> ${stock === 1 ? 'material' : 'materials'} in your inventory list</span>
+`,
+  };
+}
+
+async function collectionLive({ userId }) {
+  const [{ loadScopedCollection, collectionScope }, { publishedCatalogue }] = await Promise.all([
+    import('./collection-accounts.mjs?v=20261205.uid-collections'), import('./collection-catalogue.mjs?v=20261204.collection-loading')]);
+  let scope = '';
+  if (userId) {
+    try {
+      let selected = localStorage.getItem('leyra.collection.active.v1:' + userId);
+      if (selected == null) {
+        const prefix = 'leyra.collection.v1:' + userId + '/';
+        const key = Object.keys(localStorage).find(name => name.startsWith(prefix));
+        selected = key ? key.slice(prefix.length) : '';
+      }
+      scope = selected ? collectionScope(userId, selected) : '';
+    } catch { scope = ''; }
+  }
+  const data = loadScopedCollection(scope);
+  const showcase = new Set((data.showcase ?? []).map(build => build.characterId));
+  const characters = Object.entries(data.collection.characters ?? {});
+  const owned = new Set([...characters.filter(([, row]) => row?.owned).map(([id]) => id), ...showcase]);
+  const weapons = Object.keys(data.collection.weapons ?? {}).length;
+  if (!owned.size && !weapons) return { html: empty('Nothing marked yet.', 'Start your collection') };
+  let total = null;
+  try { total = (await publishedCatalogue('characters')).length; } catch {}
+  const levelled = characters.filter(([, row]) => row?.owned && row.level >= 90).length;
+  return {
+    html: `${big(owned.size, total ? ` / ${total} characters` : ' characters')}
+      ${total ? bar(owned.size, total, 'mint') : ''}
+      <span class="progress-live-row"><b>${levelled}</b> at level 90 · <b>${weapons}</b> ${weapons === 1 ? 'weapon' : 'weapons'} tracked</span>`,
+  };
+}
+
+export function connectProgressHub(root, { api, userId, active }) {
+  const loaders = { achievements:achievementsLive, wish:wishLive, calculator:calculatorLive, collection:collectionLive };
+  const fallback = Object.fromEntries(cards.map(card => [card.key, card.text]));
+  for (const [key, load] of Object.entries(loaders)) {
+    const slot = root.querySelector(`[data-live="${key}"]`);
+    const badge = root.querySelector(`[data-live-badge="${key}"]`);
+    if (!slot) continue;
+    Promise.resolve().then(() => load({ api, userId })).then(result => {
+      if (!active() || !slot.isConnected) return;
+      slot.innerHTML = result.html;
+      if (badge && result.badge) { badge.textContent = result.badge; badge.hidden = false; }
+    }, () => {
+      if (!active() || !slot.isConnected) return;
+      slot.innerHTML = `<p class="progress-live-empty">${esc(fallback[key])}</p>`;
+    });
+  }
 }
