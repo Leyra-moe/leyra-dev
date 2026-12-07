@@ -41,11 +41,34 @@ if (!pageLoaded) addEventListener('load', () => setTimeout(() => {
   document.querySelectorAll('img[data-defer-src]').forEach(img => { img.src = img.dataset.deferSrc; img.removeAttribute('data-defer-src'); });
 }, 300), { once:true });
 
+// Small local copies of HoYoverse event banners, made by the event-covers workflow.
+// A cover without a local copy yet falls back to the original banner.
+const missingCovers = new Set();
+const localCover = url => {
+  const match = /^https:\/\/sdk\.hoyoverse\.com\/upload\/ann\/[\w/.-]*?([\w.-]+)\.(?:png|webp|jpe?g)$/i.exec(url || '');
+  const local = match && new URL(`../assets/event-covers/${match[1]}.webp`, import.meta.url).href;
+  return local && !missingCovers.has(local) ? local : '';
+};
+window.leyraCoverFallback = img => {
+  img.onerror = null;
+  missingCovers.add(img.src);
+  const remote = img.dataset.coverSrc;
+  img.removeAttribute('data-cover-src');
+  if (pageLoaded) img.src = remote;
+  else { img.removeAttribute('src'); img.dataset.deferSrc = remote; }
+};
+const coverImage = cover => {
+  const local = localCover(cover);
+  const source = local ? `src="${e(local)}" data-cover-src="${e(cover)}" onerror="leyraCoverFallback(this)"`
+    : `${pageLoaded ? 'src' : 'data-defer-src'}="${e(cover)}"`;
+  return `<img ${source} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">`;
+};
+
 const eventRow = ({entry,timing}, now) => {
   const cover = remoteImage(entry.cover) || (entry.cover?.startsWith?.(location.origin) ? entry.cover : '');
   const starting = timing.state === 'upcoming';
   return `<li><a class="home-event-row" href="#events">
-    <span class="home-event-cover">${cover ? `<img ${pageLoaded ? 'src' : 'data-defer-src'}="${e(cover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
+    <span class="home-event-cover">${cover ? coverImage(cover) : ''}</span>
     <span class="home-event-copy"><strong>${e(entry.title)}</strong><span>${e(entry.subtitle || entry.tag || 'Event')}</span></span>
     <span class="home-event-time${starting ? ' is-upcoming' : ''}"><small>${starting ? 'Starts in' : 'Ends in'}</small>${countdown(timing.target, now)}</span>
   </a></li>`;

@@ -72,7 +72,12 @@ export function connectHomeWishes(tile) {
       image.draggable = false;
       image.decoding = 'async';
       image.referrerPolicy = 'no-referrer';
-      if (official) image.dataset.official = official;
+      if (official) {
+        image.dataset.official = official;
+        // 600px copy for phones and normal screens; the 1000px original for sharp displays.
+        image.sizes = '(max-width: 760px) 55vw, 540px';
+        image.srcset = `${src.replace('-artwork.webp','-artwork-600.webp')} 600w, ${src} 1000w`;
+      }
       image.src = src;
       decoded.set(src,image.decode().then(() => image).catch(() => {
         decoded.delete(src);
