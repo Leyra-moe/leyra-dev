@@ -3,7 +3,7 @@ import { listSkeleton } from './skeleton.mjs?v=20261207.profile-in-settings';
 import { connectGameAdmin } from './game-admin.mjs?v=20261207.profile-in-settings';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.showcase-single';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.showcase-single';
-import { escapeText as e } from './views.mjs?v=20261207.board-hero';
+import { escapeText as e } from './views.mjs?v=20261207.stats-always';
 import { isGameAsset } from './game.mjs';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
