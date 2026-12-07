@@ -498,7 +498,7 @@
       pointer-events: none;
     }
     :is(#content, #leyra-export-frame) .personal-card img.card-artifact-icon {
-      inset-inline-start: calc(-1.85cqw - 6px);
+      inset-inline-start: calc(-1.85cqw - 11px);
       inset-block-end: calc(-.85cqw - 12px);
       width: calc(16cqw + 6px);
       height: calc(16cqw + 6px);
