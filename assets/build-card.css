@@ -787,3 +787,29 @@
     font-weight: 580;
   }
 }
+
+/* Keep the footer width stable while placing the wide-card CV by the weapon. */
+.personal-card .card-top-cv { display: none; }
+@container leyra-wide-card (min-width: 821px) {
+  .personal-card .card-character:has(> .card-top-cv) .card-character-cv {
+    visibility: hidden;
+  }
+  .personal-card .card-top-cv {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: max(8px, var(--artifact-edge));
+    inset-inline-end: clamp(6px, .7cqw, 12px);
+    display: block;
+    padding: .18em .42em;
+    border-radius: .38em;
+    background: #09091280;
+    color: var(--total-cv-color, #e6e5ec);
+    font-size: clamp(14px, 1.45cqw, 22px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .personal-card .card-top-cv > strong {
+    color: var(--total-cv-color, #e6e5ec);
+  }
+}

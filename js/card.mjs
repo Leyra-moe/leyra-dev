@@ -5,7 +5,7 @@ import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-eleme
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.card-weapon-translucent', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.card-cv-top', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -150,11 +150,26 @@ function styleExportIcons(frame) {
   }
 }
 
+export function placeDesktopCV(root) {
+  for (const art of root.querySelectorAll('.card-character')) {
+    if (art.querySelector(':scope > .card-top-cv')) continue;
+    const value = art.querySelector('.card-character-cv:not(.card-cv-placeholder) .card-total-cv-value');
+    if (!value || value.textContent.trim() === '—') continue;
+    const number = document.createElement('span');
+    number.className = 'card-top-cv';
+    number.setAttribute('role', 'img');
+    number.setAttribute('aria-label', 'Crit Value: ' + value.textContent.trim());
+    number.append(value.cloneNode(true));
+    art.append(number);
+  }
+}
+
 export async function downloadCard(build, settings) {
   const template = document.createElement('template');
   template.innerHTML = personalCard(build, settings);
   const frame = template.content.firstElementChild;
   frame.id = 'leyra-export-frame';
+  placeDesktopCV(frame);
   const weaponDetails = fillBuildCardWeapons(frame,{detached:true,timeoutMs:2200});
   const css = await fetch(stylesheet).then(response => {
     if (!response.ok) throw new Error('Card styling is unavailable');

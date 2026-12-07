@@ -26,7 +26,7 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { downloadCard } from './card.mjs?v=20261207.card-weapon-translucent';
+import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.card-cv-top';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.card-stable-cv';
@@ -955,7 +955,12 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined, { savedBuilds: enabled('saved') });
     connectUserShare(content, profile.username);
     connectProfileBuildCards(content, id => id.startsWith('s-') ? savedRequest('get', { id }) : loadBuild(id),
-      (build,titleId) => personalCard(build, { ...settingsForBuild(build), showUid:false }, false, titleId), isCurrent);
+      (build,titleId) => {
+        const rendered = document.createElement('template');
+        rendered.innerHTML = personalCard(build, { ...settingsForBuild(build), showUid:false }, false, titleId);
+        placeDesktopCV(rendered.content);
+        return rendered.innerHTML;
+      }, isCurrent);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
     if (availability.role && profile.public && !profile.isOwner && enabled('reports')) void consoleModule().then(({connectReport}) => { if (isCurrent()) connectReport(content,profile,api); });
   }
@@ -1203,6 +1208,7 @@ function connectRankingCards(isCurrent, demoBuild) {
       if (ticket!==request || !dialog.open || !isCurrent()) return;
       if (!build) throw new Error('Build unavailable.');
       body.innerHTML = personalCard(build,settingsForBuild(build),true);
+      placeDesktopCV(body);
       cardLoaded = true;
       if (demoBuild) {
         const button = document.createElement('button');
@@ -1247,6 +1253,7 @@ function connectBuild(build, isCurrent, embedded = false) {
   let disconnectCard = connectRankingDetails(content.querySelector('#build-card-view'));
   disconnectTooltips = () => { disconnectCard?.(); };
   const card = content.querySelector('#build-card-view');
+  placeDesktopCV(card);
   void linkBuildDatabase(null,build,card);
   void showBuildPlacement(build, isCurrent);
   const settings = content.querySelector('#card-settings');
@@ -1256,6 +1263,7 @@ function connectBuild(build, isCurrent, embedded = false) {
     if (!saveBuildCardEdit(build, event.target.name, event.target.checked)) return;
     disconnectCard?.();
     card.innerHTML = personalCard(build, settingsForBuild(build),true);
+    placeDesktopCV(card);
     void linkBuildDatabase(null,build,card);
     disconnectCard = connectRankingDetails(card);
   });
