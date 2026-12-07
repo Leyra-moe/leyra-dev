@@ -14,7 +14,7 @@ import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normal
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261207.card-stable-cv';
-import { rankingPageFor, buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261207.local-elements';
+import { rankingPageFor, buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261207.rank-no-count';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.scoring-v2';
 import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { leaderboardsEnabled } from './features.mjs';
@@ -1711,7 +1711,7 @@ async function showBuildPlacement(build, isCurrent) {
     const top = Math.max(1, Math.ceil(result.rank / result.total * 100));
     const label = link.querySelector('.build-action-label');
     if (label) label.textContent = `Top ${top}%`;
-    link.title = `Rank ${result.rank} of ${result.total} on the ${board.character} leaderboard`;
+    link.title = `Rank #${result.rank} on the ${board.character} leaderboard`;
     const base = link.getAttribute('href').split('&offset=')[0];
     link.setAttribute('href', `${base}&offset=${rankingPageFor(result.rank)}&highlight=${result.rank}`);
   } catch {}
