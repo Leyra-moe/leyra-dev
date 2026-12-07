@@ -45,10 +45,10 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261207.showcase-favorite-fix';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261207.rank-no-count2';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.progress-calm';
-import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.progress-calm';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.progress-calm';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.tiles-calm2';
+import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.tiles-calm2';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.tiles-calm2';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.tiles-calm2';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
 
@@ -445,7 +445,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.direct-wish-transfer');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.tiles-calm2');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();

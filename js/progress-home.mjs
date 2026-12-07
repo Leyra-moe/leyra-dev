@@ -1,4 +1,4 @@
-import { databaseCategoryHero, goldFrame } from './database-category-hero.mjs?v=20261208.progress-calm';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.tiles-calm2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const cards = [
@@ -32,7 +32,6 @@ export function progressHome(loading = false) {
     ${databaseCategoryHero('progress')}
     <div class="progress-hub-grid">${cards.map(({key,title,to,art})=>`
       <${loading ? 'div' : 'a'} class="progress-hub-card progress-hub-${key}"${loading ? '' : ` href="${to}"`}>
-        ${goldFrame()}
         ${key === 'collection' ? `<span class="progress-hub-roster" aria-hidden="true">${['furina-icon','raiden-icon','nahida-icon'].map(name => `<img src="assets/database-rotation/${name}.webp" alt="" width="120" height="120" decoding="async" draggable="false">`).join('')}</span>`
           : `<img class="progress-hub-game-icon" src="${art}" alt="" width="365" height="365" decoding="async" draggable="false" aria-hidden="true">`}
         <div class="progress-live-head"><h2>${title}</h2><span class="progress-live-badge" data-live-badge="${key}" hidden></span></div>

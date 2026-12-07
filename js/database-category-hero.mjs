@@ -23,6 +23,11 @@ const banners = {
     kicker:'Adventurer’s Toolkit', glyph:'nav-progress', scene:'sumeru', tint:'#f1bdd4',
     medals:['achievement-icons/UI_AchievementIcon_O001', 'event-art/hero-fate', 'home/progress/heros-wit'],
   },
+  wish: {
+    title:'Wish Counter', subtitle:'Your Genshin wish history stays in this browser.',
+    kicker:'Progress · Wishes', glyph:'nav-progress', scene:'', tint:'#cdb6ff',
+    medals:['event-art/hero-primogem', 'event-art/hero-fate', 'event-art/hero-crown'],
+  },
   artifacts: {
     title:'Artifacts', subtitle:'Explore artifact sets and their bonuses.',
     kicker:'Database · The Sets', glyph:'builds', scene:'inazuma', tint:'#a8f0dd',

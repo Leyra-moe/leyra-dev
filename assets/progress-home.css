@@ -148,3 +148,4 @@ a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outlin
 .progress-hub-v2 .progress-hub-collection .progress-live { max-width:min(560px, calc(100% - clamp(190px, 22vw, 290px))); }
 .progress-hub-v2 .progress-hub-foot { padding-inline:clamp(1.1rem, 2.3vw, 1.9rem); }
 @media (max-width:740px) { .progress-hub-v2 .progress-hub-collection .progress-live { max-width:calc(100% - 96px); } }
+.progress-hub-v2 .progress-hub-foot { border-top-color:#ffffff12; }
