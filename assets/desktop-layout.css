@@ -1,7 +1,7 @@
-/* Shared desktop shell. Keep Full HD close to the Tier List and use more room on QHD. */
+/* Shared desktop shell: more breathing room at Full HD, with the same QHD and 4K widths. */
 @media (min-width: 1051px) {
   main#content.shell:is([data-page], :has(> .leyra-home)) {
-    width: min(calc(100% - 40px), var(--leyra-desktop-content-max, clamp(1800px, 87.5vw, 2240px)));
+    width: min(calc(100% - 40px), var(--leyra-desktop-content-max, min(2240px, calc(84.375vw + 80px))));
   }
 
   /* Measure the large headings and spacing against the content, not the unused side gutters. */
