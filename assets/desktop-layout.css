@@ -12,7 +12,7 @@
   /* Leave room around the Showcase artwork without resizing its export canvas. */
   #content #build-card-view,
   #content #build-card-view + .card-actions {
-    width: min(88%, 1104px);
+    width: min(92%, 1176px);
     margin-inline: auto;
   }
 
