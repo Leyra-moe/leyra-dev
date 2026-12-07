@@ -53,3 +53,21 @@
 .leyra-genshin-meta { display: flex; flex-wrap: wrap; gap: .3rem .85rem; margin: .25rem 0 0; font-size: .83rem; }
 .leyra-genshin-meta dt { color: var(--muted); font-size: .7rem; }
 .leyra-genshin-meta dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* Desktop Showcase: use more of the row for the Character Builds portraits. */
+@media (min-width: 891px) {
+  #content .profile-character-strip {
+    --showcase-portrait-size: clamp(70px, 5.3vw, 86px);
+    --showcase-choice-size: clamp(92px, 7vw, 114px);
+  }
+  #content .profile-character-strip .portrait-choice {
+    flex-basis: var(--showcase-choice-size);
+    width: var(--showcase-choice-size);
+    max-width: var(--showcase-choice-size);
+    font-size: .83rem;
+  }
+  #content .profile-character-strip .selector-image {
+    width: var(--showcase-portrait-size);
+    height: var(--showcase-portrait-size);
+  }
+}
