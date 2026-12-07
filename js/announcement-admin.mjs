@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261207.hero-no-count';
+import { escapeText as e } from './views.mjs?v=20261207.build-card-meta';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });

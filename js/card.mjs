@@ -1,10 +1,10 @@
 import { isGameAsset } from './game.mjs';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
+import { personalCard } from './personal-card.mjs?v=20261207.build-card-meta';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261206.shared-cv-palette', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.build-card-meta', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -149,17 +149,11 @@ function styleExportIcons(frame) {
   }
 }
 
-export async function downloadCard(build, settings, liveCard) {
+export async function downloadCard(build, settings) {
   const template = document.createElement('template');
   template.innerHTML = personalCard(build, settings);
   const frame = template.content.firstElementChild;
   frame.id = 'leyra-export-frame';
-  // Reuse set icons already resolved by the current card, without cloning its interactive controls.
-  const setIcons = liveCard?.querySelectorAll('.card-sets li');
-  if (setIcons?.length) [...frame.querySelectorAll('.card-sets li')].forEach((item, index) => {
-    const icon = setIcons[index]?.querySelector('.card-set-icon');
-    if (icon) item.prepend(icon.cloneNode(true));
-  });
   const css = await fetch(stylesheet).then(response => {
     if (!response.ok) throw new Error('Card styling is unavailable');
     return response.text();

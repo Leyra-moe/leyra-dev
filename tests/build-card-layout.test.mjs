@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { personalCard } from '../js/personal-card.mjs';
+import { slots } from '../js/cv.mjs';
+import { buildCardSkeleton } from '../js/skeleton.mjs';
+
+const build = { name:'Raiden Shogun', element:'Electro', uid:'712345678', playerName:'Sample',
+  setBonuses:['4-piece · Emblem of Severed Fate','2-piece · Noblesse Oblige'],
+  artifacts: Object.fromEntries(slots.map((slot,i)=>[slot, {
+    name:slot, level:20, mainStat:i===4 ? 'CRIT Rate 31.1%' : 'HP 100', substats:[['CRIT DMG',i===4 ? 6.2 : 40]],
+  }])),
+  talents:[['Talent',10]], stats:[['ATK',2248]], weapon:{ name:'Engulfing Lightning' },
+};
+test('showcase and PNG share a single UID and CV row inside the character art',()=>{
+  for (const interactive of [true,false]) {
+    const html=personalCard(build,{},interactive);
+    const row=html.match(/<div class="card-character-meta">[\s\S]*?<\/div>/)?.[0];
+    assert.match(row,/card-owner-uid">UID 712345678/);
+    assert.match(row,/card-character-cv"><strong[^>]*>228\.4<\/strong> CV/);
+    assert.equal((html.match(/card-total-cv-value/g)??[]).length,1);
+    assert.equal((html.match(/class="card-artifact"/g)??[]).length,5);
+    assert.doesNotMatch(html,/card-sets|card-loadout-summary|card-owner-divider|Emblem of Severed Fate|Noblesse Oblige|<button[^>]*copy/i);
+    assert.ok(html.indexOf('card-talents') < html.indexOf('card-character-meta') && html.indexOf('card-character-meta') < html.indexOf('card-loadout'));
+  }
+  assert.match(buildCardSkeleton(),/card-character-meta/);
+  const css=readFileSync(new URL('../assets/build-card.css',import.meta.url),'utf8');
+  assert.match(css,/\.card-character-meta\s*\{[^}]*align-items: baseline/);
+});
+test('hidden UID, player name and CV are not rendered in the new row',()=>{
+  const html=personalCard(build,{showUid:false,showName:false,showCv:false});
+  assert.doesNotMatch(html,/712345678|Sample|card-character-meta|card-total-cv-value|card-artifact-cv/);
+});

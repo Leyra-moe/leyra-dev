@@ -1,10 +1,10 @@
-import { connectLeyraAccountProfile, leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.profile-in-settings';
+import { connectLeyraAccountProfile, leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.build-card-meta';
 import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261207.drive-sync-review';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
-import { escapeText } from './views.mjs?v=20261207.hero-no-count';
+import { escapeText } from './views.mjs?v=20261207.build-card-meta';
 import { connectPrivacy } from './account-privacy.mjs?v=20261206.scoring-v2';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261207.profile-in-settings';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261207.build-card-meta';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 

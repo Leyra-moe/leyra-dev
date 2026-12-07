@@ -1,9 +1,9 @@
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261207.profile-in-settings';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261207.build-card-meta';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs';
-import { escapeText as e } from './views.mjs?v=20261207.hero-no-count';
+import { escapeText as e } from './views.mjs?v=20261207.build-card-meta';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
   previewCollection, validateCollection } from './collection-data.mjs';
