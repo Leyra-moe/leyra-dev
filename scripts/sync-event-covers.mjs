@@ -1,7 +1,7 @@
 // Downloads the current HoYoverse event banners from the calendar feed and stores
 // small WebP copies in assets/event-covers/ (used by the Home "Ending soon" list).
 // Run by .github/workflows/event-covers.yml; needs `sharp` installed.
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const feedURL = 'https://api.ennead.cc/mihoyo/genshin/calendar?lang=en-us';
@@ -17,6 +17,14 @@ const urls = new Map();
     if (match) urls.set(match[1], value.split('?')[0]);
   } else if (value && typeof value === 'object') Object.values(value).forEach(collect);
 })(feed);
+
+// Most banners are listed in the site's own calendar data (artRoot + path).
+const calendarData = await readFile('js/event-calendar-data.mjs', 'utf8');
+const artRoot = /const artRoot = "([^"]+)"/.exec(calendarData)?.[1] ?? '';
+for (const [, path] of calendarData.matchAll(/artRoot \+ '([^']+)'/g)) {
+  const match = pattern.exec(artRoot + path);
+  if (match) urls.set(match[1], artRoot + path);
+}
 
 await mkdir(dir, { recursive: true });
 const existing = new Set((await readdir(dir)).filter(name => name.endsWith('.webp')));

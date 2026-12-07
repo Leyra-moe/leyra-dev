@@ -14,6 +14,8 @@ const sizeFor = name => /^UI_AvatarIcon_(?!Side_)/.test(name) ? 256 : 128;
 const names = new Set();
 const collect = value => {
   if (typeof value === 'string') {
+    // Enka lists icons as "/ui/UI_AvatarIcon_Side_Ayaka.png".
+    value = value.replace(/^\/ui\//, '').replace(/\.png$/, '');
     if (!iconName.test(value)) return;
     names.add(value);
     if (value.startsWith('UI_AvatarIcon_Side_')) names.add(value.replace('UI_AvatarIcon_Side_', 'UI_AvatarIcon_'));
