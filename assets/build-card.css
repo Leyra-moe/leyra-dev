@@ -445,7 +445,7 @@
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-talents {
       right: calc(1.15cqw - 27px);
       top: auto;
-      bottom: calc(.2cqw + 18px);
+      bottom: calc(.2cqw + 22px);
     }
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-talents .card-skill {
       width: 4.2cqw;
@@ -634,7 +634,7 @@
 @container leyra-wide-card (min-width: 821px) {
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-talents {
     inset-inline-end: calc(11px - var(--card-loadout-inset) - var(--card-edge-trim));
-    inset-block-end: calc(var(--card-meta-bottom) + var(--card-meta-height) + 7px);
+    inset-block-end: calc(var(--card-meta-bottom) + var(--card-meta-height) + 11px);
   }
   .personal-card .card-character-meta :is(.card-owner-name, .card-owner-uid) {
     font-size: clamp(11px, 1.22cqw, 17px);
