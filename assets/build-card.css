@@ -641,7 +641,7 @@
   }
   .personal-card .card-character-meta .card-owner-uid {
     margin-inline-end: -4px;
-    background: #15112180;
+    background: #15112142;
   }
   /* The right-hand UID/CV row must not lift the left-hand identity block. */
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-character-info {
