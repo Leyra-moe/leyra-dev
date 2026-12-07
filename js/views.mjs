@@ -148,15 +148,12 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
   const shelves = showcaseShelves(demo, { loading, favoriteCount, recentCount });
   const resultPanel = `<div id="player-results" aria-live="polite"${browseDirectory ? '' : ' hidden'}>${browseDirectory ? showcaseResultSkeleton({ demo }) : ''}</div>`;
   return `${tabs}<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
-    <section class="showcase-directory-hero" aria-labelledby="showcase-directory-title">
-      <div class="showcase-hero-art" aria-hidden="true">
-        <img src="assets/home/official-mondstadt.webp" data-showcase-hero-frame data-visible alt="" draggable="false">
-        <img data-showcase-hero-frame alt="" draggable="false">
-      </div>
-      <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
-      <h1 id="showcase-directory-title">Showcases</h1>
-      <p>Find players and explore their character builds.</p></div>
-    </section>
+    <section class="showcase-directory-hero showcase-hero-v2" aria-labelledby="showcase-directory-title">
+      <div class="showcase-hero-sky" aria-hidden="true"></div>
+      <div class="showcase-hero-main">
+        <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
+        <h1 id="showcase-directory-title">Showcases</h1>
+        <p>Look up any Traveler’s builds by name or UID.</p></div>
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
       <div class="showcase-search-row">
@@ -173,6 +170,14 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
       </div>
       <p class="form-status" id="player-search-status" role="status"></p>
     </form>
+        <ul class="showcase-hero-points" role="list">
+          <li>${icon('spark',14)}Live data from Enka.Network</li>
+          <li>${icon('ranking',14)}Leaderboard placement per build</li>
+          <li>${icon('share',14)}Shareable build cards</li>
+        </ul>
+      </div>
+      <div class="showcase-hero-fan" aria-hidden="true"><span class="showcase-fan-card showcase-fan-card--1" data-element="cryo"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_SkirkNew.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Ice.webp" alt="" width="16" height="16">Skirk</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span><span class="showcase-fan-card showcase-fan-card--2" data-element="hydro"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_Furina.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Water.webp" alt="" width="16" height="16">Furina</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span><span class="showcase-fan-card showcase-fan-card--3" data-element="pyro"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_Mavuika.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Fire.webp" alt="" width="16" height="16">Mavuika</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span></div>
+    </section>
     <dialog class="showcase-search-help" id="showcase-help" aria-labelledby="showcase-help-heading">
       <h2 id="showcase-help-heading">How Showcase works</h2>
       <p>Search by name to find profiles already listed on Leyra. If there’s no match, enter the player’s full Genshin UID and select <strong>Open UID</strong>.</p>
