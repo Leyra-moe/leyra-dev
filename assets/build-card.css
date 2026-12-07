@@ -901,6 +901,11 @@
 }
 
 /* Custom artwork keeps Leyra's fade but avoids the game art's overscan. */
+.personal-card .card-character > .card-splash--custom,
+#card-settings .card-art-preview > img {
+  --splash-fade-start: 73%;
+  --splash-fade-end: 98%;
+}
 .personal-card .card-character > .card-splash--custom {
   inset: 0;
   width: 100%;
@@ -1002,7 +1007,7 @@
   touch-action: none; cursor: grab; user-select: none;
 }
 #card-settings .card-art-preview:active { cursor: grabbing; }
-#card-settings .card-art-preview > img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; mask-image: linear-gradient(90deg, #000 65%, #0004); }
+#card-settings .card-art-preview > img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; mask-image: linear-gradient(90deg, #000 var(--splash-fade-start), transparent var(--splash-fade-end)); }
 #card-settings .card-art-hint { margin: 6px 0; color: #c5b9d1; font-size: .75rem; }
 #card-settings .card-art-axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #card-settings .card-art-axes label { display: grid; gap: 2px; min-width: 0; font-size: .76rem; }
