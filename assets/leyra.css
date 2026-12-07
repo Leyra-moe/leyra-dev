@@ -1458,10 +1458,6 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   .build-ranking-results .ranking-table.ranking-table--stats .ranking-col-player { width:auto; min-width:0; }
   .ranking-table-tools { padding-inline:.4rem; }
 }
-.picker-build-count { display:block; margin-top:2px; color:var(--accent); font-size:.68rem; font-weight:650; }
-.picker-build-count.is-empty { color:var(--muted); font-weight:500; }
-.build-ranking-filter.is-empty-board .picker-portrait { opacity:.55; filter:grayscale(.5); }
-.build-ranking-filter.is-empty-board:hover .picker-portrait { opacity:1; filter:none; }
 /* Build window: rank in the title, links below the card. */
 .ranking-card-title { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .7rem; min-width:0; }
 .ranking-card-title h2 { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

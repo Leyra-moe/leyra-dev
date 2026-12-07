@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261207.picker-counts';
+import { escapeText as e } from './views.mjs?v=20261207.no-counts';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });
