@@ -207,3 +207,22 @@ li.favorite-option.skeleton-shape { height: 84px; }
   .leyra-favorites-empty .leyra-favorites-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .leyra-favorites-empty .leyra-favorite--slot { min-height: 64px; }
 }
+
+/* Main account choice and overview account tabs */
+.leyra-genshin-accounts > li { display: grid; gap: .35rem; align-content: start; }
+.leyra-main-chip { color: #f3cd6b; border-color: color-mix(in srgb, #f3cd6b 40%, transparent); }
+.leyra-main-button { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border: 1px dashed var(--line); border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: .8rem; cursor: pointer; }
+.leyra-main-button:hover:not(:disabled) { border-style: solid; border-color: #f3cd6b; color: #f3cd6b; }
+.leyra-main-button:disabled { opacity: .5; cursor: default; }
+.leyra-main-status { margin: .4rem 0 0; min-height: 1em; color: var(--muted); font-size: .85rem; }
+.leyra-main-status:empty { display: none; }
+.leyra-overview-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-left: .25rem; padding: .2rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.leyra-overview-tabs [role="tab"] { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .65rem .2rem .25rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.leyra-overview-tabs [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--raised)); color: var(--text, inherit); }
+.leyra-overview-tabs [role="tab"]:hover { color: var(--text, inherit); }
+.leyra-overview-tab-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: var(--raised); }
+.leyra-overview-empty { margin: 0; padding: 1rem; color: var(--muted); text-align: center; }
+@media (max-width: 640px) {
+  .leyra-overview-tabs { margin-left: 0; width: 100%; }
+  .leyra-overview-tabs [role="tab"] { flex: 1; justify-content: center; }
+}

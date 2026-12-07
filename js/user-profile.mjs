@@ -86,7 +86,7 @@ export function connectProfileFavorites(root, isCurrent = () => true) {
 export function userProfile(profile, discordName) {
   const { displayName, bio, role, isOwner, memberSince } = profile;
   const since = memberMonth(memberSince);
-  const accounts = profile.accounts ?? [];
+  const accounts = [...(profile.accounts ?? [])].sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)));
   const banner = bannerSource(profile.banner);
   const showAccounts = (profile.showAccounts || isOwner) && accounts.length;
   const overviewAccount = showAccounts ? accounts.find(account => account.primary) ?? accounts[0] : null;
@@ -117,12 +117,12 @@ export function userProfile(profile, discordName) {
         <h2 id="profile-accounts-title">${accounts.length===1 ? 'Genshin Account' : 'Genshin Accounts'}</h2>
         ${isOwner && !profile.showAccounts ? '<span class="leyra-profile-chip">Hidden from visitors</span>' : ''}
       </div>
-      <ul class="leyra-genshin-accounts">${accounts.map(account => `<li>
+      <ul class="leyra-genshin-accounts">${accounts.map(account => `<li data-account-id="${escapeText(account.id)}">
         <a class="leyra-genshin-card" href="#players/${encodeURIComponent(account.id)}">
           ${isGameAsset(account.namecard) ? art(account.namecard, 'leyra-genshin-namecard') : ''}
           <div class="leyra-genshin-top">
             ${art(account.avatar, 'leyra-genshin-avatar')}
-            <div class="leyra-genshin-name"><strong>${escapeText(account.name)}</strong>${account.primary ? '<span class="leyra-profile-chip">Primary</span>' : ''}</div>
+            <div class="leyra-genshin-name"><strong>${escapeText(account.name)}</strong>${account.primary ? '<span class="leyra-profile-chip leyra-main-chip">Main</span>' : ''}</div>
             <span class="leyra-genshin-open" aria-hidden="true">→</span>
           </div>
           <dl class="leyra-genshin-stats">
@@ -130,7 +130,8 @@ export function userProfile(profile, discordName) {
             <div><dt>Region</dt><dd>${escapeText(regionLabel(account.region))}</dd></div>
             ${account.rank != null ? `<div><dt><abbr title="Adventure Rank">AR</abbr></dt><dd>${escapeText(account.rank)}</dd></div>` : ''}
           </dl>
-        </a></li>`).join('')}</ul>
+        </a>${isOwner && accounts.length > 1 && !account.primary ? `<button class="leyra-main-button" type="button" data-set-main="${escapeText(account.id)}">${icon('star', 13)}Set as main account</button>` : ''}</li>`).join('')}</ul>
+      ${isOwner && accounts.length > 1 ? '<p class="leyra-main-status" role="status"></p>' : ''}
     </section>` : ''}
     ${!accounts.length && isOwner ? `<section class="leyra-profile-section" aria-labelledby="profile-accounts-title">
       <div class="leyra-profile-section-heading"><h2 id="profile-accounts-title">Genshin Account</h2>
@@ -153,7 +154,9 @@ export function userProfile(profile, discordName) {
     </section>` : ''}
     ${favoritesSection(profile)}
     ${overviewAccount ? `<section class="leyra-profile-section" data-profile-overview="${escapeText(overviewAccount.id)}" aria-labelledby="profile-overview-title">
-      <div class="leyra-profile-section-heading"><h2 id="profile-overview-title">Teyvat Overview</h2><span class="leyra-profile-chip">${escapeText(overviewAccount.name)}</span></div>
+      <div class="leyra-profile-section-heading"><h2 id="profile-overview-title">Teyvat Overview</h2>${accounts.length > 1
+        ? `<div class="leyra-overview-tabs" role="tablist" aria-label="Genshin account">${accounts.map(account => `<button type="button" role="tab" data-overview-tab="${escapeText(account.id)}" aria-selected="${account === overviewAccount}" tabindex="${account === overviewAccount ? 0 : -1}">${art(account.avatar, 'leyra-overview-tab-avatar')}<span>${escapeText(account.name)}</span></button>`).join('')}</div>`
+        : `<span class="leyra-profile-chip">${escapeText(overviewAccount.name)}</span>`}</div>
       <div class="leyra-overview" data-overview-body aria-busy="true">${overviewSkeleton()}</div>
     </section>` : ''}
   </section>`;
@@ -193,12 +196,79 @@ export function connectProfileOverview(root, api, active) {
   const section = root.querySelector('[data-profile-overview]');
   if (!section) return;
   const body = section.querySelector('[data-overview-body]');
-  void api('profile', { id: section.dataset.profileOverview }).then(player => {
-    if (!active() || !section.isConnected) return;
-    if (!player || (!player.stats && !player.showcase?.length)) { section.remove(); return; }
-    body.innerHTML = overviewMarkup(player);
-    body.removeAttribute('aria-busy');
-  }).catch(() => { if (active() && section.isConnected) section.remove(); });
+  const tabs = [...section.querySelectorAll('[data-overview-tab]')];
+  const cache = new Map();
+  let current = '';
+  function show(id) {
+    current = id;
+    for (const tab of tabs) {
+      const selected = tab.dataset.overviewTab === id;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
+    body.setAttribute('aria-busy', 'true');
+    if (!cache.has(id)) {
+      body.innerHTML = overviewSkeleton();
+      cache.set(id, api('profile', { id }).catch(() => null));
+    }
+    void cache.get(id).then(player => {
+      if (!active() || !section.isConnected || current !== id) return;
+      body.removeAttribute('aria-busy');
+      if (!player || (!player.stats && !player.showcase?.length)) {
+        if (!tabs.length) { section.remove(); return; }
+        body.innerHTML = '<p class="leyra-overview-empty">No public showcase data for this account yet.</p>';
+        return;
+      }
+      body.innerHTML = overviewMarkup(player);
+    });
+  }
+  section.addEventListener('click', event => {
+    const tab = event.target.closest('[data-overview-tab]');
+    if (tab && tab.dataset.overviewTab !== current) show(tab.dataset.overviewTab);
+  });
+  section.addEventListener('keydown', event => {
+    const index = tabs.indexOf(event.target.closest('[data-overview-tab]'));
+    if (index < 0 || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+    show(tabs[next].dataset.overviewTab);
+  });
+  show(section.dataset.profileOverview);
+}
+
+// Lets the owner choose which linked account is shown first and in the overview.
+export function connectMainAccount(root, api, active) {
+  const list = root.querySelector('.leyra-genshin-accounts');
+  const status = root.querySelector('.leyra-main-status');
+  if (!list || !status) return;
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('[data-set-main]');
+    if (!button || button.disabled) return;
+    const id = button.dataset.setMain;
+    for (const other of list.querySelectorAll('[data-set-main]')) other.disabled = true;
+    status.textContent = 'Saving…';
+    try {
+      await api('account', { operation: 'primary', id, confirm: true });
+      if (!active()) return;
+      const item = button.closest('li');
+      const previous = list.querySelector('.leyra-main-chip')?.closest('li');
+      list.querySelector('.leyra-main-chip')?.remove();
+      item.querySelector('.leyra-genshin-name').insertAdjacentHTML('beforeend', '<span class="leyra-profile-chip leyra-main-chip">Main</span>');
+      if (previous) previous.append(button);
+      button.dataset.setMain = previous?.dataset.accountId ?? '';
+      if (!previous) button.remove();
+      list.prepend(item);
+      const tabs = root.querySelector('.leyra-overview-tabs');
+      const tab = tabs?.querySelector(`[data-overview-tab="${CSS.escape(id)}"]`);
+      if (tab) { tabs.prepend(tab); tab.click(); }
+      status.textContent = 'Main account updated.';
+    } catch (error) {
+      if (active()) status.textContent = error.message;
+    } finally {
+      for (const other of list.querySelectorAll('[data-set-main]')) other.disabled = false;
+    }
+  });
 }
 
 export function connectUserShare(content, username) {
