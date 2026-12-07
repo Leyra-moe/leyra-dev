@@ -1,4 +1,4 @@
-import { escapeText } from './views.mjs?v=20261207.no-counts';
+import { escapeText } from './views.mjs?v=20261207.board-home';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 export function leyraAccountProfile(profile, {guest = false, loading = false, placeholder = text => text} = {}) {

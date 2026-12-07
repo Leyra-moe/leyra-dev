@@ -1465,3 +1465,55 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .ranking-card-place[hidden], .ranking-card-actions[hidden] { display:none; }
 .ranking-card-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; padding:.8rem 0 0; }
 .ranking-card-actions .button { text-decoration:none; }
+
+/* ===== Leaderboard landing (Dec 2026) ===== */
+.ranking-hero { margin-bottom:clamp(14px,2vw,22px); }
+.ranking-newest { margin:0 0 clamp(14px,2vw,22px); }
+.ranking-newest h2 { margin:0 0 .6rem; font-size:1rem; }
+.ranking-newest ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; }
+.ranking-newest-card {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.7rem; height:100%;
+  padding:.55rem .8rem .55rem .55rem; border:1px solid var(--line); border-radius:14px; background:var(--surface);
+  color:var(--text); text-decoration:none; transition:border-color .16s ease, background-color .16s ease;
+}
+.ranking-newest-card:hover { border-color:var(--accent); background:var(--raised); }
+.ranking-newest-portrait { display:grid; place-items:center; width:52px; height:52px; overflow:hidden; border-radius:12px; background:var(--raised); }
+.ranking-newest-portrait img { width:52px; height:52px; object-fit:cover; }
+.ranking-newest-card strong { display:block; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ranking-newest-card small { display:block; color:var(--muted); font-size:.75rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ranking-newest-arrow { color:var(--muted); }
+/* Element filter as compact chips on the landing grid. */
+.character-leaderboard-picker .picker-elements { display:flex; flex-wrap:wrap; gap:6px; }
+.character-leaderboard-picker .picker-element { flex:0 0 auto; flex-direction:row; gap:6px; min-height:34px; padding:4px 12px 4px 8px; border-radius:999px; font-size:.78rem; }
+.character-leaderboard-picker .picker-element img, .character-leaderboard-picker .picker-element svg { width:18px; height:18px; }
+@media (min-width: 900px) {
+  .character-leaderboard-picker .character-filter-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; }
+  .character-leaderboard-picker .character-filter-header, .character-leaderboard-picker .picker-list-heading { grid-column:1 / -1; }
+  .character-leaderboard-picker .character-filter-search { margin-bottom:0; }
+  .character-leaderboard-picker .picker-elements { margin-bottom:0; justify-content:flex-end; }
+  .character-leaderboard-picker .picker-list-heading { margin-top:14px; }
+}
+@media (max-width: 900px) { .ranking-newest ul { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 460px) {
+  .ranking-newest-card { grid-template-columns:auto minmax(0,1fr); padding:.45rem; gap:.5rem; }
+  .ranking-newest-arrow { display:none; }
+  .ranking-newest-portrait, .ranking-newest-portrait img { width:40px; height:40px; }
+  .character-leaderboard-picker .picker-element span { display:none; }
+  .character-leaderboard-picker .picker-element { padding:6px 9px; }
+}
+@media (max-width: 460px) {
+  .character-leaderboard-picker .picker-element[data-picker-element=""] span { display:inline; }
+  .character-leaderboard-picker .picker-elements { gap:5px; }
+}
+/* Board pages: no sidebar list; the "Change character" button opens the picker. */
+@media (min-width: 1051px) {
+  .build-ranking-layout.character-rankings-selected { grid-template-columns:minmax(0,1fr); }
+  .build-ranking-layout.character-rankings-selected .ranking-desktop-picker { display:none; }
+  .character-rankings-selected .character-filter-trigger { display:inline-flex !important; }
+}
+@media (min-width: 1051px) {
+.character-rankings-selected .ranking-filter-actions { justify-content:flex-start; }
+.character-rankings-selected .ranking-character-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+.character-rankings-selected .ranking-character-meta .ranking-find { flex:1 1 18rem; max-width:26rem; margin:0; }
+.character-rankings-selected .ranking-character-meta > .ranking-mode-tabs { flex-basis:100%; }
+}

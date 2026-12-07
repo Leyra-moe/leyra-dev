@@ -1,7 +1,7 @@
 // Console › Leaderboards: create and tune scoring v2 profiles with a live preview.
 // Live: api('admin', {section:'rankings', …}) as described in docs/rankings-server.md.
 // Dev preview: writes are disabled, so saves become browser drafts and JSON exports.
-import { escapeText as e } from './views.mjs?v=20261207.no-counts';
+import { escapeText as e } from './views.mjs?v=20261207.board-home';
 import { scoreBuild, rankRows, validateProfile, normalizeProfile, referencePoints, substatNames, mainSlots, mainStatOptions, pieceSlots, defaults } from './scoring-v2.mjs?v=20261206.scoring-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 const reviewSlugs = new Set(defaultRankingProfiles.filter(entry => entry.review).map(entry => entry.slug));
