@@ -1724,7 +1724,9 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 /* Keep the Showcase profile framing a little wider than the card on larger desktops. */
 @media (min-width: 1051px) {
   #content:has(> section.panel.details.uid-v2) {
-    --uid-showcase-block-width: min(94.5%, 1224px);
+    /* Add up to 96px around QHD, keeping Full HD and 4K at their existing widths. */
+    --uid-showcase-qhd-extra: clamp(0px, min(calc(15vw - 288px), calc(672px - 20vw)), 96px);
+    --uid-showcase-block-width: min(94.5%, calc(1224px + var(--uid-showcase-qhd-extra)));
   }
 }
 
@@ -1750,13 +1752,10 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
   #content .uid-v2 .endgame-value { font-size: 1.3rem; }
   #content .uid-v2 .endgame-card.is-empty .endgame-value { font-size: .95rem; }
 }
-/* UID page column: a bit wider on large screens; the build card follows. */
-@media (min-width: 891px) {
-  #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .uid-banner,
-  #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .endgame,
-  #content > section.panel.details.uid-v2 > #profile-character-builds .build-section-heading,
-  #content > section.panel.details.uid-v2 > #profile-character-builds .profile-character-strip,
-  #content > .uid-profile-toolbar:has(+ .uid-v2),
+/* Let the live build card follow the wider profile without changing its layout or export. */
+@media (min-width: 1051px) {
   #content .uid-v2 #profile-build-content #build-card-view,
-  #content .uid-v2 #profile-build-content #build-card-view + .card-actions { width: min(94%, 1400px); }
+  #content .uid-v2 #profile-build-content #build-card-view + .card-actions {
+    width: min(92%, calc(1176px + var(--uid-showcase-qhd-extra, 0px)));
+  }
 }
