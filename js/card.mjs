@@ -3,11 +3,11 @@ import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-wea
 import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-elements';
 
-import { paintLocalSplash } from './card-local-splash.mjs?v=20261207.adaptive-background';
+import { paintLocalSplash, setWideSplashExtent } from './card-local-splash.mjs?v=20261207.artwork-under-stats';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.adaptive-background', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.artwork-under-stats', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -191,6 +191,7 @@ export async function downloadCard(build, settings) {
   document.body.append(frame);
   try {
     await Promise.all([...frame.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
+    setWideSplashExtent(frame.querySelector('.card-splash--custom:not(.card-splash--bleed)'));
     fitWeaponTitles(frame);
     const height = Math.ceil(frame.getBoundingClientRect().height);
     let png;
@@ -200,7 +201,7 @@ export async function downloadCard(build, settings) {
       const { default: renderCanvas } = await import('./vendor/html2canvas-pro.mjs');
       // Explicit stacking keeps the splash above the card background in the canvas renderer.
       frame.querySelector('.card-character').style.zIndex = '0';
-      await rasterizeSplash(frame.querySelector('.card-splash'));
+      await Promise.all([...frame.querySelectorAll('.card-splash')].map(rasterizeSplash));
       const canvas = await renderCanvas(frame, {
         width, height, scale: 2, windowWidth: width, backgroundColor: null, logging: false,
       });
@@ -224,9 +225,12 @@ async function rasterizeSplash(image) {
   await image.decode();
   const style = getComputedStyle(image);
   const { width: boxWidth, height: boxHeight } = image.getBoundingClientRect();
+  if (boxWidth <= 0 || boxHeight <= 0) return;
   const [positionX, positionY] = style.objectPosition.split(' ').map(value => parseFloat(value) / 100);
   const fadeStart = parseFloat(style.getPropertyValue('--splash-fade-start')) / 100;
   const fadeEnd = parseFloat(style.getPropertyValue('--splash-fade-end')) / 100;
+  const fadeInStart = parseFloat(style.getPropertyValue('--splash-fade-in-start')) / 100;
+  const fadeInEnd = parseFloat(style.getPropertyValue('--splash-fade-in-end')) / 100;
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(boxWidth * 2);
   canvas.height = Math.ceil(boxHeight * 2);
@@ -235,14 +239,26 @@ async function rasterizeSplash(image) {
   const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
   const artWidth = image.naturalWidth * scale;
   const artHeight = image.naturalHeight * scale;
+  if (image.classList.contains('card-splash--bleed')) {
+    if ('filter' in context) context.filter = 'blur(14px) brightness(.60)';
+    else context.globalAlpha = .6;
+  }
   context.drawImage(image, (canvas.width - artWidth) * positionX, (canvas.height - artHeight) * positionY, artWidth, artHeight);
+  if ('filter' in context) context.filter = 'none';
+  context.globalAlpha = 1;
   const mask = context.createLinearGradient(0, 0, canvas.width, 0);
+  if (Number.isFinite(fadeInStart) && Number.isFinite(fadeInEnd)) {
+    mask.addColorStop(fadeInStart, 'transparent');
+    mask.addColorStop(fadeInEnd, '#000');
+  }
   mask.addColorStop(fadeStart, '#000');
   mask.addColorStop(fadeEnd, 'transparent');
   context.globalCompositeOperation = 'destination-in';
   context.fillStyle = mask;
   context.fillRect(0, 0, canvas.width, canvas.height);
   image.style.objectFit = 'fill';
+  image.style.filter = 'none';
+  image.style.maskImage = 'none';
   image.src = canvas.toDataURL('image/png');
   await image.decode();
 }

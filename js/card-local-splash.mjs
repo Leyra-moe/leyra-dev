@@ -168,18 +168,26 @@ async function readSplash(key) {
     color: isHexColor(stored.color) ? stored.color : null, src };
 }
 
+export function setWideSplashExtent(image) {
+  image?.parentElement?.classList.toggle('card-character--wide-art',
+    image.naturalHeight > 0 && image.naturalWidth >= image.naturalHeight * 1.55);
+}
+
 function applySplash(art, artwork) {
   const card = art.closest('.personal-card');
   const palette = artwork?.adaptive
     ? validPalette(artwork.palette) ?? (isHexColor(artwork.color) ? Array(3).fill(artwork.color) : null)
     : null;
   paintPalette(card, palette, '--card-art-color-');
-  let current = art.querySelector(':scope > .card-splash--custom');
+  let current = art.querySelector(':scope > .card-splash--custom:not(.card-splash--bleed)');
+  let bleed = art.querySelector(':scope > .card-splash--bleed');
   if (!artwork) {
+    bleed?.remove();
     const original = originals.get(art);
     if (current && original) current.replaceWith(original);
     else current?.remove();
     originals.delete(art);
+    art.classList.remove('card-character--wide-art');
     return;
   }
   if (!current) {
@@ -189,11 +197,24 @@ function applySplash(art, artwork) {
     current.className = 'card-splash card-splash--custom';
     current.alt = '';
     current.draggable = false;
+    current.addEventListener('load', () => setWideSplashExtent(current));
     if (original) original.replaceWith(current);
     else art.prepend(current);
   }
-  if (current.getAttribute('src') !== artwork.src) current.src = artwork.src;
-  current.style.objectPosition = artwork.x + '% ' + artwork.y + '%';
+  if (!bleed) {
+    bleed = art.ownerDocument.createElement('img');
+    bleed.className = 'card-splash card-splash--custom card-splash--bleed';
+    bleed.alt = '';
+    bleed.draggable = false;
+    current.after(bleed);
+  }
+  if (current.getAttribute('src') !== artwork.src) {
+    art.classList.remove('card-character--wide-art');
+    current.src = artwork.src;
+    bleed.src = artwork.src;
+  }
+  const position = artwork.x + '% ' + artwork.y + '%';
+  current.style.objectPosition = bleed.style.objectPosition = position;
 }
 
 export async function paintLocalSplash(root, build) {
@@ -261,7 +282,12 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   const previewAspect = () => {
     const art = root?.querySelector('.card-character');
     const rect = art?.getBoundingClientRect();
-    if (rect?.width > 0 && rect.height > 0) frame.style.setProperty('--card-art-preview-ratio', String(rect.width / rect.height));
+    if (rect?.width > 0 && rect.height > 0) {
+      const wide = matchMedia('(min-width: 891px)').matches && root.querySelector('.build-card-frame')?.clientWidth >= 821 &&
+        preview.naturalHeight > 0 && preview.naturalWidth >= preview.naturalHeight * 1.55;
+      const ratio = rect.width / rect.height * (wide ? 1.24 : 1);
+      frame.style.setProperty('--card-art-preview-ratio', String(ratio));
+    }
   };
   const paintCard = artwork => {
     const art = root?.querySelector('.card-character');
@@ -285,7 +311,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     previewPalette = samplePalette(preview);
     paintPreview();
   };
-  preview.addEventListener('load', samplePreview);
+  preview.addEventListener('load', () => { previewAspect(); samplePreview(); });
   const showState = artwork => {
     selected = artwork;
     const hasCustom = Boolean(artwork);

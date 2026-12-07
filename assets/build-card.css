@@ -1042,3 +1042,27 @@
     text-shadow: 0 1px 3px #090711e6;
   }
 }
+
+/* Wide custom images carry their right edge beneath the loadout.
+   The clear and soft layers share the same crop and drag position. */
+.personal-card .card-character > .card-splash--bleed { display: none; }
+@container leyra-wide-card (min-width: 821px) {
+  .personal-card .card-character--wide-art { overflow: visible; }
+  .personal-card:has(.card-character--wide-art) .card-stats { text-shadow: 0 1px 5px #090711; }
+  .personal-card .card-character--wide-art > .card-splash--custom {
+    width: 124%;
+    --splash-fade-start: 68%;
+    --splash-fade-end: 88%;
+  }
+  .personal-card .card-character--wide-art > .card-splash--bleed {
+    display: block;
+    z-index: -3;
+    filter: blur(7px) brightness(.60);
+    pointer-events: none;
+    --splash-fade-in-start: 61%;
+    --splash-fade-in-end: 77%;
+    --splash-fade-start: 80%;
+    --splash-fade-end: 99%;
+    mask-image: linear-gradient(90deg, transparent var(--splash-fade-in-start), #000 var(--splash-fade-in-end), #000 var(--splash-fade-start), transparent var(--splash-fade-end));
+  }
+}

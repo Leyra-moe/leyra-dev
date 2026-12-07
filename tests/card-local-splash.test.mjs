@@ -60,3 +60,12 @@ test('adaptive background keeps distinct hues from different regions', () => {
   const partial = new Uint8ClampedArray([200, 30, 30, 255, 0, 0, 0, 0, 24, 32, 240, 255]);
   assert.deepEqual(artworkPalette(partial, 1), ['#c81e1e', '#c81e1e', '#1820f0']);
 });
+
+test('wide custom art layers share their crop and both render in PNG fallback', () => {
+  const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
+  const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
+  assert.match(local, /current\.style\.objectPosition = bleed\.style\.objectPosition = position/);
+  assert.match(card, /querySelectorAll\('\.card-splash'\)\]\.map\(rasterizeSplash\)/);
+  assert.match(css, /\.card-character--wide-art > \.card-splash--bleed \{/);
+});
