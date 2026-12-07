@@ -110,3 +110,41 @@ a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outlin
 .progress-live-faces { display:flex; align-items:center; }
 .progress-live-faces img, .progress-live-faces span { width:44px; height:44px; margin-right:-8px; border-radius:50%; object-fit:cover; border:2px solid var(--tool-base); background:#2b2235; }
 .progress-live-faces span { display:grid; place-items:center; font-size:.8rem; font-weight:700; color:var(--progress-muted); }
+
+/* Cards match the calm banners: dark gradient, a soft glow in the tool's colour, stars and a gold frame. */
+.progress-hub-v2 .progress-hub-card {
+  --dch-gold:#d9bf86;
+  border:1px solid #c6a9ff2e;
+  background:
+    radial-gradient(55% 110% at 88% 40%, color-mix(in srgb, var(--tool-accent) 20%, transparent), transparent 70%),
+    radial-gradient(80% 140% at 0% 100%, #2a1d46 0%, transparent 60%),
+    linear-gradient(100deg, #150f22, #1b132d 60%, #1d1530);
+  box-shadow:0 22px 50px -34px #000;
+}
+.progress-hub-v2 .progress-hub-card::before {
+  content:""; position:absolute; z-index:-2; inset:0; pointer-events:none; opacity:.5;
+  background:radial-gradient(circle, #fff 0 1px, transparent 1.6px) 30px 20px / 120px 90px,
+    radial-gradient(circle, #e6d8ff 0 1px, transparent 1.6px) 80px 60px / 170px 110px;
+  -webkit-mask-image:linear-gradient(90deg, transparent 25%, #000 80%); mask-image:linear-gradient(90deg, transparent 25%, #000 80%);
+}
+.progress-hub-v2 .progress-hub-card .dch-frame { inset:7px; border-radius:15px; border-color:color-mix(in srgb, var(--dch-gold) 22%, transparent); }
+.progress-hub-v2 .progress-hub-card .dch-corner { width:30px; height:30px; opacity:.85; }
+.progress-hub-v2 a.progress-hub-card:hover { border-color:color-mix(in srgb, var(--tool-accent) 55%, transparent); }
+.progress-hub-v2 .progress-hub-card:hover .dch-frame { border-color:color-mix(in srgb, var(--dch-gold) 45%, transparent); }
+.progress-hub-v2 .progress-hub-game-icon { opacity:.2; mask-image:none; -webkit-mask-image:none; filter:drop-shadow(0 0 30px color-mix(in srgb, var(--tool-accent) 40%, transparent)); }
+.progress-hub-v2 .progress-hub-foot { position:relative; border-top:1px solid color-mix(in srgb, var(--dch-gold) 16%, transparent); background:#0d091626; }
+.progress-hub-v2 .progress-live-head, .progress-hub-v2 .progress-live { position:relative; z-index:1; }
+/* My Collection: a small roster of ringed portraits instead of the chest. */
+.progress-hub-roster { position:absolute; z-index:-1; right:clamp(18px, 4%, 48px); top:50%; transform:translateY(-62%); display:flex; align-items:center; opacity:.55; }
+.progress-hub-roster img { width:clamp(54px, 5vw, 76px); height:clamp(54px, 5vw, 76px); margin-left:-14px; padding:4px; border-radius:50%;
+  background:radial-gradient(circle at 50% 35%, #2c2140, #140e20); border:1px solid color-mix(in srgb, var(--dch-gold) 55%, transparent);
+  outline:1px solid color-mix(in srgb, var(--dch-gold) 22%, transparent); outline-offset:3px; }
+.progress-hub-roster img:nth-child(2) { width:clamp(72px, 7vw, 104px); height:clamp(72px, 7vw, 104px); z-index:1; }
+.progress-live-pity { grid-template-columns:5.5rem minmax(0, 1fr) 3.6rem; max-width:440px; }
+@media (max-width:740px) {
+  .progress-hub-roster { right:14px; opacity:.4; }
+  .progress-hub-roster img:not(:nth-child(2)) { display:none; }
+}
+.progress-hub-v2 .progress-hub-collection .progress-live { max-width:min(560px, calc(100% - clamp(190px, 22vw, 290px))); }
+.progress-hub-v2 .progress-hub-foot { padding-inline:clamp(1.1rem, 2.3vw, 1.9rem); }
+@media (max-width:740px) { .progress-hub-v2 .progress-hub-collection .progress-live { max-width:calc(100% - 96px); } }

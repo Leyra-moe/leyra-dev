@@ -21,7 +21,7 @@ const banners = {
   progress: {
     title:'Progress', subtitle:'Your achievements, pity, upgrade plans and collection at a glance.',
     kicker:'Adventurer’s Toolkit', glyph:'nav-progress', scene:'sumeru', tint:'#f1bdd4',
-    medals:['achievement-icons/UI_AchievementIcon_O001', 'home/progress/collection-chest', 'home/progress/heros-wit'],
+    medals:['achievement-icons/UI_AchievementIcon_O001', 'event-art/hero-fate', 'home/progress/heros-wit'],
   },
   artifacts: {
     title:'Artifacts', subtitle:'Explore artifact sets and their bonuses.',
@@ -129,11 +129,13 @@ function installCategoryStyles() {
   document.head.append(style);
 }
 
+export const goldFrame = () => `<span class="dch-frame" aria-hidden="true"><svg class="dch-corner dch-corner--tl" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--tr" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--bl" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--br" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg></span>`;
+
 export function databaseCategoryHero(key, { heading = 'h1' } = {}) {
   installCategoryStyles();
   const { title, subtitle, kicker, glyph, scene, medals } = banners[key];
   return `<header class="database-category-hero database-category-hero--${key}">
-    <span class="dch-frame" aria-hidden="true"><svg class="dch-corner dch-corner--tl" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--tr" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--bl" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--br" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg></span>
+    ${goldFrame()}
     <div class="database-category-copy">
       <span class="database-category-kicker">${icon(glyph,16)} ${kicker}</span>
       <${heading}>${title}</${heading}>
