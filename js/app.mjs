@@ -42,7 +42,7 @@ import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.pr
 import * as views from './views.mjs?v=20261207.uid-profile-v2o';
 import { connectProfileLink } from './profile-link.mjs?v=20261207.dev-account-parity';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
+import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261207.showcase-favorite-fix';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261207.rank-no-count2';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261206.dev-review';

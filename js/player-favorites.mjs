@@ -68,7 +68,7 @@ export function connectProfileFavorite(root, player) {
     toastTimer = setTimeout(() => { delete feedback.dataset.visible; }, 2450);
   }
   button.addEventListener('click', () => {
-    const items = readPlayerFavorites().filter(include);
+    const items = readPlayerFavorites();
     const saved = items.some(entry => entry.id === item.id);
     try {
       write(saved ? items.filter(entry => entry.id !== item.id) : [item, ...items]);
