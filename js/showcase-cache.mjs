@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261206.open-showcase-endgame';
+import { api } from './api.mjs?v=20261207.favorite-characters';
 
 const builds = new Map();
 const lifetimes = new Map();

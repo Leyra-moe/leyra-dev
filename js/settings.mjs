@@ -3,7 +3,7 @@ import { motionPreference, setReducedMotion, userReducedMotion } from './motion-
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261207.card-stable-cv';
 import { connectPrivacy } from './account-privacy.mjs?v=20261207.dev-account-parity';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261207.profile-overview-2';
+import { userEditor, connectUserEditor, connectFeaturedTeam, favoriteSettingsCard, connectFavoriteCharacters } from './user-profile.mjs?v=20261207.favorite-characters';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
@@ -38,12 +38,7 @@ export function profileSettingsContent(profile, guest = false) {
       <a class="button" href="#myprofile">${icon('eye',17)} View my profile</a>
     </section>
     <div class="settings-profile-features">
-      <section class="settings-card profile-showcase-settings" id="featured-build-settings" tabindex="-1">
-        ${profileCardHeading('Featured Builds', 'Choose up to three public Build Cards and set their order.', 'builds')}
-        <ol class="profile-edit-order"></ol>
-        <div class="actions"><select aria-label="Public build"></select><button class="button" type="button" data-add>Add build</button></div>
-        <button class="button primary" type="button" data-save>Save Featured Builds</button><p role="status"></p>
-      </section>
+      ${favoriteSettingsCard(profileCardHeading('Favorite Characters', 'Pick up to four characters to show at the top of your profile.', 'heart'))}
       <section class="settings-card profile-showcase-settings">
         ${profileCardHeading('Featured Team', 'Choose four characters for your public profile.', 'users')}
         <form class="account-form" id="featured-team-form">
@@ -68,7 +63,7 @@ function connectProfileSettings(root, profile, request, setDirty, loadCharacters
     setDirty(dirty.size>0);
   };
   connectUserEditor(root, profile, request, track('profile'));
-  connectFeatured(root.querySelector('#featured-build-settings'), profile, request, track('builds'), { savedBuilds });
+  connectFavoriteCharacters(root.querySelector('#favorite-characters-settings'), profile.favoriteCharacters, request, track('favorites'));
   connectFeaturedTeam(root.querySelector('#featured-team-form'), team, request, loadCharacters, track('team'));
 }
 
