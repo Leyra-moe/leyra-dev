@@ -898,9 +898,7 @@
       radial-gradient(circle 1.9px at 58.8% 90.7%, var(--card-star-dust), transparent 100%),
       radial-gradient(circle 1.8px at 70.4% 93.4%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 2.8px at 86.6% 96.5%, var(--card-star-soft), transparent 100%),
-      radial-gradient(circle 2.1px at 95.2% 82.4%, var(--card-star-soft), transparent 100%),
-      linear-gradient(112deg, transparent 20%,
-        color-mix(in srgb, var(--card-shade) 10%, transparent) 57%,
-        color-mix(in srgb, var(--card-shade) 18%, transparent) 100%);
+      radial-gradient(circle 2.1px at 95.2% 82.4%, var(--card-star-soft), transparent 100%);
+    background-color: color-mix(in srgb, var(--card-shade) 16%, transparent);
   }
 }
