@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261207.showcase-hero-v2';
+import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2k';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });

@@ -5,7 +5,7 @@ export { consoleAccessTtl, consolePageSkeleton };
 import { connectGameAdmin } from './game-admin.mjs?v=20261207.rank-no-count2';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.rank-no-count2';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.rank-no-count2';
-import { escapeText as e } from './views.mjs?v=20261207.showcase-hero-v2';
+import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2k';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';

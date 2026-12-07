@@ -1,5 +1,5 @@
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
-import { escapeText as e } from './views.mjs?v=20261207.showcase-hero-v2';
+import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2k';
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits:2 });
 const points = value => number.format(value);

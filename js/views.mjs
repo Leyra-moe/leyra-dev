@@ -266,22 +266,23 @@ const stygianModes = [null, 'Normal', 'Advancing', 'Hard', 'Menacing', 'Fearless
 
 function endgame(stats = {}) {
   const { abyss, theater, stygian } = stats;
+  const valid = value => Number.isSafeInteger(value) && value > 0;
   const seconds = stygian?.seconds;
-  const time = seconds == null ? null : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+  const time = valid(seconds) ? `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s` : null;
   const difficulty = stygian?.difficulty;
   const medal = stygianModes[difficulty] ? difficulty : null;
+  const star = n => valid(n) ? `${n} <span class="endgame-star" aria-label="stars">★</span>` : '';
   const cards = [
-    ['Spiral Abyss', 'https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Spiral_Abyss.webp', [['Floor', abyss?.floor], ['Chamber', abyss?.chamber], ['Stars', abyss?.stars]]],
-    ['Imaginarium Theater', 'https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Imaginarium_Theater.webp', [['Completed act', theater?.act], ['Reported mode', theater?.mode], ['Stellas (Star Challenges)', theater?.stars]]],
-    ['Stygian Onslaught', 'https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Stygian_Onslaught.webp', [
-      ['Difficulty', difficulty == null ? null : stygianModes[difficulty] ?? `Tier ${difficulty}`], ['Completion time', time],
-    ]],
+    ['Spiral Abyss', 'Icon_Profile_Spiral_Abyss', valid(abyss?.floor) ? `${abyss.floor}-${valid(abyss?.chamber) ? abyss.chamber : 1}` : null, star(abyss?.stars), 'abyss'],
+    ['Imaginarium Theater', 'Icon_Profile_Imaginarium_Theater', valid(theater?.act) ? `Act ${theater.act}` : null, star(theater?.stars), 'theater'],
+    ['Stygian Onslaught', 'Icon_Profile_Stygian_Onslaught', valid(difficulty) ? stygianModes[difficulty] ?? `Tier ${difficulty}` : null, time ? escapeText(time) : '', 'stygian'],
   ];
   return `<section class="endgame" aria-label="Endgame statistics">
-
-    <div class="endgame-grid">${cards.map(([name, artwork, values]) => `<article class="endgame-card">
-      <h3><img class="endgame-icon" data-fallback src="${artwork}" loading="lazy" alt="" referrerpolicy="no-referrer"> ${name}</h3>
-      ${name === 'Stygian Onslaught' && medal ? `<dl class="facts">${values.map(([label,value]) => `<div><dt>${escapeText(label)}</dt><dd>${label === 'Difficulty' ? `<span class="endgame-rank"><img src="https://enka.network/ui/UI_LeyLineChallenge_Medal_${medal}.png" alt="" width="24" height="24" referrerpolicy="no-referrer">${escapeText(value)}</span>` : escapeText(value)}</dd></div>`).join('')}</dl>` : facts(values)}
+    <div class="endgame-grid">${cards.map(([name, icon, value, sub, key]) => `<article class="endgame-card endgame-card--${key}${value ? '' : ' is-empty'}">
+      <img class="endgame-icon" src="assets/icons/profile/${icon}.webp" loading="lazy" alt="" width="44" height="44" data-fallback>
+      <div class="endgame-copy"><h3>${name}</h3>
+        <p class="endgame-value">${key === 'stygian' && medal ? `<img class="endgame-medal" src="https://enka.network/ui/UI_LeyLineChallenge_Medal_${medal}.png" alt="" width="26" height="26" referrerpolicy="no-referrer">` : ''}${value ? escapeText(value) : 'Not cleared'}</p>
+        ${sub ? `<p class="endgame-sub">${sub}</p>` : ''}</div>
     </article>`).join('')}</div>
   </section>`;
 }
@@ -316,15 +317,15 @@ export function profile(player, { canLinkAccount = false } = {}) {
       </form>
       ${isPublicId(player.id) ? `<button class="button favorite-toggle" type="button" data-player-favorite aria-label="Favorite player" aria-pressed="false" title="Add to favorites"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.44 1.08 6.27L12 17.15l-5.63 2.96 1.08-6.27L2.9 9.4l6.3-.9z"/></svg></button><p class="favorite-feedback favorite-toast" data-favorite-feedback role="status" aria-atomic="true"></p>` : ''}
       </div>` : heading(title, 'This profile is unavailable in the public directory.')}
-    <section class="panel details">
+    <section class="panel details uid-v2">
 
       <div class="uid-banner ${player?.namecard ? 'has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'uid-namecard-backdrop') + image(player.namecard, 'namecard') : ''}
       ${player ? '<div class="uid-banner-actions" data-profile-banner-actions></div>' : ''}
       <div class="uid-profile-header">
-      <div class="uid-profile-identity">${image(player?.avatar, 'avatar')}<div><h1>${title}</h1><p class="uid-profile-meta"><span>${publicUid(player?.uid)}</span>${serverTag(player?.region)}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>
+      <div class="uid-profile-identity">${image(player?.avatar, 'avatar')}<div><h1>${title}</h1><p class="uid-profile-meta"><span class="uid-chip" title="Genshin UID">UID <b>${publicUid(player?.uid)}</b></span>${serverTag(player?.region)}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>
       ${profileOwnership(player, canLinkAccount)}
       </div>
-      <div class="uid-profile-stats">${[['Adventure Rank',player?.rank,'AR'],['World Level',player?.stats?.worldLevel,'WL'],['Achievements',player?.stats?.achievements,'Achievement'],['Max Friendship',player?.stats?.maxFriendship,'Friendship_Level']].map(([label,value,symbol])=>`<div><span class="uid-stat-icon" aria-hidden="true">${symbol === 'AR' || symbol === 'WL' ? symbol : `<img src="${symbol === 'Achievement' ? 'assets/icons/profile/Icon_Profile_Achievement.webp' : `https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_${symbol}.webp`}" alt="" width="24" height="24" data-fallback>`}</span><strong>${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</strong><span>${label}</span></div>`).join('')}</div>
+      <div class="uid-profile-stats">${[['Adventure Rank',player?.rank,'AR'],['World Level',player?.stats?.worldLevel,'WL'],['Achievements',player?.stats?.achievements,'Achievement'],['Max Friendship',player?.stats?.maxFriendship,'Friendship_Level']].map(([label,value,symbol])=>`<div><span class="uid-stat-icon" aria-hidden="true">${symbol === 'AR' || symbol === 'WL' ? symbol : `<img src="assets/icons/profile/Icon_Profile_${symbol}.webp" alt="" width="24" height="24" data-fallback>`}</span><strong>${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</strong><span>${label}</span></div>`).join('')}</div>
       </div>
       ${player ? endgame(player.stats) : ''}
       ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>
