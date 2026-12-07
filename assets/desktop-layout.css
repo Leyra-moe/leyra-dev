@@ -9,6 +9,11 @@
     width: min(calc(100% - 40px), var(--leyra-desktop-content-max, min(2240px, calc(84.375vw + 80px))));
   }
 
+  /* Keep the same centered width for the home skeleton and the rendered homepage. */
+  main#content.shell:has(> .leyra-home) {
+    width: calc(min(calc(100% - 40px), var(--leyra-desktop-content-max, min(2240px, calc(84.375vw + 80px)))) - clamp(40px, 3.75vw, 112px));
+  }
+
   #content > .panel.details:has(> #profile-character-builds) > .uid-banner {
     width: min(92%, 1176px);
     margin-inline: auto;
