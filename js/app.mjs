@@ -35,8 +35,8 @@ import { userProfile, connectUserShare, connectProfileOverview, connectMainAccou
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.discord-account-bottom';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.rank-no-count2');
-const settingsModule = () => import('./settings.mjs?v=20261207.leaderboard-start');
-const achievementsModule = () => import('./achievements.mjs?v=20261207.rank-no-count2');
+const settingsModule = () => import('./settings.mjs?v=20261208.data-backup-hub');
+const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
 import * as views from './views.mjs?v=20261207.uid-profile-v2o';
@@ -445,7 +445,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.rank-no-count2');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.data-backup-hub');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -478,7 +478,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261207.rank-no-count2');
+      const { showCollection } = await import('./collection.mjs?v=20261208.data-backup-hub');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});

@@ -94,17 +94,18 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     </details>
   </aside>`:'';
   if(group)main.classList.add('achievement-category-layout');
-  main.innerHTML=`${categoryNavigation}<div class="achievement-main">${!group&&linkedDefault?`<div class="panel achievement-toolbar">
-      <div class="achievement-account-identity">
+  main.innerHTML=`${categoryNavigation}<div class="achievement-main">${!group?`<div class="panel achievement-toolbar">
+      ${linkedDefault?`<div class="achievement-account-identity">
         <span class="achievement-account-avatar" aria-hidden="true"></span>
         <div class="achievement-account-details">
           <select id="achievement-account" aria-label="Achievement progress profile">${options(accounts.map(item=>[item.id,`${item.name??'Genshin account'}${item.primary?' · Primary':''}`]))}</select>
           <span class="achievement-account-uid"></span>
         </div>
-      </div>
+      </div>`:''}
       <div class="achievement-transfers" role="group" aria-label="Achievement data">
-        <label class="button achievement-file">${transferIcon('import')} Import JSON<input type="file" accept=".json,application/json" id="achievement-import" disabled></label>
-        <button type="button" class="button" data-ach-action="export" disabled>${transferIcon('export')} Export JSON</button>
+        <a class="button" href="#settings/data?action=import">${transferIcon('import')} Import JSON</a>
+        <a class="button" href="#settings/data?action=export">${transferIcon('export')} Export JSON</a>
+        ${linkedDefault?'<label class="button achievement-file">Import to selected UID<input type="file" accept=".json,application/json" id="achievement-import" disabled></label>':''}
       </div>
     </div>`:''}
     <div class="achievement-storage-note" data-achievement-storage-note hidden>
@@ -167,7 +168,6 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     toast.setAttribute('data-visible','');
     toastTimer=setTimeout(hideSaveToast,2600);
   }
-  const transfers=main.querySelector('.achievement-transfers');
   const chosen=new Set();
   let selecting=false, completed=new Set(), revision=0, busy=false, loaded=false, generation=0, limit=60, undo, pending;
   const storageNote=main.querySelector('[data-achievement-storage-note]');
@@ -212,7 +212,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     const entry=accounts.find(item=>item.id===pick.value);
     const avatar=main.querySelector('.achievement-account-avatar');
     const isLocal=entry.id===localProfile;
-    transfers.hidden=isLocal;
+    if(file)file.closest('label').hidden=isLocal;
     const uid=publicUid(entry.uid);
     avatar.textContent=(entry.name||'G').slice(0,1).toUpperCase();
     main.querySelector('.achievement-account-uid').textContent=isLocal?(accountError?'Linked accounts unavailable. Progress stays in this browser.':'Saved in this browser only.'):uid==='—'&&entry.uidLastFour
@@ -368,10 +368,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     paintStorageNote();
     main.toggleAttribute('data-saving',value);
     if(pick)pick.disabled=value;
-    if(file){
-      file.disabled=value||!loaded;
-      main.querySelector('[data-ach-action="export"]').disabled=value||!loaded;
-    }
+    if(file)file.disabled=value||!loaded||activeProfile()===localProfile;
     results.setAttribute('aria-busy',String(value));
     for (const control of main.querySelectorAll('#achievement-results input, #achievement-results button, #achievement-bulk button')) control.disabled=value;
   }
@@ -466,12 +463,6 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     const button=event.target.closest('button[data-ach-action]');
     if(!button||busy||!loaded)return;
     const key=button.dataset.achAction;
-    if(key==='export'&&activeProfile()===localProfile)return;
-    if(key==='export'){
-      const url=URL.createObjectURL(new Blob([JSON.stringify({format:'leyra-achievements',version:1,completed:[...completed]},null,2)],{type:'application/json'}));
-      const link=document.createElement('a');link.download='leyra-achievements.json';link.href=url;main.append(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);return;
-    }
     if(key==='merge-browser'){
       if(!userId||(preview&&activeProfile()!==localProfile))return;
       previewChange(changes(newBrowserAchievements(),true),activeProfile()===localProfile?'Copy guest progress':'Sync browser progress');

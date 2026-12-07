@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyBackup, backupFormat, makeBackup, parseBackup, planBackup } from '../js/settings-backup-data.mjs';
+import { applyBackup, backupFormat, importBackupJson, makeBackup, parseBackup, planBackup, planLinkedAchievements, restoreLinkedAchievements } from '../js/settings-backup-data.mjs';
 import { browserCollectionKey, emptyCollection } from '../js/collection-data.mjs';
 import { connectDriveFiles } from '../js/settings-backup-drive.mjs';
 import { backupSettings } from '../js/settings-backup.mjs';
@@ -112,4 +112,42 @@ test('Drive creates its own nested folders on first save, then reuses them witho
   await files.save(backup({}),'backup-two.json');
   assert.deepEqual(folders.map(f=>[f.name,f.parents]),[['leyra.org',['root']],['Backups',['folder-0']]]);
   assert.deepEqual(uploads.map(f=>[f.name,f.parents]),[['backup-one.json',['folder-1']],['backup-two.json',['folder-1']]]);
+});
+
+test('Data import supports the previous separate Leyra files', async () => {
+  const local = storage();
+  const rawWish = {uid,wishes:[{id:'12',gacha_type:'301',rank_type:'4',time:'2026-12-01 11:22:33',name:'Test item'}]};
+  assert.equal(importBackupJson(rawWish).data.wishes.accounts[0].pulls[0].id,'12');
+  const character = collection({'c-1':{owned:true}});
+  assert.deepEqual(importBackupJson(character).data.collection.browser,character);
+  const old = {format:'leyra-achievements',version:1,completed:['10001','10001']};
+  const source = importBackupJson(old,owner);
+  const state = {revision:0,document:wishRows()};
+  await applyBackup(planBackup(source,local,state,{owner}),local,()=>assert.fail('should not write wishes'));
+  assert.deepEqual(JSON.parse(local.getItem('leyra-achievement-progress:' + owner)).completed,['10001']);
+  assert.equal(planBackup(source,local,state,{owner}).summary.achievements,0);
+});
+
+test('one file contains checks, marked characters and wishes; linked checks only restore to linked profiles', async () => {
+  const achievementKey = 'leyra-achievement-progress:' + owner;
+  const local = storage({[achievementKey]:{completed:['20001']},[browserCollectionKey]:collection({'c-1':{owned:true}})});
+  const otherProfile = 'p-' + 'f'.repeat(32);
+  const file = makeBackup(local,wishRows('11'),owner,[{profile,completed:['20002','20003']},{profile:otherProfile,completed:['20004']}]);
+  assert.deepEqual(file.data.achievements.account,['20001']);
+  assert.equal(file.data.collection.browser.characters['c-1'].owned,true);
+  assert.equal(file.data.wishes.accounts[0].pulls.length,1);
+  assert.equal(makeBackup(local,wishRows(),undefined,[{profile,completed:['20002']}]).data.achievements.linked,undefined);
+  const calls = [];
+  const request = async (operation, data) => {
+    calls.push({operation,...data});
+    return {revision:2,completed:['20002']};
+  };
+  const remote = await planLinkedAchievements(file.data.achievements.linked,[profile],request);
+  assert.deepEqual({count:remote.count,skipped:remote.skipped},{count:1,skipped:1});
+  await assert.rejects(restoreLinkedAchievements(remote.changes,request,()=>false),/account changed/);
+  await restoreLinkedAchievements(remote.changes,request,()=>true);
+  assert.deepEqual(calls,[
+    {operation:'read',profile},
+    {operation:'save',profile,revision:2,add:['20003'],remove:[]},
+  ]);
 });

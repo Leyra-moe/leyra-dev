@@ -84,12 +84,12 @@
   background: var(--raised, #1a1d2b); position: absolute; top: calc(100% + .35rem);
   inset-inline-end: 0; width: max-content; min-width: 10rem; padding: .3rem;
 }
-.collection-options-panel button {
+.collection-options-panel :is(button, a) {
   display: block; width: 100%; text-align: start; border: 0;
   background: none; color: inherit; font: inherit; padding: .65rem; cursor: pointer;
 }
 .collection-options-panel button[hidden] { display: none; }
-.collection-options-panel button:hover { color: var(--accent); }
+.collection-options-panel :is(button, a):hover { color: var(--accent); }
 .collection-options-panel button:disabled { opacity: .5; cursor: default; }
 .collection-nav { padding-block: .1rem .25rem; }
 .collection-tabs, .collection-filters { display: flex; align-items: center; gap: .2rem; }

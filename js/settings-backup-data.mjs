@@ -1,4 +1,4 @@
-import { browserCollectionKey, characterId, emptyCollection, validateCollection } from './collection-data.mjs';
+import { browserCollectionKey, characterId, collectionFormat, emptyCollection, validateCollection } from './collection-data.mjs';
 import { collectionScope, scopedCollectionStorageKey } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261206.wish-json-formats';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
@@ -56,6 +56,12 @@ export function parseBackup(value) {
     seen.add(row.profile);
     return { profile:row.profile, collection:validateCollection(row.collection) };
   });
+  const linkedAchievements = new Set();
+  const linkedProgress = list(achievementData.linked ?? [], 25, row => {
+    if (!record(row) || typeof row.profile !== 'string' || !profileId.test(row.profile) || linkedAchievements.has(row.profile)) return null;
+    linkedAchievements.add(row.profile);
+    return {profile:row.profile, completed:achievements(row.completed)};
+  }).filter(row => row.completed.length);
   const wishes = data.wishes ?? emptyWishes();
   if (size(wishes) > maxWishFileBytes) throw new Error('The wish history exceeds the 40 MiB limit.');
   return {format:backupFormat,version:1,
@@ -63,13 +69,51 @@ export function parseBackup(value) {
     data:{
       wishes:parseWishFile(wishes),
       collection:{ browser:collection.browser == null ? null : validateCollection(collection.browser), linked },
-      achievements:{ browser:achievements(achievementData.browser ?? []), account:achievements(achievementData.account ?? []) },
+      achievements:{ browser:achievements(achievementData.browser ?? []), account:achievements(achievementData.account ?? []),
+        ...(linkedProgress.length ? {linked:linkedProgress} : {}) },
       showcaseFavorites:players(data.showcaseFavorites ?? []),
       calculatorFavorites:plannerFavorites(data.calculatorFavorites ?? []),
     }};
 }
 
-export function makeBackup(storage, wishes, owner) {
+export function importBackupJson(value, owner) {
+  if (value?.format === backupFormat) return parseBackup(value);
+  let data;
+  if (value?.format === collectionFormat) data = {collection:{browser:validateCollection(value)}};
+  else if (value?.format === 'leyra-achievements' && value.version === 1 && Array.isArray(value.completed))
+    data = {achievements:{[owner ? 'account' : 'browser']:value.completed}};
+  else data = {wishes:parseWishFile(value)};
+  return parseBackup({format:backupFormat,version:1,data});
+}
+
+// These reads and writes are only for profiles the current account has linked.
+export async function planLinkedAchievements(rows, linkedProfiles, request, active = () => true) {
+  const valid = new Set(linkedProfiles);
+  const changes = [];
+  let skipped = 0;
+  for (const row of rows) {
+    if (!valid.has(row.profile) || !request) { skipped++; continue; }
+    if (!active()) throw new Error('The active settings page or account changed. Try again.');
+    const saved = await request('read',{profile:row.profile});
+    const completed = new Set(achievements(saved.completed));
+    const add = row.completed.filter(id => !completed.has(id));
+    if (add.length) changes.push({profile:row.profile,add,revision:saved.revision});
+  }
+  return {changes,skipped,count:changes.reduce((total,row) => total + row.add.length,0)};
+}
+
+export async function restoreLinkedAchievements(changes, request, active) {
+  for (const change of changes) {
+    let {revision} = change;
+    for (let start=0; start<change.add.length; start+=100) {
+      if (!active()) throw new Error('The active settings page or account changed.');
+      const saved = await request('save',{profile:change.profile,revision,add:change.add.slice(start,start+100),remove:[]});
+      revision = saved.revision;
+    }
+  }
+}
+
+export function makeBackup(storage, wishes, owner, linkedAchievements = []) {
   const local = key => read(storage.getItem(key));
   const prefix = owner ? scopedCollectionStorageKey(collectionScope(owner, 'p-' + '0'.repeat(32))).slice(0,-34) : '';
   const linked = [];
@@ -81,7 +125,7 @@ export function makeBackup(storage, wishes, owner) {
   return parseBackup({format:backupFormat,version:1,createdAt:new Date().toISOString(),data:{
     wishes,
     collection:{ browser:local(browserCollectionKey), linked },
-    achievements:{browser:local(achievementsKey + 'guest')?.completed, account:owner ? local(achievementsKey + owner)?.completed : []},
+    achievements:{browser:local(achievementsKey + 'guest')?.completed, account:owner ? local(achievementsKey + owner)?.completed : [], linked:owner ? linkedAchievements : []},
     showcaseFavorites:local(playerKey),
     calculatorFavorites:local(plannerKey),
   }});
@@ -127,8 +171,7 @@ export function planBackup(value, storage, wishState, { owner, linkedProfiles = 
     });
   }
   if (owner) {
-    stageAchievements(achievementsKey + 'guest', data.achievements.browser);
-    stageAchievements(achievementsKey + owner, data.achievements.account);
+    stageAchievements(achievementsKey + owner, union(data.achievements.browser,data.achievements.account));
   } else {
     stageAchievements(achievementsKey + 'guest', union(data.achievements.browser,data.achievements.account));
   }
@@ -145,7 +188,7 @@ export function planBackup(value, storage, wishState, { owner, linkedProfiles = 
     summary.favorites += added.length - before.length;
     return added.length > before.length ? plannerFavorites(added) : undefined;
   });
-  return {summary,writes,wishRevision:wishState.revision,
+  return {summary,wishPreview:merge.preview,writes,wishRevision:wishState.revision,
     // Preserve restored coverage and pity metadata even with no new pull IDs.
     wishesChanged:JSON.stringify(wishState.document) !== JSON.stringify(merge.document),
     wishes:merge.document};

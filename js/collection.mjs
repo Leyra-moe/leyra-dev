@@ -5,8 +5,8 @@ import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, 
 import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
-import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
-  previewCollection, validateCollection } from './collection-data.mjs';
+import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries,
+  previewCollection } from './collection-data.mjs';
 
 // Preserve already loaded nodes between Collection renders and SPA navigation.
 const collectionIcons = new Map();
@@ -117,13 +117,12 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
       <details class="collection-options">
         <summary class="collection-options-toggle" aria-label="Collection options">···</summary>
         <div class="panel collection-options-panel">
-          <button type="button" data-import disabled>Import JSON</button>
-          <button type="button" data-export disabled>Export JSON</button>
+          <a href="#settings/data?action=import">Import JSON</a>
+          <a href="#settings/data?action=export">Export JSON</a>
           <button type="button" data-browser hidden>Review browser collection</button>
         </div>
       </details>
       </div>
-      <input type="file" accept=".json,application/json" data-file hidden>
     </div>
     <section class="collection-sync" aria-label="Genshin account and Showcase sync" hidden>
       <div class="collection-sync-actions">
@@ -312,7 +311,6 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
   let linkedAccounts = [];
   let selectedProfile = '';
   let scopeVersion = 0;
-  let importVersion;
   const editToggle = get('[data-edit-mode]');
   const syncButton = get('[data-sync]');
   const syncSelect = get('[data-sync-account]');
@@ -335,7 +333,7 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     const busy = saving || isSyncing();
     const entry = linkedAccounts.find(account => account.id === selectedProfile);
     editToggle.disabled = !ready || busy;
-    for (const selector of ['[data-import]','[data-export]','[data-browser]']) get(selector).disabled = !ready || busy;
+    get('[data-browser]').disabled = !ready || busy;
     syncSelect.disabled = saving || !linkedAccounts.length;
     syncButton.hidden = !canSync(entry);
     syncButton.disabled = !ready || busy || syncButton.hidden;
@@ -830,35 +828,6 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     if (event.key === 'Escape' && options.open) {
       options.open = false;
       options.querySelector('summary').focus();
-    }
-  });
-  get('[data-export]').addEventListener('click', () => {
-    options.open = false;
-    const blob = new Blob([JSON.stringify(data.collection)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'leyra-collection-v1.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-  get('[data-import]').addEventListener('click', () => {
-    if (!data) return;
-    importVersion = scopeVersion;
-    options.open = false;
-    get('[data-file]').click();
-  });
-  get('[data-file]').addEventListener('change', async event => {
-    const file = event.target.files[0];
-    event.target.value = '';
-    const version = importVersion;
-    if (!file || version !== scopeVersion) return;
-    try {
-      if (file.size > maxCollectionBytes) throw new Error('Choose a file up to 400 KB.');
-      const text = await file.text();
-      if (isCurrent() && version === scopeVersion) reviewImport(validateCollection(JSON.parse(text)), 'Review JSON import');
-    } catch (error) {
-      if (isCurrent() && version === scopeVersion) status.textContent = error instanceof SyntaxError ? 'The file contains invalid JSON.' : error.message;
     }
   });
   get('[data-browser]').addEventListener('click', () => {

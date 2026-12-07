@@ -169,8 +169,8 @@ export function showWishCounter(root, active) {
     <section class="wish-account-section wish-account-toolbar" aria-label="Wish accounts and file actions">
       <div class="wish-account-strip" data-wish-account-host role="group" aria-label="Wish accounts" aria-busy="true">${wishAccountSkeleton()}</div>
       <div class="wish-actions wish-account-actions" role="group" aria-label="Wish file actions">
-        <button class="button primary" type="button" data-import-wishes aria-label="Import wishes" title="Import wishes" disabled>${wishTransferIcon(true)}<span>Import</span></button>
-        <button class="button" type="button" data-export-wishes aria-label="Export JSON" title="Export JSON" disabled>${wishTransferIcon(false)}<span>Export</span></button>
+        <a class="button primary" href="#settings/data?action=import" data-import-wishes aria-label="Import data in Settings" title="Import data in Settings">${wishTransferIcon(true)}<span>Import</span></a>
+        <a class="button" href="#settings/data?action=export" data-export-wishes aria-label="Export data in Settings" title="Export data in Settings">${wishTransferIcon(false)}<span>Export</span></a>
         <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes aria-label="Delete history" title="Delete history" disabled>${icon('trash', 29)}<span>Delete</span></button>
         <button class="button" type="button" data-wish-help aria-label="Wish Counter help" title="Wish Counter help" aria-haspopup="dialog">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -190,7 +190,6 @@ export function showWishCounter(root, active) {
   const status = root.querySelector('[data-wish-status]');
   const fileInput = root.querySelector('[data-wish-file]');
   const importButton = root.querySelector('[data-import-wishes]');
-  const exportButton = root.querySelector('[data-export-wishes]');
   const deleteButton = root.querySelector('[data-delete-wishes]');
   const accountHost = root.querySelector('[data-wish-account-host]');
   let accountsObserver;
@@ -201,7 +200,6 @@ export function showWishCounter(root, active) {
   let chartAccount, activity;
   const rangesByUid = new Map();
   let importRequest = 0;
-  let exportInFlight = false;
   const identities = new Map(), pendingIdentities = new Map(), attemptedIdentities = new Set();
   const identityFor = uid => {
     if (!uid) return null;
@@ -350,7 +348,6 @@ export function showWishCounter(root, active) {
   function render() {
     const accounts = saved.document.accounts;
     dashboard.removeAttribute('aria-busy');
-    exportButton.disabled = exportInFlight || !accounts.length;
     deleteButton.disabled = !accounts.length;
     renderAccounts(accounts);
     dashboard.innerHTML = '<div class="wish-banners" aria-label="Banner overview"></div><div data-wish-breakdown></div><div data-wish-activity></div>';
@@ -733,8 +730,8 @@ export function showWishCounter(root, active) {
       </div>
       <p>Run the command above in PowerShell. Your export is saved as <strong>Leyra-Wish-History_UID_date.json</strong> in <strong>Documents → Leyra</strong>.</p>
       <ol>
-        <li>Click <strong>Import</strong> and select the JSON file.</li>
-        <li>Check your UID and the number of pulls for each banner.</li>
+        <li>Open <a href="#settings/data?action=import">Settings → Data</a>, then choose <strong>Import JSON</strong> and select the file.</li>
+        <li>Review the wishes and duplicates before importing.</li>
         <li>Click <strong>Apply import</strong>. Wishes you’ve already imported will be skipped.</li>
       </ol>
       <p>You can also import a JSON backup from <strong>Paimon.moe Settings</strong>.</p>
@@ -742,61 +739,19 @@ export function showWishCounter(root, active) {
       <h3>Read your stats</h3>
       <p>Click a banner to see its pulls and filter by stars. Missing wishes can affect the pity count.</p>
       <h3>Back up or delete</h3>
-      <p>Wishes stay in this browser. <strong>Export</strong> saves a backup. <strong>Delete</strong> removes only the selected UID, after you confirm.</p>
-      <div class="wish-actions"><button class="button primary" type="submit" autofocus>Close</button></div>
+      <p>Wishes stay in this browser. <strong>Export</strong> opens Settings → Data to back up all your progress. <strong>Delete</strong> removes only the selected UID, after you confirm.</p>
+      <div class="wish-actions"><button class="button" type="button" data-import-wish-history>Import wish history</button><button class="button primary" type="submit" autofocus>Close</button></div>
     </form>`;
     dialog.oncancel = null;
     bindWishLinkCopy();
-    dialog.showModal();
-  };
-
-  importButton.onclick = () => {
-    if (dialog.open || historyDialog.open || !active()) return;
-    dialog.innerHTML = `<form method="dialog" class="wish-import-dialog">
-      <h2 id="wish-import-title">Import wishes</h2>
-      <section class="wish-import-route" aria-label="Export your wish history">
-        <h3>Export your wish history</h3>
-      <div class="wish-help-link-marker">
-        <span><small>PowerShell command</small><br><code data-wish-help-marker data-copy="${e(wishExportCommand)}" title="Copy copies the full command">${e(wishExportCommand)}</code></span>
-        <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
-      </div>
-      <div class="wish-help-copy-toast" data-wish-help-copy-toast>
-        <span class="wish-help-toast-icon" data-wish-help-toast-icon aria-hidden="true">✓</span>
-        <span role="status" aria-atomic="true" data-wish-help-copy-status></span>
-      </div>
-        <ol>
-          <li>Start Genshin Impact on your PC, open <strong>Wish → History</strong> and wait until the page has loaded.</li>
-          <li>Press the <strong>Windows key</strong>, type <strong>PowerShell</strong> and open it. Click <strong>Copy</strong> above, paste the command with a <strong>right-click</strong> and press <strong>Enter</strong>.</li>
-          <li>When <strong>EXPORT COMPLETE</strong> appears, the file is saved in <strong>Documents → Leyra</strong> and the folder opens. Import it below.</li>
-        </ol>
-        <p class="wish-import-note">The script only reads your game cache and talks to HoYoverse. Nothing is sent to Leyra. Never share the file or your wish history link.</p>
-      </section>
-      <section class="wish-import-route" aria-label="Import a JSON file">
-        <h3>Import your JSON file</h3>
-        <ol>
-          <li>Click <strong>Import JSON</strong> and select your <strong>Leyra-Wish-History</strong> file from <strong>Documents → Leyra</strong>. A Leyra or Paimon.moe JSON backup works too.</li>
-          <li>Check your UID and the pull counts by banner, then click <strong>Apply import</strong>.</li>
-        </ol>
-        <div class="wish-import-destinations">
-          <div class="wish-import-destination">
-            <button class="button primary" type="button" aria-describedby="wish-local-import-note" data-choose-wish-json autofocus>Import JSON</button>
-            <p id="wish-local-import-note">Wishes are imported into this browser. You can back them up with Google Drive in Settings → Data.</p>
-          </div>
-        </div>
-      </section>
-      <div class="wish-actions">
-        <button class="button" type="submit">Close</button>
-      </div>
-    </form>`;
-    dialog.oncancel = null;
-    bindWishLinkCopy();
-    dialog.querySelector('[data-choose-wish-json]').onclick = () => {
+    dialog.querySelector('[data-import-wish-history]').onclick = () => {
       if (!active()) return;
       dialog.close();
       fileInput.click();
     };
     dialog.showModal();
   };
+
   fileInput.onchange = async () => {
     const [file] = fileInput.files;
     fileInput.value = '';
@@ -822,32 +777,8 @@ export function showWishCounter(root, active) {
         'This file does not contain valid JSON.' : error.message;
     }
   };
-  exportButton.onclick = async () => {
-    if (exportInFlight || dialog.open || historyDialog.open) return;
-    exportInFlight = true;
-    exportButton.disabled = true;
-    status.textContent = '';
-    try {
-      if (!await refreshStorage() || !active() || dialog.open || historyDialog.open) return;
-      if (!saved.document.accounts.length) {
-        status.textContent = 'No wish history to export.';
-        return;
-      }
-      const { document } = await buildLeyraWishExport(saved.document);
-      if (!active() || dialog.open || historyDialog.open) return;
-      downloadWishJson(document, 'Leyra-wish.json');
-      status.textContent = 'Backup download started.';
-    } catch {
-      if (active()) status.textContent = 'Could not create the backup. Try again.';
-    } finally {
-      exportInFlight = false;
-      if (active()) exportButton.disabled = !saved?.document.accounts.length;
-    }
-  };
-
   void refreshStorage().then(ready => {
     if (!ready) return;
-    importButton.disabled = false;
     render();
   });
 }
