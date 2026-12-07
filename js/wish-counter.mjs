@@ -697,13 +697,26 @@ export function showWishCounter(root, active) {
         copyStatus.textContent = '';
       }, state === 'success' ? 2400 : 4800);
     };
+    // The command is only copied with the button; it shows "Copied" on the button and in a toast.
+    const copyText = async text => {
+      try { await navigator.clipboard.writeText(text); return true; } catch {}
+      const field = document.createElement('textarea');
+      field.value = text; field.setAttribute('readonly', ''); field.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      dialog.append(field); field.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      field.remove();
+      return copied;
+    };
+    let labelTimer;
     copyMarker.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(linkMarker.dataset.copy || linkMarker.textContent);
-        showCopyToast('success', 'Copied to clipboard');
-      } catch {
-        showCopyToast('error', 'Could not copy. Select and copy the text instead.');
-      }
+      const copied = await copyText(linkMarker.dataset.copy || linkMarker.textContent);
+      if (!dialog.open) return;
+      clearTimeout(labelTimer);
+      copyMarker.textContent = copied ? 'Copied ✓' : 'Copy failed';
+      copyMarker.classList.toggle('is-copied', copied);
+      labelTimer = setTimeout(() => { copyMarker.textContent = 'Copy'; copyMarker.classList.remove('is-copied'); }, 2000);
+      showCopyToast(copied ? 'success' : 'error', copied ? 'Copied' : 'Could not copy. Allow clipboard access and try again.');
     };
   }
 
