@@ -36,6 +36,6 @@ test('progress tabs do not show an extra Back placeholder or guest sign-in for m
 
 test('public profile loader matches the profile identity rather than obsolete user-cover', () => {
   const markup = pageSkeleton('public-profile');
-  assert.match(markup,/leyra-profile-header.*leyra-profile-identity.*user-profile-avatar/s);
+  assert.match(markup,/leyra-profile-hero.*leyra-profile-banner.*leyra-profile-avatar.*user-profile-avatar/s);
   assert.doesNotMatch(markup,/user-cover/);
 });

@@ -31,7 +31,7 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.dev-account-parity';
+import { userProfile, connectUserShare, initialAvatar } from './user-profile.mjs?v=20261207.profile-redesign';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.dev-account-parity';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.dev-account-parity');
@@ -50,7 +50,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261207.local-elements';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.dev-account-parity';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.profile-redesign';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.tier-icons';
@@ -433,7 +433,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.dev-account-parity');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.wish-command-box');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -972,15 +972,8 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
       }
     }
   } else {
-    content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined, { savedBuilds: enabled('saved') });
+    content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
     connectUserShare(content, profile.username);
-    connectProfileBuildCards(content, id => id.startsWith('s-') ? savedRequest('get', { id }) : loadBuild(id),
-      (build,titleId) => {
-        const rendered = document.createElement('template');
-        rendered.innerHTML = personalCard(build, { ...settingsForBuild(build), showUid:false }, false, titleId);
-        placeDesktopCV(rendered.content);
-        return rendered.innerHTML;
-      }, isCurrent);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
     if (availability.role && profile.public && !profile.isOwner && enabled('reports')) void consoleModule().then(({connectReport}) => { if (isCurrent()) connectReport(content,profile,api); });
   }

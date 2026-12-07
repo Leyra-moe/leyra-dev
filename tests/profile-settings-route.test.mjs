@@ -15,8 +15,8 @@ test('The Account tab contains Profile Settings, with the editor limited to an a
 
 test('public profile controls target Settings and the retired Dev URL redirects', () => {
   const source = readFileSync(new URL('../js/user-profile.mjs',import.meta.url), 'utf8');
-  assert.match(source, /href="#settings\/account\?section=profile">Profile Settings/);
-  assert.match(source, /href="#settings\/account\?section=featured-builds">Manage Builds/);
+  assert.match(source, /href="#settings\/account\?section=profile">Edit profile/);
+  assert.doesNotMatch(source, /Manage Builds|Featured Builds/);
   assert.doesNotMatch(source, /href="#profileedit"/);
   const notFound = readFileSync(new URL('../404.html',import.meta.url),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
   let redirected;
