@@ -10,7 +10,7 @@ import { directoryProfiles, isDirectoryProfile, openDevShowcaseUid } from './dev
 import { isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261207.hero-no-count';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261206.dev-review';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261207.card-stable-cv';
@@ -20,7 +20,7 @@ import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261207.dev-account-parity';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261207.profile-url-reload';
 import { api, setApiSessionProvider } from './api.mjs?v=20261206.open-showcase-endgame';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
@@ -31,14 +31,14 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, initialAvatar } from './user-profile.mjs?v=20261207.profile-empty';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.dev-account-parity';
+import { userProfile, connectUserShare, initialAvatar } from './user-profile.mjs?v=20261207.profile-url-reload';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.profile-url-reload';
 // Page modules that only some visitors need load when their page opens.
-const consoleModule = () => import('./administration.mjs?v=20261207.dev-account-parity');
-const settingsModule = () => import('./settings.mjs?v=20261207.dev-account-parity');
-const achievementsModule = () => import('./achievements.mjs?v=20261207.dev-account-parity');
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.dev-account-parity';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
+const consoleModule = () => import('./administration.mjs?v=20261207.profile-url-reload');
+const settingsModule = () => import('./settings.mjs?v=20261207.profile-url-reload');
+const achievementsModule = () => import('./achievements.mjs?v=20261207.profile-url-reload');
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
 import * as views from './views.mjs?v=20261207.card-stable-cv';
 import { connectProfileLink } from './profile-link.mjs?v=20261207.dev-account-parity';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -50,10 +50,10 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261207.local-elements';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.profile-redesign';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.profile-url-reload';
 
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.tier-icons';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.profile-url-reload';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -76,7 +76,7 @@ function loadRankingBoards() {
 }
 // Use the same markup before and after the app starts, including on return to Home.
 const homeBoot = content.querySelector(':scope > .skeleton-boot');
-const homeSkeleton = homeBoot?.cloneNode(true);
+const homeSkeleton = document.querySelector('#home-boot-template')?.content.firstElementChild?.cloneNode(true);
 homeSkeleton?.classList.remove('skeleton-boot');
 connectDesktopCardScale(content);
 if (showcasePlayerDirectoryEnabled) connectDirectoryTools(content);
@@ -258,6 +258,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const [path, query] = currentRoute().slice(1).split('?');
   const params = new URLSearchParams(query);
   const [section, rawId, extra] = path.split('/');
+  const homeRoute = section === '' || section === 'home';
   document.body.dataset.sky = skyForRoute(section, rawId, document.documentElement.dataset.skyStyle === 'classic');
   const page = pages.includes(section) ? section : ['builds', 'saved'].includes(section) ? 'players' : 'home';
   const gamePage = Object.hasOwn(gameCategories, page);
@@ -305,7 +306,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     backTo = `#${section}`;
   }
   const isCurrent = () => version === routeVersion;
-  const navPage = ['settings','admin'].includes(section) ? section : gamePage ? 'database' : ['my-collection','achievements'].includes(page) ? 'tools' : page;
+  const navPage = gamePage ? 'database' : ['my-collection','achievements'].includes(page) ? 'tools' :
+    page === 'home' && !homeRoute ? section : page;
   for (const link of nav.querySelectorAll(':scope > a, :scope > .nav-flyout > a')) {
     if (linkRoute(link) === `#${navPage}`) link.setAttribute('aria-current', page === navPage ? 'page' : 'location');
     else link.removeAttribute('aria-current');
@@ -341,7 +343,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
-    page === 'home' ? homeSkeleton?.outerHTML ?? '' :
+    homeRoute ? homeSkeleton?.outerHTML ?? '' :
     section==='admin' ? consolePageSkeleton(rawId) :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
@@ -376,7 +378,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     content.querySelector(':scope > a.back')?.remove();
     attachSectionNav();
     if (pagePlaceholder) databaseView.innerHTML = pagePlaceholder;
-  } else if (!holdContent && !(page === 'home' && homeBoot?.isConnected && document.documentElement.hasAttribute('data-home-boot'))) {
+  } else if (!holdContent && !(homeRoute && homeBoot?.isConnected && document.documentElement.hasAttribute('data-home-boot'))) {
     content.innerHTML = placeholder;
   }
   const loadingTimer = !databasePage && holdContent && !samePage && placeholder ? setTimeout(()=>{
@@ -466,7 +468,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261207.dev-account-parity');
+      const { showCollection } = await import('./collection.mjs?v=20261207.profile-url-reload');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});
@@ -972,6 +974,15 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
       }
     }
   } else {
+    // My Profile is still the account shortcut; only public profiles get a shareable name URL.
+    if (section === 'myprofile' && profile.public && /^[a-z0-9][a-z0-9_]{2,23}$/.test(profile.username)) {
+      navigate(`#users/${profile.username}`, { replace:true });
+      return;
+    }
+    if (section === 'users' && profile.isOwner && !profile.public) {
+      navigate('#myprofile', { replace:true });
+      return;
+    }
     content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
     connectUserShare(content, profile.username);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');

@@ -246,7 +246,6 @@ function settingsPageSkeleton(key, guest) {
         settingsControl('Show UID','Include the UID on Build Cards and PNG exports.'),
       ]),
       settingsCard('Profile visibility','Control what other players can see.', [
-        settingsControl('Make my Leyra profile public'),
         settingsControl('Show verified Genshin accounts and profile links'),
         settingsControl('Show Featured Builds that visitors can access'),
       ], guest),

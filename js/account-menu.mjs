@@ -1,4 +1,4 @@
-import { navigate } from './routes.mjs?v=20261206.dev-review';
+import { navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 function renderAvatar(target, avatar) {

@@ -1,9 +1,9 @@
 import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261207.dev-account-parity';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
+import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261207.card-stable-cv';
 import { connectPrivacy } from './account-privacy.mjs?v=20261207.dev-account-parity';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261207.profile-empty';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261207.profile-url-reload';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
@@ -93,7 +93,6 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         checkbox('showUid','Show UID',cardSettings.showUid,'Include the UID on Build Cards and PNG exports.'),
       ]),
       settingsGroup('Profile visibility','Control what other players can see.','shield',[
-        checkbox('public','Make my Leyra profile public',profile.public),
         checkbox('showAccounts','Show verified Genshin accounts and profile links',profile.showAccounts),
         checkbox('showFeatured','Show Featured Builds that visitors can access',profile.showFeatured),
       ],guest),
@@ -192,7 +191,11 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       const checks = Object.fromEntries([...form.querySelectorAll('input')].map(input => [input.name,input.checked]));
       try {
         const { showName,showUid,...privacy } = checks;
-        await request('patch', { category: 'privacy', ...privacy });
+        const owner = account?.currentUser();
+        const { profile: latest } = await request('me');
+        if (typeof latest?.public !== 'boolean' || account?.currentUser() !== owner)
+          throw new Error('Could not confirm your profile visibility. Try again.');
+        await request('patch', { category: 'privacy', ...privacy, public:latest.public });
         saveCardSettings({ showName,showUid });
         if (form.isConnected) { setDirty(false); status.textContent = 'Settings saved.'; }
       } catch (error) {

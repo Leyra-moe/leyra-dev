@@ -1,4 +1,4 @@
-import { routeHref } from './routes.mjs?v=20261206.dev-review';
+import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { bannerImageUrl } from './banner-image.mjs';
 import { escapeText } from './views.mjs?v=20261207.card-stable-cv';
 import { maskedUid } from './data.mjs?v=20261205.alpha-031';
