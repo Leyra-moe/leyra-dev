@@ -1,6 +1,6 @@
 import { characterRarity } from './tier-rarity.mjs?v=20261204.tier-rarity';
 import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
-import { gameAsset, gameImage, catalogue } from './game.mjs?v=20261207.local-icons';
+import { gameAsset, gameImage, catalogue } from './game.mjs?v=20261207.tier-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261207.local-elements';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,7 +34,7 @@ export function tierList(root,active=()=>true,view,skeleton=false){
  <details class="panel tier-method"><summary>How Leyra ratings work</summary><div><p>The Leyra Score is a curated 0–100 meta rating informed by external community analysis, not independent DPS testing. Characters may appear in multiple roles, each rated independently. Within a tier, characters are ordered from highest to lowest editorial priority, left to right and then top to bottom. This relative ordering is separate from the tier score and is not an exact damage comparison. Main DPS covers on-field damage, Sub-DPS off-field damage, Amplifier offensive buffs and debuffs, and Sustain healing and shields. Sustain ratings use a separate rubric: defensive strength (25%), reliability (15%), current endgame meta fit (35%), additional team utility (20%), and ease of use (5%). Either healing or shielding can achieve the top tier, but defensive strength alone is not enough. Meta fit includes team-slot competition and performance in relevant teams. The constellation label indicates the investment assumption for that role. A partner icon opens a team synergy note; it does not change the displayed tier.</p><p>SS is reserved for meta-defining performance; S+ covers excellent characters with meaningful limitations. S is competitive, A is strong but more replaceable, B is viable outside the leading meta, C is niche, and D is rarely competitive. No fixed quota applies to SS. SS: 95+, S+: 88+, S: 78+, A: 65+, B: 48+, C: 30+, D: below 30. Unlisted characters are not yet rated. Team composition and investment can change individual performance. Ratings are reviewed manually for each game version.</p></div></details>`;
  const board=root.querySelector('[data-tier-board]'), dialog=root.querySelector('#tier-synergy');
  const dialogBody=dialog.querySelector('[data-tier-synergy-body]');
- const partnerArt=name=>metadata.get(name.toLowerCase())?.portrait||gameAsset('UI_AvatarIcon_'+(reviewed.find(c=>c.name===name)?.asset??name));
+ const partnerArt=name=>gameImage(metadata.get(name.toLowerCase())?.portrait||gameAsset('UI_AvatarIcon_'+(reviewed.find(c=>c.name===name)?.asset??name)));
  let openerKey='';
  board.addEventListener('click',event=>{
   const button=event.target.closest('[data-tier-synergy]');

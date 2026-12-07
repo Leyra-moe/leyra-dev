@@ -1,5 +1,5 @@
 import { totalArtifactCV } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
-import { gameAsset } from './game.mjs?v=20261207.local-icons';
+import { gameAsset } from './game.mjs?v=20261207.tier-icons';
 import { scoreBuild, rankRows } from './scoring-v2.mjs?v=20261206.scoring-v2';
 
 const name = 'Vodyanitsa', asset = 'Vodyanitsa', element = 'Hydro';

@@ -14,6 +14,9 @@ const extras = ['Fire','Water','Ice','Electric','Wind','Rock','Grass'].map(e => 
 // Character portraits can be shown large (leaderboard headers); other icons stay small.
 const sizeFor = name => /^UI_AvatarIcon_(?!Side_)/.test(name) ? 256 : 128;
 
+// Icons Enka does not serve, taken from another Genshin asset mirror instead.
+const sources = { UI_Buff_Element_Ice: 'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png' };
+
 const names = new Set();
 const collect = value => {
   if (typeof value === 'string') {
@@ -38,7 +41,7 @@ let added = 0;
 const worker = async () => {
   for (let name = missing.shift(); name; name = missing.shift()) {
     try {
-      const response = await fetch(`https://enka.network/ui/${name}.png`);
+      const response = await fetch(sources[name] ?? `https://enka.network/ui/${name}.png`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const size = sizeFor(name);
       const image = await sharp(Buffer.from(await response.arrayBuffer()))
