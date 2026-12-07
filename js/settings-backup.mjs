@@ -1,6 +1,7 @@
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { applyBackup, backupMaxBytes, makeBackup, parseBackup, planBackup } from './settings-backup-data.mjs?v=20261206.backup';
-import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.drive-folder';
+import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.drive-autosync';
+import { createDriveSync, driveFingerprint } from './settings-drive-sync.mjs?v=20261207.drive-autosync';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261206.dev-review';
 
 export function backupSettings() {
@@ -15,12 +16,15 @@ export function backupSettings() {
       <input type="file" accept=".json,application/json" hidden data-leyra-file>
     </div>
     ${driveClientId ? `<details data-drive-backup><summary>Google Drive</summary>
-      <p>Save and restore Leyra backup files in your own Drive. Nothing is uploaded automatically.</p>
+      <p>Save and restore Leyra data in your own Drive. Auto-sync is optional and runs only while this tab is connected.</p>
       <div class="actions">
         <button type="button" class="button" data-drive-connect>Connect Google Drive</button>
         <button type="button" class="button" data-drive-save hidden>Save to Drive</button>
         <button type="button" class="button" data-drive-disconnect hidden>Disconnect</button>
       </div>
+      <label data-drive-auto-controls hidden><input type="checkbox" data-drive-auto> Auto-sync in this tab</label>
+      <p role="status" data-drive-sync-status></p>
+      <button type="button" class="button" data-drive-review hidden>Review newer Drive data</button>
       <label data-drive-files hidden>Drive backup <select data-drive-choices></select></label>
       <button type="button" class="button" data-drive-restore hidden>Review Drive backup</button>
     </details>` : ''}
@@ -48,6 +52,82 @@ export function backupSettings() {
   </section></div>`;
 }
 const filename = backup => 'Leyra-Backup-' + backup.createdAt.replace(/[:.]/g,'-') + '.json';
+let driveConnection;
+let noticeTimer, lastDriveNotice;
+function notifyDrive(info) {
+  lastDriveNotice = info.message;
+  window.dispatchEvent(new Event('leyra:drive-status'));
+  if (!['limited','review','reconnect'].includes(info.state) || document.querySelector('[data-drive-backup]')) return;
+  let notice = document.querySelector('#drive-sync-notice');
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.id = 'drive-sync-notice';
+    notice.className = 'refresh-toast';
+    notice.setAttribute('role','status');
+    const text = document.createElement('span');
+    text.className = 'refresh-toast-inner';
+    notice.append(text);
+    document.body.append(notice);
+  }
+  notice.firstElementChild.textContent = info.message;
+  notice.setAttribute('data-visible','');
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(()=>notice.removeAttribute('data-visible'),7500);
+}
+function closeDriveConnection({ revoke = false } = {}) {
+  const prior = driveConnection;
+  if (!prior) return;
+  driveConnection = undefined;
+  clearInterval(prior.timer);
+  prior.abort.abort();
+  prior.sync.stop();
+  if (revoke) prior.oauth.revoke(prior.session.token,()=>{});
+}
+function startDriveConnection(session, oauth, getOwner) {
+  closeDriveConnection();
+  const owner = getOwner();
+  lastDriveNotice = '';
+  const abort = new AbortController();
+  const valid = () => !abort.signal.aborted && getOwner() === owner && session.expires > Date.now();
+  const files = connectDriveFiles(session,(url,options)=>{
+    if (!valid()) throw Object.assign(new Error('Reconnect Google Drive for this session.'),{code:'drive-expired'});
+    return fetch(url,{...options,signal:abort.signal});
+  });
+  const state = {session,oauth,owner,abort,valid,files,enabled:false,info:{state:'off',message:''},timer:null};
+  state.sync = createDriveSync({
+    valid,
+    readLocal:async ()=>{
+      const {document} = await loadWishes();
+      if (!valid()) throw Object.assign(new Error('Reconnect Google Drive for this session.'),{code:'drive-expired'});
+      const backup = makeBackup(localStorage,document,owner);
+      if (new Blob([JSON.stringify(backup)]).size > backupMaxBytes) throw new Error('This backup exceeds 48 MiB.');
+      return {backup,fingerprint:await driveFingerprint(backup)};
+    },
+    latest:async () => (await files.list({autoOnly:true}))[0],
+    upload:(backup,fingerprint)=>files.save(backup,filename(backup),{fingerprint}),
+    publish:info=>{
+      if (driveConnection !== state) return;
+      if (info.state === 'reconnect') {
+        state.enabled = false;
+        abort.abort();
+        clearInterval(state.timer);
+      }
+      state.info = info;
+      notifyDrive(info);
+    },
+  });
+  state.timer = setInterval(()=>{
+    if (getOwner() !== owner || session.expires <= Date.now()) {
+      if (state.enabled) void state.sync.tick();
+      else {
+        closeDriveConnection();
+        notifyDrive({state:'reconnect',message:'Drive disconnected. Your data stays in this browser.'});
+      }
+    } else if (state.enabled && !document.hidden) void state.sync.tick();
+  },30_000);
+  driveConnection = state;
+  return state;
+}
 function download(backup) {
   const blob = new Blob([JSON.stringify(backup)],{type:'application/json'});
   if (blob.size > backupMaxBytes) throw new Error('This backup exceeds 48 MiB.');
@@ -76,7 +156,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, linked
   const apply = get('[data-leyra-apply]');
   const cancel = get('[data-leyra-cancel]');
   const restoreStatus = get('[data-leyra-restore-status]');
-  let plan, planOwner, restoring = false, busy = false;
+  let plan, planOwner, reviewedDrive, restoring = false, busy = false;
   const active = () => panel.isConnected;
   const message = (node,error) => { if (active()) node.textContent = error?.message || 'Something went wrong. Try again.'; };
   async function run(button, work) {
@@ -93,7 +173,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, linked
     if (!active() || getOwner() !== owner) throw new Error('The active settings page or account changed. Try again.');
     return makeBackup(localStorage,document,owner);
   }
-  async function preview(value) {
+  async function preview(value, reviewed) {
     const backup = parseBackup(value);
     const owner = getOwner();
     const wishes = await loadWishes();
@@ -104,6 +184,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, linked
     if (!active() || getOwner() !== owner) return;
     plan = planBackup(backup,localStorage,wishes,{owner,linkedProfiles:links.map(link => link.id)});
     planOwner = owner;
+    reviewedDrive = reviewed;
     const rows = getPlanLines(plan.summary).map(label => {
       const row = document.createElement('li');
       row.textContent = label;
@@ -111,8 +192,10 @@ export function connectBackupSettings(root, { getOwner = () => undefined, linked
     });
     get('[data-leyra-backup-preview]').replaceChildren(...rows);
     restoreStatus.textContent = '';
-    apply.disabled = !plan.writes.size && !plan.wishesChanged;
-    if (apply.disabled) restoreStatus.textContent = 'There is nothing new to restore.';
+    const noChanges = !plan.writes.size && !plan.wishesChanged;
+    apply.disabled = noChanges && !reviewed;
+    apply.textContent = noChanges && reviewed ? 'Keep local data and resume sync' : 'Restore data';
+    if (noChanges) restoreStatus.textContent = 'There is nothing new to restore.';
     if (!dialog.open) dialog.showModal();
     cancel.focus();
   }
@@ -136,7 +219,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, linked
   };
   cancel.onclick = () => dialog.close();
   dialog.addEventListener('cancel',event => { if (restoring) event.preventDefault(); });
-  dialog.addEventListener('close',() => { plan = undefined; });
+  dialog.addEventListener('close',() => { plan = undefined; reviewedDrive = undefined; });
   apply.onclick = async () => {
     if (!plan || restoring) return;
     if (getOwner() !== planOwner) { restoreStatus.textContent = 'The active account changed. Open the backup again.'; apply.disabled = true; return; }
@@ -144,6 +227,10 @@ export function connectBackupSettings(root, { getOwner = () => undefined, linked
     restoreStatus.textContent = 'Restoring…';
     try {
       await applyBackup(plan,localStorage,saveWishes);
+      if (reviewedDrive && driveConnection === reviewedDrive.connection && driveConnection.valid()) {
+        driveConnection.sync.accept(reviewedDrive.id);
+        void driveConnection.sync.tick();
+      }
       dialog.close();
       status.textContent = 'Backup restored on this browser.';
     } catch (error) {
@@ -159,52 +246,104 @@ export function connectBackupSettings(root, { getOwner = () => undefined, linked
   const restore = get('[data-drive-restore]');
   const choices = get('[data-drive-choices]');
   const fileLabel = get('[data-drive-files]');
-  let oauth, session, driveFiles = [];
+  const auto = get('[data-drive-auto]');
+  const autoControls = get('[data-drive-auto-controls]');
+  const syncStatus = get('[data-drive-sync-status]');
+  const review = get('[data-drive-review]');
+  let oauth, driveFiles = [];
+  const connection = () => driveConnection?.owner === getOwner() ? driveConnection : undefined;
   function paintDrive() {
-    connect.hidden = Boolean(session);
-    disconnect.hidden = save.hidden = !session;
-    restore.hidden = fileLabel.hidden = !session || !driveFiles.length;
+    const current = connection(), connected = Boolean(current?.valid());
+    connect.hidden = connected;
+    disconnect.hidden = save.hidden = autoControls.hidden = !connected;
+    restore.hidden = fileLabel.hidden = !connected || !driveFiles.length;
+    review.hidden = !connected || current.info.state !== 'review';
+    auto.checked = connected && current.enabled;
+    syncStatus.textContent = current?.info.message ?? lastDriveNotice ?? '';
   }
-  async function refreshList() {
-    driveFiles = await connectDriveFiles(session).list();
+  async function refreshList(current = connection()) {
+    if (!current?.valid()) return;
+    const listed = await current.files.list();
+    if (!active() || connection() !== current) return;
+    driveFiles = listed;
     const options = driveFiles.map(file => new Option(file.name,file.id));
     choices.replaceChildren(...options);
     paintDrive();
   }
   async function prepare() {
-    if (!drive.open || oauth) return;
+    if (!drive.open) return;
+    if (connection()?.valid()) {
+      try { await refreshList(); } catch (error) { message(status,error); }
+      return;
+    }
+    if (oauth) return;
     connect.disabled = true;
     try { oauth = await loadDriveSignIn(); }
     catch (error) { message(status,error); }
     finally { connect.disabled = false; }
   }
   drive.addEventListener('toggle',() => void prepare());
+  // Detach panel listeners as soon as the settings view is removed.
+  window.addEventListener('leyra:drive-status',paintDrive);
+  const lifecycle = new MutationObserver(()=>{
+    if (!active()) {
+      lifecycle.disconnect();
+      window.removeEventListener('leyra:drive-status',paintDrive);
+    }
+  });
+  lifecycle.observe(root.parentNode ?? root,{childList:true,subtree:true});
+  if (connection()?.valid()) drive.open = true;
+  paintDrive();
   connect.onclick = () => {
     if (!oauth) { void prepare(); return; }
     void run(connect,async () => {
-      session = await authorizeDrive(oauth);
+      const owner = getOwner(), session = await authorizeDrive(oauth);
+      if (!active() || getOwner() !== owner) {
+        oauth.revoke(session.token,()=>{});
+        return;
+      }
+      const current = startDriveConnection(session,oauth,getOwner);
       paintDrive();
-      await refreshList();
+      await refreshList(current);
       status.textContent = driveFiles.length ? 'Google Drive connected.' : 'Google Drive connected. No Leyra backups yet.';
     });
   };
   disconnect.onclick = () => {
     if (busy) return;
-    const token = session?.token;
-    session = undefined; driveFiles = []; choices.replaceChildren();
+    closeDriveConnection({revoke:true});
+    driveFiles = []; choices.replaceChildren();
     paintDrive();
-    if (token) oauth?.revoke(token,() => {});
     status.textContent = 'Google Drive disconnected. Existing backups were not deleted.';
   };
+  auto.onchange = () => {
+    const current = connection();
+    if (!current?.valid()) return;
+    current.enabled = auto.checked;
+    if (current.enabled) {
+      current.sync.start();
+      void current.sync.tick();
+    } else current.sync.stop();
+    paintDrive();
+  };
   save.onclick = () => void run(save,async () => {
+    const current = connection();
+    if (!current?.valid()) throw new Error('Reconnect Google Drive.');
     const backup = await snapshot();
     if (new Blob([JSON.stringify(backup)]).size > backupMaxBytes) throw new Error('This backup exceeds 48 MiB.');
-    await connectDriveFiles(session).save(backup, filename(backup));
+    await current.files.save(backup, filename(backup));
     status.textContent = 'Backup saved to My Drive → leyra.org → Backups.';
-    try { await refreshList(); } catch { /* The upload still succeeded. */ }
+    try { await refreshList(current); } catch { /* The upload still succeeded. */ }
   });
   restore.onclick = () => void run(restore,async () => {
+    const current = connection();
+    if (!current?.valid()) throw new Error('Reconnect Google Drive.');
     const selected = driveFiles.find(f => f.id === choices.value);
-    await preview(await connectDriveFiles(session).download(selected,backupMaxBytes));
+    const data = await current.files.download(selected,backupMaxBytes);
+    await preview(data,current.sync.accepts(selected.id) ? {connection:current,id:selected.id} : undefined);
+  });
+  review.onclick = () => void run(review,async () => {
+    const current = connection(), selected = current?.info.file;
+    if (!current?.valid() || !selected || !current.sync.accepts(selected.id)) return;
+    await preview(await current.files.download(selected,backupMaxBytes),{connection:current,id:selected.id});
   });
 }

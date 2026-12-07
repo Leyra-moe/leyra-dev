@@ -43,12 +43,20 @@ export function authorizeDrive(oauth, clientId = driveClientId) {
 export function connectDriveFiles(session, send = fetch) {
   async function request(url, options = {}) {
     if (!session.token || !Number.isFinite(session.expires) || session.expires <= Date.now()) {
-      throw new Error('Your Drive session expired. Connect again.');
+      throw Object.assign(new Error('Your Drive session expired. Connect again.'), {code:'drive-expired'});
     }
     const response = await send(url, {...options, credentials:'omit', redirect:'error',
       headers:{...options.headers, Authorization:'Bearer ' + session.token}});
     if (!response.ok) {
-      if (response.status === 401) throw new Error('Your Drive session expired. Connect again.');
+      if (response.status === 401) throw Object.assign(new Error('Your Drive session expired. Connect again. Also keep a local JSON backup if needed.'), {code:'drive-expired'});
+      const details = response.status === 403 ? await response.json().catch(() => null) : null;
+      const reasons = Array.isArray(details?.error?.errors) ? details.error.errors.map(item => item?.reason) : [];
+      if (response.status === 429 || details?.error?.status === 'RESOURCE_EXHAUSTED' ||
+          reasons.some(r => ['userRateLimitExceeded','rateLimitExceeded','dailyLimitExceeded'].includes(r))) {
+        const retryAfter = response.headers.get('Retry-After');
+        const retryMs = !retryAfter ? 0 : /^\d+$/.test(retryAfter) ? Number(retryAfter)*1000 : Math.max(0,Date.parse(retryAfter)-Date.now()) || 0;
+        throw Object.assign(new Error('Google Drive is busy. Your Leyra data is still saved in this browser.'), {code:'drive-throttled',retryMs});
+      }
       throw new Error('Google Drive could not complete this request. Try again.');
     }
     return response;
@@ -76,20 +84,20 @@ export function connectDriveFiles(session, send = fetch) {
     return folder.id;
   }
   return {
-    async list() {
-      const query = new URLSearchParams({ q:`trashed = false and appProperties has { key='leyraType' and value='${tag}' }`,
-        pageSize:'30',orderBy:'createdTime desc',fields:'files(id,name,size,createdTime)' });
+    async list({ autoOnly = false } = {}) {
+      const query = new URLSearchParams({ q:`trashed = false and appProperties has { key='leyraType' and value='${tag}' }${autoOnly ? " and appProperties has { key='leyraMode' and value='auto' }" : ''}`,
+        pageSize:'30',orderBy:'createdTime desc',fields:'files(id,name,size,createdTime,appProperties)' });
       const {files} = await (await request(api + '?' + query)).json();
       return Array.isArray(files) ? files.filter(f => /^[\w-]{1,200}$/.test(f?.id ?? '') && typeof f.name === 'string') : [];
     },
-    async save(backup, filename) {
+    async save(backup, filename, { fingerprint } = {}) {
       const leyra = await findOrCreateFolder('root','leyra.org','leyra-root-v1');
       const parent = await findOrCreateFolder(leyra,'Backups','leyra-backups-v1');
       const body = new Blob([JSON.stringify(backup)],{type:'application/json'});
       const start = await request(upload + '?uploadType=resumable&fields=id,name', {
         method:'POST', headers:{'Content-Type':'application/json','X-Upload-Content-Type':'application/json',
           'X-Upload-Content-Length':String(body.size)},
-        body:JSON.stringify({name:filename,mimeType:'application/json',parents:[parent],appProperties:{leyraType:tag}}),
+        body:JSON.stringify({name:filename,mimeType:'application/json',parents:[parent],appProperties:{leyraType:tag,...(fingerprint ? {leyraMode:'auto',leyraFingerprint:fingerprint} : {})}}),
       });
       const location = start.headers.get('Location');
       const target = location && new URL(location, upload);

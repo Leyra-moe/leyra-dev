@@ -1,5 +1,5 @@
 import { connectLeyraAccountProfile, leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.profile-in-settings';
-import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261207.drive-folder';
+import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261207.drive-autosync';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
 import { escapeText } from './views.mjs?v=20261206.showcase-single';
