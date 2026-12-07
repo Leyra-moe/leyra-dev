@@ -1017,5 +1017,21 @@
 
 /* Keep the artwork more visible while editing a build on desktop. */
 @media (min-width: 891px) and (hover: hover) and (pointer: fine) {
-  #card-settings.card-edit-dialog { translate: min(12vw, 170px) 0; }
+  #card-settings.card-edit-dialog {
+    translate: min(18.5vw, calc(50vw - 236px)) 0;
+    background: linear-gradient(155deg, #24203185, #15131d78 65%);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  #card-settings.card-edit-dialog::backdrop {
+    background: #08071032;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  #card-settings.card-edit-dialog :is(.account-form, .card-art-panel) {
+    background: #100e1830;
+  }
+  #card-settings.card-edit-dialog :is(h2, .card-edit-heading, label, .card-edit-note, [data-art-status]) {
+    text-shadow: 0 1px 3px #090711e6;
+  }
 }
