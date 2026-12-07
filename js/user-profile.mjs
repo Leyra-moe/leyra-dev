@@ -20,19 +20,10 @@ function art(source, className) {
     : `<span class="${className} image-placeholder">${icon('star')}</span>`;
 }
 
-function featuredCard(build) {
-  const section = build.kind === 'Saved' ? 'saved' : 'builds';
-  return `<li class="user-build-entry">
-    <div class="user-build-entry-heading"><h3>${escapeText(build.name)}${build.public ? '' : ' · Private'}</h3>
-      <a class="button" href="#${section}/${encodeURIComponent(build.id)}">Open full build</a></div>
-    <div data-featured-build="${escapeText(build.id)}" aria-busy="true"><p>Loading build card…</p></div>
-  </li>`;
-}
-
 function featuredTeam(team) {
   if (team?.characters?.length !== 4 || team.characters.some(character=>!character.name)) return '';
-  return `<section class="panel details user-profile-section user-featured-team">
-    <h2>Featured Team</h2>
+  return `<section class="leyra-profile-section user-featured-team">
+    <div class="leyra-profile-section-heading"><h2>Featured Team</h2></div>
     ${team.name ? `<strong>${escapeText(team.name)}</strong>` : ''}
     ${team.description ? `<p>${escapeText(team.description)}</p>` : ''}
     <ul>${team.characters.map(character=>`<li><a href="#characters/c-${encodeURIComponent(character.id)}">
@@ -40,74 +31,59 @@ function featuredTeam(team) {
   </section>`;
 }
 
-export function userProfile(profile, discordName, { savedBuilds = true } = {}) {
+export function userProfile(profile, discordName) {
   const { displayName, bio, role, isOwner, memberSince } = profile;
   const since = memberMonth(memberSince);
   const accounts = profile.accounts ?? [];
-  const featured = profile.featured.filter(build => savedBuilds || !build.id.startsWith('s-'));
-  const visibleBuilds = isOwner ? featured.slice(0,3) : (profile.showFeatured===false?[]:featured.filter(build=>build.public).slice(0,3));
   const banner = bannerSource(profile.banner);
-  return `<section class="user-profile">
-    <header class="panel leyra-profile-header">
-      ${banner ? `<div class="leyra-profile-banner">${art(banner, 'user-cover-art')}</div>` : ''}
-      <div class="leyra-profile-identity">${art(profile.avatar, 'user-profile-avatar')}
-        <div class="user-identity"><h1>${escapeText(displayName)}</h1>
+  const showAccounts = (profile.showAccounts || isOwner) && accounts.length;
+  return `<section class="user-profile leyra-profile">
+    <header class="panel leyra-profile-hero">
+      <div class="leyra-profile-banner${banner ? '' : ' leyra-profile-banner--empty'}">${banner ? art(banner, 'user-cover-art') : ''}</div>
+      <div class="leyra-profile-main">
+        <div class="leyra-profile-avatar">${art(profile.avatar, 'user-profile-avatar')}</div>
+        <div class="leyra-profile-name">
+          <h1>${escapeText(displayName)}</h1>
           <div class="leyra-profile-badges">
-            ${isOwner && discordName ? `<small>${escapeText(discordName)}</small>` : ''}
-            <span class="user-role">${escapeText(role)}</span>
-            ${profile.showAccounts && accounts.length ? '<span class="user-role leyra-profile-verified">✓ Verified</span>' : ''}
-            ${isOwner && !profile.public ? '<span class="user-role">Private profile</span>' : ''}
+            <span class="leyra-profile-chip leyra-profile-chip--role">${escapeText(role)}</span>
+            ${profile.showAccounts && accounts.length ? '<span class="leyra-profile-chip leyra-profile-chip--verified">✓ Verified</span>' : ''}
+            ${isOwner && !profile.public ? '<span class="leyra-profile-chip">Private profile</span>' : ''}
           </div>
-          ${since ? `<p class="leyra-member-since">Member since ${escapeText(since)}</p>` : ''}
+          <p class="leyra-profile-meta">${[isOwner && discordName ? escapeText(discordName) : '', since ? 'Member since ' + escapeText(since) : ''].filter(Boolean).join(' <span aria-hidden="true">·</span> ')}</p>
         </div>
-        <div class="actions">
-          ${isOwner ? '<a class="button" href="#settings/account?section=profile">Profile Settings</a>' : ''}
-          ${profile.public ? '<button class="button" id="share-profile" type="button">Share Profile</button>' : ''}
+        <div class="leyra-profile-actions">
+          ${isOwner ? '<a class="button" href="#settings/account?section=profile">Edit profile</a>' : ''}
+          ${profile.public ? '<button class="button primary" id="share-profile" type="button">Share</button>' : ''}
         </div>
       </div>
-      ${bio ? `<p class="user-bio">${escapeText(bio)}</p>` : ''}
+      ${bio ? `<p class="user-bio leyra-profile-bio">${escapeText(bio)}</p>` : ''}
       <p id="user-share-status" role="status"></p>
     </header>
-    ${(profile.showAccounts || isOwner) && accounts.length ? `<section class="panel details user-profile-section">
-      <h2>${accounts.length===1 ? 'Genshin Account' : 'Genshin Accounts'}</h2>
-      ${isOwner && !profile.showAccounts ? '<p>Hidden from visitors.</p>' : ''}
-      <ul class="user-profile-list leyra-genshin-accounts">${accounts.map(account => `<li>
-        <a class="user-feature-card user-account-card" href="#players/${encodeURIComponent(account.id)}">
-          ${isGameAsset(account.namecard) ? art(account.namecard, 'user-account-namecard') : ''}
-          ${art(account.avatar, 'avatar')}
-          <div class="leyra-genshin-details">
-            <div class="leyra-genshin-name"><strong>${escapeText(account.name)}</strong>${account.primary ? '<span>Primary</span>' : ''}</div>
-            <dl class="leyra-genshin-meta">
-              <div><dt>UID</dt><dd>${maskedUid(account.uidLastFour)}</dd></div>
-              <div><dt>Region</dt><dd>${escapeText(regionLabel(account.region))}</dd></div>
-              ${account.rank != null ? `<div><dt>Adventure Rank</dt><dd>${escapeText(account.rank)}</dd></div>` : ''}
-            </dl>
+    ${showAccounts ? `<section class="leyra-profile-section" aria-labelledby="profile-accounts-title">
+      <div class="leyra-profile-section-heading">
+        <h2 id="profile-accounts-title">${accounts.length===1 ? 'Genshin Account' : 'Genshin Accounts'}</h2>
+        ${isOwner && !profile.showAccounts ? '<span class="leyra-profile-chip">Hidden from visitors</span>' : ''}
+      </div>
+      <ul class="leyra-genshin-accounts">${accounts.map(account => `<li>
+        <a class="leyra-genshin-card" href="#players/${encodeURIComponent(account.id)}">
+          ${isGameAsset(account.namecard) ? art(account.namecard, 'leyra-genshin-namecard') : ''}
+          <div class="leyra-genshin-top">
+            ${art(account.avatar, 'leyra-genshin-avatar')}
+            <div class="leyra-genshin-name"><strong>${escapeText(account.name)}</strong>${account.primary ? '<span class="leyra-profile-chip">Primary</span>' : ''}</div>
+            <span class="leyra-genshin-open" aria-hidden="true">→</span>
           </div>
+          <dl class="leyra-genshin-stats">
+            <div><dt>UID</dt><dd>${maskedUid(account.uidLastFour)}</dd></div>
+            <div><dt>Region</dt><dd>${escapeText(regionLabel(account.region))}</dd></div>
+            ${account.rank != null ? `<div><dt><abbr title="Adventure Rank">AR</abbr></dt><dd>${escapeText(account.rank)}</dd></div>` : ''}
+          </dl>
         </a></li>`).join('')}</ul>
     </section>` : ''}
-    ${visibleBuilds.length || isOwner ? `<section class="panel details user-profile-section">
-      <div class="user-section-heading"><h2>Featured Builds</h2>${isOwner ? '<a class="button" href="#settings/account?section=featured-builds">Manage Builds</a>' : ''}</div>
-      ${isOwner && !profile.showFeatured ? '<p>Hidden from visitors.</p>' : ''}
-      ${visibleBuilds.length ? `<ul class="user-profile-list user-build-grid">${visibleBuilds.map(featuredCard).join('')}</ul>` : '<p>No featured builds yet.</p>'}
-    </section>` : ''}
     ${featuredTeam(profile.featuredTeam)}
-
+    ${!showAccounts && !profile.featuredTeam?.characters?.length && isOwner ? `<section class="leyra-profile-section leyra-profile-empty">
+      <p>Link your Genshin account to show it here.</p><a class="button" href="#settings/account?section=linked">Link account</a>
+    </section>` : ''}
   </section>`;
-}
-
-export function connectProfileBuildCards(root, load, render, active) {
-  for (const card of root.querySelectorAll('[data-featured-build]')) {
-    const id=card.dataset.featuredBuild;
-    void load(id).then(build=>{
-      if(!active()||!card.isConnected)return;
-      if(build) card.innerHTML=render(build, 'featured-card-title-'+id);
-      else card.textContent='Build card unavailable.';
-    }).catch(()=>{
-      if(active()&&card.isConnected)card.textContent='Build card unavailable.';
-    }).finally(()=>{
-      if(active()&&card.isConnected)card.removeAttribute('aria-busy');
-    });
-  }
 }
 
 export function connectUserShare(content, username) {

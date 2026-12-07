@@ -598,11 +598,12 @@
 .wish-import-banner-counts dt { font-size: .78rem; min-width: 0; overflow-wrap: anywhere; }
 .wish-import-banner-counts dd { margin: 0; font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.wish-help-link-marker { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; border: 1px solid var(--line); border-radius: .5rem; padding: .45rem .65rem; }
+.wish-help-link-marker { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .65rem; }
 .wish-help-link-marker small { color: var(--muted); }
-/* The PowerShell command is long: wrap it inside the box and keep Copy on the right. */
-.wish-help-link-marker > span { flex: 1 1 14rem; min-width: 0; }
-.wish-help-link-marker code { display: block; margin-top: .2rem; font-size: .78rem; line-height: 1.45; overflow-wrap: anywhere; user-select: all; }
+/* A short form of the PowerShell command on one line; Copy (on the right) copies the full command. */
+.wish-help-link-marker > span { min-width: 0; }
+.wish-help-link-marker code { display: block; max-width: 100%; margin-top: .25rem; padding: .35rem .5rem; overflow: hidden; text-overflow: ellipsis; border-radius: .35rem; background: rgb(0 0 0 / .28); font-size: .8rem; line-height: 1.5; white-space: nowrap; }
+.wish-help-link-marker > .button { align-self: end; }
 .wish-import-note { margin: .2rem 0 0; color: var(--muted); font-size: .82rem; }
 
 /* Keep the toast in the modal's top layer without shifting its content. */

@@ -81,7 +81,6 @@ test('desktop, mobile, and profile links point into the combined Account setting
   assert.match(read('index.html'),/id="guest-settings"[^>]+href="#settings\/account"/);
   assert.match(read('js/account-menu.mjs'),/settings: 'settings\/account'/);
   assert.match(read('js/mobile-navigation.mjs'),/routeHref\('#settings\/account'\)/);
-  assert.match(read('js/user-profile.mjs'),/href="#settings\/account\?section=profile">Profile Settings/);
-  assert.match(read('js/user-profile.mjs'),/href="#settings\/account\?section=featured-builds">Manage Builds/);
+  assert.match(read('js/user-profile.mjs'),/href="#settings\/account\?section=profile">Edit profile/);
   assert.match(read('settings/index.html'),/location\.replace\("\/leyra-dev\/#settings\/account"/);
 });

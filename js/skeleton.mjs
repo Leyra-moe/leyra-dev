@@ -376,13 +376,15 @@ function aboutSkeleton(back) {
 }
 
 function publicProfileLoading(back) {
-  return shell('', `${back}<section class="user-profile">
-    <header class="panel leyra-profile-header"><div class="leyra-profile-identity">
-      <span class="user-profile-avatar skeleton-shape"></span><div class="user-identity">
-        <h1>${block('route-title')}</h1><div class="leyra-profile-badges">${block('route-chip')}</div>
-        <p class="leyra-member-since">${block('route-short-line')}</p>
-      </div><div class="actions">${block('route-action')}</div>
-    </div></header>
+  return shell('', `${back}<section class="user-profile leyra-profile">
+    <header class="panel leyra-profile-hero"><div class="leyra-profile-banner leyra-profile-banner--empty skeleton-shape"></div>
+      <div class="leyra-profile-main"><div class="leyra-profile-avatar"><span class="user-profile-avatar skeleton-shape"></span></div>
+        <div class="leyra-profile-name"><h1>${block('route-title')}</h1><div class="leyra-profile-badges">${block('route-chip')}</div>
+          <p class="leyra-profile-meta">${block('route-short-line')}</p></div>
+        <div class="leyra-profile-actions">${block('route-action')}</div>
+      </div></header>
+    <section class="leyra-profile-section"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2></div>
+      <ul class="leyra-genshin-accounts"><li><span class="leyra-genshin-card skeleton-shape" style="min-height:132px"></span></li></ul></section>
   </section>`);
 }
 
