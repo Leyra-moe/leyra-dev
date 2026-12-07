@@ -1,5 +1,7 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261207.profile-in-settings';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.lazy-pages';
+export { consoleAccessTtl, consolePageSkeleton };
 import { connectGameAdmin } from './game-admin.mjs?v=20261207.profile-in-settings';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.showcase-single';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.showcase-single';
@@ -349,18 +351,7 @@ function adminSidebar(section,{preview=false,owner=false,name,role,accountAvatar
 }
 // Keep the navigation and hero mounted while replacing a single console panel.
 
-export function consolePageSkeleton(section) {
-  const shape = (size='') => '<span class="skeleton-shape '+size+'"></span>';
-  const people = ['users','roles','linked','data'].includes(section);
-  const rows = people
-    ? '<div class="admin-list">'+Array.from({length:6},()=>'<div class="admin-list-row admin-skeleton-row">'+shape('skeleton-short')+shape()+'</div>').join('')+'</div>'
-    : listSkeleton();
-  return '<div class="console-skeleton-shell console-layout skeleton-shell" aria-hidden="true" inert>'+
-    '<div class="console-sidebar console-skeleton-nav">'+Array.from({length:8},()=>shape()).join('')+'</div>'+
-    '<div class="admin-skeleton-content"><div class="skeleton-copy">'+shape('skeleton-title')+shape('skeleton-short')+'</div>'+rows+'</div></div>';
-}
 const consoleAccess = new WeakMap();
-export const consoleAccessTtl = 12_000;
 function mountConsole(root, section, options, panel, reuse) {
   const mode = options.preview ? 'preview' : options.owner ? 'owner' : 'developer';
   const shell = root.querySelector(':scope > .console-layout > .admin-workspace-shell');

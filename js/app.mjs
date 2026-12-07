@@ -30,8 +30,11 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.profile-in-settings';
-import { settingsPage } from './settings.mjs?v=20261207.drive-sync-review';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261207.profile-in-settings';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.lazy-pages';
+// Page modules that only some visitors need load when their page opens.
+const consoleModule = () => import('./administration.mjs?v=20261207.lazy-pages');
+const settingsModule = () => import('./settings.mjs?v=20261207.lazy-pages');
+const achievementsModule = () => import('./achievements.mjs?v=20261207.lazy-pages');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261207.hero-no-count';
@@ -47,7 +50,6 @@ import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gam
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.profile-in-settings';
 
-import { showAchievements } from './achievements.mjs?v=20261207.profile-in-settings';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261206.directory-card-room';
 
@@ -445,10 +447,14 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         content.innerHTML = views.errorPage('The Leyra Console is available only to authorized staff.');
       } else {
         const adminRoute = query ? (rawId ?? '') + '?' + query : rawId;
+        const { showAdmin } = await consoleModule();
+        if (!isCurrent()) return;
         await showAdmin(content, adminRoute, api, isCurrent, {viewer:staffViewer,role:availability.role,reuse:switchAdminTab});
       }
     } else if (section === 'achievements') {
       if(rawId)backTo='#achievements';
+      const { showAchievements } = await achievementsModule();
+      if (!isCurrent()) return;
       const loadingAchievements = showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion'),preview:true});
       attachSectionNav();
       const cleanup = await loadingAchievements;
@@ -471,6 +477,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (rawId) backTo = '#announcements';
     } else if (section === 'support') {
       const token = await accessToken();
+      if (!isCurrent()) return;
+      const { showSupport } = await consoleModule();
       if (!isCurrent()) return;
       await showSupport(content,api,isCurrent,enabled('support') && !availability.suspended,
         {signedIn:Boolean(token),signIn:() => void accountSettings?.reauthenticate(),
@@ -907,6 +915,7 @@ async function ownProfile() {
 async function openUserPage(section, value, extra, isCurrent, requestedUid) {
   await authReady;
   if (section !== 'users' && !await accessToken()) {
+    const { settingsPage } = section === 'settings' && !extra ? await settingsModule() : {};
     if (isCurrent()) {
       if (section === 'settings' && !extra) {
         settingsPage(content, value ?? 'appearance', {}, accountSettings, null, cardSettings, saveCardSettings, setDirty,
@@ -928,6 +937,8 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
       ? { joinedAt: accountSettings.identity()?.joinedAt } : await ownProfile();
   if (!isCurrent()) return;
   if (section === 'settings') {
+    const { settingsPage } = await settingsModule();
+    if (!isCurrent()) return;
     settingsPage(content, value, profile, accountSettings, userRequest, cardSettings, saveCardSettings, setDirty,
       {linkedAccounts:active => readCollectionAccounts(api, active), loadCharacters:publishedCharacterOptions, savedBuilds:enabled('saved')});
     const verification = content.querySelector('#ownership-form');
@@ -946,7 +957,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     connectProfileBuildCards(content, id => id.startsWith('s-') ? savedRequest('get', { id }) : loadBuild(id),
       (build,titleId) => personalCard(build, { ...settingsForBuild(build), showUid:false }, false, titleId), isCurrent);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
-    if (availability.role && profile.public && !profile.isOwner && enabled('reports')) connectReport(content,profile,api);
+    if (availability.role && profile.public && !profile.isOwner && enabled('reports')) void consoleModule().then(({connectReport}) => { if (isCurrent()) connectReport(content,profile,api); });
   }
 }
 
