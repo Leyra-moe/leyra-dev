@@ -218,3 +218,11 @@ test('5-star pity shows the recorded pull count when no 5-star is in the import'
   const unknown = importedAccount([wish(1, '301', null), wish(2, '301', 3)]);
   assert.deepEqual(bannerSummary(unknown, '301').fiveStatus, {kind:'unavailable',count:null});
 });
+
+test('labels Wish Counter backups with the selected Genshin UID', async () => {
+  const { wishExportFilename } = await import('../js/wish-counter.mjs');
+  assert.equal(wishExportFilename('712345678'), 'leyra-wish-712345678.json');
+  assert.equal(wishExportFilename('1812345678'), 'leyra-wish-1812345678.json');
+  assert.equal(wishExportFilename('../private'), 'leyra-wish.json');
+  assert.equal(wishExportFilename(undefined), 'leyra-wish.json');
+});

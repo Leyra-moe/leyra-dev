@@ -14,11 +14,15 @@ import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wi
 import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
-function downloadWishJson(snapshot, filename) {
+export function wishExportFilename(uid) {
+  return uidRegion(uid) ? `leyra-wish-${uid}.json` : 'leyra-wish.json';
+}
+
+function downloadWishJson(snapshot, uid) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type:'application/json' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename;
+  link.download = wishExportFilename(uid);
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -540,7 +544,7 @@ export function showWishCounter(root, active) {
       backup.disabled = true;
       try {
         const { document } = await buildLeyraWishExport(snapshot.document);
-        downloadWishJson(document, 'Leyra-wish.json');
+        downloadWishJson(document, uid);
       } catch {
         if (backup.isConnected) backup.textContent = 'Backup failed. Try again.';
       } finally { backup.disabled = false; }
@@ -812,6 +816,7 @@ export function showWishCounter(root, active) {
   };
   exportButton.onclick = async () => {
     if (exportInFlight || dialog.open || historyDialog.open) return;
+    const uid = selected;
     exportInFlight = true;
     exportButton.disabled = true;
     status.textContent = '';
@@ -821,9 +826,11 @@ export function showWishCounter(root, active) {
         status.textContent = 'No wish history to export.';
         return;
       }
-      const { document } = await buildLeyraWishExport(saved.document);
+      const snapshot = saved.document;
+      const filenameUid = snapshot.accounts.some(account => account.uid === uid) ? uid : selected;
+      const { document } = await buildLeyraWishExport(snapshot);
       if (!active() || dialog.open || historyDialog.open) return;
-      downloadWishJson(document, 'Leyra-wish.json');
+      downloadWishJson(document, filenameUid);
       status.textContent = 'Backup download started.';
     } catch {
       if (active()) status.textContent = 'Could not create the backup. Try again.';
