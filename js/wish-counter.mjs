@@ -758,17 +758,13 @@ export function showWishCounter(root, active) {
       <section class="wish-import-route" aria-label="Import a JSON file">
         <h3>Import your JSON file</h3>
         <ol>
-          <li>Click <strong>Import locally</strong> and select <strong>Leyra-Wish-History.json</strong> from <strong>Documents → Leyra</strong>. A Leyra or Paimon.moe JSON backup works too.</li>
+          <li>Click <strong>Import JSON</strong> and select <strong>Leyra-Wish-History.json</strong> from <strong>Documents → Leyra</strong>. A Leyra or Paimon.moe JSON backup works too.</li>
           <li>Check your UID and the pull counts by banner, then click <strong>Apply import</strong>.</li>
         </ol>
         <div class="wish-import-destinations">
           <div class="wish-import-destination">
-            <button class="button primary" type="button" aria-describedby="wish-local-import-note" data-choose-wish-json autofocus>Import locally</button>
-            <p id="wish-local-import-note">Available to everyone. Your wishes stay in this browser.</p>
-          </div>
-          <div class="wish-import-destination wish-import-destination-cloud">
-            <button class="button" type="button" aria-describedby="wish-cloud-import-note" disabled>Import to Leyra.org</button>
-            <p id="wish-cloud-import-note"><strong>Coming soon.</strong> Planned for Supporters, Developers and Owners.</p>
+            <button class="button primary" type="button" aria-describedby="wish-local-import-note" data-choose-wish-json autofocus>Import JSON</button>
+            <p id="wish-local-import-note">Wishes are imported into this browser. You can back them up with Google Drive in Settings → Data.</p>
           </div>
         </div>
       </section>

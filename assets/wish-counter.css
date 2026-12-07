@@ -646,9 +646,7 @@
 .wish-import-dialog .wish-import-route ol { margin-bottom: .45rem; }
 .wish-import-dialog .wish-import-route ol:last-child { margin-bottom: 0; }
 
-.wish-import-destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .8rem; }
+.wish-import-destinations { margin-top: .8rem; }
 .wish-import-destination { padding: .65rem; border: 1px solid var(--line); border-radius: .65rem; min-width: 0; }
 .wish-import-destination .button { width: 100%; }
 .wish-import-destination p { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; }
-.wish-import-destination-cloud .button:disabled { filter: grayscale(.85); opacity: .58; cursor: not-allowed; }
-@media (max-width: 480px) { .wish-import-destinations { grid-template-columns: minmax(0, 1fr); } }

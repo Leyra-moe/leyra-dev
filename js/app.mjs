@@ -431,7 +431,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.card-stable-cv');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.wish-local-json');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -550,7 +550,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         activeHistory = { ...history.state, leyraRoute: activeHash, leyraProfileUid: player.uid, leyraProfileId: player.id };
         history.replaceState(activeHistory, '', href);
       }
-      content.innerHTML = views.profile(player, { canLinkAccount: enabled('verification') && !availability.suspended });
+      content.innerHTML = views.profile(player, { canLinkAccount: enabled('verification') && !availability.suspended })
+        .replace('https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Friendship_Level.webp', 'assets/icons/profile/Icon_Profile_Friendship_Level.webp');
       if (player) {
         disconnectFavorites = connectProfileFavorite(content, player);
         connectProfile(player, isCurrent, params.get('tab'));
