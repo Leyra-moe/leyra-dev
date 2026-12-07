@@ -239,7 +239,7 @@
 
 @media (min-width: 891px) {
   #content :is(#profile-character-builds, .skeleton-uid-page) .profile-character-strip {
-    --showcase-portrait-size: clamp(70px, 4.3vw, 82px);
+    --showcase-portrait-size: clamp(68px, 4.15vw, 79px);
     --showcase-picker-height: calc(var(--showcase-portrait-size) + 32px);
     --showcase-choice-size: 106px;
     --showcase-choice-text: .875rem;
