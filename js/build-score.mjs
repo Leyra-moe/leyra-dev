@@ -453,6 +453,9 @@ export function replaceRankingResults(root, markup) {
     if (nextLinks[i].hasAttribute('aria-current')) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   }
+  // The page title names the board, so swap it with the results.
+  const heading = root.querySelector('.page-heading--board'), nextHeading = draft.content.querySelector('.page-heading--board');
+  if (heading && nextHeading) heading.replaceWith(nextHeading);
   root.querySelector('#ranking-card-dialog')?.remove();
   nextPanel.classList.add('ranking-swap-in');
   panel.replaceWith(nextPanel);
