@@ -81,6 +81,8 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 
 /* Route placeholders stay in the same shell and use the same breakpoints as the content. */
 :root:not([data-home-boot]) .skeleton-boot { display: none; }
+/* The first Home preview is painted at once (no reveal delay), so its artwork counts as the page's first large paint. */
+.skeleton-boot { opacity: 1; animation: none; }
 .skeleton-list, .skeleton-tier-board { display: grid; gap: .55rem; }
 .skeleton-list-grid, .skeleton-tile-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 220px),1fr)); gap: .65rem; }
 .skeleton-list-row { display: flex; align-items: center; gap: .7rem; min-height: 74px; }
