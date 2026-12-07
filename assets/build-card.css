@@ -530,7 +530,7 @@
     }
     :is(#content, #leyra-export-frame) .personal-card .card-substats > div {
       display: grid;
-      grid-template-columns: 1.22em calc(5.2ch + 10px);
+      grid-template-columns: 1.22em calc(5.2ch + 17px);
       justify-content: end;
       align-items: center;
       column-gap: .4em;
