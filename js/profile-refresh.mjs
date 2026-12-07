@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261206.open-showcase-endgame';
+import { api } from './api.mjs?v=20261207.favorite-characters';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

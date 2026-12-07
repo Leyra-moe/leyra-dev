@@ -21,7 +21,7 @@ import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261207.profile-url-reload';
-import { api, setApiSessionProvider } from './api.mjs?v=20261206.open-showcase-endgame';
+import { api, setApiSessionProvider } from './api.mjs?v=20261207.favorite-characters';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
@@ -31,11 +31,11 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, connectProfileOverview, initialAvatar } from './user-profile.mjs?v=20261207.profile-overview-2';
+import { userProfile, connectUserShare, connectProfileOverview, connectProfileFavorites, initialAvatar } from './user-profile.mjs?v=20261207.favorite-characters';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.profile-url-reload';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.profile-url-reload');
-const settingsModule = () => import('./settings.mjs?v=20261207.profile-url-reload');
+const settingsModule = () => import('./settings.mjs?v=20261207.favorite-characters');
 const achievementsModule = () => import('./achievements.mjs?v=20261207.profile-url-reload');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
@@ -50,7 +50,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261207.local-elements';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.profile-url-reload';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.favorite-characters';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.profile-url-reload';
@@ -630,10 +630,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       window.scrollTo(0, Math.max(0, content.offsetTop - siteHeader.offsetHeight - 8));
     }
     const settingsSection = section === 'settings' && rawId === 'account' && params.get('section');
-    if (['profile','featured-builds'].includes(settingsSection)) {
+    if (['profile','featured-builds','favorites'].includes(settingsSection)) {
       requestAnimationFrame(() => {
         if (!isCurrent()) return;
-        const target = content.querySelector(settingsSection === 'featured-builds' ? '#featured-build-settings' : '#settings-profile-section') ||
+        const target = content.querySelector(settingsSection === 'profile' ? '#settings-profile-section' : '#favorite-characters-settings') ||
           content.querySelector('#settings-profile-section') || content.querySelector('#settings-discord-section');
         target?.focus({preventScroll:true});
         target?.scrollIntoView({block:'start'});
@@ -905,7 +905,7 @@ async function readLinkedPreview(reader, isCurrent) {
   const token = await accessToken();
   if (!active() || !token) return null;
   // Explicit authentication keeps this read-only preview client independent.
-  const { api: readApi } = await import('./api.mjs?v=20261206.open-showcase-endgame');
+  const { api: readApi } = await import('./api.mjs?v=20261207.favorite-characters');
   return reader((action, options) => readApi(action, options, token), active);
 }
 let initializingProfile;
@@ -986,6 +986,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
     connectUserShare(content, profile.username);
     connectProfileOverview(content, api, isCurrent);
+    connectProfileFavorites(content, isCurrent);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
     if (availability.role && profile.public && !profile.isOwner && enabled('reports')) void consoleModule().then(({connectReport}) => { if (isCurrent()) connectReport(content,profile,api); });
   }

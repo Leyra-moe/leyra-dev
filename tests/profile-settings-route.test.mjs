@@ -9,7 +9,7 @@ test('The Account tab contains Profile Settings, with the editor limited to an a
   assert.match(settingsSwitch('account'), /href="#settings\/account" data-settings-tab="account" aria-current="page"/);
   assert.match(settingsHeader('account'), /Account/);
   const own = profileSettingsContent({username:'sample', displayName:'Sample profile', featured:[]});
-  for (const id of ['user-editor','featured-build-settings','featured-team-form']) assert.ok(own.includes('id="' + id + '"'));
+  for (const id of ['user-editor','favorite-characters-settings','featured-team-form']) assert.ok(own.includes('id="' + id + '"'));
   assert.doesNotMatch(profileSettingsContent({},true),/data-settings-profile-editor/);
 });
 

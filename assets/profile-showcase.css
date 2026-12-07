@@ -140,3 +140,74 @@ div.leyra-genshin-accounts { grid-template-columns: minmax(0, 600px); }
   .leyra-overview-portrait { width: 56px; height: 56px; }
   .leyra-profile-meta { justify-content: center; }
 }
+
+/* Favorite Characters: profile cards and settings picker */
+.leyra-favorite, .favorite-pick, .favorite-option { --el: #c9b27a; }
+[data-element="pyro"] { --el: #f08a6c; } [data-element="hydro"] { --el: #5fb3f0; } [data-element="anemo"] { --el: #6fd6b8; }
+[data-element="electro"] { --el: #b58cf2; } [data-element="dendro"] { --el: #9cd05b; } [data-element="cryo"] { --el: #9fe0ee; } [data-element="geo"] { --el: #e6bb55; }
+.leyra-favorites-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.leyra-favorite { min-height: 190px; border-radius: 14px; }
+.leyra-favorite a { position: relative; isolation: isolate; display: grid; grid-template-rows: 1fr auto; height: 100%; overflow: hidden; border: 1px solid color-mix(in srgb, var(--el) 45%, var(--line)); border-radius: 14px; color: inherit; text-decoration: none;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--el) 34%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--el) 14%, var(--surface)), var(--surface)); transition: transform .18s, border-color .18s, box-shadow .18s; }
+.leyra-favorite a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 20% 15%, rgb(255 255 255 / .18) 0 1px, transparent 2px), radial-gradient(circle at 78% 30%, rgb(255 255 255 / .14) 0 1px, transparent 2px), radial-gradient(circle at 60% 8%, rgb(255 255 255 / .12) 0 1px, transparent 2px); }
+.leyra-favorite a:hover, .leyra-favorite a:focus-visible { transform: translateY(-3px); border-color: var(--el); box-shadow: 0 10px 28px -14px var(--el); }
+.leyra-favorite-art { display: grid; place-items: end center; padding-top: .7rem; }
+.leyra-favorite-portrait { width: min(82%, 132px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 8px 14px rgb(0 0 0 / .35)); transition: transform .25s; }
+.leyra-favorite a:hover .leyra-favorite-portrait { transform: scale(1.05); }
+.leyra-favorite-info { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .4rem; padding: .55rem .7rem .65rem; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .28)); border-top: 1px solid rgb(255 255 255 / .06); }
+.leyra-favorite-element { grid-row: span 2; width: 22px; height: 22px; }
+.leyra-favorite-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+.leyra-favorite-info small { color: #f3cd6b; font-size: .68rem; letter-spacing: .04em; }
+.leyra-favorite.skeleton-shape { min-height: 190px; }
+.leyra-favorite--slot { display: grid; place-items: center; min-height: 120px; border: 1.5px dashed var(--line); background: var(--raised); color: var(--muted); }
+.leyra-favorites-empty { display: grid; gap: .7rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.leyra-favorites-empty .leyra-genshin-preview-cta { padding-top: .1rem; border-top: 0; }
+.leyra-profile-edit-link { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; color: var(--muted); font-size: .82rem; text-decoration: none; }
+.leyra-profile-edit-link:hover { color: var(--accent); }
+
+.favorite-settings { display: grid; gap: .75rem; }
+.favorite-picks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.favorite-pick { display: grid; justify-items: center; align-content: start; gap: .3rem; min-width: 0; padding: .55rem .35rem .45rem; border: 1px solid color-mix(in srgb, var(--el) 45%, var(--line)); border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--el) 18%, var(--surface)), var(--surface)); text-align: center; }
+.favorite-pick strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
+.favorite-pick-art { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: rgb(0 0 0 / .18); overflow: hidden; }
+.favorite-pick-portrait { width: 100%; height: 100%; object-fit: cover; }
+.favorite-pick--empty { border-style: dashed; border-color: var(--line); background: var(--raised); color: var(--muted); font-size: .78rem; }
+.favorite-pick-actions { display: flex; gap: .2rem; }
+.favorite-icon-button { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--raised); color: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
+.favorite-icon-button:hover:not(:disabled) { border-color: var(--accent); }
+.favorite-icon-button:disabled { opacity: .35; cursor: default; }
+.favorite-remove:hover:not(:disabled) { border-color: #e47b7b; color: #f19a9a; }
+.favorite-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.favorite-search { flex: 1 1 12rem; display: flex; align-items: center; gap: .4rem; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 9px; background: var(--raised); color: var(--muted); }
+.favorite-search input { flex: 1; min-width: 0; padding: .5rem 0; border: 0; background: none; color: var(--text, inherit); font: inherit; outline: none; }
+.favorite-search:focus-within { border-color: var(--accent); }
+.favorite-elements { display: flex; flex-wrap: wrap; gap: .25rem; }
+.favorite-element { min-width: 32px; height: 32px; display: grid; place-items: center; padding: 0 .45rem; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); color: var(--muted); font: inherit; font-size: .78rem; font-weight: 650; cursor: pointer; }
+.favorite-element img { width: 20px; height: 20px; }
+.favorite-element[aria-pressed="true"] { border-color: var(--accent); color: var(--text, inherit); background: color-mix(in srgb, var(--accent) 16%, var(--raised)); }
+.favorite-options { list-style: none; margin: 0; padding: .1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: .4rem; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; }
+.favorite-options li { min-width: 0; }
+.favorite-option { position: relative; width: 100%; display: grid; justify-items: center; gap: .2rem; padding: .4rem .2rem; border: 1px solid transparent; border-radius: 10px; background: var(--raised); color: inherit; font: inherit; font-size: .72rem; cursor: pointer; transition: border-color .15s, background .15s; }
+li.favorite-option.skeleton-shape { height: 84px; }
+.favorite-option img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: color-mix(in srgb, var(--el) 22%, transparent); }
+.favorite-option span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.favorite-option:hover:not(:disabled) { border-color: color-mix(in srgb, var(--el) 60%, var(--line)); }
+.favorite-option[aria-pressed="true"] { border-color: var(--el); background: color-mix(in srgb, var(--el) 20%, var(--raised)); }
+.favorite-option:disabled { opacity: .4; cursor: not-allowed; }
+.favorite-option-rank { position: absolute; top: 4px; right: 6px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--el); color: #1b1d2a; font-size: .7rem; }
+.favorite-options-empty { grid-column: 1 / -1; padding: .8rem; color: var(--muted); text-align: center; }
+.favorite-save-row { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; }
+.favorite-save-row p { margin: 0; margin-right: auto; color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 640px) {
+  .leyra-favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .leyra-favorite, .leyra-favorite.skeleton-shape { min-height: 168px; }
+  .leyra-favorite--slot { min-height: 84px; }
+  .favorite-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .favorite-options { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); max-height: 260px; }
+  .favorite-save-row { flex-wrap: wrap; } .favorite-save-row .button { flex: 1; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .leyra-favorites-empty .leyra-favorites-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .leyra-favorites-empty .leyra-favorite--slot { min-height: 64px; }
+}

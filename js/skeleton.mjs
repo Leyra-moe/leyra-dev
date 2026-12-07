@@ -310,9 +310,9 @@ function profileSettingsBodySkeleton(guest) {
       </section>
       <div class="settings-profile-features">
       <section class="settings-card profile-showcase-settings">
-        ${header('Featured Builds', 'Choose up to three public Build Cards.')}
-        <div class="actions">${select('Choose a public build')} ${button('Add build')}</div>
-        ${button('Save Featured Builds')}<p></p>
+        ${header('Favorite Characters', 'Pick up to four characters for your profile.')}
+        <div class="actions">${field('Search characters')}</div>
+        ${button('Save favorites')}<p></p>
       </section>
       <section class="settings-card profile-showcase-settings">
         ${header('Featured Team', 'Choose four characters for your public profile.')}
