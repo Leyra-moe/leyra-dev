@@ -5,6 +5,8 @@ import { pageSkeleton } from '../js/skeleton.mjs';
 import { backupSettings } from '../js/settings-backup.mjs';
 
 test('settings has five distinct keyboard-accessible routes including Data', () => {
+  assert.equal(Object.keys(settingsCategories)[0], 'account');
+  assert.match(settingsSwitch(), /data-settings-tab="appearance" aria-current="page"/);
   const tabs = settingsSwitch('data');
   assert.equal((tabs.match(/<a href=/g) ?? []).length,5);
   assert.match(tabs, /href="#settings\/data" data-settings-tab="data" aria-current="page"/);

@@ -1,4 +1,4 @@
-import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261206.settings-refresh';
+import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-first';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
 const repeat = (count, render) => Array.from({ length: count }, render).join('');

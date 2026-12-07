@@ -7,7 +7,7 @@ import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } f
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { settingsCategories as categories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261206.settings-refresh';
+import { settingsCategories as categories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-first';
 
 const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
   <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
