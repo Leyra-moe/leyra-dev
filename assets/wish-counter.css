@@ -600,9 +600,9 @@
 
 .wish-help-link-marker { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .65rem; }
 .wish-help-link-marker small { color: var(--muted); }
-/* A short form of the PowerShell command on one line; Copy (on the right) copies the full command. */
+/* A short form of the PowerShell command on one line. It cannot be selected, so only Copy (full command) is used. */
 .wish-help-link-marker > span { min-width: 0; }
-.wish-help-link-marker code { display: block; max-width: 100%; margin-top: .25rem; padding: .35rem .5rem; overflow: hidden; text-overflow: ellipsis; border-radius: .35rem; background: rgb(0 0 0 / .28); font-size: .8rem; line-height: 1.5; white-space: nowrap; }
+.wish-help-link-marker code { display: block; max-width: 100%; margin-top: .25rem; padding: .35rem .5rem; overflow: hidden; text-overflow: ellipsis; border-radius: .35rem; background: rgb(0 0 0 / .28); font-size: .8rem; line-height: 1.5; white-space: nowrap; -webkit-user-select: none; user-select: none; cursor: default; }
 .wish-help-link-marker > .button { align-self: end; }
 .wish-import-note { margin: .2rem 0 0; color: var(--muted); font-size: .82rem; }
 
