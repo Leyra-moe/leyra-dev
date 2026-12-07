@@ -799,7 +799,7 @@
     --card-side-badge-edge: calc(3px - var(--card-loadout-inset) - var(--card-edge-trim));
   }
   :is(#content, #leyra-export-frame) .personal-card .card-character-meta {
-    inset-inline-end: var(--card-side-badge-edge);
+    inset-inline-end: calc(var(--card-side-badge-edge) + 6px);
   }
   .personal-card .card-character-meta .card-character-cv {
     display: none;
