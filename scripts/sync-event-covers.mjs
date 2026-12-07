@@ -1,12 +1,13 @@
 // Downloads the current HoYoverse event banners from the calendar feed and stores
-// small WebP copies in assets/event-covers/ (used by the Home "Ending soon" list).
+// small WebP copies in assets/event-covers/: <name>.webp (240 px, Home "Ending soon")
+// and <name>-720.webp (720 px, Events page cards).
 // Run by .github/workflows/event-covers.yml; needs `sharp` installed.
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const feedURL = 'https://api.ennead.cc/mihoyo/genshin/calendar?lang=en-us';
 const dir = 'assets/event-covers';
-const width = 240;
+const sizes = [['', 240, 78], ['-720', 720, 74]];
 const pattern = /^https:\/\/sdk\.hoyoverse\.com\/upload\/ann\/[\w/.-]*?([\w.-]+)\.(?:png|webp|jpe?g)$/i;
 
 const feed = await (await fetch(feedURL)).json();
@@ -30,15 +31,17 @@ await mkdir(dir, { recursive: true });
 const existing = new Set((await readdir(dir)).filter(name => name.endsWith('.webp')));
 let added = 0;
 for (const [name, url] of urls) {
-  const file = `${name}.webp`;
-  if (existing.has(file)) continue;
+  const missing = sizes.filter(([suffix]) => !existing.has(`${name}${suffix}.webp`));
+  if (!missing.length) continue;
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const image = await sharp(Buffer.from(await response.arrayBuffer()))
-      .resize({ width, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
-    await writeFile(`${dir}/${file}`, image);
-    added++;
+    const source = Buffer.from(await response.arrayBuffer());
+    for (const [suffix, width, quality] of missing) {
+      const image = await sharp(source).resize({ width, withoutEnlargement: true }).webp({ quality }).toBuffer();
+      await writeFile(`${dir}/${name}${suffix}.webp`, image);
+      added++;
+    }
   } catch (error) {
     console.warn(`Skipped ${url}: ${error.message}`);
   }
@@ -46,6 +49,6 @@ for (const [name, url] of urls) {
 // Drop copies of banners that are no longer in the feed.
 let removed = 0;
 for (const file of existing) {
-  if (!urls.has(file.replace(/\.webp$/, ''))) { await rm(`${dir}/${file}`); removed++; }
+  if (!urls.has(file.replace(/(?:-720)?\.webp$/, ''))) { await rm(`${dir}/${file}`); removed++; }
 }
 console.log(`Event covers: ${urls.size} in feed, ${added} added, ${removed} removed.`);

@@ -71,10 +71,18 @@ function timerParts(target, now = Date.now()) {
   const words = ['days','hours','minutes'];
   return values.map((value, i) => `<span><b data-calendar-unit="${i}">${String(value).padStart(2, '0')}</b><small aria-label="${words[i]}">${words[i][0]}</small></span>`).join('');
 }
+// Events page cards use the 720 px local copy made by the asset sync; the original banner is the fallback.
+const coverPattern = /^https:\/\/sdk\.hoyoverse\.com\/upload\/ann\/[\w/.-]*?([\w.-]+)\.(?:png|webp|jpe?g)$/i;
+function coverSource(url) {
+  const name = coverPattern.exec(url ?? '')?.[1];
+  if (!name) return `src="${esc(url)}"`;
+  const local = new URL(`../assets/event-covers/${name}-720.webp`, import.meta.url).href;
+  return `src="${esc(local)}" data-cover-src="${esc(url)}" onerror="this.onerror=null;this.src=this.dataset.coverSrc"`;
+}
 function eventMedia(entry, featured = '') {
   if (entry.kind !== 'event' && !entry.cover && !featured) return '';
   return `<div class="calendar-event-media"${featured ? '' : ' aria-hidden="true"'}>
-    <span aria-hidden="true">✦</span>${entry.cover ? `<img src="${esc(entry.cover)}" alt="" width="800" height="320"
+    <span aria-hidden="true">✦</span>${entry.cover ? `<img ${coverSource(entry.cover)} alt="" width="800" height="320"
       loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     ${entry.patchArt ? '<span class="calendar-media-note">Patch artwork</span>' : ''}
     ${featured}
