@@ -551,7 +551,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         history.replaceState(activeHistory, '', href);
       }
       content.innerHTML = views.profile(player, { canLinkAccount: enabled('verification') && !availability.suspended })
-        .replace('https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Friendship_Level.webp', 'assets/icons/profile/Icon_Profile_Friendship_Level.webp');
+        .replace(/src="https:\/\/leyraindex\.vercel\.app\/(assets\/icons\/profile\/Icon_Profile_(?:Friendship_Level|Spiral_Abyss|Imaginarium_Theater|Stygian_Onslaught)\.webp)"/g, 'src="$1"');
       if (player) {
         disconnectFavorites = connectProfileFavorite(content, player);
         connectProfile(player, isCurrent, params.get('tab'));
