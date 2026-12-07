@@ -1,0 +1,37 @@
+/* Use the Tier List's desktop measure on every page, without changing tablet or phone layouts. */
+@media (min-width: 1051px) {
+  main#content.shell:is([data-page], :has(> .leyra-home)) {
+    width: min(1800px, calc(100% - 40px));
+  }
+
+  /* Measure the large headings and spacing against the content, not the unused side gutters. */
+  .leyra-home,
+  .calendar-page {
+    container-type: inline-size;
+  }
+
+  .leyra-home .home-hero {
+    min-height: clamp(350px, 37cqi, 490px);
+  }
+
+  .leyra-home .home-hero-copy {
+    padding: clamp(22px, 5cqi, 64px);
+  }
+
+  .leyra-home .home-hero h1 {
+    font-size: clamp(2.4rem, 5.2cqi, 5rem);
+  }
+
+  .leyra-home .home-tier-intro {
+    gap: clamp(22px, 3cqi, 54px);
+    padding: clamp(24px, 2.4cqi, 44px);
+  }
+
+  .leyra-home .home-tier-intro-copy h2 {
+    font-size: clamp(1.5rem, 2cqi, 2.35rem);
+  }
+
+  .calendar-page .calendar-hero h1 {
+    font-size: clamp(1.85rem, 4cqi, 3.8rem);
+  }
+}
