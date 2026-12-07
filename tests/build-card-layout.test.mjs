@@ -29,5 +29,18 @@ test('showcase and PNG share a single UID and CV row inside the character art',(
 });
 test('hidden UID, player name and CV are not rendered in the new row',()=>{
   const html=personalCard(build,{showUid:false,showName:false,showCv:false});
-  assert.doesNotMatch(html,/712345678|Sample|card-character-meta|card-total-cv-value|card-artifact-cv/);
+  assert.doesNotMatch(html,/712345678|Sample|card-character-meta|card-total-cv-value|data-rating=|228\.4/);
+  assert.match(html,/card-character card-character--with-meta/);
+  assert.equal((html.match(/card-artifact-cv card-cv-placeholder/g)??[]).length,5);
+});
+
+test('turning off CV keeps the UID slot and hides CV without changing the icon grid',()=>{
+  const html=personalCard(build,{showCv:false},true);
+  assert.match(html,/card-owner-uid">UID 712345678<\/span>/);
+  assert.match(html,/card-character-cv card-cv-placeholder" aria-hidden="true"><strong>&nbsp;<\/strong> CV/);
+  assert.doesNotMatch(html,/data-total-cv-rating|data-rating=|228\.4/);
+  const css=readFileSync(new URL('../assets/build-card.css',import.meta.url),'utf8');
+  assert.match(css,/\.card-character-cv\s*\{[^}]*inline-size:/);
+  assert.match(css,/\.card-cv-placeholder\s*\{[^}]*visibility: hidden/);
+  assert.match(css,/\.card-character-info h2\s*\{[^}]*inline-size: fit-content/);
 });

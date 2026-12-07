@@ -1,11 +1,11 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261207.card-weapon-summary';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.card-weapon-summary';
+import { listSkeleton } from './skeleton.mjs?v=20261207.card-stable-cv';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.card-stable-cv';
 export { consoleAccessTtl, consolePageSkeleton };
-import { connectGameAdmin } from './game-admin.mjs?v=20261207.card-weapon-summary';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.card-weapon-summary';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.card-weapon-summary';
-import { escapeText as e } from './views.mjs?v=20261207.local-icons';
+import { connectGameAdmin } from './game-admin.mjs?v=20261207.card-stable-cv';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.card-stable-cv';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.card-stable-cv';
+import { escapeText as e } from './views.mjs?v=20261207.card-stable-cv';
 import { isGameAsset } from './game.mjs?v=20261207.local-icons';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';

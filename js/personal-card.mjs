@@ -129,7 +129,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const hasCharacterMeta = Boolean(displayName || displayUid || showCv);
   const totalCvValue = `<strong class="card-total-cv-value" data-total-cv-rating="${totalCVRating(data.total)}">${data.total?.toFixed(1) ?? '—'}</strong>`;
   return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
-    <div class="card-character${hasCharacterMeta ? ' card-character--with-meta' : ''}">
+    <div class="card-character card-character--with-meta">
       ${art.length ? `<img draggable="false" class="card-splash" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
         src="${cardText(art[0])}" alt="" referrerpolicy="no-referrer">` : ''}
       
@@ -149,7 +149,8 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
       ${hasCharacterMeta ? `<div class="card-character-meta">
         ${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}
         ${displayUid ? `<span class="card-owner-uid">UID ${cardText(displayUid)}</span>` : ''}
-        ${showCv ? `<span class="card-character-cv">${totalCvValue} CV</span>` : ''}
+        ${showCv ? `<span class="card-character-cv">${totalCvValue} CV</span>` :
+          '<span class="card-character-cv card-cv-placeholder" aria-hidden="true"><strong>&nbsp;</strong> CV</span>'}
       </div>` : ''}
       </div>
     <div class="card-loadout" aria-label="Weapon and character stats">
@@ -171,7 +172,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
           <div class="card-artifact-main">${mainStatLine(artifact.mainStat)}
             ${artifact.level != null ? `<span class="card-artifact-meta" title="Artifact level">+${cardText(artifact.level)}</span>` : ''}</div>
           ${artifact.substats?.length ? statList(artifact.substats, 'card-substats', true) : ''}
-          ${!showCv || cv === null ? '' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
+          ${!showCv || cv === null ? '<span class="card-artifact-cv card-cv-placeholder" aria-hidden="true">&nbsp;</span>' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
         : `<p class="card-unavailable">${slot} · No artifact reported</p>`}</section>`).join('')}
     </div>
     <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyra-org.github.io'}</span></footer>

@@ -604,9 +604,18 @@
   background: #151121b8;
   font-weight: 650;
 }
-.personal-card .card-character-cv .card-total-cv-value {
+/* Reserve the same row width and baseline with CV shown or hidden. */
+.personal-card .card-character-cv {
+  inline-size: 5.3em;
+  text-align: end;
+}
+.personal-card .card-character-cv > strong {
   color: var(--total-cv-color, #d3d5df);
   font-size: 1.3em;
+}
+.personal-card .card-cv-placeholder {
+  visibility: hidden;
+  pointer-events: none;
 }
 :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-talents {
   inset: auto var(--card-meta-inset) calc(var(--card-meta-bottom) + var(--card-meta-height) + 2px) auto;
@@ -685,3 +694,12 @@
 .personal-card .card-weapon-stat svg { width: 1.0em; height: 1.0em; }
 .personal-card .card-weapon-tags > span { background: #0808118c; color: var(--secondary); }
 .personal-card .card-weapon-values .skeleton-uid-label { min-inline-size: 3em; }
+
+
+/* The details trigger and its focus ring should wrap the actual name only. */
+.personal-card .card-character .card-character-info h2 {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

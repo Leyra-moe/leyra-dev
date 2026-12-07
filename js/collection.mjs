@@ -1,9 +1,9 @@
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261207.card-weapon-summary';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261207.card-stable-cv';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs?v=20261207.local-icons';
-import { escapeText as e } from './views.mjs?v=20261207.local-icons';
+import { escapeText as e } from './views.mjs?v=20261207.card-stable-cv';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
   previewCollection, validateCollection } from './collection-data.mjs';

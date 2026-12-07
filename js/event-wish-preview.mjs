@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261207.local-icons';
+import { rankingDetail } from './game-database.mjs?v=20261207.card-stable-cv';
 import { isGameAsset } from './game.mjs?v=20261207.local-icons';
 
 export function connectEventWishPreview(page) {

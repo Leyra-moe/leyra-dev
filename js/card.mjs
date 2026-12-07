@@ -1,11 +1,11 @@
 import { isGameAsset } from './game.mjs?v=20261207.local-icons';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261207.card-weapon-summary';
-import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-icons';
+import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.card-stable-cv';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.card-weapon-summary', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.card-stable-cv', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {

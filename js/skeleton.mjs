@@ -1,4 +1,4 @@
-import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.card-weapon-summary';
+import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.card-stable-cv';
 import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.profile-in-settings';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;

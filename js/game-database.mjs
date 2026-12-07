@@ -1,7 +1,7 @@
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.local-icons';
-import { escapeText as e } from './views.mjs?v=20261207.local-icons';
-import { weaponCardStatChips } from './personal-card.mjs?v=20261207.card-weapon-summary';
+import { escapeText as e } from './views.mjs?v=20261207.card-stable-cv';
+import { weaponCardStatChips } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261206.dev-review';

@@ -1,8 +1,8 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261207.local-icons';
+import { escapeText as e } from './views.mjs?v=20261207.card-stable-cv';
 import { isGameAsset } from './game.mjs?v=20261207.local-icons';
-import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261207.card-weapon-summary';
+import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261207.card-stable-cv';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
 import { routeHref } from './routes.mjs?v=20261206.dev-review';
 
