@@ -1,6 +1,14 @@
 name: Event archive
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/event-archive.yml'
+      - 'scripts/sync-event-archive.mjs'
+      - 'js/event-calendar-archive.mjs'
+      - 'js/event-calendar-data.mjs'
+      - 'js/event-calendar-feed.mjs'
   schedule:
     - cron: '37 3,11,19 * * *'
   workflow_dispatch:
