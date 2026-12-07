@@ -39,7 +39,7 @@ const settingsModule = () => import('./settings.mjs?v=20261207.leaderboard-start
 const achievementsModule = () => import('./achievements.mjs?v=20261207.rank-no-count2');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
-import * as views from './views.mjs?v=20261207.uid-profile-v2m';
+import * as views from './views.mjs?v=20261207.uid-profile-v2n';
 import { connectProfileLink } from './profile-link.mjs?v=20261207.dev-account-parity';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-uid-import';
