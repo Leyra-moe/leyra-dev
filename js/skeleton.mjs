@@ -1,4 +1,4 @@
-import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.profile-in-settings';
+import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.build-card-meta';
 import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.profile-in-settings';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
@@ -100,7 +100,7 @@ function skeletonStat(value = '100%') {
 export function buildCardSkeleton() {
   const skill = '<span class="card-skill skeleton-shape"></span>';
   return `<div class="build-card-frame skeleton-build-frame" aria-hidden="true"><article class="personal-card skeleton-personal-card">
-    <div class="card-character">
+    <div class="card-character card-character--with-meta">
       ${block('card-art')}
       <div class="card-character-info">
         <p class="card-element">&nbsp;</p><h2 class="skeleton-uid-label">&nbsp;</h2>
@@ -108,13 +108,13 @@ export function buildCardSkeleton() {
       </div>
       <div class="card-constellations">${skill.repeat(6)}</div>
       <div class="card-talents">${skill.repeat(3)}</div>
+      <div class="card-character-meta"><span class="card-owner-uid skeleton-uid-label">&nbsp;</span><span class="card-character-cv skeleton-uid-label">&nbsp;</span></div>
     </div>
     <div class="card-loadout">
       <div class="card-weapon"><span class="card-weapon-icon skeleton-shape"></span><div><strong class="skeleton-uid-label">&nbsp;</strong><p class="skeleton-uid-label">&nbsp;</p></div></div>
       <dl class="card-stats">${repeat(8, () => skeletonStat('4rem'))}</dl>
-      <div class="card-loadout-summary"><ul class="card-sets"><li><svg class="skeleton-shape"></svg><span class="skeleton-uid-label">&nbsp;</span></li></ul><p class="card-loadout-cv"><strong class="skeleton-uid-label">&nbsp;</strong></p></div>
     </div>
-    <div class="card-equipment"><div class="card-equipment-heading"><strong class="skeleton-uid-label">&nbsp;</strong></div>
+    <div class="card-equipment">
       ${repeat(5, () => `<section class="card-artifact"><span class="card-artifact-icon skeleton-shape"></span><div class="card-artifact-body">
         <div class="card-artifact-main"><span class="skeleton-uid-label">&nbsp;</span></div>
         <dl class="card-substats">${repeat(4, () => skeletonStat('3.2ch'))}</dl>

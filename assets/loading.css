@@ -123,8 +123,7 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .skeleton-personal-card .skeleton-card-stat-value { width: var(--skeleton-value); }
 .skeleton-personal-card .card-substats .skeleton-card-stat-label { display: none; }
 .skeleton-personal-card .card-substats dt > svg { display: block; width: 1.1em; height: 1.1em; }
-.skeleton-personal-card .card-sets li > span { width: min(65%, 12em); }
-.skeleton-personal-card .card-loadout-cv strong, .skeleton-personal-card .card-equipment-heading strong { display: inline-block; width: 4em; }
+.skeleton-personal-card .card-character-meta > span { display: inline-block; width: 4em; }
 .skeleton-personal-card .card-artifact-main > span { width: 4em; }
 .skeleton-personal-card .card-footer-brand,.skeleton-personal-card .personal-card-foot > span { width: 5em; }
 .skeleton-build-actions > .button { width: 5rem; pointer-events: none; }

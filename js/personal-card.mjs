@@ -118,9 +118,10 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const weapon = data.weapon;
   const stats = visibleCharacterStats(data.stats, build.element);
   const showCv = settings?.showCv !== false;
+  const hasCharacterMeta = Boolean(displayName || displayUid || showCv);
   const totalCvValue = `<strong class="card-total-cv-value" data-total-cv-rating="${totalCVRating(data.total)}">${data.total?.toFixed(1) ?? '—'}</strong>`;
   return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
-    <div class="card-character">
+    <div class="card-character${hasCharacterMeta ? ' card-character--with-meta' : ''}">
       ${art.length ? `<img draggable="false" class="card-splash" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
         src="${cardText(art[0])}" alt="" referrerpolicy="no-referrer">` : ''}
       
@@ -137,20 +138,19 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
           `<span class="card-skill ${index >= build.constellations ? 'card-locked' : ''}" ${hover('constellation',charId,{'constellation':index+1,unlocked:index<build.constellations},'Constellation '+(index+1)) || `title="Constellation ${index + 1}, ${index < build.constellations ? 'unlocked' : 'locked'}"`}>${asset(src, 'card-icon')}</span>`).join('')}</div>` : ''}
         ${build.talents?.length ? `<div class="card-talents" aria-label="Talents">${build.talents.map(([name, level, src, index]) =>
           `<span class="card-skill" ${hover('talents',charId,{level,index,'talent-name':name,'talent-icon':src},name+' details') || `title="${cardText(name)}: level ${cardText(level)}"`}>${asset(src, 'card-icon')}<b>${cardText(level)}</b></span>`).join('')}</div>` : ''}
+      ${hasCharacterMeta ? `<div class="card-character-meta">
+        ${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}
+        ${displayUid ? `<span class="card-owner-uid">UID ${cardText(displayUid)}</span>` : ''}
+        ${showCv ? `<span class="card-character-cv">${totalCvValue} CV</span>` : ''}
+      </div>` : ''}
       </div>
-    <div class="card-loadout" aria-label="Weapon, character stats and active sets">
+    <div class="card-loadout" aria-label="Weapon and character stats">
       ${weapon ? `<div class="card-weapon"${hover('weapons',weapon.itemId,{level:weapon.level,refinement:weapon.refinement,promote:weapon.promote},weapon.name+' details')}>${asset(weapon.icon, 'card-weapon-icon')}<div><strong>${cardText(weapon.name)}</strong>
         <p>${[weapon.level != null ? `Lv. ${cardText(weapon.level)}` : null, weapon.refinement != null ? `R${cardText(weapon.refinement)}` : null].filter(Boolean).join(' · ')}</p></div></div>`
         : '<p class="card-unavailable">Weapon unavailable</p>'}
       ${stats.length ? statList(stats, stats.length > 11 ? 'card-stats card-stats-dense' : 'card-stats') : '<p class="card-unavailable">Stats unavailable</p>'}
-      <div class="card-loadout-summary">
-        ${data.setBonuses?.length ? `<ul class="card-sets">${data.setBonuses.map(name => `<li>${icon('spark')}${cardText(String(name).replace(/^([24])-piece\s*·\s*/i, '$1× '))}</li>`).join('')}</ul>`
-          : '<p class="card-unavailable">No set bonuses reported</p>'}
-        ${showCv ? `<p class="card-loadout-cv">${totalCvValue} CV</p>` : ''}
-      </div>
     </div>
     <div class="card-equipment" aria-label="Artifacts">
-      <div class="card-equipment-heading">${showCv ? `<span>${totalCvValue} Artifact CV</span>` : ''}</div>
       ${data.rows.map(({ slot, artifact, cv, rating }) => `<section class="card-artifact"${artifact?hover('artifact-piece',artifact.setId,{piece:JSON.stringify({name:artifact.name,slot,icon:artifact.icon,level:artifact.level,rarity:artifact.rarity,mainStat:artifact.mainStat,substats:artifact.substats,...(showCv ? {cv,rating} : {})})},slot+' artifact details'):''}${interactive&&artifact?'':` aria-label="${slot}"`}>${artifact ?
         `${asset(artifact.icon, 'card-artifact-icon')}
         <div class="card-artifact-body">
@@ -162,6 +162,6 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
           ${!showCv || cv === null ? '' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
         : `<p class="card-unavailable">${slot} · No artifact reported</p>`}</section>`).join('')}
     </div>
-    <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}${displayName && displayUid ? '<span class="card-owner-divider"> · </span>' : ''}${displayUid ? `<span class="card-owner-uid">${cardText(displayUid)}</span>` : ''}</span><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyra-org.github.io'}</span></footer>
+    <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyra-org.github.io'}</span></footer>
   </article></div>${data.incomplete && build.playerId && !build.savedName ? `<p class="card-refresh-note">This snapshot is missing artifact values. <a href="#players/${encodeURIComponent(build.playerId)}">Refresh the player profile</a> to retrieve the latest showcase.</p>` : ''}`;
 }

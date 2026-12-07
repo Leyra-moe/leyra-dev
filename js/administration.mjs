@@ -1,9 +1,9 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261207.profile-in-settings';
-import { connectGameAdmin } from './game-admin.mjs?v=20261207.profile-in-settings';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.showcase-single';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.showcase-single';
-import { escapeText as e } from './views.mjs?v=20261207.hero-no-count';
+import { listSkeleton } from './skeleton.mjs?v=20261207.build-card-meta';
+import { connectGameAdmin } from './game-admin.mjs?v=20261207.build-card-meta';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.build-card-meta';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.build-card-meta';
+import { escapeText as e } from './views.mjs?v=20261207.build-card-meta';
 import { isGameAsset } from './game.mjs';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
