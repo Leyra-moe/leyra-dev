@@ -31,7 +31,7 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, initialAvatar } from './user-profile.mjs?v=20261207.profile-empty';
+import { userProfile, connectUserShare, connectProfileOverview, initialAvatar } from './user-profile.mjs?v=20261207.profile-overview';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.dev-account-parity';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.dev-account-parity');
@@ -433,7 +433,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.wish-copy-feedback');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261207.wish-command-full');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -974,6 +974,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
   } else {
     content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
     connectUserShare(content, profile.username);
+    connectProfileOverview(content, api, isCurrent);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
     if (availability.role && profile.public && !profile.isOwner && enabled('reports')) void consoleModule().then(({connectReport}) => { if (isCurrent()) connectReport(content,profile,api); });
   }
