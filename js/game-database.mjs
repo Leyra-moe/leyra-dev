@@ -92,7 +92,7 @@ function filterIcon(name,value){
  const asset=filterAssets[name]?.[value];
  const fallback=name==='weapon'?`https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_${value==='Polearm'?'Pole':value}.png`:value==='Cryo'? 'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':'';
  const src=asset&&gameAsset(asset);
- return src?`<img class="game-filter-icon" data-alt-src="${fallback}" src="${src}" width="24" height="24" alt="" referrerpolicy="no-referrer">`:'';
+ return src?`<img class="game-filter-icon" data-alt-src="${fallback}" src="${gameImage(src)}" width="24" height="24" alt="" referrerpolicy="no-referrer">`:'';
 }
 const toolbarElements=['Anemo','Geo','Electro','Dendro','Hydro','Pyro','Cryo'];
 function gameFacet(name,label,items){

@@ -2,7 +2,7 @@ import { collectionGridSkeleton } from './skeleton.mjs?v=20261207.card-stable-cv
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
-import { gameAsset } from './game.mjs?v=20261207.local-icons';
+import { gameAsset, gameImage } from './game.mjs?v=20261207.local-icons';
 import { escapeText as e } from './views.mjs?v=20261207.card-stable-cv';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
@@ -155,7 +155,7 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
         <button type="button" class="team-element-option" data-collection-element="" aria-pressed="true" aria-label="All elements">All</button>
         ${filterOptions.element.map(element => `<button type="button" class="team-element-option collection-element-button"
           data-collection-element="${element}" title="${element}" aria-label="${element}" aria-pressed="false">
-          <img draggable="false" src="${element === 'Cryo' ? 'assets/icons/cryo-fallback.svg' : gameAsset('UI_Buff_Element_' + elementIcons[element])}" alt="" width="24" height="24">
+          <img draggable="false" src="${element === 'Cryo' ? 'assets/icons/cryo-fallback.svg' : gameImage(gameAsset('UI_Buff_Element_' + elementIcons[element]))}" alt="" width="24" height="24">
           <span aria-hidden="true">${element.slice(0,2)}</span>
         </button>`).join('')}
       </div>
