@@ -82,8 +82,14 @@
 
 .user-featured-team ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; max-width: 520px; }
 .user-featured-team li a { display: grid; justify-items: center; gap: .3rem; padding: .55rem .3rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: center; overflow-wrap: anywhere; font-size: .8rem; }
-.leyra-profile-empty { justify-items: start; padding: 1rem 1.1rem; border: 1px dashed var(--line); border-radius: 12px; }
-.leyra-profile-empty p { margin: 0; color: var(--muted); }
+.leyra-genshin-card--preview { border-style: dashed; background: radial-gradient(90% 120% at 100% 0%, rgb(173 124 255 / .14), transparent 60%), var(--surface); }
+.leyra-genshin-card--preview .leyra-genshin-top, .leyra-genshin-card--preview .leyra-genshin-stats { opacity: .55; }
+.leyra-genshin-avatar--empty { display: grid; place-items: center; color: var(--muted); }
+.leyra-genshin-preview-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.leyra-genshin-preview-cta p { margin: 0; flex: 1 1 14rem; color: var(--muted); font-size: .86rem; }
+.leyra-genshin-preview-cta .button { white-space: nowrap; }
+div.leyra-genshin-accounts { grid-template-columns: minmax(0, 600px); }
+@media (max-width: 640px) { .leyra-genshin-preview-cta p { flex-basis: 100%; } .leyra-genshin-preview-cta .button { flex: 1; justify-content: center; } }
 
 @media (max-width: 640px) {
   .leyra-profile { gap: .8rem; }

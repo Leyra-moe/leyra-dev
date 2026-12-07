@@ -80,8 +80,24 @@ export function userProfile(profile, discordName) {
         </a></li>`).join('')}</ul>
     </section>` : ''}
     ${featuredTeam(profile.featuredTeam)}
-    ${!showAccounts && !profile.featuredTeam?.characters?.length && isOwner ? `<section class="leyra-profile-section leyra-profile-empty">
-      <p>Link your Genshin account to show it here.</p><a class="button" href="#settings/linked">Link account</a>
+    ${!accounts.length && isOwner ? `<section class="leyra-profile-section" aria-labelledby="profile-accounts-title">
+      <div class="leyra-profile-section-heading"><h2 id="profile-accounts-title">Genshin Account</h2>
+        <span class="leyra-profile-chip">Preview · only you see this</span></div>
+      <div class="leyra-genshin-accounts"><div class="leyra-genshin-card leyra-genshin-card--preview">
+        <div class="leyra-genshin-top">
+          <span class="leyra-genshin-avatar leyra-genshin-avatar--empty" aria-hidden="true">${icon('users')}</span>
+          <div class="leyra-genshin-name"><strong>Your Genshin account</strong><span class="leyra-profile-chip">Not linked</span></div>
+        </div>
+        <dl class="leyra-genshin-stats" aria-hidden="true">
+          <div><dt>UID</dt><dd>•••••••••</dd></div>
+          <div><dt>Region</dt><dd>—</dd></div>
+          <div><dt>AR</dt><dd>—</dd></div>
+        </dl>
+        <div class="leyra-genshin-preview-cta">
+          <p>Link your UID to show your account, region and Adventure Rank here.</p>
+          <a class="button primary" href="#settings/linked">Link UID</a>
+        </div>
+      </div></div>
     </section>` : ''}
   </section>`;
 }
