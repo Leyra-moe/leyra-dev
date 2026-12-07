@@ -723,6 +723,7 @@
 @container leyra-wide-card (min-width: 821px) {
   :is(#content, #leyra-export-frame) .personal-card .card-weapon[data-build-weapon] {
     display: grid;
+    background: #10101850;
     grid-template-columns: 8cqw minmax(0, 1fr) max-content;
     grid-template-rows: 1fr auto auto auto 1fr;
     column-gap: .85cqw;
