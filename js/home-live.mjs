@@ -2,7 +2,7 @@
 import { servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarEntriesForServer, calendarVisibleOnServer, readCalendarCache } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2k';
+import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2l';
 
 const remoteImage = value => typeof value === 'string' && /^https:\/\/[\w.-]+\.(?:hoyoverse|mihoyo|hoyolab)\.com\/[^\s"'<>]+$/.test(value) ? value : '';
 
