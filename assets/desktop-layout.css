@@ -33,7 +33,7 @@
   }
 
   #profile-build-content:has(#build-card-view) {
-    margin-block-start: 24px;
+    margin-block-start: 12px;
   }
 
   #content > .panel.details:has(> #profile-character-builds) > .endgame {
@@ -81,6 +81,9 @@
 /* Compact character picker: reserve the same row height for one build, many builds, or loading. */
 #content :is(#profile-character-builds, .skeleton-uid-page) .profile-character-strip {
   --showcase-portrait-size: 46px;
+  --showcase-picker-height: 82px;
+  --showcase-choice-size: 84px;
+  --showcase-choice-text: .75rem;
   display: flex;
   padding: 0;
   background: none;
@@ -91,7 +94,7 @@
 #content :is(#profile-character-builds, .skeleton-uid-page) .profile-character-strip .character-selector {
   align-items: flex-start;
   box-sizing: border-box;
-  min-block-size: 82px;
+  min-block-size: var(--showcase-picker-height);
   gap: 5px;
   padding: 4px 3px 6px;
   scrollbar-color: #9c87bc62 transparent;
@@ -99,13 +102,13 @@
 
 #content :is(#profile-character-builds, .skeleton-uid-page) .profile-character-strip .portrait-choice {
   align-self: flex-start;
-  flex: 0 0 84px;
-  width: 84px;
-  max-width: 84px;
+  flex: 0 0 var(--showcase-choice-size);
+  width: var(--showcase-choice-size);
+  max-width: var(--showcase-choice-size);
   box-sizing: border-box;
   gap: 4px;
   padding: 4px 2px;
-  font-size: .75rem;
+  font-size: var(--showcase-choice-text);
   line-height: 1.15;
   text-decoration: none;
 }
@@ -205,5 +208,20 @@
   #content .skeleton-uid-page #build-card-view,
   #content .skeleton-uid-page #build-card-view + .skeleton-build-actions {
     width: min(94%, calc(1208px + var(--uid-showcase-qhd-extra)));
+  }
+  #content .skeleton-uid-page > .panel.details > #build-card-view { margin-block-start: 9px; }
+}
+
+@media (min-width: 891px) {
+  #content :is(#profile-character-builds, .skeleton-uid-page) .profile-character-strip {
+    --showcase-portrait-size: clamp(66px, 4vw, 76px);
+    --showcase-picker-height: calc(var(--showcase-portrait-size) + 32px);
+    --showcase-choice-size: 102px;
+    --showcase-choice-text: .875rem;
+  }
+
+  #content #profile-character-builds .profile-character-strip .portrait-choice:only-child {
+    gap: 12px;
+    font-size: .95rem;
   }
 }
