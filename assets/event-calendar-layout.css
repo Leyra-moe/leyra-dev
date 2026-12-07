@@ -582,3 +582,9 @@ a.calendar-wish-featured-link:focus-visible { outline:2px solid #ffdf94; outline
 .calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="2"] { --wish-row-count:2; }
 .calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="3"] { --wish-row-count:3; }
 .calendar-wish-tier--supporting .calendar-wish-roster[data-wish-count="4"] { --wish-row-count:4; --wish-row-max:86px; }
+
+/* A short text-only list; no archive artwork is loaded. */
+.calendar-recent-list { list-style:none; margin:0; padding:0; display:grid; gap:.45rem; }
+.calendar-recent-list li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.25rem .7rem; padding:.65rem .85rem; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.calendar-recent-list strong { overflow-wrap:anywhere; }
+.calendar-recent-list time { color:var(--muted); font-size:.8rem; }

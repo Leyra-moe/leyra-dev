@@ -10,7 +10,7 @@ function wishPlaceholder() {
 export function eventCalendarSkeleton() {
   return `<div class="skeleton-shell calendar-route-loading" aria-hidden="true" inert>
     <div class="calendar-page">
-    <div class="calendar-switch"><button type="button" disabled>Current events</button><button type="button" disabled>Archive</button><button type="button" disabled>Patch news</button></div>
+    <div class="calendar-switch"><button type="button" disabled>Current events</button><button type="button" disabled>Patch news</button></div>
     <header class="calendar-hero">
       ${eventHeroArtwork}
       <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>

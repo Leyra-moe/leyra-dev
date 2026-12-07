@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calendar, calendarTime, eventTiming, timeLeft } from '../js/event-calendar-data.mjs';
 import { calendarVisibleOnServer, mergeCalendar, parseCalendarFeed, wishWeaponRoster } from '../js/event-calendar-feed.mjs';
-import { eventCardHTML, wishRosterHTML } from '../js/event-calendar.mjs';
+import { eventCardHTML, recentlyEndedEvents, recentlyEndedHTML, wishRosterHTML } from '../js/event-calendar.mjs';
 
 const find = id => calendar.find(entry => entry.id === id);
 test('official Phase II checks the selected fixed server clock, not device/DST', () => {
@@ -259,4 +259,24 @@ test('Chronicled Wish keeps both full rosters below unlinked artwork', () => {
   assert.match(body, /calendar-wish-characters/);
   assert.match(body, /calendar-wish-weapons/);
   assert.equal((body.match(/data-rarity="5"/g) ?? []).length, 10);
+});
+
+test('recently ended shows at most three visible events in the last seven days', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z');
+  const day = 86400000;
+  const item = (title, age, entry = {}, timing = {}) => ({ entry: { title, kind:'event', ...entry },
+    timing: { state:'ended', target:now - age * day, ...timing } });
+  const entries = [
+    item('Fourth',6), item('Old',7), item('Web event',2), item('Newest',0),
+    item('<Event>',4), item('Asia only',1,{asiaOnly:true}), item('Wish',1,{kind:'banner'}),
+    item('Future',-1), item('Ongoing',1,{}, {state:'live'}), item('Unknown',0,{}, {target:null}),
+  ];
+  const europe = recentlyEndedEvents(entries,'europe',now);
+  assert.deepEqual(europe.map(({entry})=>entry.title),['Newest','Web event','<Event>']);
+  assert.deepEqual(recentlyEndedEvents(entries,'asia',now).map(({entry})=>entry.title),['Newest','Asia only','Web event']);
+  const html = recentlyEndedHTML(europe);
+  assert.match(html,/Recently ended/);
+  assert.match(html,/&lt;Event&gt;/);
+  assert.doesNotMatch(html,/<img|countdown/);
+  assert.equal(recentlyEndedHTML([]),'');
 });

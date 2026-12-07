@@ -53,7 +53,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.teyvat-relic-hero';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261207.events-recent';
 
 // Dev: hide the rotating public directory, while leaving direct name/UID search available.
 const showcasePlayerDirectoryEnabled = false;
@@ -415,7 +415,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261206.showcase-single');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261207.events-recent');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {

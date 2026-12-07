@@ -3,10 +3,10 @@ import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.rew
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261206.showcase-single';
 import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
-import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-roster';
-import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
+import { compareVersions } from './event-calendar-versions.mjs?v=20261207.events-recent';
+import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261207.events-recent';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.teyvat-relic-hero';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261207.events-recent';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -19,6 +19,23 @@ const sections = [
 const sortByTarget = (a, b) => (a.timing.target ?? Infinity) - (b.timing.target ?? Infinity);
 const doneKey = 'leyra.events.done';
 const dayMs = 86400000;
+const recentlyEndedWindow = 7 * dayMs;
+
+export function recentlyEndedEvents(entries, server, now) {
+  return entries.filter(({entry, timing}) => entry.kind === 'event' && !endgameMode(entry) &&
+    calendarVisibleOnServer(entry, server) && timing.state === 'ended' &&
+    Number.isFinite(timing.target) && timing.target <= now && now - timing.target < recentlyEndedWindow)
+    .sort((a,b) => b.timing.target - a.timing.target).slice(0,3);
+}
+
+export function recentlyEndedHTML(items) {
+  if (!items.length) return '';
+  return `<section class="calendar-section" aria-labelledby="calendar-recent-heading">
+    <h2 id="calendar-recent-heading">Recently ended</h2>
+    <ul class="calendar-recent-list" role="list">${items.map(({entry,timing}) =>
+      `<li><strong>${esc(entry.title)}</strong><time datetime="${new Date(timing.target).toISOString()}">Ended ${esc(shortDate.format(timing.target - 1))}</time></li>`).join('')}</ul>
+    </section>`;
+}
 // Checked-off events stay in this browser only.
 function readDone(storage) {
   try {
@@ -214,7 +231,6 @@ export function showEventCalendar(root, isCurrent) {
   root.innerHTML = `<div class="calendar-page">
   <div class="calendar-switch" role="group" aria-label="Calendar view">
     <button type="button" aria-pressed="true" data-calendar-view="current">Current events</button>
-    <button type="button" aria-pressed="false" data-calendar-view="archive">Archive</button>
     <button type="button" aria-pressed="false" data-calendar-view="news">Patch news</button>
   </div>
   <header class="calendar-hero">
@@ -239,7 +255,6 @@ export function showEventCalendar(root, isCurrent) {
     if (event.target.matches?.('.calendar-event-media img, .calendar-wish-portrait img')) event.target.classList.add('is-loaded');
   }, true);
   let view = 'current';
-  let archiveVersion = '';
   let done = readDone(storage);
   let eventFilter = 'all';
   let rendered = new Map();
@@ -262,31 +277,6 @@ export function showEventCalendar(root, isCurrent) {
     }
     const version = entries.filter(({entry,timing}) => entry.kind === 'banner' && entry.version && timing.state === 'live')
       .map(({entry})=>entry.version).sort(compareVersions).at(-1) ?? '7.2';
-    if (view === 'archive') {
-      const archive = buildArchives(version,now,server,stamp=>shortDate.format(stamp));
-      const group = archive.find(item=>item.version === archiveVersion) ?? archive[0];
-      archiveVersion = group?.version ?? '';
-      const patchCover = {
-        '7.0':'https://upload-os-bbs.hoyolab.com/upload/2026/08/11/0/bce0963941ee2f288f37d8153053d04c_6055301608089306545.jpeg',
-        '7.1':'https://upload-os-bbs.hoyolab.com/upload/2026/09/22/0/769afb257533e1e3fc075b3262ba0623_8479938435863502783.jpeg',
-        '7.2':'https://upload-os-bbs.hoyolab.com/upload/2026/11/03/0/4fb6643771f39afd98e992be24db7c2a_1890517915922016676.jpeg',
-      }[archiveVersion];
-      list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-archive-title">
-        <h2 id="calendar-archive-title">Event archive</h2>
-        <p class="calendar-intro">Selected events from the previous two patches.</p>
-        ${group ? `<div class="calendar-archive-versions" role="group" aria-label="Archived version">
-          ${archive.map(item=>`<button type="button" aria-pressed="${item === group}" data-archive-version="${esc(item.version)}">${esc(item.version)}</button>`).join('')}
-        </div><section class="calendar-archive-patch" aria-labelledby="archive-version-${esc(group.version)}">
-          <div class="calendar-archive-heading"><span class="calendar-kicker">VERSION ${esc(group.version)}</span>
-            <h3 id="archive-version-${esc(group.version)}">${esc(group.title)}</h3></div>
-          ${group.entries.length ? `<div class="calendar-grid">${group.entries.map(([title,dates,url,subtitle,cover], index) =>
-            eventCardHTML({ kind:'event', tag:'Ended', title, dates, source:url, subtitle,
-              cover:cover || patchCover, patchArt:!cover && Boolean(patchCover),
-              tone:['gold','mint','blue','rose'][index%4] },{ state:'archived' })).join('')}</div>` :
-            '<p class="calendar-empty">No archived events for this patch yet.</p>'}
-        </section>` : '<p class="calendar-empty">No archived events for the previous two patches yet.</p>'}</section>`;
-      return;
-    }
     if (view === 'news') {
       list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-news-title">
         <h2 id="calendar-news-title">Patch news</h2>
@@ -302,6 +292,8 @@ export function showEventCalendar(root, isCurrent) {
     const liveWishes = entries.filter(({entry,timing}) => entry.kind === 'banner' && timing.state === 'live' && timing.target && calendarVisibleOnServer(entry, server));
     const wishEnd = Math.min(...liveWishes.map(({timing}) => timing.target));
     const isWeb = entry => /web/i.test(entry.tag ?? '');
+    const recentlyEnded = recentlyEndedEvents(entries, server, now);
+    for (const { timing } of recentlyEnded) next = Math.min(next, timing.target + recentlyEndedWindow);
     list.innerHTML = resetsHTML(resets, wishEnd, now) + endgameHTML(endgame) + sections.map((section, i) => {
       let shown = entries.filter(({entry, timing}) => !endgameMode(entry) && calendarVisibleOnServer(entry, server) && (timing.state === section.state || section.title === 'Ongoing events' && timing.state === 'waiting') && (!section.kind || section.kind === entry.kind))
         .sort(sortByTarget);
@@ -316,7 +308,7 @@ export function showEventCalendar(root, isCurrent) {
         <div class="calendar-section-head"><h2 id="calendar-section-${i}">${section.title}</h2>${filter}</div>
          ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}${section.state === 'upcoming' ? ' calendar-upcoming-grid' : ''}"${section.kind === 'banner' ? ` data-banner-count="${shown.length}"` : ''}>${shown.map(({entry,timing}) => eventCardHTML(entry,timing,{done:Boolean(done[entry.id]),now})).join('')}</div>` :
           `<p class="calendar-empty">${section.empty}</p>`}</section>`;
-    }).join('');
+    }).join('') + recentlyEndedHTML(recentlyEnded);
     updateSummary(entries, now, wishEnd);
   }
   function resetsHTML({daily, weekly}, wishEnd, now) {
@@ -375,11 +367,6 @@ export function showEventCalendar(root, isCurrent) {
       list.querySelector(`button[data-calendar-filter="${eventFilter}"]`)?.focus({preventScroll:true});
       return;
     }
-    const button = event.target.closest('button[data-archive-version]');
-    if (!button || view !== 'archive' || archiveVersion === button.dataset.archiveVersion) return;
-    archiveVersion = button.dataset.archiveVersion;
-    paint(Date.now());
-    list.querySelector('[data-archive-version][aria-pressed="true"]')?.focus({preventScroll:true});
   });
   page.querySelector('.calendar-switch').addEventListener('click', event => {
     const button = event.target.closest('button[data-calendar-view]');

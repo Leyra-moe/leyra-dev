@@ -1,4 +1,6 @@
 import { calendar, eventTiming } from './event-calendar-data.mjs?v=20261205.reward-event-art';
+import { compareVersions } from './event-calendar-versions.mjs?v=20261207.events-recent';
+export { compareVersions };
 const phase70 = 'https://genshin.hoyoverse.com/en/news/detail/165904';
 const phase71 = 'https://genshin.hoyoverse.com/en/news/detail/166666';
 const coverRoot = 'https://upload-os-bbs.hoyolab.com/upload/';
@@ -24,11 +26,6 @@ const archived = {
     ['Version 7.0 Discord Quest', 'Aug 12–19, 2026', 'https://genshin.hoyoverse.com/en/news/detail/165669', 'Participation period'],
     ['Miliastra Wonderland Stage Creation Guide', 'Aug 14 – Sep 20, 2026', article(46285173), 'Submission period', cover('2026/08/14/c4897eb1d5cfea2961ce2d97dec244bd_3034695040207453336.jpg')],
   ] },
-};
-export const compareVersions = (a,b) => {
-  const [majorA,minorA] = a.split('.').map(Number);
-  const [majorB,minorB] = b.split('.').map(Number);
-  return majorA - majorB || minorA - minorB;
 };
 export function buildArchives(currentVersion, now, server, regionDate) {
   const date = event => regionDate(eventTiming(event, server, now).target);
