@@ -46,8 +46,6 @@ const wishTransferIcon = up => `<svg width="30" height="30" viewBox="0 0 24 24" 
 </svg>`;
 // Copied into PowerShell; pinned to a reviewed commit of Leyra-org/LeyraWishExport.
 const wishExportCommand = 'iex (irm "https://raw.githubusercontent.com/Leyra-org/LeyraWishExport/6187afbd469f4b2ead6a7cd3e348e68428a1690e/LeyraWishExport.ps1")';
-// Shown in the dialog; Copy always copies the full command above.
-const wishExportCommandShort = 'iex (irm "…/LeyraWishExport.ps1")';
 const pageSize = 25;
 const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
@@ -726,7 +724,7 @@ export function showWishCounter(root, active) {
       <h2 id="wish-import-title">How Wish Counter works</h2>
       <h3>Import a Leyra Wish Export file</h3>
       <div class="wish-help-link-marker">
-        <span><small>PowerShell command</small><br><code data-wish-help-marker data-copy="${e(wishExportCommand)}" title="Copy copies the full command">${e(wishExportCommandShort)}</code></span>
+        <span><small>PowerShell command</small><br><code data-wish-help-marker data-copy="${e(wishExportCommand)}" title="Copy copies the full command">${e(wishExportCommand)}</code></span>
         <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
       </div>
       <div class="wish-help-copy-toast" data-wish-help-copy-toast>
@@ -759,7 +757,7 @@ export function showWishCounter(root, active) {
       <section class="wish-import-route" aria-label="Export your wish history">
         <h3>Export your wish history</h3>
       <div class="wish-help-link-marker">
-        <span><small>PowerShell command</small><br><code data-wish-help-marker data-copy="${e(wishExportCommand)}" title="Copy copies the full command">${e(wishExportCommandShort)}</code></span>
+        <span><small>PowerShell command</small><br><code data-wish-help-marker data-copy="${e(wishExportCommand)}" title="Copy copies the full command">${e(wishExportCommand)}</code></span>
         <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
       </div>
       <div class="wish-help-copy-toast" data-wish-help-copy-toast>
