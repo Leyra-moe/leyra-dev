@@ -500,10 +500,10 @@
     :is(#content, #leyra-export-frame) .personal-card img.card-artifact-icon {
       inset-inline-start: calc(-1.85cqw - 27px);
       inset-block-end: calc(-.85cqw - 32px);
-      width: calc(16cqw + 6px);
-      height: calc(16cqw + 6px);
-      opacity: .94;
-      mask-image: linear-gradient(to right, #000 24%, #000d 48%, #0005 66%, transparent 85%);
+      width: calc(14cqw + 6px);
+      height: calc(14cqw + 6px);
+      opacity: .96;
+      mask-image: linear-gradient(to right, #000 34%, #000e 55%, #0004 75%, transparent 93%);
     }
     :is(#content, #leyra-export-frame) .personal-card .card-artifact-main {
       grid-area: 1 / 1;
