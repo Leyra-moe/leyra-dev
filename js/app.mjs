@@ -1204,7 +1204,30 @@ function connectRankingCards(isCurrent, demoBuild) {
       if (!build) throw new Error('Build unavailable.');
       body.innerHTML = personalCard(build,settingsForBuild(build),true);
       cardLoaded = true;
-      if (!demoBuild) void linkBuildDatabase(null,build,body);
+      if (demoBuild) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'button';
+        button.textContent = 'Download PNG';
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          button.textContent = 'Preparing PNG…';
+          try {
+            const { download } = await downloadCard(build, settingsForBuild(build));
+            if (ticket === request && dialog.open && isCurrent()) {
+              actions.replaceChildren(download);
+              download.click();
+            } else URL.revokeObjectURL(download.href);
+          } catch {
+            if (ticket === request && dialog.open && isCurrent()) {
+              button.disabled = false;
+              button.textContent = 'Retry PNG download';
+            }
+          }
+        });
+        actions.replaceChildren(button);
+        actions.hidden = false;
+      } else void linkBuildDatabase(null,build,body);
       disconnectCardDetails = connectRankingDetails(dialog);
     } catch (error) {
       if (ticket===request && dialog.open && isCurrent()) body.textContent = error?.message || 'Build unavailable.';
