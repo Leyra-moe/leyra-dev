@@ -1,7 +1,7 @@
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
-import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.local-elements';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261207.rank-no-count2';
 
 import { paintLocalSplash, setWideSplashExtent } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 

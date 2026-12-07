@@ -6,7 +6,7 @@ import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261207.local-elements';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261207.rank-no-count2';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
@@ -206,7 +206,7 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
 function pagination(total, offset) {
   if (total <= 20 && offset === 0) return '';
   return `<div class="pager"><button class="button" data-offset="${Math.max(0, offset - 20)}" ${offset === 0 ? 'disabled' : ''}>Previous</button>
-    <span>Page ${Math.floor(offset / 20) + 1} of ${Math.max(1, Math.ceil(total / 20))}</span>
+    <span>Page ${Math.floor(offset / 20) + 1}</span>
     <button class="button" data-offset="${offset + 20}" ${offset + 20 >= total ? 'disabled' : ''}>Next</button></div>`;
 }
 
@@ -418,10 +418,9 @@ export function leaderboard(character) {
     </section>`;
 }
 
-export function rankedResults({ rows, total, eligible }, offset, character) {
-  const count = `<p class="feedback">${eligible} eligible ranked ${eligible === 1 ? 'build' : 'builds'}</p>`;
-  if (!rows.length) return count + empty('builds', 'No matching builds', 'Only complete, active public builds appear here.') + pagination(total, offset);
-  return `${count}<div class="table-wrap" role="region" aria-label="Leaderboard results" tabindex="0">
+export function rankedResults({ rows, total }, offset, character) {
+  if (!rows.length) return empty('builds', 'No matching builds', 'Only complete, active public builds appear here.') + pagination(total, offset);
+  return `<div class="table-wrap" role="region" aria-label="Leaderboard results" tabindex="0">
     <table><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">UID</th><th scope="col">Server</th><th scope="col">Total CV</th><th scope="col">Top</th></tr></thead>
     <tbody>${rows.map(row => `<tr><td>${row.rank}</td><td><a class="identity" href="${url('builds', row.id)}">${image(character.artwork, 'avatar')}${escapeText(row.playerName)}</a></td>
       <td class="mono">${publicUid(row.uid)}</td><td>${regionLabel(row.region)}</td><td>${row.totalCv.toFixed(1)}</td><td>${row.topPercent}%</td></tr>`).join('')}</tbody></table>

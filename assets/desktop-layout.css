@@ -1,7 +1,7 @@
-/* Use the Tier List's desktop measure on every page, without changing tablet or phone layouts. */
+/* Shared desktop shell. Keep Full HD close to the Tier List and use more room on QHD. */
 @media (min-width: 1051px) {
   main#content.shell:is([data-page], :has(> .leyra-home)) {
-    width: min(1800px, calc(100% - 40px));
+    width: min(calc(100% - 40px), clamp(1800px, 87.5vw, 2240px));
   }
 
   /* Measure the large headings and spacing against the content, not the unused side gutters. */

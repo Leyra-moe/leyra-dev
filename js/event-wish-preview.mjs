@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261207.local-elements';
+import { rankingDetail } from './game-database.mjs?v=20261207.rank-no-count2';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 
 export function connectEventWishPreview(page) {
