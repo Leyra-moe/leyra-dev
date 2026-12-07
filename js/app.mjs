@@ -45,10 +45,10 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261207.showcase-favorite-fix';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261207.rank-no-count2';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.banner-calm2';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.progress-calm';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.banner-calm2';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.banner-calm2';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.progress-calm';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.progress-calm';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
 
