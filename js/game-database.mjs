@@ -4,7 +4,7 @@ import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { weaponCardStatChips } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261206.dev-review';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.database-v2';
 
 const endpoint='https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra-game';
 export const categories={characters:'Characters',weapons:'Weapons',artifacts:'Artifacts'};
@@ -108,11 +108,11 @@ function gameFacet(name,label,items){
  </fieldset>`;
 }
 function fieldsFor(category){
- const search=`<label class="game-filter game-toolbar-search"><span class="sr-only">Search ${category}</span><input type="search" name="query" placeholder="Search ${category}…" maxlength="80"></label>`;
+ const label=categories[category].toLowerCase();
+ const search=`<label class="db-search"><span class="sr-only">Search ${label}</span>${icon('search',18)}<input type="search" name="query" placeholder="Search ${label}…" maxlength="80" autocomplete="off"></label>`;
  const weapon=category!=='artifacts'?gameFacet('weapon','Weapon types',values(weapons)):'';
  const rarity=gameFacet('rarity','Rarities',(category==='characters'?[5,4]:[5,4,3,2,1]).map(v=>[v,v+' ★']));
- const main=category==='characters'?gameFacet('element','Elements',values(toolbarElements)):category==='weapons'?weapon:rarity;
- const rarityExtra=category==='artifacts'?'':rarity;
+ const element=category==='characters'?gameFacet('element','Elements',values(toolbarElements)):'';
  let extra='';
  if(category==='characters')extra=field('region','Region',[],'All regions');
  if(category==='weapons')extra=field('secondary','Secondary stat',[],'All stats');
@@ -121,28 +121,30 @@ function fieldsFor(category){
  if(category==='characters')order.unshift(['element','Element']);
  if(category==='weapons')order.push(['attack','Highest base ATK']);
  order.unshift(['release','Newest'],['release_old','Oldest']);
- const extraControls=`${rarityExtra}${extra}${field('sort','Sort by',order)}
-   <button class="button game-reset" type="reset">Reset filters</button>`;
- return `<div class="game-filter-primary${category==='characters'?' game-character-search-first':''}">${category==='characters'?search+main:main+search}</div>
-   <div class="game-filter-secondary">${category==='characters'?weapon+`<div class="game-character-extra">${extraControls}</div>`:extraControls}</div>`;
+ return `<div class="db-toolbar-top">${search}${field('sort','Sort by',order)}
+   <button class="button db-reset" type="reset">Reset</button></div>
+   <div class="db-toolbar-facets">${element}${weapon}${rarity}${extra}</div>`;
 }
+const qualityTone = item => Math.max(...(item.rarities??[item.rarity]).map(Number).filter(Number.isFinite), 0);
 function tile(category,item){
-  const meta=[item.element,item.weapon,item.region,category==='weapons'?item.secondary:null].filter(Boolean).join(' · ');
-  return `<a class="game-tile" data-rarity="${Number(item.rarity)||0}" href="${url(category,item.id)}">
-    ${image(item.icon)}<span class="game-tile-copy"><strong title="${e(item.name)}">${e(item.name)}</strong><small class="game-rarity">${e(rarity(item))}</small>
-    ${meta?`<small title="${e(meta)}">${e(meta)}</small>`:''}${category==='weapons'&&item.baseAtk!=null?`<small>${n(item.baseAtk)} Base ATK</small>`:''}
-    ${item.bonus?`<small class="game-bonus" title="${e(item.bonus)}">${e(item.bonus)}</small>`:''}</span></a>`;
+  const tone=qualityTone(item);
+  if(category==='artifacts')return `<a class="db-row" data-rarity="${tone}" href="${url(category,item.id)}">
+    <span class="db-row-icon">${image(item.icon)}</span><span class="db-row-copy"><strong title="${e(item.name)}">${e(item.name)}</strong>
+    <small class="db-stars">${e(rarity(item))}</small>${item.bonus?`<small class="db-row-bonus" title="${e(item.bonus)}">${e(item.bonus)}</small>`:''}</span></a>`;
+  const sub=category==='characters'?[item.weapon,item.region].filter(Boolean).join(' · '):[item.secondary,item.baseAtk!=null?n(item.baseAtk)+' ATK':null].filter(Boolean).join(' · ');
+  const badge=category==='characters'?filterIcon('element',item.element):filterIcon('weapon',item.weapon);
+  return `<a class="db-card" data-rarity="${tone}" href="${url(category,item.id)}" title="${e(item.name)}">
+    <span class="db-card-art">${image(item.icon)}${badge?`<span class="db-card-badge" title="${e(category==='characters'?item.element:item.weapon)}">${badge}</span>`:''}<span class="db-card-stars" aria-label="${tone} stars">${'★'.repeat(tone)}</span></span>
+    <span class="db-card-name">${e(item.name)}</span>${sub?`<small class="db-card-sub">${e(sub)}</small>`:''}</a>`;
 }
 function directoryTiles(category) {
-  return Array.from({length:24}, () => `<div class="game-tile game-tile-loading" aria-hidden="true">
-    <span class="game-icon skeleton-shape"></span><span class="game-tile-copy">
-    <span class="skeleton-shape game-tile-title-line"></span><span class="skeleton-shape game-tile-rarity-line"></span>
-    <span class="skeleton-shape game-tile-meta-line"></span>
-    ${category === 'weapons' ? '<span class="skeleton-shape game-tile-rarity-line"></span>' : ''}</span></div>`).join('');
+  const cls = category === 'artifacts' ? 'db-row' : 'db-card';
+  return Array.from({length:24}, () => `<div class="${cls} db-loading" aria-hidden="true"><span class="skeleton-shape"></span></div>`).join('');
 }
 const directoryMarkup = category => `${databaseCategoryHero(category)}
-    <section class="game-directory" aria-label="${categories[category]} database"><form class="game-filters">${fieldsFor(category)}</form>
-      <p class="game-status" role="status"></p><div class="game-grid" aria-busy="true">${directoryTiles(category)}</div>
+    <section class="game-directory db-directory db-directory--${category}" aria-label="${categories[category]} database"><form class="db-toolbar">${fieldsFor(category)}</form>
+      <p class="game-status db-status" role="status"></p><div class="db-grid${category==='artifacts'?' db-grid--rows':''}" aria-busy="true">${directoryTiles(category)}</div>
+      <div class="db-more-sentinel" aria-hidden="true"></div>
       <button type="button" class="button game-more" hidden>Load more</button></section>`;
 export function gameDirectorySkeleton(category) {
   return `<div class="game-directory-loading" data-game-loading="${category}" aria-hidden="true" inert>${directoryMarkup(category)}</div>`;
@@ -151,7 +153,7 @@ export function gameDirectory(root,category,params,active){
   const loading = root.querySelector(':scope > [data-game-loading]');
   if (loading?.dataset.gameLoading === category) loading.replaceWith(...loading.childNodes);
   else root.innerHTML=directoryMarkup(category);
-  const form=root.querySelector('.game-filters'),grid=root.querySelector('.game-grid'),status=root.querySelector('.game-status'),more=root.querySelector('.game-more');
+  const form=root.querySelector('.db-toolbar'),grid=root.querySelector('.db-grid'),status=root.querySelector('.game-status'),more=root.querySelector('.game-more');
   if(category==='characters'&&elementOrder.includes(params.get('element')))form.querySelector('input[name=element][value="'+params.get('element')+'"]').checked=true;
   for(const img of form.querySelectorAll('.game-filter-icon')){const recover=()=>{if(img.dataset.altSrc){const next=img.dataset.altSrc;delete img.dataset.altSrc;img.src=next;}else img.remove();};img.addEventListener('error',recover);if(img.complete&&!img.naturalWidth)recover();}
   const facetGroups=[...form.querySelectorAll('[data-game-facet]')];
@@ -159,7 +161,7 @@ export function gameDirectory(root,category,params,active){
     for(const group of facetGroups)group.querySelector('[data-game-facet-all]').setAttribute('aria-pressed',String(!group.querySelector('input:checked')));
   };
   syncFacetButtons();
-  let serial=0,offset=0,timer;
+  let serial=0,offset=0,timer,afterLoad;
   const facets=(select,items)=>{
     if(!select)return;
     const value=select.value;
@@ -191,12 +193,12 @@ export function gameDirectory(root,category,params,active){
       more.hidden=!result.hasMore;
     }catch(error){
       if(active()&&attempt===serial){
-        grid.querySelectorAll('.game-tile-loading').forEach(tile=>tile.remove());
+        grid.querySelectorAll('.db-loading').forEach(tile=>tile.remove());
         status.textContent=error.message;
         if(append){offset-=24;more.hidden=false;}
       }
     }finally{
-      if(active()&&attempt===serial)grid.setAttribute('aria-busy','false');
+      if(active()&&attempt===serial){grid.setAttribute('aria-busy','false');setTimeout(()=>afterLoad?.(),0);}
     }
   }
   form.addEventListener('submit',event=>{event.preventDefault();clearTimeout(timer);void load();});
@@ -218,7 +220,19 @@ export function gameDirectory(root,category,params,active){
     scheduleLoad(event.target.matches('input[type="search"]')?220:0);
   });
   form.addEventListener('reset',()=>scheduleLoad(0));
-  more.addEventListener('click',()=>{offset+=24;void load(true);});
+  let loadingMore=false;
+  const loadMore=async()=>{if(loadingMore||more.hidden||!active())return;loadingMore=true;offset+=24;try{await load(true);}finally{loadingMore=false;}};
+  more.addEventListener('click',()=>void loadMore());
+  // Load the next page on its own when the end of the grid scrolls into view.
+  const sentinel=root.querySelector('.db-more-sentinel');
+  if(sentinel&&typeof IntersectionObserver==='function'){
+    const watcher=new IntersectionObserver(entries=>{
+      if(!active()){watcher.disconnect();return;}
+      if(entries.some(entry=>entry.isIntersecting))void loadMore();
+    },{rootMargin:'0px 0px 600px 0px'});
+    watcher.observe(sentinel);
+    afterLoad=()=>{if(!more.hidden&&sentinel.getBoundingClientRect().top<innerHeight+600)void loadMore();};
+  }
   void load();
 }
 

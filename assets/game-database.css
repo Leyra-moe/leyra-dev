@@ -326,3 +326,97 @@
   .database-atlas-scene img { width:min(90%,340px); height:98%; }
   .database-atlas-characters .database-atlas-scene img { width:auto; height:93%; max-width:86%; }
 }
+
+/* ===== Database catalogues v2: one toolbar panel, in-game style cards, auto-loading ===== */
+.db-toolbar {
+  display:grid; gap:.7rem; margin:0 0 .9rem; padding:12px; border-radius:16px;
+  background:var(--surface); border:1px solid var(--line);
+}
+.db-toolbar-top { display:flex; align-items:end; gap:.55rem; min-width:0; }
+.db-search {
+  flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:.55rem; height:44px; padding:0 .85rem;
+  border-radius:11px; background:var(--bg, #120e1b); border:1px solid var(--line); color:var(--muted);
+}
+.db-search:focus-within { border-color:var(--accent); }
+.db-search input { flex:1; min-width:0; height:100%; padding:0; border:0; background:none; color:var(--text); font-size:1rem; outline:0; }
+.db-toolbar .game-filter { display:grid; gap:4px; min-width:0; }
+.db-toolbar .game-filter > span { font-size:.72rem; color:var(--muted); }
+.db-toolbar-top .game-filter { flex:0 0 clamp(9rem, 16vw, 12rem); }
+.db-toolbar .game-filter select, .db-toolbar .game-filter input { height:44px; min-height:44px; }
+.db-reset { flex:none; min-height:44px; }
+.db-toolbar-facets { display:flex; flex-wrap:wrap; align-items:end; gap:.55rem .8rem; min-width:0; }
+.db-toolbar-facets > .game-filter { flex:1 1 10rem; max-width:16rem; }
+.db-toolbar .team-element-option {
+  position:relative; display:grid; place-items:center; height:40px; min-height:40px; min-width:40px;
+  padding:0 .45rem; line-height:1; white-space:nowrap;
+}
+.db-toolbar .game-filter-icon { width:24px; height:24px; }
+.db-status:empty { display:none; }
+.db-status { margin:0 0 .7rem; color:var(--muted); }
+
+.db-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); gap:12px; }
+.db-grid--rows { grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap:10px; }
+.db-card, .db-row { --q1:#3a3550; --q2:#5a5578; --qs:#c9c4d8; text-decoration:none; color:var(--text); }
+:is(.db-card,.db-row)[data-rarity="5"] { --q1:#8a5a2b; --q2:#d39a52; --qs:#ffd98e; }
+:is(.db-card,.db-row)[data-rarity="4"] { --q1:#4f3f86; --q2:#8c6ccc; --qs:#d9c2ff; }
+:is(.db-card,.db-row)[data-rarity="3"] { --q1:#2f4e78; --q2:#4f86b8; --qs:#a9d2ff; }
+:is(.db-card,.db-row)[data-rarity="2"] { --q1:#2d5b45; --q2:#4d8f6c; --qs:#a9e6c3; }
+.db-card {
+  display:flex; flex-direction:column; min-width:0; overflow:hidden; border-radius:14px;
+  background:var(--surface); border:1px solid var(--line); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.db-card:hover { transform:translateY(-3px); border-color:color-mix(in srgb, var(--qs) 55%, var(--line)); box-shadow:0 14px 30px -18px #000; }
+.db-card:focus-visible, .db-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.db-card-art {
+  position:relative; display:block; aspect-ratio:1; overflow:hidden;
+  background:linear-gradient(160deg, var(--q1), var(--q2)); border-bottom-right-radius:22px;
+}
+.db-card-art .game-icon { width:100%; height:100%; object-fit:cover; object-position:center bottom; display:block; }
+.db-card-art .image-placeholder { display:grid; place-items:center; width:100%; height:100%; color:#fff8; }
+.db-card-badge { position:absolute; top:6px; left:6px; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#0d0a16b3; }
+.db-card-badge .game-filter-icon { width:22px; height:22px; }
+.db-card-stars { position:absolute; left:0; right:0; bottom:0; padding:14px 0 3px; text-align:center; font-size:.72rem; letter-spacing:.06em;
+  color:var(--qs); text-shadow:0 1px 3px #000; background:linear-gradient(transparent, #0008); }
+.db-card-name { display:block; padding:8px 9px 0; font-weight:700; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+.db-card-sub { display:block; padding:2px 9px 9px; color:var(--muted); font-size:.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+.db-row {
+  display:flex; align-items:center; gap:12px; min-width:0; padding:10px; border-radius:14px;
+  background:var(--surface); border:1px solid var(--line); transition:border-color .15s ease, background .15s ease;
+}
+.db-row:hover { border-color:color-mix(in srgb, var(--qs) 55%, var(--line)); background:var(--raised); }
+.db-row-icon { flex:none; width:64px; height:64px; border-radius:12px; overflow:hidden; background:linear-gradient(160deg, var(--q1), var(--q2)); }
+.db-row-icon .game-icon { width:100%; height:100%; object-fit:contain; display:block; }
+.db-row-copy { display:grid; gap:2px; min-width:0; }
+.db-row-copy strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.db-stars { color:var(--qs); font-size:.78rem; }
+.db-row-bonus { color:var(--muted); font-size:.8rem; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.db-loading { pointer-events:none; }
+.db-card.db-loading { aspect-ratio:.78; }
+.db-row.db-loading { height:86px; }
+.db-loading > .skeleton-shape { display:block; width:100%; height:100%; border-radius:10px; }
+.db-more-sentinel { height:1px; }
+.db-directory .game-more { margin:1rem auto 0; }
+@media (max-width:640px) {
+  .db-toolbar { padding:10px; border-radius:14px; }
+  .db-toolbar-top { flex-wrap:wrap; }
+  .db-search { flex:1 1 100%; }
+  .db-toolbar-top .game-filter { flex:1 1 auto; }
+  .db-toolbar-facets { flex-direction:column; align-items:stretch; }
+  .db-toolbar-facets > .game-filter { max-width:none; }
+  .db-toolbar .game-chip-row { display:grid; grid-template-columns:repeat(var(--game-facet-count),minmax(0,1fr)); gap:4px; }
+  .db-toolbar .team-element-option { min-width:0; width:100%; padding:0; }
+  .db-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .db-card-name { font-size:.8rem; padding:6px 6px 0; }
+  .db-card-sub { font-size:.68rem; padding:1px 6px 7px; }
+}
+@media (prefers-reduced-motion:reduce) { .db-card, .db-row { transition:none; } .db-card:hover { transform:none; } }
+.db-toolbar .game-filter > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.db-toolbar-top { align-items:center; }
+.db-toolbar-facets { align-items:center; }
+@media (max-width:640px) {
+  .db-toolbar-top .game-filter { flex:1 1 0; }
+  .db-toolbar-facets > .game-filter { flex:none; }
+}
+@media (max-width:640px) {
+  .db-toolbar-facets > .game-chip-group, .db-toolbar-facets > .game-filter { width:100%; }
+}
