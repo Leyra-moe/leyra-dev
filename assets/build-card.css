@@ -350,7 +350,7 @@
       grid-template-rows: minmax(calc(39cqw - 14px - var(--card-top-cut) - var(--card-edge-trim)), auto) auto;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
-      --card-stat-inset: 8px;
+      --card-stat-inset: 16px;
       top: var(--card-loadout-nudge);
       margin-block-start: calc(-1 * var(--card-edge-trim));
       /* Match the right inset to the trimmed top inset without resizing the loadout. */
