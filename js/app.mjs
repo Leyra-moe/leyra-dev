@@ -26,8 +26,8 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.paste-splashart';
-import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.paste-splashart';
+import { downloadCard, placeDesktopCV } from './card.mjs?v=20261207.edit-card-panel';
+import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.edit-card-panel';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.card-stable-cv';
@@ -1287,7 +1287,31 @@ function connectBuild(build, isCurrent, embedded = false) {
   settings.addEventListener('change', event => {
     if (event.target.matches('input[type="checkbox"]')) invalidateExport();
   });
+  settings.classList.add('card-edit-dialog');
+  const visibility = settings.querySelector('.account-form');
+  const footer = settings.querySelector(':scope > p');
+  if (visibility) {
+    visibility.setAttribute('role', 'group');
+    visibility.setAttribute('aria-label', 'Card details');
+    const heading = document.createElement('h3');
+    heading.className = 'card-edit-heading';
+    heading.textContent = 'Card details';
+    visibility.before(heading);
+    const labels = { showName: 'Player name', showUid: 'UID', showCv: 'Crit Value' };
+    for (const label of visibility.querySelectorAll('label')) {
+      const input = label.querySelector('input');
+      if (!input || !Object.hasOwn(labels, input.name)) continue;
+      const title = document.createElement('span');
+      title.textContent = labels[input.name];
+      label.replaceChildren(title, input);
+    }
+  }
   connectLocalSplashControls(settings, card, build, invalidateExport);
+  if (footer) {
+    footer.className = 'card-edit-note';
+    footer.textContent = 'Changes stay in this browser and apply to PNG exports.';
+    settings.append(footer);
+  }
   content.querySelector('#export-card').addEventListener('click', async event => {
     const button = event.currentTarget;
     const version = ++exportVersion;

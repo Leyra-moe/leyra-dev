@@ -116,7 +116,20 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   if (!container || !key) return;
   const section = container.ownerDocument.createElement('section');
   section.className = 'card-local-art';
-  section.innerHTML = '<h3>Artwork</h3><div class="actions"><button type="button" class="button" data-art-choose>Choose image</button><button type="button" class="button" data-art-reset hidden>Restore original</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden></div><label class="card-art-paste"><span>Paste image <small>Ctrl+V / ⌘V</small></span><input type="text" data-art-paste placeholder="Paste an image here" autocomplete="off" spellcheck="false"></label><p>Saved for this character in this browser only. Included in PNG downloads.</p><p data-art-status role="status"></p>';
+  section.innerHTML = `<h3 class="card-edit-heading">Artwork</h3>
+    <div class="card-art-panel">
+      <label class="card-art-paste">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.4"/><path d="m4 17 4-4 3 3 4-5 5 6"/></svg>
+        <input type="text" data-art-paste aria-label="Paste image" placeholder="Paste an image here" autocomplete="off" spellcheck="false">
+        <span class="card-art-shortcut" aria-hidden="true"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>V</kbd></span>
+      </label>
+      <div class="card-art-actions">
+        <button type="button" class="button" data-art-choose>Choose file</button>
+        <button type="button" class="button" data-art-reset hidden>Restore original</button>
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+      <p data-art-status role="status"></p>
+    </div>`;
   const input = section.querySelector('input[type="file"]');
   const paste = section.querySelector('[data-art-paste]');
   const choose = section.querySelector('[data-art-choose]');
@@ -127,7 +140,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   let busy = false;
   const showState = () => {
     reset.hidden = !hasCustom;
-    choose.textContent = hasCustom ? 'Replace image' : 'Choose image';
+    choose.textContent = hasCustom ? 'Replace image' : 'Choose file';
   };
   const initialVersion = editVersion;
   readSplash(key).then(src => {

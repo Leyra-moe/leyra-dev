@@ -907,13 +907,84 @@
   height: 100%;
   object-position: 50% 40%;
 }
-.card-local-art { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid #ffffff24; }
-.card-local-art h3 { margin: 0 0 .45rem; }
-.card-local-art p { margin: .55rem 0 0; }
-.card-local-art [hidden], .card-local-art [data-art-status]:empty { display: none; }
-
-.card-art-paste { display: grid; gap: .35rem; margin-top: .75rem; }
-.card-art-paste > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; font-weight: 650; }
-.card-art-paste small { opacity: .8; font-weight: 500; }
-.card-art-paste > input { box-sizing: border-box; width: 100%; padding: .6rem .75rem; border: 1px dashed #ceb8ff66; border-radius: .55rem; background: #ceb8ff0a; color: inherit; }
-.card-art-paste > input:focus-visible { outline: 2px solid #ceb8ff; outline-offset: 2px; }
+/* Build Card editor: scoped to its dialog, not the card or export. */
+#card-settings.card-edit-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 28px));
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid #cdb5ff28;
+  border-radius: 17px;
+  background: linear-gradient(155deg, #242031, #17151f 58%);
+}
+#card-settings.card-edit-dialog h2 { margin: 0 44px 19px 0; font-size: 1.18rem; }
+#card-settings.card-edit-dialog .dialog-close .button { min-height: 34px; min-width: 34px; padding: 0; border-radius: 10px; }
+#card-settings .card-edit-heading { margin: 0 0 8px; color: #cbbce5; font-size: .73rem; font-weight: 720; letter-spacing: .09em; text-transform: uppercase; }
+#card-settings.card-edit-dialog .account-form {
+  display: grid;
+  gap: 0;
+  padding: 0 12px;
+  border: 1px solid #cdb5ff21;
+  border-radius: 12px;
+  background: #100e1866;
+}
+#card-settings.card-edit-dialog label.account-checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  margin: 0;
+  font-size: .9rem;
+  cursor: pointer;
+}
+#card-settings label.account-checkbox + label.account-checkbox { border-top: 1px solid #cdb5ff19; }
+#card-settings label.account-checkbox input {
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  width: 35px;
+  height: 20px;
+  flex: 0 0 35px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #cdb5ff55;
+  border-radius: 99px;
+  background: #16131e;
+  cursor: pointer;
+}
+#card-settings label.account-checkbox input::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #b6a8c9;
+}
+#card-settings label.account-checkbox input:checked { background: #6a4e91; border-color: #b796eb; }
+#card-settings label.account-checkbox input:checked::before { left: 18px; background: #f4eaff; }
+#card-settings label.account-checkbox input:focus-visible, #card-settings .card-art-paste:focus-within { outline: 2px solid #ceb8ff; outline-offset: 2px; }
+#card-settings .card-local-art { margin-top: 18px; }
+#card-settings .card-art-panel { padding: 9px; border: 1px solid #cdb5ff21; border-radius: 12px; background: #100e1866; }
+#card-settings .card-art-paste {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 9px;
+  min-height: 45px;
+  border: 1px dashed #ceb8ff63;
+  border-radius: 9px;
+  background: #ceb8ff0a;
+  color: #cdb7ed;
+  cursor: text;
+}
+#card-settings .card-art-paste svg { width: 19px; height: 19px; flex: 0 0 19px; }
+#card-settings .card-art-paste input { flex: 1; width: 0; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: none; box-shadow: none; font-size: .86rem; color: inherit; }
+#card-settings .card-art-paste input::placeholder { color: #ded0ef; opacity: 1; }
+#card-settings .card-art-shortcut { white-space: nowrap; flex: none; font-size: .7rem; }
+#card-settings .card-art-shortcut kbd { padding: 2px 3px; border: 1px solid #ceb8ff49; border-radius: 4px; background: #ceb8ff0e; font: inherit; }
+#card-settings .card-art-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#card-settings .card-art-actions .button { min-height: 32px; padding: 4px 10px; border-radius: 7px; font-size: .77rem; }
+#card-settings .card-edit-note, #card-settings [data-art-status] { margin: 11px 0 0; color: #c5b9d1; font-size: .78rem; line-height: 1.5; }
+#card-settings .card-local-art [hidden], #card-settings [data-art-status]:empty { display: none; }
+@media (max-width: 380px) { #card-settings .card-art-shortcut { display: none; } }
