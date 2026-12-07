@@ -641,4 +641,13 @@
     top: var(--card-stats-start);
     min-block-size: 0;
   }
+  :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats::before {
+    content: "";
+    position: absolute;
+    inset-block: -4px 0;
+    inset-inline-start: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, #ffffff35 16%, #ffffff24 84%, transparent);
+    pointer-events: none;
+  }
 }
