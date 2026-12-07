@@ -1,0 +1,39 @@
+name: Asset sync
+
+# Runs on every deploy (push to main) and by hand. Keeps small local copies
+# of game icons and event banners in assets/.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asset-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install sharp
+        run: npm install --no-save --no-package-lock sharp@0.33
+      - name: Game icons (characters, weapons, artifacts)
+        run: node scripts/sync-game-icons.mjs
+      - name: Event banners
+        run: node scripts/sync-event-covers.mjs
+      - name: Commit changes
+        run: |
+          git add assets/game assets/event-covers js/local-game-icons.mjs
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update local game icons and event banners"
+          git pull --rebase origin main
+          git push
