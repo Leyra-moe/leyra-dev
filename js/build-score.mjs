@@ -258,7 +258,7 @@ export function buildScoreRows(rows = [], columns = []) {
 }
 const pickerElements = { Pyro:'Fire', Hydro:'Water', Anemo:'Wind', Electro:'Electric', Dendro:'Grass', Cryo:'Ice', Geo:'Rock' };
 function pickerElementButtons() {
-  return '<button type="button" class="picker-element" data-picker-element="" aria-pressed="true">'+icon('globe')+'<span>All</span></button>'+Object.entries(pickerElements).map(([element,asset])=>`<button type="button" class="picker-element ranking-element--${element.toLowerCase()}" data-picker-element="${element.toLowerCase()}" aria-pressed="false" aria-label="${element}" title="${element}"><img src="${element==='Cryo'?'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':gameAsset('UI_Buff_Element_'+asset)}" alt="" width="24" height="24" data-fallback ${element==='Cryo'?'data-game-icon-fallback="assets/icons/cryo-fallback.svg"':''} referrerpolicy="no-referrer"><span>${element}</span></button>`).join('');
+  return '<button type="button" class="picker-element" data-picker-element="" aria-pressed="true">'+icon('globe')+'<span>All</span></button>'+Object.entries(pickerElements).map(([element,asset])=>`<button type="button" class="picker-element ranking-element--${element.toLowerCase()}" data-picker-element="${element.toLowerCase()}" aria-pressed="false" aria-label="${element}" title="${element}"><img src="${element==='Cryo'?'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':gameImage(gameAsset('UI_Buff_Element_'+asset))}" alt="" width="24" height="24" data-fallback ${element==='Cryo'?'data-game-icon-fallback="assets/icons/cryo-fallback.svg"':''} referrerpolicy="no-referrer"><span>${element}</span></button>`).join('');
 }
 export function matchesPickerCharacter(name, element, query = '', selectedElement = '') {
   query = query.trim().toLowerCase();
@@ -430,7 +430,7 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
     <span class="ranking-board-hero-portrait">${portraitMarkup(selectedCharacter, selectedAsset, 88, '', false, false)}</span>
     <div class="ranking-board-hero-copy"><p class="eyebrow">Character Leaderboard</p><h1>${escapeHtml(selectedCharacter)}</h1>
       <ul class="ranking-board-hero-chips" role="list">
-        ${selectedElement ? `<li><img src="${escapeHtml(elementIcon(selectedElement))}" alt="" width="16" height="16" referrerpolicy="no-referrer">${escapeHtml(selectedElement)}</li>` : ''}
+        ${selectedElement ? `<li><img src="${escapeHtml(gameImage(elementIcon(selectedElement)))}" alt="" width="16" height="16" referrerpolicy="no-referrer">${escapeHtml(selectedElement)}</li>` : ''}
         ${board?.mode ? `<li>${escapeHtml(board.mode)}</li>` : ''}
       </ul></div>`;
   const newestArt = newest.slice(0, 3).map(([name, asset]) => `<span class="ranking-hero-orb">${portraitMarkup(name, asset, 72, '', false, false)}</span>`).join('');

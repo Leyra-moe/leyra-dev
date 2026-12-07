@@ -40,7 +40,7 @@ export function tierElementFilter(label='Character element', skeleton=false) {
           '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bce6fa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8.8 4.5 12 7l3.2-2.5m-6.4 15L12 17l3.2 2.5M4 10.1 8 9.7 7 5.8m10 12.4-1-3.9 4-.4M4 13.9l4 .4-1 3.9m10-12.4-1 3.9 4 .4"/></svg>' :
           element.slice(0,2)}</span>
         ${skeleton ? '<span aria-hidden="true" class="skeleton-shape tier-element-placeholder"></span>' :
-          `<img src="${e(gameAsset(asset))}" data-tier-fallback="https://gi.yatta.moe/assets/UI/${asset}.png" width="22" height="22" alt="" referrerpolicy="no-referrer">`}
+          `<img src="${e(gameImage(gameAsset(asset)))}" data-tier-fallback="https://gi.yatta.moe/assets/UI/${asset}.png" width="22" height="22" alt="" referrerpolicy="no-referrer">`}
       </button>`;
     }).join('')}
   </div>`;
