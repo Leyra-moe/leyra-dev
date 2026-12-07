@@ -1439,13 +1439,8 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .ranking-stats-toggle { display:inline-flex; align-items:center; gap:.45rem; cursor:pointer; color:var(--text); font-weight:600; }
 .ranking-stats-toggle input { accent-color:var(--accent); width:16px; height:16px; }
 /* Stats hidden by default: fewer columns, full player names. */
-:root:not([data-ranking-stats]) .ranking-table--stats :is(col.ranking-col-stat, .ranking-stat-cell) { display:none; }
-:root:not([data-ranking-stats]) .ranking-table--stats .ranking-crit-ratio { display:none; }
-:root:not([data-ranking-stats]) .ranking-table--stats { min-width:0; }
 .ranking-empty-slot .ranking-empty-player { color:var(--muted); }
-@media (min-width: 891px) { :root:not([data-ranking-stats]) .build-ranking-results .ranking-table--stats .ranking-player-name { max-width:320px; } }
-:root:not([data-ranking-stats]) .ranking-table--stats .ranking-col-cv { width:110px; }
-.build-ranking-results .ranking-table th.ranking-constellation-cell { padding-inline-start:10px; }
+@media (min-width: 891px) { .build-ranking-results .ranking-table th.ranking-constellation-cell { padding-inline-start:10px; }
 @media (max-width: 890px) { .ranking-stats-toggle { display:none; } }
 /* Phones: drop the server badge so Top % fits without sideways scrolling. */
 @media (max-width: 520px) {
