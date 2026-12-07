@@ -73,6 +73,51 @@ function installCategoryStyles() {
   .database-category-medals img, .database-category-medals img:nth-child(2) { width:40px; height:40px; }
   .database-category-copy h1 { font-size:2rem; }
 }
+/* Calm version: no landscape. Gradient, constellation lines, stars, bigger medals. */
+.database-category-hero {
+  background:
+    radial-gradient(60% 120% at 85% 40%, color-mix(in srgb, var(--banner-tint) 22%, transparent), transparent 65%),
+    radial-gradient(90% 140% at 0% 100%, #2a1d46 0%, transparent 60%),
+    linear-gradient(100deg, #150f22, #1b132d 60%, #1d1530);
+}
+.database-category-hero::before {
+  content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; opacity:.55;
+  background:url('assets/leyra-constellations.svg') right -40px center / auto 150% no-repeat,
+    radial-gradient(circle, #fff 0 1px, transparent 1.6px) 30px 20px / 120px 90px,
+    radial-gradient(circle, #e6d8ff 0 1px, transparent 1.6px) 80px 60px / 170px 110px;
+  -webkit-mask-image:linear-gradient(90deg, transparent 20%, #000 70%); mask-image:linear-gradient(90deg, transparent 20%, #000 70%);
+}
+.database-category-hero::after { background:none; }
+.database-category-medals { top:50%; bottom:auto; transform:translateY(-50%); align-items:center; }
+.database-category-medals img { width:clamp(56px, 5vw, 80px); height:clamp(56px, 5vw, 80px); margin-left:-14px; padding:6px; }
+.database-category-medals img:nth-child(2) { width:clamp(76px, 7vw, 112px); height:clamp(76px, 7vw, 112px);
+  box-shadow:0 0 0 6px color-mix(in srgb, var(--banner-tint) 12%, transparent), 0 0 40px -6px color-mix(in srgb, var(--banner-tint) 55%, transparent); }
+@media (max-width:768px) {
+  .database-category-hero { padding:18px; min-height:0; display:flex; background:
+    radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--banner-tint) 20%, transparent), transparent 65%), #170f24; }
+  .database-category-copy { padding-right:96px; }
+  .database-category-medals { top:50%; right:12px; transform:translateY(-50%); flex-direction:column; }
+  .database-category-medals img, .database-category-medals img:nth-child(2) { width:40px; height:40px; margin:-8px 0 0; padding:3px; box-shadow:none; }
+  .database-category-medals img:nth-child(2) { width:56px; height:56px; }
+}
+/* Genshin-style ornaments: thin gold inner frame with corner flourishes, star divider, ringed medals. */
+.database-category-hero { --dch-gold:#d9bf86; }
+.dch-frame { position:absolute; inset:9px; z-index:0; pointer-events:none; border:1px solid color-mix(in srgb, var(--dch-gold) 34%, transparent); border-radius:15px; }
+.dch-corner { position:absolute; width:44px; height:44px; color:var(--dch-gold); filter:drop-shadow(0 0 4px #d9bf8666); }
+.dch-corner--tl { top:-4px; left:-4px; }
+.dch-corner--tr { top:-4px; right:-4px; transform:scaleX(-1); }
+.dch-corner--bl { bottom:-4px; left:-4px; transform:scaleY(-1); }
+.dch-corner--br { bottom:-4px; right:-4px; transform:scale(-1); }
+.dch-divider { display:flex; align-items:center; gap:8px; width:min(260px, 70%); margin:2px 0 10px; color:var(--dch-gold); }
+.dch-divider i { flex:1; height:1px; background:linear-gradient(90deg, color-mix(in srgb, var(--dch-gold) 70%, transparent), transparent); }
+.dch-divider i:first-child { flex:0 0 28px; background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--dch-gold) 70%, transparent)); }
+.dch-divider b { font-size:.8rem; line-height:1; font-weight:400; }
+.database-category-copy h1 { margin-bottom:4px; }
+.database-category-kicker { color:var(--dch-gold); }
+.database-category-medals img { border:1px solid color-mix(in srgb, var(--dch-gold) 55%, transparent);
+  outline:1px solid color-mix(in srgb, var(--dch-gold) 22%, transparent); outline-offset:3px; background:radial-gradient(circle at 50% 35%, #2c2140, #140e20); }
+@media (max-width:768px) { .dch-frame { inset:6px; border-radius:13px; } .dch-corner { width:30px; height:30px; } .database-category-medals img { outline-offset:2px; }
+  .database-category-medals img:not(:nth-child(2)) { display:none; } .database-category-medals img:nth-child(2) { width:64px; height:64px; margin:0; } .database-category-copy { padding-right:76px; } }
 #content:has(> .database-category-hero) > a.back { display:none }
 @media (min-width:1051px) {
   #content.shell:has(.database-category-hero) { width:min(var(--leyra-wide-page-max,1800px),calc(100% - 40px)); }
@@ -88,12 +133,11 @@ export function databaseCategoryHero(key, { heading = 'h1' } = {}) {
   installCategoryStyles();
   const { title, subtitle, kicker, glyph, scene, medals } = banners[key];
   return `<header class="database-category-hero database-category-hero--${key}">
-    <img class="database-category-scene" src="assets/home/official-${scene}-800.webp"
-      srcset="assets/home/official-${scene}-800.webp 800w, assets/home/official-${scene}.webp 1600w" sizes="(max-width:768px) 100vw, 60vw"
-      width="800" height="450" alt="" draggable="false" decoding="async" fetchpriority="high">
+    <span class="dch-frame" aria-hidden="true"><svg class="dch-corner dch-corner--tl" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--tr" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--bl" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--br" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg></span>
     <div class="database-category-copy">
       <span class="database-category-kicker">${icon(glyph,16)} ${kicker}</span>
       <${heading}>${title}</${heading}>
+      <span class="dch-divider" aria-hidden="true"><i></i><b>✦</b><i></i></span>
       <p>${subtitle}</p>
     </div>
     <div class="database-category-medals" aria-hidden="true">${medals.map(src => `<img src="assets/${src}.webp" width="58" height="58" alt="" draggable="false" decoding="async">`).join('')}</div>
