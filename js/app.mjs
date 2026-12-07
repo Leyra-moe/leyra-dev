@@ -32,11 +32,11 @@ import { connectLocalSplashControls, paintLocalSplash } from './card-local-splas
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
 import { userProfile, connectUserShare, connectProfileOverview, connectProfileFavorites, initialAvatar } from './user-profile.mjs?v=20261207.no-featured-team';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.profile-url-reload';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.discord-account-bottom';
 // Page modules that only some visitors need load when their page opens.
-const consoleModule = () => import('./administration.mjs?v=20261207.profile-url-reload');
-const settingsModule = () => import('./settings.mjs?v=20261207.no-featured-team');
-const achievementsModule = () => import('./achievements.mjs?v=20261207.profile-url-reload');
+const consoleModule = () => import('./administration.mjs?v=20261207.discord-account-bottom');
+const settingsModule = () => import('./settings.mjs?v=20261207.discord-account-bottom');
+const achievementsModule = () => import('./achievements.mjs?v=20261207.discord-account-bottom');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
 import * as views from './views.mjs?v=20261207.card-stable-cv';
@@ -50,7 +50,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261207.local-elements';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.no-featured-team';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.discord-account-bottom';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.profile-url-reload';
@@ -468,7 +468,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261207.profile-url-reload');
+      const { showCollection } = await import('./collection.mjs?v=20261207.discord-account-bottom');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});

@@ -84,3 +84,16 @@ test('desktop, mobile, and profile links point into the combined Account setting
   assert.match(read('js/user-profile.mjs'),/href="#settings\/account\?section=profile">Edit profile/);
   assert.match(read('settings/index.html'),/location\.replace\("\/leyra-dev\/#settings\/account"/);
 });
+
+test('Discord connection stays below the Leyra profile and account actions in the Account tab',()=>{
+  const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  for (const [source,label] of [
+    [read('js/settings.mjs'), 'id="settings-discord-section"'],
+    [pageSkeleton('settings-layout',{settingsGuest:false}), 'Discord connection'],
+  ]) {
+    const actions = source.indexOf('settings-account-actions');
+    const discord = source.indexOf(label);
+    assert.ok(actions >= 0 && discord > actions);
+  }
+  assert.match(pageSkeleton('settings-layout',{settingsGuest:true}), /Discord connection/);
+});

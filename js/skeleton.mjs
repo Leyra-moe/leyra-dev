@@ -252,6 +252,7 @@ function settingsPageSkeleton(key, guest) {
     ], true),
     linked: () => `<div class="settings-card settings-management-card settings-linked-card">${settingsManagementSkeleton('link')}</div>`,
     account: () => `<div class="settings-account-unified">
+      ${guest ? '' : `${profileSettingsBodySkeleton(false)}<div class="settings-card settings-account-actions">${settingsManagementSkeleton('account')}</div>`}
       <div class="settings-card settings-identity-card">
         <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
           <div><h3>${settingsSilhouette('Discord connection')}</h3><p>${settingsSilhouette('Your sign-in method for Leyra.')}</p></div></div>
@@ -259,7 +260,6 @@ function settingsPageSkeleton(key, guest) {
           <p>${settingsSilhouette(guest ? 'Sign in to manage your account.' : 'Joined •••••••••')}</p></div></div>
         ${guest ? settingsButton('Sign in') : ''}
       </div>
-      ${guest ? '' : `${profileSettingsBodySkeleton(false)}<div class="settings-card settings-account-actions">${settingsManagementSkeleton('account')}</div>`}
     </div>`,
     data: () => `<div class="settings-data-grid">
       <div class="settings-card settings-backup-card">

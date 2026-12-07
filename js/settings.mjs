@@ -79,6 +79,8 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       ],guest),
     ],false,true),
     account: () => `<div class="settings-account-unified">
+      ${guest ? '' : `<div id="settings-profile-section" tabindex="-1">${profileSettingsContent(profile)}</div>
+        <div class="settings-card settings-account-actions" id="account-management"></div>`}
       <section class="settings-card settings-identity-card" aria-labelledby="settings-identity-title" id="settings-discord-section" tabindex="-1">
         <div class="settings-card-heading"><span class="settings-card-icon">${icon('discord',20)}</span>
           <div><h3 id="settings-identity-title">Discord connection</h3><p>Your sign-in method for Leyra.</p></div></div>
@@ -91,8 +93,6 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         </div>
         ${guest ? `<button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>` : ''}
       </section>
-      ${guest ? '' : `<div id="settings-profile-section" tabindex="-1">${profileSettingsContent(profile)}</div>
-        <div class="settings-card settings-account-actions" id="account-management"></div>`}
     </div>`,
     data: backupSettings,
   };
