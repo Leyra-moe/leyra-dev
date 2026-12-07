@@ -98,3 +98,9 @@ test('changing Build Card visibility patches only metadata and CV, never the mou
   assert.match(update, /oldMeta\.replaceWith\(newMeta\)/);
   assert.doesNotMatch(update, /root\.innerHTML|oldArt\.replaceWith|card-splash/);
 });
+
+test('artifact artwork is raised only in the PNG export frame', () => {
+  const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
+  assert.match(css, /:is\(#content, #leyra-export-frame\) \.personal-card img\.card-artifact-icon \{[^}]*inset-block-end: calc\(-\.85cqw - 42px\)/);
+  assert.match(css, /#leyra-export-frame \.personal-card img\.card-artifact-icon \{\s*inset-block-end: calc\(-\.85cqw - 36px\)/);
+});

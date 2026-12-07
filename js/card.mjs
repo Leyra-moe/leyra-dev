@@ -7,7 +7,7 @@ import { paintLocalSplash, setWideSplashExtent } from './card-local-splash.mjs?v
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261207.raise-artifact-art', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261207.raise-artifact-art-export', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
