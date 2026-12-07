@@ -994,14 +994,17 @@
 #card-settings .card-local-art [hidden], #card-settings [data-art-status]:empty { display: none; }
 @media (max-width: 380px) { #card-settings .card-art-shortcut { display: none; } }
 
-.personal-card[style*="--card-art-color-top"] {
-  --card-art-shade: color-mix(in srgb, var(--card-art-color-top) 58%, #171521);
-  --card-art-mid: color-mix(in srgb, var(--card-art-color-mid) 42%, #15111e);
-  --card-art-edge: color-mix(in srgb, var(--card-art-color-bottom) 37%, #101019);
+.personal-card[style*="--card-art-color-top-left"] {
+  --card-art-shade: color-mix(in srgb, var(--card-art-color-top-left) 53%, #171521);
+  --card-art-mid: color-mix(in srgb, var(--card-art-color-mid-left) 38%, #15111e);
+  --card-art-edge: color-mix(in srgb, var(--card-art-color-bottom-right) 38%, #101019);
   background:
-    radial-gradient(ellipse at 82% 79%, color-mix(in srgb, var(--card-art-color-bottom) 50%, #141121), transparent 50%),
-    radial-gradient(ellipse at 22% 30%, var(--card-art-shade), transparent 56%),
-    linear-gradient(163deg, color-mix(in srgb, var(--card-base) 60%, #111520), var(--card-art-mid) 52%, var(--card-art-edge));
+    radial-gradient(ellipse at 92% 18%, color-mix(in srgb, var(--card-art-color-top-right) 42%, #171521), transparent 38%),
+    radial-gradient(ellipse at 66% 52%, color-mix(in srgb, var(--card-art-color-mid-right) 49%, #15111e), transparent 38%),
+    radial-gradient(ellipse at 96% 81%, color-mix(in srgb, var(--card-art-color-bottom-right) 51%, #141121), transparent 45%),
+    radial-gradient(ellipse at 12% 25%, var(--card-art-shade), transparent 50%),
+    radial-gradient(ellipse at 37% 97%, color-mix(in srgb, var(--card-art-color-bottom-left) 47%, #141121), transparent 48%),
+    linear-gradient(155deg, color-mix(in srgb, var(--card-base) 48%, #111520), var(--card-art-mid) 52%, var(--card-art-edge));
 }
 #card-settings .card-art-position { margin-top: 9px; border-top: 1px solid #cdb5ff28; padding-top: 8px; }
 #card-settings .card-art-position h4 { margin: 0; font-size: .85rem; font-weight: 650; }
@@ -1009,9 +1012,9 @@
   position: relative; overflow: hidden; width: min(100%, 300px, calc(158px * var(--card-art-preview-ratio, 1.5)));
   aspect-ratio: var(--card-art-preview-ratio, 1.5); margin-top: 9px; border: 1px solid #cdb5ff35; border-radius: 9px;
   background: linear-gradient(110deg,
-    color-mix(in srgb, var(--card-art-preview-top, #292239) 55%, #171521),
-    color-mix(in srgb, var(--card-art-preview-mid, #292239) 42%, #171521) 55%,
-    color-mix(in srgb, var(--card-art-preview-bottom, #292239) 55%, #171521));
+    color-mix(in srgb, var(--card-art-preview-top-right, #292239) 55%, #171521),
+    color-mix(in srgb, var(--card-art-preview-mid-right, #292239) 42%, #171521) 55%,
+    color-mix(in srgb, var(--card-art-preview-bottom-right, #292239) 55%, #171521));
   touch-action: none; cursor: grab; user-select: none;
 }
 #card-settings .card-art-preview:active { cursor: grabbing; }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { artworkColor, artworkPalette, imageFromClipboard, splashKey, splashPosition } from '../js/card-local-splash.mjs';
+import { artworkColor, artworkPalette, artworkSpectrum, imageFromClipboard, splashKey, splashPosition } from '../js/card-local-splash.mjs';
 
 test('local artwork is keyed by character, independent of player or build', () => {
   assert.equal(splashKey({characterId:'c-10000014',id:'b-first'}), splashKey({characterId:10000014,id:'b-second'}));
@@ -68,4 +68,19 @@ test('wide custom art layers share their crop and both render in PNG fallback', 
   assert.match(local, /current\.style\.objectPosition = bleed\.style\.objectPosition = position/);
   assert.match(card, /querySelectorAll\('\.card-splash'\)\]\.map\(rasterizeSplash\)/);
   assert.match(css, /\.card-character--wide-art > \.card-splash--bleed \{/);
+});
+
+test('adaptive background samples both sides and retains meaningful accent colors', () => {
+  const clean = new Uint8ClampedArray([
+    240, 32, 24, 255, 24, 160, 60, 255,
+    24, 32, 240, 255, 220, 32, 186, 255,
+    208, 98, 12, 255, 16, 170, 192, 255,
+  ]);
+  assert.deepEqual(artworkSpectrum(clean, 2), ['#f02018','#18a03c','#1820f0','#dc20ba','#d0620c','#10aac0']);
+  const withAccent = new Uint8ClampedArray([
+    240, 32, 24, 255, 240, 32, 24, 255, 240, 32, 24, 255, 225, 210, 16, 255,
+    24, 32, 240, 255, 24, 32, 240, 255, 220, 32, 186, 255, 220, 32, 186, 255,
+    208, 98, 12, 255, 208, 98, 12, 255, 16, 170, 192, 255, 16, 170, 192, 255,
+  ]);
+  assert.equal(artworkSpectrum(withAccent, 4)[1], '#e1d210');
 });

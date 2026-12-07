@@ -74,16 +74,19 @@ export function artworkColor(pixels) {
   return total > 0 ? '#' + sums.map(sum => Math.round(sum / total).toString(16).padStart(2, '0')).join('') : null;
 }
 
-// Pick a dominant hue separately in each third, rather than averaging unlike colors into grey.
-export function artworkPalette(pixels, width) {
-  if (!Number.isInteger(width) || width < 1) return null;
+// Pick hues from separate image regions, rather than averaging unlike colors into grey.
+function regionalArtworkColors(pixels, width, columns) {
+  if (!Number.isInteger(width) || width < columns) return null;
   const height = Math.floor(pixels.length / (4 * width));
   if (height < 3) return null;
-  const zones = Array.from({length: 3}, () => ({ all: [], hues: Array.from({length: 12}, () => []), weights: Array(12).fill(0) }));
+  const zones = Array.from({length: 3 * columns}, () => ({ all: [], hues: Array.from({length: 12}, () => []), weights: Array(12).fill(0) }));
   for (let i = 0; i < width * height * 4; i += 4) {
     const [r, g, b, alpha] = [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]];
     if (alpha < 16) continue;
-    const zone = zones[Math.floor(Math.floor(i / (4 * width)) / height * 3)];
+    const pixel = i / 4;
+    const row = Math.floor(Math.floor(pixel / width) / height * 3);
+    const column = Math.floor((pixel % width) / width * columns);
+    const zone = zones[row * columns + column];
     zone.all.push(r, g, b, alpha);
     const max = Math.max(r,g,b), min = Math.min(r,g,b), delta = max - min;
     if (delta < 18 || max < 26) continue;
@@ -92,13 +95,32 @@ export function artworkPalette(pixels, width) {
     zone.hues[bucket].push(r, g, b, alpha);
     zone.weights[bucket] += alpha / 255 * delta / 255;
   }
-  const colors = zones.map(zone => {
-    const dominant = Math.max(...zone.weights);
-    return artworkColor(dominant > 0 ? zone.hues[zone.weights.indexOf(dominant)] : zone.all);
+  const mains = zones.map(zone => zone.weights.indexOf(Math.max(...zone.weights)));
+  const colors = zones.map((zone, index) => {
+    const main = mains[index];
+    const weight = zone.weights[main];
+    if (!weight) return artworkColor(zone.all);
+    const left = index % columns ? mains[index - 1] : -1;
+    const sameHue = left >= 0 && Math.min(Math.abs(left - main), 12 - Math.abs(left - main)) < 2;
+    if (sameHue) {
+      // Let a substantial secondary color show when both halves otherwise yield the same hue.
+      const alternative = zone.weights.reduce((best, value, bucket) => {
+        const distance = Math.abs(main - bucket);
+        return Math.min(distance, 12 - distance) >= 2 && value >= weight * .20 &&
+          (best < 0 || value > zone.weights[best]) ? bucket : best;
+      }, -1);
+      if (alternative >= 0) return artworkColor(zone.hues[alternative]);
+    }
+    return artworkColor(zone.hues[main]);
   });
   const first = colors.find(Boolean);
-  return first ? [colors[0] ?? colors[1] ?? first, colors[1] ?? first, colors[2] ?? colors[1] ?? first] : null;
+  if (!first) return null;
+  return colors.map((color, index) => color ?? colors[index % columns ? index - 1 : index + (columns - 1)]
+    ?? colors[index - columns] ?? colors[index + columns] ?? first);
 }
+
+export const artworkPalette = (pixels, width) => regionalArtworkColors(pixels, width, 1);
+export const artworkSpectrum = (pixels, width) => regionalArtworkColors(pixels, width, 2);
 
 function samplePalette(image) {
   const canvas = document.createElement('canvas');
@@ -108,15 +130,19 @@ function samplePalette(image) {
   if (!context) return null;
   try {
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return artworkPalette(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width);
+    return artworkSpectrum(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width);
   } catch { return null; }
 }
 
 const isHexColor = color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color);
-const validPalette = palette => Array.isArray(palette) && palette.length === 3 && palette.every(isHexColor) ? palette : null;
+const validPalette = palette => Array.isArray(palette) && palette.length === 6 && palette.every(isHexColor) ? palette : null;
+function legacyPalette(palette) {
+  return Array.isArray(palette) && palette.length === 3 && palette.every(isHexColor)
+    ? palette.flatMap(color => [color, color]) : null;
+}
 function paintPalette(element, palette, prefix) {
   if (!element) return;
-  for (const [index, name] of ['top','mid','bottom'].entries()) {
+  for (const [index, name] of ['top-left', 'top-right', 'mid-left', 'mid-right', 'bottom-left', 'bottom-right'].entries()) {
     if (palette) element.style.setProperty(prefix + name, palette[index]);
     else element.style.removeProperty(prefix + name);
   }
@@ -141,7 +167,7 @@ async function normalizeImage(file) {
     const palette = samplePalette(image);
     const blob = await new Promise((resolve, reject) => canvas.toBlob(
       blob => blob ? resolve(blob) : reject(new Error('This image could not be saved.')), 'image/webp', .94));
-    return { blob, palette, color: palette?.[1] ?? null, ...defaultPosition, adaptive: false };
+    return { blob, palette, color: palette?.[2] ?? null, ...defaultPosition, adaptive: false };
   } finally { URL.revokeObjectURL(src); }
 }
 
@@ -164,7 +190,7 @@ async function readSplash(key) {
       palette = samplePalette(image);
     } catch { /* Keep the saved fallback color if decoding fails. */ }
   }
-  return { blob, ...splashPosition(stored), adaptive, palette,
+  return { blob, ...splashPosition(stored), adaptive, palette: palette ?? (adaptive ? legacyPalette(stored.palette) : null),
     color: isHexColor(stored.color) ? stored.color : null, src };
 }
 
@@ -176,7 +202,7 @@ export function setWideSplashExtent(image) {
 function applySplash(art, artwork) {
   const card = art.closest('.personal-card');
   const palette = artwork?.adaptive
-    ? validPalette(artwork.palette) ?? (isHexColor(artwork.color) ? Array(3).fill(artwork.color) : null)
+    ? validPalette(artwork.palette) ?? (isHexColor(artwork.color) ? Array(6).fill(artwork.color) : null)
     : null;
   paintPalette(card, palette, '--card-art-color-');
   let current = art.querySelector(':scope > .card-splash--custom:not(.card-splash--bleed)');
@@ -358,7 +384,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     if (!selected || busy) return;
     setBusy(true);
     try {
-      await persist({ ...selected, ...draft, palette: previewPalette, color: previewPalette?.[1] ?? selected.color });
+      await persist({ ...selected, ...draft, palette: previewPalette, color: previewPalette?.[2] ?? selected.color });
       status.textContent = 'Artwork adjustments saved.';
     } catch {
       status.textContent = 'Artwork adjustments could not be saved in this browser.';
