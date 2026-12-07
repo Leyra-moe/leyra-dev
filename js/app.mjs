@@ -35,7 +35,7 @@ import { userProfile, connectUserShare, connectProfileOverview, connectMainAccou
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.discord-account-bottom';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.rank-no-count2');
-const settingsModule = () => import('./settings.mjs?v=20261208.data-backup-hub');
+const settingsModule = () => import('./settings.mjs?v=20261208.wish-cross-import');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
@@ -45,10 +45,10 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261207.showcase-favorite-fix';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261207.rank-no-count2';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.tiles-calm2';
-import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.tiles-calm2';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.tiles-calm2';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.tiles-calm2';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.tiles-calm3';
+import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.tiles-calm3';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.tiles-calm3';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.tiles-calm3';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
 
@@ -445,7 +445,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.tiles-calm2');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.tiles-calm3');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();

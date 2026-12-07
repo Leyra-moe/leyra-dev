@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.tiles-calm2';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.tiles-calm3';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const cards = [
@@ -97,7 +97,7 @@ async function achievementsLive({ api, userId }) {
 
 async function wishLive() {
   const [{ loadWishes }, { bannerSummary }] = await Promise.all([
-    import('./wish-storage.mjs?v=20261206.dev-review'), import('./wish-data.mjs?v=20261206.wish-json-formats')]);
+    import('./wish-storage.mjs?v=20261208.wish-cross-import'), import('./wish-data.mjs?v=20261208.wish-cross-import')]);
   const { document } = await loadWishes();
   const account = document?.accounts?.find(entry => entry.pulls?.length);
   if (!account) return { html: empty('No wish history yet.', 'Import your wishes') };

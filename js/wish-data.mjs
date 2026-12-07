@@ -36,29 +36,74 @@ function validPull(row, allowLegacy = false) {
     throw new Error('A wish has an invalid ID, banner, item, rarity or timestamp.');
   }
   const legacyOrder = row.legacyOrder;
+  const matchedPaimonId = allowLegacy && !legacyId.test(id) &&
+    typeof row.matchedPaimonId === 'string' && legacyId.test(row.matchedPaimonId)
+    ? row.matchedPaimonId : null;
   if (legacyId.test(id) && (!Number.isSafeInteger(legacyOrder) || legacyOrder < 0 || legacyOrder >= 60_000)) {
     throw new Error('A Paimon.moe wish has an invalid import position.');
   }
   return { id, banner, rank, time: time.replace('T', ' '), itemId, name,
-    ...(legacyId.test(id) ? { legacyOrder } : {}) };
+    ...(legacyId.test(id) ? { legacyOrder } : {}),
+    ...(matchedPaimonId ? { matchedPaimonId } : {}) };
 }
 
-function rejectAmbiguousOverlap(pulls) {
-  const dayRanges = new Map();
-  for (const pull of pulls) {
-    const day = pull.time.slice(0, 10);
-    const key = pull.banner + ':' + Number(legacyId.test(pull.id));
-    const [min, max] = dayRanges.get(key) ?? [day, day];
-    dayRanges.set(key, [day < min ? day : min, day > max ? day : max]);
-  }
-  for (const banner of Object.keys(banners)) {
-    const exact = dayRanges.get(banner + ':0');
-    const legacy = dayRanges.get(banner + ':1');
-    if (exact && legacy && exact[0] <= legacy[1] && legacy[0] <= exact[1]) {
-      throw new Error('This UID has overlapping Paimon.moe and original-ID history for ' +
-        banners[banner] + '. They cannot be combined safely because the export lacks original wish IDs.');
+// Paimon backups lack original IDs. Use one match per identical banner, game
+// timestamp, known item and rarity. Persist the pairing so partial reimports
+// and multiple identical drops in a ten-pull cannot consume extra entries.
+function crossSourceKey(row) {
+  if (row.rank == null || /^pm:.*:(?:unknown|unknown_3_star):/.test(row.id)) return null;
+  const item = Object.hasOwn(wishItemsById, row.itemId) ? wishItemsById[row.itemId] : null;
+  const name = (item?.[0] ?? row.name ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return name ? JSON.stringify([row.banner,row.time,row.rank,name]) : null;
+}
+
+function reconcilePaimon(records) {
+  const claimed = new Map(), pending = new Map(), replacements = new Map();
+  const original = [], legacy = [];
+  for (const row of records.values()) (legacyId.test(row.id) ? legacy : original).push(row);
+  if (!legacy.length || !original.length) return replacements;
+  original.sort(numericIdOrder);
+  for (const row of original) {
+    const key = crossSourceKey(row);
+    if (!key) continue;
+    const alias = row.matchedPaimonId;
+    if (alias && !claimed.has(alias) &&
+        (!records.has(alias) || crossSourceKey(records.get(alias)) === key)) {
+      claimed.set(alias,row.id);
+    } else {
+      if (alias) {
+        const {matchedPaimonId, ...withoutAlias} = row;
+        records.set(row.id,withoutAlias);
+      }
+      if (!pending.has(key)) pending.set(key,[]);
+      pending.get(key).push(row.id);
     }
   }
+  for (const row of legacy.sort(byId).reverse()) {
+    const key = crossSourceKey(row);
+    if (!key) continue;
+    const exactId = claimed.get(row.id) ?? pending.get(key)?.pop();
+    if (!exactId) continue;
+    records.set(exactId, {...records.get(exactId), matchedPaimonId:row.id});
+    records.delete(row.id);
+    replacements.set(row.id,exactId);
+  }
+  return replacements;
+}
+
+function hasUnmatchedOverlap(pulls) {
+  const ranges = new Map();
+  for (const row of pulls) {
+    if (legacyId.test(row.id)) continue;
+    const second = row.time.slice(0,19);
+    const [first, last] = ranges.get(row.banner) ?? [second,second];
+    ranges.set(row.banner,[second < first ? second : first, second > last ? second : last]);
+  }
+  return pulls.some(row => {
+    if (!legacyId.test(row.id)) return false;
+    const range = ranges.get(row.banner), second = row.time.slice(0,19);
+    return range && second >= range[0] && second <= range[1];
+  });
 }
 
 function mergePulls(before, incoming) {
@@ -75,13 +120,22 @@ function mergePulls(before, incoming) {
       known[key] !== null && row[key] !== null && known[key] !== row[key]);
     if (conflicts) throw new Error('Two records for the same UID and Wish ID disagree on banner, rarity or item.');
     records.set(row.id, { ...known, name: known.name ?? row.name,
-      itemId: known.itemId ?? row.itemId, rank: known.rank ?? row.rank });
+      itemId: known.itemId ?? row.itemId, rank: known.rank ?? row.rank,
+      ...((known.matchedPaimonId ?? row.matchedPaimonId)
+        ? { matchedPaimonId:known.matchedPaimonId ?? row.matchedPaimonId } : {}) });
     duplicates++;
+  }
+  const originalIds = new Set(before.map(row => row.id));
+  const replacements = reconcilePaimon(records);
+  for (const [legacy, exact] of replacements) {
+    if (!(originalIds.has(legacy) && originalIds.has(exact))) {
+      added--;
+      duplicates++;
+    }
   }
   const unique = [...records.values()];
   if (unique.length > 60_000) throw new Error('Each UID supports up to 60,000 saved wishes.');
-  rejectAmbiguousOverlap(unique);
-  return { pulls: unique.sort([...records.keys()].some(key => legacyId.test(key)) ? byId : numericIdOrder), added, duplicates };
+  return { pulls: unique.sort([...records.keys()].some(key => legacyId.test(key)) ? byId : numericIdOrder), added, duplicates, replacements };
 }
 
 function coverageWithin(pulls, spans) {
@@ -157,7 +211,7 @@ export function parseWishFile(value) {
         name: provided(row?.name, item?.[0]),
       });
     });
-    const { pulls, duplicates } = mergePulls([], normalized);
+    const { pulls, duplicates, replacements } = mergePulls([], normalized);
     const coverage = own ? account.coverage ?? [] : [];
     if (!Array.isArray(coverage) || coverage.length > rows.length ||
         !coverage.every(span => span && Object.hasOwn(banners, span.banner) &&
@@ -165,28 +219,34 @@ export function parseWishFile(value) {
           isWishId(span.first) && isWishId(span.last) && Number.isSafeInteger(span.count) && span.count > 0)) {
       throw new Error('Invalid coverage range.');
     }
-    return { uid, pulls, coverage: coverageWithin(pulls, coverage), duplicates,
-      ...paimonCountersWithin(pulls, own ? [account.paimonCounters] : []) };
+    return { uid, pulls, coverage: coverageWithin(pulls, coverage.map(span => remapSpan(span,replacements))), duplicates,
+      ...paimonCountersWithin(pulls, own ? [remapCounters(account.paimonCounters,replacements)] : []) };
   }) };
 }
+
+const remapSpan = (span, ids) => ({...span, first:ids.get(span.first) ?? span.first, last:ids.get(span.last) ?? span.last});
+const remapCounters = (counters, ids) => Object.fromEntries(Object.entries(counters ?? {})
+  .filter(([, span]) => span && typeof span === 'object')
+  .map(([banner,span]) => [banner,remapSpan(span,ids)]));
 
 export function mergeWishFile(existing, incoming, complete = new Set()) {
   const accounts = new Map(existing.accounts.map(account => [account.uid, account]));
   const preview = [];
   for (const account of incoming.accounts) {
     const before = accounts.get(account.uid);
-    const { pulls, added, duplicates } = mergePulls(before?.pulls ?? [], account.pulls);
+    const { pulls, added, duplicates, replacements } = mergePulls(before?.pulls ?? [], account.pulls);
     const spans = [...account.coverage, ...(before?.coverage ?? [])];
     for (const banner of Object.keys(banners)) {
       if (!complete.has(account.uid + ':' + banner)) continue;
       const rows = account.pulls.filter(row => row.banner === banner);
       if (rows.length) spans.push({ banner, first: rows[0].id, last: rows.at(-1).id, count: rows.length });
     }
-    const coverage = coverageWithin(pulls, spans);
+    const coverage = coverageWithin(pulls, spans.map(span => remapSpan(span,replacements)));
     accounts.set(account.uid, { uid: account.uid, pulls, coverage,
-      ...paimonCountersWithin(pulls, [account.paimonCounters, before?.paimonCounters]) });
+      ...paimonCountersWithin(pulls, [remapCounters(account.paimonCounters,replacements), remapCounters(before?.paimonCounters,replacements)]) });
     preview.push({ uid: account.uid, added, duplicates: duplicates + (account.duplicates ?? 0),
-      previous: before?.pulls.length ?? 0, total: pulls.length });
+      previous: before?.pulls.length ?? 0, total: pulls.length,
+      ...(hasUnmatchedOverlap(pulls) ? { unmatchedOverlap:true } : {}) });
   }
   if (accounts.size > 100) throw new Error('Up to 100 UIDs can be saved.');
   return { document: { ...empty(), accounts: [...accounts.values()] }, preview };

@@ -1,4 +1,4 @@
-import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261208.data-backup-hub';
+import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261208.wish-cross-import';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261207.uid-profile-v2o';

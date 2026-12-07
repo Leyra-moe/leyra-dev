@@ -1,12 +1,12 @@
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup, planBackup, planLinkedAchievements, restoreLinkedAchievements } from './settings-backup-data.mjs?v=20261208.data-backup-hub';
+import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup, planBackup, planLinkedAchievements, restoreLinkedAchievements } from './settings-backup-data.mjs?v=20261208.wish-cross-import';
 import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.dev-account-parity';
 import { createDriveSync, driveFingerprint, driveSyncDecision, manualSyncCooldown, usesDriveAutoSync } from './settings-drive-sync.mjs?v=20261207.dev-account-parity';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261206.dev-review';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-cross-import';
 import { api } from './api.mjs?v=20261207.leaderboard-start';
 import { currentRoute } from './routes.mjs?v=20261207.profile-url-reload';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261206.dev-review';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-cross-import';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 
 const requestAchievements = (operation, data) => api('achievements',{operation,...data});
@@ -251,6 +251,8 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
     reviewedDrive = reviewed;
     const labels = getPlanLines(plan.summary);
     for (const row of plan.wishPreview) labels.push(`UID ${row.uid}: ${row.added} new wishes, ${row.duplicates} already saved`);
+    if (plan.wishPreview.some(row => row.unmatchedOverlap))
+      labels.push('Some overlapping Paimon.moe wishes were kept because they could not be matched reliably. Totals may include duplicates.');
     if (remote.count) labels.push(`${remote.count} new achievement completions for linked Genshin profiles`);
     if (remote.skipped) labels.push(`${remote.skipped} linked achievement profiles skipped. Sign in to the account that owns those links.`);
     const rows = labels.map(label => {
@@ -293,7 +295,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
         const original = await readLeyraWishSnapshot(source);
         const paimon = original ? null : readPaimonExport(source,wishItems);
         if (paimon?.some(account => !account.uid))
-          throw new Error('This Paimon.moe file needs a UID. Open Wish Counter → Help → Import wish history to assign it.');
+          throw new Error('This Paimon.moe file needs a UID. Open Wish Counter → Import to assign it.');
         source = original ?? (paimon ? assignPaimonUids(paimon,[]) : source);
       }
       if (!active() || getOwner() !== owner) throw new Error('The active settings page or account changed. Try again.');
