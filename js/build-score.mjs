@@ -267,7 +267,8 @@ export function matchesPickerCharacter(name, element, query = '', selectedElemen
 const pageSize = 20;
 function rankingEmptySlots(filled, offset, columns = []) {
   const hiddenCell = classes => `<td class="${classes}"><span aria-hidden="true">—</span></td>`;
-  return Array.from({length:Math.max(0,pageSize-filled)}, (_,i) => {
+  // Only an empty board gets a placeholder row; partly filled pages end after the last build.
+  return Array.from({length:filled === 0 ? 1 : 0}, (_,i) => {
     const firstOnEmptyBoard = filled===0 && i===0;
     return `<tr class="ranking-empty-slot"${firstOnEmptyBoard?'':' aria-hidden="true"'}>
       <td class="ranking-rank-cell"><span aria-hidden="true">${offset+filled+i+1}</span></td>
@@ -420,10 +421,10 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
     <div class="character-filter-empty" hidden><span>${icon('search')}</span><strong>No matching characters</strong><p>Try a different name or element.</p><button class="button" type="button" data-picker-reset>Clear filters</button></div></div>
   </${picker}>`;
   };
-  return `<div class="page-heading"><h1>Character Leaderboards</h1><p>Compare artifact builds for the same character. 100 = a realistic top build for the role.</p>${preview ? '<p class="eyebrow"><strong>Preview only · 50 fictional players</strong> · Not a real leaderboard</p>' : ''}</div>
+  return `<div class="page-heading${selected ? ' page-heading--board' : ''}">${selected ? `<p class="eyebrow">Character Leaderboards</p><h1>${escapeHtml(selectedCharacter)}</h1><p>${total ? `${Number(total).toLocaleString('en-GB')} ranked build${Number(total) === 1 ? '' : 's'}` : 'No ranked builds yet'} · placement compares artifact quality for this role.</p>` : '<h1>Character Leaderboards</h1><p>Compare artifact builds for the same character. 100 = a realistic top build for the role.</p>'}${preview ? '<p class="eyebrow"><strong>Preview only · 50 fictional players</strong> · Not a real leaderboard</p>' : ''}</div>
   <div class="build-ranking-layout${selected ? ' character-rankings-selected' : ''}">
   ${selected ? renderPicker('aside') + renderPicker('dialog') : renderPicker('section')}
-  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${portraitMarkup(selectedCharacter, selectedAsset, 22, 'ranking-switch-portrait')}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(board)}</div></div><div class="table-wrap"><table class="ranking-table${statColumns.length ? ' ranking-table--stats' : ''}"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv">${statColumns.map(() => '<col class="ranking-col-stat">').join('')}</colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets"><span class="ranking-set-heading-full">Artifact Set</span><span class="ranking-set-heading-short">Sets</span></th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Placement percentile on this leaderboard">Top %</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="CRIT Rate : CRIT DMG of the character, and artifact Crit Value">${statColumns.length ? 'Crit · CV' : 'Crit Value'}</th>${statColumns.map(stat => `<th scope="col" class="ranking-stat-cell" title="${escapeHtml(stat)} (character total)">${escapeHtml(Object.hasOwn(statLabels, stat) ? statLabels[stat] : stat.replace(' DMG Bonus', ' DMG'))}</th>`).join('')}</tr></thead><tbody>${buildScoreRows(rows, statColumns)}${rankingEmptySlots(rows.length, offset, statColumns)}</tbody></table></div>${total > 0 ? rankingFindForm(board?.slug ?? selected) : ''}${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
+  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2 class="ranking-board-title">${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${total > 0 ? rankingFindForm(board?.slug ?? selected) : ''}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${portraitMarkup(selectedCharacter, selectedAsset, 22, 'ranking-switch-portrait')}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(board)}</div></div>${statColumns.length && rows.length ? `<div class="ranking-table-tools"><span>${rows.length === Number(total) ? '' : `Showing ${offset + 1}–${offset + rows.length} of ${Number(total).toLocaleString('en-GB')}`}</span><label class="ranking-stats-toggle"><input type="checkbox" data-ranking-stats-toggle> Character stats</label></div>` : ''}<div class="table-wrap"><table class="ranking-table${statColumns.length ? ' ranking-table--stats' : ''}"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv">${statColumns.map(() => '<col class="ranking-col-stat">').join('')}</colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets"><span class="ranking-set-heading-full">Artifact Set</span><span class="ranking-set-heading-short">Sets</span></th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Placement percentile on this leaderboard">Top %</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="CRIT Rate : CRIT DMG of the character, and artifact Crit Value">${statColumns.length ? 'Crit · CV' : 'Crit Value'}</th>${statColumns.map(stat => `<th scope="col" class="ranking-stat-cell" title="${escapeHtml(stat)} (character total)">${escapeHtml(Object.hasOwn(statLabels, stat) ? statLabels[stat] : stat.replace(' DMG Bonus', ' DMG'))}</th>`).join('')}</tr></thead><tbody>${buildScoreRows(rows, statColumns)}${rankingEmptySlots(rows.length, offset, statColumns)}</tbody></table></div>${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
 }
 
 const connectedCharacterPickers = new WeakSet();
@@ -454,13 +455,36 @@ export function replaceRankingResults(root, markup) {
   nextPanel.classList.add('ranking-swap-in');
   panel.replaceWith(nextPanel);
   mobile.replaceWith(nextMobile);
+  syncStatsToggle(root);
   if (restoreChangeButton) nextPanel.querySelector('.character-filter-trigger')?.focus({preventScroll:true});
   if (window.scrollY !== scrollY) window.scrollTo({top:scrollY, behavior:'instant'});
   return true;
 }
 
+// Character stat columns are opt-in; the choice is remembered in this browser.
+const statsKey = 'leyra.rankings.stats';
+function syncStatsToggle(root) {
+  let on = false;
+  try { on = localStorage.getItem(statsKey) === 'on'; } catch { /* Optional. */ }
+  document.documentElement.toggleAttribute('data-ranking-stats', on);
+  for (const box of root.querySelectorAll('[data-ranking-stats-toggle]')) box.checked = on;
+}
+const statsToggleRoots = new WeakSet();
+function connectStatsToggle(root) {
+  syncStatsToggle(root);
+  if (statsToggleRoots.has(root)) return;
+  statsToggleRoots.add(root);
+  root.addEventListener('change', event => {
+    const box = event.target.closest?.('[data-ranking-stats-toggle]');
+    if (!box) return;
+    try { localStorage.setItem(statsKey, box.checked ? 'on' : 'off'); } catch { /* Optional. */ }
+    syncStatsToggle(root);
+  });
+}
+
 export function connectCharacterFilter(root) {
   connectRankingStatTips(root);
+  connectStatsToggle(root);
   const scoringDialog = root.querySelector('#ranking-scoring-dialog');
   const scoringTrigger = root.querySelector('[data-open-scoring-notes]');
   if (scoringDialog && scoringTrigger) {

@@ -1425,3 +1425,36 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .ranking-find-status { flex-basis:100%; margin:0; min-height:1em; color:var(--muted); font-size:.8rem; }
 .ranking-build-row.ranking-row-found > td { background:color-mix(in srgb, var(--accent) 16%, transparent); }
 .ranking-build-row.ranking-row-found > td:first-child { box-shadow:inset 3px 0 0 var(--accent); }
+
+/* ===== Leaderboard: cleaner board (Dec 2026) ===== */
+.page-heading--board .eyebrow { margin:0 0 .2rem; color:var(--accent); font-size:.74rem; font-weight:760; letter-spacing:.12em; text-transform:uppercase; }
+.page-heading--board h1 { margin:0; }
+.page-heading--board p:last-child { margin-top:.35rem; color:var(--muted); }
+.build-ranking-results .ranking-board-title { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.build-ranking-results .leaderboard-title-line { min-height:0; }
+.ranking-character-meta .ranking-find { margin:.7rem 0 .4rem; }
+.ranking-character-meta .ranking-find label { flex:1 1 12rem; }
+.ranking-character-meta .ranking-find label > span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.ranking-table-tools { display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.7rem .9rem .2rem; color:var(--muted); font-size:.8rem; }
+.ranking-stats-toggle { display:inline-flex; align-items:center; gap:.45rem; cursor:pointer; color:var(--text); font-weight:600; }
+.ranking-stats-toggle input { accent-color:var(--accent); width:16px; height:16px; }
+/* Stats hidden by default: fewer columns, full player names. */
+:root:not([data-ranking-stats]) .ranking-table--stats :is(col.ranking-col-stat, .ranking-stat-cell) { display:none; }
+:root:not([data-ranking-stats]) .ranking-table--stats .ranking-crit-ratio { display:none; }
+:root:not([data-ranking-stats]) .ranking-table--stats { min-width:0; }
+.ranking-empty-slot .ranking-empty-player { color:var(--muted); }
+@media (min-width: 891px) { :root:not([data-ranking-stats]) .build-ranking-results .ranking-table--stats .ranking-player-name { max-width:320px; } }
+:root:not([data-ranking-stats]) .ranking-table--stats .ranking-col-cv { width:110px; }
+.build-ranking-results .ranking-table th.ranking-constellation-cell { padding-inline-start:10px; }
+@media (max-width: 890px) { .ranking-stats-toggle { display:none; } }
+/* Phones: drop the server badge so Top % fits without sideways scrolling. */
+@media (max-width: 520px) {
+  .build-ranking-results .ranking-table .ranking-region { display:none; }
+  .build-ranking-results .ranking-table .ranking-col-artifact { width:56px; }
+  .build-ranking-results .ranking-table .ranking-col-rank { width:36px; }
+  .build-ranking-results .ranking-table .ranking-col-rv { width:88px; }
+  .build-ranking-results .ranking-table .ranking-rv-cell { padding-inline:2px; }
+  .build-ranking-results .ranking-table .ranking-rv-cell .ranking-score { min-width:0; width:auto; padding:4px 7px; font-size:.78rem; }
+  .build-ranking-results .ranking-table.ranking-table--stats .ranking-col-player { width:auto; min-width:0; }
+  .ranking-table-tools { padding-inline:.4rem; }
+}
