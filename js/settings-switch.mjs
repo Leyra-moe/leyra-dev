@@ -2,6 +2,7 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 export const settingsCategories = Object.freeze({
   account: {label:'Account',glyph:'nav-portrait',description:'Edit your Leyra profile, view your Discord connection and manage your account.'},
+  profile: {label:'Profile',glyph:'nav-portrait',description:'Customize your profile, featured builds and team.'},
   appearance: {label:'Appearance',glyph:'spark',description:'Choose how much motion Leyra uses.'},
   linked: {label:'Linked Accounts',glyph:'users',description:'Verify and manage the Genshin UIDs connected to your Leyra account.'},
   privacy: {label:'Privacy',glyph:'shield',description:'Choose what appears on your Build Cards and what others can see on your profile.'},
@@ -41,11 +42,12 @@ export function paintSettingsSwitch(sidebar, active) {
 
 export function settingsHeader(key, placeholder) {
   const {label,glyph,description} = settingsCategories[key];
+  const title = key === 'profile' ? 'Profile Settings' : label;
   const text = placeholder || (value => value);
   return `<header class="settings-section-heading settings-hero" data-settings-tone="${key}">
     <span class="settings-section-icon">${placeholder ? '<span class="skeleton-shape skeleton-settings-icon"></span>' : icon(glyph,25)}</span>
     <div><h1 class="settings-kicker">${text('Settings')}</h1>
-      <h2 id="settings-heading">${text(label)}</h2><p>${text(description)}</p></div>
+      <h2 id="settings-heading">${text(title)}</h2><p>${text(description)}</p></div>
     <span class="settings-hero-mark" aria-hidden="true">${icon(glyph,122)}</span>
   </header>`;
 }

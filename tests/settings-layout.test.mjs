@@ -5,14 +5,14 @@ import { paintSettingsSwitch, settingsCategories, settingsHeader, settingsSwitch
 import { pageSkeleton } from '../js/skeleton.mjs';
 import { backupSettings } from '../js/settings-backup.mjs';
 
-test('settings has five distinct keyboard-accessible routes including Data', () => {
+test('settings has six distinct keyboard-accessible routes including Data', () => {
   assert.equal(Object.keys(settingsCategories)[0], 'account');
   assert.match(settingsSwitch(), /data-settings-tab="appearance" aria-current="page"/);
   const tabs = settingsSwitch('data');
   assert.match(tabs, /<aside class="console-sidebar settings-sidebar-panel"/);
   assert.match(tabs, /<details class="console-menu"><summary>/);
   assert.match(tabs, /<nav class="console-nav"/);
-  assert.equal((tabs.match(/href="#settings\//g) ?? []).length,10);
+  assert.equal((tabs.match(/href="#settings\//g) ?? []).length,12);
   assert.match(tabs, /href="#settings\/data" data-settings-tab="data" aria-current="page"/);
   assert.equal((tabs.match(/aria-current="page"/g) ?? []).length,2);
 });

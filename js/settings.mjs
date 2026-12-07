@@ -1,14 +1,14 @@
-import { connectLeyraAccountProfile, leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.account-profile';
+import { connectLeyraAccountProfile, leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.profile-in-settings';
 import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261206.settings-refresh';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261206.dev-review';
 import { escapeText } from './views.mjs?v=20261206.showcase-single';
 import { connectPrivacy } from './account-privacy.mjs?v=20261206.scoring-v2';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261206.showcase-single';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261207.profile-in-settings';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { settingsCategories as categories, settingsHeader, settingsSwitch, paintSettingsSwitch } from './settings-switch.mjs?v=20261207.console-settings-nav';
+import { settingsCategories as categories, settingsHeader, settingsSwitch, paintSettingsSwitch } from './settings-switch.mjs?v=20261207.profile-in-settings';
 
 const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
   <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
@@ -23,23 +23,30 @@ const settingsGroup = (title, description, glyph, rows, locked = false) =>
 const settingsForm = (groups, locked = false, grouped = false) => `<form class="account-form settings-form" id="settings-form">
   <div class="settings-group-grid${grouped ? ' has-columns' : ''}">${groups.join('')}</div>
   <div class="settings-save-row"><p role="status"></p><button class="button primary" type="submit"${locked ? ' disabled' : ''}>Save Changes</button></div></form>`;
-export function profileSettingsPage(root, profile, request, setDirty, loadCharacters, { savedBuilds = true } = {}) {
+const profileCardHeading = (title, help, glyph) => `<div class="settings-card-heading">
+  <span class="settings-card-icon">${icon(glyph,18)}</span><div><h3>${title}</h3><p>${help}</p></div>
+</div>`;
+
+export function profileSettingsContent(profile, guest = false) {
+  if (guest || !profile?.username) return `<section class="settings-card settings-profile-unavailable">
+    ${profileCardHeading('Leyra profile', guest ? 'Sign in to edit your Leyra profile.' : 'Your Leyra profile is unavailable right now.', 'nav-portrait')}
+  </section>`;
   const team=profile.featuredTeam;
-  root.innerHTML = `<header class="settings-hero settings-profile-hero" data-settings-tone="account">
-    <span class="settings-section-icon">${icon('nav-portrait',25)}</span>
-    <div><span class="settings-kicker">Settings</span><h1>Profile Settings</h1><p>Make your Leyra profile yours.</p></div>
-    <span class="settings-hero-mark" aria-hidden="true">${icon('nav-portrait',122)}</span>
-    </header>
-    <div class="profile-settings-sections">
-      <section class="panel details settings-content"><h2>Profile</h2>${userEditor(profile)}</section>
-      <section class="panel details profile-showcase-settings" id="featured-build-settings">
-        <h2>Featured Builds</h2><p>Choose up to three public Build Cards.</p>
+  return `<div class="settings-profile-layout" data-settings-profile-editor>
+    <section class="settings-card settings-profile-main">
+      ${profileCardHeading('Profile appearance', 'Edit the name, bio, profile picture and banner shown on Leyra.', 'nav-portrait')}
+      ${userEditor(profile)}
+      <a class="button" href="#myprofile">${icon('eye',17)} View my profile</a>
+    </section>
+    <div class="settings-profile-features">
+      <section class="settings-card profile-showcase-settings" id="featured-build-settings">
+        ${profileCardHeading('Featured Builds', 'Choose up to three public Build Cards and set their order.', 'builds')}
         <ol class="profile-edit-order"></ol>
         <div class="actions"><select aria-label="Public build"></select><button class="button" type="button" data-add>Add build</button></div>
         <button class="button primary" type="button" data-save>Save Featured Builds</button><p role="status"></p>
       </section>
-      <section class="panel details profile-showcase-settings">
-        <h2>Featured Team</h2><p>Choose four characters for your public profile.</p>
+      <section class="settings-card profile-showcase-settings">
+        ${profileCardHeading('Featured Team', 'Choose four characters for your public profile.', 'users')}
         <form class="account-form" id="featured-team-form">
           <label>Team name (optional)<input name="name" maxlength="48" value="${escapeText(team?.name??'')}"></label>
           <label>Description (optional)<input name="description" maxlength="120" value="${escapeText(team?.description??'')}"></label>
@@ -49,7 +56,12 @@ export function profileSettingsPage(root, profile, request, setDirty, loadCharac
           <p role="status"></p>
         </form>
       </section>
-    </div>`;
+    </div>
+  </div>`;
+}
+
+function connectProfileSettings(root, profile, request, setDirty, loadCharacters, savedBuilds) {
+  const team=profile.featuredTeam;
   const dirty=new Set();
   const track=section=>value=>{
     if(value)dirty.add(section);
@@ -61,9 +73,9 @@ export function profileSettingsPage(root, profile, request, setDirty, loadCharac
   connectFeaturedTeam(root.querySelector('#featured-team-form'), team, request, loadCharacters, track('team'));
 }
 
-export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts} = {}) {
+export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts, loadCharacters, savedBuilds = true} = {}) {
   key = Object.hasOwn(categories, key) ? key : 'appearance';
-  const identity = guest || key === 'data' ? {} : account.identity();
+  const identity = !guest && key === 'account' ? account.identity() : {};
   const content = {
     appearance: () => {
       const motion = settingsGroup('Motion', 'Applies immediately in this browser.', 'spark', [
@@ -102,6 +114,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       </section>
       ${guest ? '' : '<div class="settings-card settings-account-actions" id="account-management"></div>'}
     </div>`,
+    profile: () => profileSettingsContent(profile,guest),
     data: backupSettings,
   };
   const markup = `<div class="settings-tabs-view console-layout settings-console-layout">
@@ -145,6 +158,9 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     root.querySelector('[data-motion-status]').textContent = stored ? 'Saved in this browser.' :
       'Applied for this visit. Browser storage is unavailable.';
   });
+  if (key === 'profile' && !guest && request && root.querySelector('[data-settings-profile-editor]')) {
+    connectProfileSettings(root,profile,request,setDirty,loadCharacters,savedBuilds);
+  }
   if (key === 'account' && !guest) connectLeyraAccountProfile(root,profile,request,setDirty,() => account.currentUser());
   if (key === 'data') connectBackupSettings(root, {getOwner:() => guest ? undefined : account?.currentUser(), linkedAccounts});
   if (key === 'linked' || key === 'account') {

@@ -1,5 +1,5 @@
-import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.account-profile';
-import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.console-settings-nav';
+import { leyraAccountProfile } from './settings-account-profile.mjs?v=20261207.profile-in-settings';
+import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.profile-in-settings';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
 const repeat = (count, render) => Array.from({ length: count }, render).join('');
@@ -263,6 +263,7 @@ function settingsPageSkeleton(key, guest) {
       </div>
       ${guest ? '' : `<div class="settings-card settings-account-actions">${settingsManagementSkeleton('account')}</div>`}
     </div>`,
+    profile: () => profileSettingsBodySkeleton(guest),
     data: () => `<div class="settings-data-grid">
       <div class="settings-card settings-backup-card">
         <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
@@ -291,15 +292,17 @@ function settingsPageSkeleton(key, guest) {
   </div>`);
 }
 
-function profileSettingsSkeleton() {
+function profileSettingsBodySkeleton(guest) {
+  const title = value => settingsSilhouette(value);
+  if (guest) return `<section class="settings-card settings-profile-unavailable"><h3>${title('Leyra profile')}</h3>
+    <p>${title('Sign in to edit your Leyra profile.')}</p></section>`;
   const button = label => `<button class="button settings-sk-button" type="button" disabled>${label}</button>`;
   const select = label => `<select class="settings-sk-select" disabled><option>${label}</option></select>`;
   const field = label => `<label>${settingsSilhouette(label)}<input class="skeleton-shape skeleton-settings-field" disabled></label>`;
-  const header = (title, help) => `<h2>${settingsSilhouette(title)}</h2><p>${settingsSilhouette(help)}</p>`;
-  return shell('settings-loading', `<div class="page-heading"><h1>${settingsSilhouette('Profile Settings')}</h1></div>
-    <div class="profile-settings-sections" inert>
-      <section class="panel details settings-content">
-        <h2>${settingsSilhouette('Profile')}</h2><div class="account-form user-editor">
+  const header = (title, help) => `<h3>${settingsSilhouette(title)}</h3><p>${settingsSilhouette(help)}</p>`;
+  return `<div class="settings-profile-layout" inert>
+      <section class="settings-card settings-profile-main">
+        ${header('Profile appearance', 'Edit your name, bio, picture and banner.')}<div class="account-form user-editor">
           <div class="user-upload">${field('Banner image URL')}${button('Remove banner')}<small></small></div>
           <div class="user-upload"><strong>${settingsSilhouette('Profile picture')}</strong>
             <div class="user-upload-target avatar skeleton-shape"></div>${button('Remove profile picture')}</div>
@@ -308,19 +311,21 @@ function profileSettingsSkeleton() {
           ${button('Save Changes')}<p></p>
         </div>
       </section>
-      <section class="panel details profile-showcase-settings">
+      <div class="settings-profile-features">
+      <section class="settings-card profile-showcase-settings">
         ${header('Featured Builds', 'Choose up to three public Build Cards.')}
         <div class="actions">${select('Choose a public build')} ${button('Add build')}</div>
         ${button('Save Featured Builds')}<p></p>
       </section>
-      <section class="panel details profile-showcase-settings">
+      <section class="settings-card profile-showcase-settings">
         ${header('Featured Team', 'Choose four characters for your public profile.')}
         <div class="account-form">${field('Team name (optional)')}${field('Description (optional)')}
           <div class="actions">${select('Choose a character')} ${button('Add character')}</div>
           <div class="actions">${button('Save Featured Team')} ${button('Remove Team')}</div><p></p>
         </div>
       </section>
-    </div>`);
+      </div>
+    </div>`;
 }
 
 const loadingHeading = (title, className = '', subtitle = '') =>
@@ -416,7 +421,7 @@ export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest
       return (withBack ? '<span class="back achievement-skeleton-back" aria-hidden="true"><span>←</span> Back</span>' : '') +
         achievementPageSkeleton(kind === 'achievement-detail', { guest: settingsGuest, preview: achievementsPreview });
     case 'profile-settings':
-      return profileSettingsSkeleton();
+      return settingsPageSkeleton('profile',settingsGuest);
     case 'settings-layout':
       return settingsPageSkeleton(settingsTab, settingsGuest);
     case 'settings':

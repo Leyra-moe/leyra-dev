@@ -29,9 +29,9 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.showcase-single';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261207.console-settings-nav';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261207.console-settings-nav';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261207.profile-in-settings';
+import { settingsPage } from './settings.mjs?v=20261207.profile-in-settings';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showSupport, connectReport } from './administration.mjs?v=20261207.profile-in-settings';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
 import * as views from './views.mjs?v=20261206.showcase-single';
@@ -45,9 +45,9 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.showcase-single';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.console-settings-nav';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.profile-in-settings';
 
-import { showAchievements } from './achievements.mjs?v=20261207.console-settings-nav';
+import { showAchievements } from './achievements.mjs?v=20261207.profile-in-settings';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261206.directory-card-room';
 
@@ -203,6 +203,11 @@ function routeKey(rawId, extra) {
 }
 
 async function route(moveFocus = false, refreshedPlayerId = null) {
+  const legacyEditor = currentRoute().match(/^#profileedit(\?.*)?$/);
+  if (legacyEditor) {
+    navigate('#settings/profile' + (legacyEditor[1] ?? ''), { replace:true });
+    return;
+  }
   if (currentRoute().split('?')[0] === '#changelog') {
     navigate('#announcements', { replace: true });
     return;
@@ -318,7 +323,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     content.querySelector(':scope > .database-switch')?.contains(document.activeElement);
   let keptRankingShell = false;
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
-  const switchSettingsTab = section === 'settings' && !extra && rawId !== 'profile' &&
+  const switchSettingsTab = section === 'settings' && !extra &&
     isSettingsRoute(renderedHash) && renderedUser === currentUser &&
     Boolean(content.querySelector('.settings-tabs-layout > .settings-workspace'));
   const adminShell = content.querySelector(':scope > .console-layout > .admin-workspace-shell');
@@ -328,7 +333,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const reuseAdminStatus = switchAdminTab && availabilityCheckedUser === currentUser &&
     Date.now() - availabilityCheckedAt < consoleAccessTtl;
   const holdContent = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
-  const standaloneOverview = ['settings','profileedit','admin'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
+  const standaloneOverview = ['settings','admin'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
@@ -347,8 +352,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
         buildScorePage([], requestedSkeletonCharacter ?? '') : undefined) :
-    pageSkeleton(section === 'profileedit' || (section === 'settings' && rawId === 'profile') ? 'profile-settings' :
-      section === 'settings' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage),
+    pageSkeleton(section === 'settings' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage),
       {withBack:!standaloneOverview,settingsTab:rawId,settingsGuest:!currentUser,achievementsPreview:true,gameCategory:page});
   const placeholder = pagePlaceholder ? sectionNav(true) + pagePlaceholder : '';
   const previous = content.firstElementChild;
@@ -454,7 +458,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261207.console-settings-nav');
+      const { showCollection } = await import('./collection.mjs?v=20261207.profile-in-settings');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});
@@ -471,7 +475,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       await showSupport(content,api,isCurrent,enabled('support') && !availability.suspended,
         {signedIn:Boolean(token),signIn:() => void accountSettings?.reauthenticate(),
           topic:params.get('topic') ?? '',from:previousRoute});
-    } else if (['users', 'myprofile', 'profileedit', 'settings'].includes(section)) {
+    } else if (['users', 'myprofile', 'settings'].includes(section)) {
       await openUserPage(section, rawId, extra, isCurrent, params.get('uid'));
     } else if (section === 'tier-list') {
       if (keepTierShell) switchTierListView(content,isCurrent,params.get('view'));
@@ -923,11 +927,9 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     essentialSettings && (availability.suspended || (availability.maintenance && availability.role !== 'Owner'))
       ? { joinedAt: accountSettings.identity()?.joinedAt } : await ownProfile();
   if (!isCurrent()) return;
-  if (section === 'profileedit' || (section === 'settings' && value === 'profile')) {
-    profileSettingsPage(content, profile, userRequest, setDirty, publishedCharacterOptions, { savedBuilds: enabled('saved') });
-  } else if (section === 'settings') {
+  if (section === 'settings') {
     settingsPage(content, value, profile, accountSettings, userRequest, cardSettings, saveCardSettings, setDirty,
-      {linkedAccounts:active => readCollectionAccounts(api, active)});
+      {linkedAccounts:active => readCollectionAccounts(api, active), loadCharacters:publishedCharacterOptions, savedBuilds:enabled('saved')});
     const verification = content.querySelector('#ownership-form');
     if (!enabled('verification') || availability.suspended) {
       verification?.setAttribute('hidden','');

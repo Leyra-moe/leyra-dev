@@ -1,6 +1,6 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261207.console-settings-nav';
-import { connectGameAdmin } from './game-admin.mjs?v=20261207.console-settings-nav';
+import { listSkeleton } from './skeleton.mjs?v=20261207.profile-in-settings';
+import { connectGameAdmin } from './game-admin.mjs?v=20261207.profile-in-settings';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.showcase-single';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261206.showcase-single';
 import { escapeText as e } from './views.mjs?v=20261206.showcase-single';
@@ -845,7 +845,7 @@ const bugPages = [
   ['#home','Home'],['#events','Events'],['#tier-list','Tier List'],['#players','Showcase'],['#builds','Showcase'],
   ['#build-score','Leaderboards'],['#tools','Progress'],['#achievements','Progress'],['#my-collection','Progress'],
   ['#database','Database'],['#characters','Database'],['#weapons','Database'],['#artifacts','Database'],
-  ['#users','Profile or settings'],['#myprofile','Profile or settings'],['#profileedit','Profile or settings'],['#settings','Profile or settings'],
+  ['#users','Profile or settings'],['#myprofile','Profile or settings'],['#settings/profile','Profile or settings'],['#settings','Profile or settings'],
   ['#admin','Console'],
 ];
 const bugPageNames = ['Home','Events','Tier List','Showcase','Leaderboards','Progress','Database','Profile or settings','Console','Other'];
