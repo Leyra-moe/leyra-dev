@@ -3,7 +3,9 @@ Leyra's JSON backup works without Google or a Leyra login. Drive is an optional,
 manual transport for the same file. It isn't automatic synchronization.
 The browser uploads directly to Google after the user clicks **Save to Drive**.
 Restoring always shows Leyra's regular import preview before it writes anything.
-Existing files are not changed; each save creates a dated backup in My Drive.
+On the first save, Leyra creates **My Drive → leyra.org → Backups**. On later saves it reuses
+its own folders and creates a new dated JSON without overwriting existing files.
+Older backups outside that folder remain where they are and can still be restored.
 
 ## Enable on Dev
 1. In a Google Cloud project you control, enable **Google Drive API**.
@@ -16,7 +18,7 @@ Existing files are not changed; each save creates a dated backup in My Drive.
    Bump the Drive module URL in `js/settings-backup.mjs` and refresh the
    module import chain through `index.html` when deploying this configuration.
 5. On Dev, check **Settings → Data → Google Drive** using a test
-   account: connect, save, find the dated file in My Drive, review that backup
+   account: connect, save, find the dated file in My Drive → leyra.org → Backups, review that backup
    and disconnect. Leave Production's unrelated auth and hosting unchanged.
 
 Leyra requests only `drive.file`; it lists backup files tagged by this app.

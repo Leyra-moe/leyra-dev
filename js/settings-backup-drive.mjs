@@ -5,6 +5,8 @@ const scope = 'https://www.googleapis.com/auth/drive.file';
 const api = 'https://www.googleapis.com/drive/v3/files';
 const upload = 'https://www.googleapis.com/upload/drive/v3/files';
 const tag = 'leyra-backup-v1';
+const folderType = 'application/vnd.google-apps.folder';
+const validId = id => typeof id === 'string' && /^[\w-]{1,200}$/.test(id);
 let pendingSdk;
 
 export function loadDriveSignIn() {
@@ -51,6 +53,28 @@ export function connectDriveFiles(session, send = fetch) {
     }
     return response;
   }
+  async function findOrCreateFolder(parent, name, role) {
+    const query = new URLSearchParams({
+      q:`'${parent}' in parents and trashed = false and mimeType = '${folderType}' and appProperties has { key='leyraFolder' and value='${role}' }`,
+      pageSize:'100', orderBy:'createdTime', fields:'nextPageToken,files(id)',
+    });
+    const pages = new Set();
+    for (;;) {
+      const {files, nextPageToken} = await (await request(api + '?' + query)).json();
+      const existing = Array.isArray(files) && files.find(file => validId(file?.id));
+      if (existing) return existing.id;
+      if (!nextPageToken) break;
+      if (pages.has(nextPageToken)) throw new Error('Google Drive could not finish finding the backup folder.');
+      pages.add(nextPageToken);
+      query.set('pageToken',nextPageToken);
+    }
+    const folder = await (await request(api + '?fields=id', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,mimeType:folderType,parents:[parent],appProperties:{leyraFolder:role}}),
+    })).json();
+    if (!validId(folder?.id)) throw new Error('Google Drive did not return a valid backup folder.');
+    return folder.id;
+  }
   return {
     async list() {
       const query = new URLSearchParams({ q:`trashed = false and appProperties has { key='leyraType' and value='${tag}' }`,
@@ -59,11 +83,13 @@ export function connectDriveFiles(session, send = fetch) {
       return Array.isArray(files) ? files.filter(f => /^[\w-]{1,200}$/.test(f?.id ?? '') && typeof f.name === 'string') : [];
     },
     async save(backup, filename) {
+      const leyra = await findOrCreateFolder('root','leyra.org','leyra-root-v1');
+      const parent = await findOrCreateFolder(leyra,'Backups','leyra-backups-v1');
       const body = new Blob([JSON.stringify(backup)],{type:'application/json'});
       const start = await request(upload + '?uploadType=resumable&fields=id,name', {
         method:'POST', headers:{'Content-Type':'application/json','X-Upload-Content-Type':'application/json',
           'X-Upload-Content-Length':String(body.size)},
-        body:JSON.stringify({name:filename,mimeType:'application/json',appProperties:{leyraType:tag}}),
+        body:JSON.stringify({name:filename,mimeType:'application/json',parents:[parent],appProperties:{leyraType:tag}}),
       });
       const location = start.headers.get('Location');
       const target = location && new URL(location, upload);

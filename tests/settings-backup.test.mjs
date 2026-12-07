@@ -78,8 +78,38 @@ test('Drive HTTP actions stay scoped to the app’s files and refuse a foreign u
   assert.match((await files.list())[0].name,/Leyra-Backup/);
   assert.match(new URL(calls[0][0]).searchParams.get('q'),/appProperties.*leyra-backup-v1/);
   await assert.rejects(files.save(backup({}),'backup.json'),/valid upload address/);
-  assert.equal(calls.length,2);
-  assert.equal(calls[1][1].headers.Authorization,'Bearer dummy');
-  assert.equal(calls[1][1].redirect,'error');
+  assert.equal(calls.length,4);
+  assert.equal(calls.at(-1)[1].headers.Authorization,'Bearer dummy');
+  assert.equal(calls.at(-1)[1].redirect,'error');
   assert.match(backupSettings(),/Export JSON/);
+});
+
+test('Drive creates its own nested folders on first save, then reuses them without overwriting files', async () => {
+  const session={token:'dummy',expires:Date.now()+60_000};
+  const folders=[];
+  const uploads=[];
+  const files=connectDriveFiles(session,async (url,options)=>{
+    const target=new URL(url);
+    if (target.searchParams.has('uploadType')) {
+      uploads.push(JSON.parse(options.body));
+      return new Response(null,{headers:{Location:'https://www.googleapis.com/upload/drive/v3/files?upload_id=test'}});
+    }
+    if (options.method === 'PUT') return Response.json({id:'uploaded'});
+    if (options.method === 'POST') {
+      const entry={...JSON.parse(options.body),id:'folder-'+folders.length};
+      folders.push(entry);
+      return Response.json({id:entry.id});
+    }
+    const q=target.searchParams.get('q');
+    if (q.includes("key='leyraType'")) return Response.json({files:[{id:'legacy',name:'Old backup.json'}]});
+    assert.match(q,/trashed = false and mimeType = 'application\/vnd.google-apps.folder'/);
+    const matches=folders.filter(e=>q.includes("'" + e.parents[0] + "' in parents") && q.includes("value='" + e.appProperties.leyraFolder + "'"));
+    return Response.json({files:matches});
+  });
+  assert.equal((await files.list())[0].id,'legacy');
+  assert.equal(folders.length,0);
+  await files.save(backup({}),'backup-one.json');
+  await files.save(backup({}),'backup-two.json');
+  assert.deepEqual(folders.map(f=>[f.name,f.parents]),[['leyra.org',['root']],['Backups',['folder-0']]]);
+  assert.deepEqual(uploads.map(f=>[f.name,f.parents]),[['backup-one.json',['folder-1']],['backup-two.json',['folder-1']]]);
 });

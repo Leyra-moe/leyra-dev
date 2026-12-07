@@ -1,6 +1,6 @@
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { applyBackup, backupMaxBytes, makeBackup, parseBackup, planBackup } from './settings-backup-data.mjs?v=20261206.backup';
-import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261206.backup';
+import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.drive-folder';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261206.dev-review';
 
 export function backupSettings() {
@@ -200,7 +200,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, linked
     const backup = await snapshot();
     if (new Blob([JSON.stringify(backup)]).size > backupMaxBytes) throw new Error('This backup exceeds 48 MiB.');
     await connectDriveFiles(session).save(backup, filename(backup));
-    status.textContent = 'Backup saved to Google Drive.';
+    status.textContent = 'Backup saved to My Drive → leyra.org → Backups.';
     try { await refreshList(); } catch { /* The upload still succeeded. */ }
   });
   restore.onclick = () => void run(restore,async () => {
