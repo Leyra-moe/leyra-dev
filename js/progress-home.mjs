@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.progress-live';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-calm2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const cards = [
