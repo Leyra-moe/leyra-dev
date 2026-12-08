@@ -580,3 +580,30 @@ a.calendar-wish-featured-link:focus-visible { outline:2px solid #ffdf94; outline
 @media (max-width:768px) { .calendar-server.calendar-server--inline { width:100%; } .calendar-server.calendar-server--inline select { flex:1; } }
 .calendar-server.calendar-server--inline > span { white-space:nowrap; }
 @media (max-width:768px) { .database-category-hero--events .calendar-hero-meta { margin-right:-76px; } }
+/* Keep the next patch's key art and official links in view together. */
+.calendar-upcoming-layout {
+  display:grid; gap:clamp(10px,1.3vw,20px); align-items:start;
+}
+.calendar-news-columns .calendar-upcoming-layout .calendar-news-featured .calendar-news-media {
+  aspect-ratio:16 / 9;
+}
+.calendar-upcoming-layout .calendar-news-featured .calendar-news-media img {
+  object-fit:cover; object-position:50% 42%;
+}
+.calendar-news-columns .calendar-upcoming-layout .calendar-news-featured .calendar-news-copy {
+  min-height:0;
+}
+.calendar-news-columns .calendar-upcoming-layout .calendar-news-grid { margin-top:0; gap:10px; }
+.calendar-news-columns .calendar-upcoming-layout .calendar-news-grid .calendar-news-link {
+  min-height:86px; grid-template-columns:clamp(90px,11vw,140px) minmax(0,1fr);
+}
+.calendar-news-columns .calendar-upcoming-layout .calendar-news-grid h4 {
+  font-size:clamp(.84rem,1.2vw,1.03rem);
+}
+.calendar-news-columns .calendar-upcoming-layout .calendar-news-grid .calendar-news-copy {
+  padding:10px clamp(10px,1.4vw,16px);
+}
+@media (min-width:880px) {
+  .calendar-upcoming-layout { grid-template-columns:minmax(0, min(58%, 740px)); }
+  .calendar-upcoming-layout.has-stories { grid-template-columns:minmax(0, min(56%, 740px)) minmax(0,1fr); }
+}

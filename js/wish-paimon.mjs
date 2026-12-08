@@ -1,4 +1,4 @@
-import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261208.wish-cross-import';
+import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261208.events-banner3';
 
 const keyPattern = /^(?:([a-z0-9_-]{1,80})-)?wish-counter-(character-event|weapon-event|standard|chronicled|beginners)$/i;
 const pools = { 'character-event':'301', 'weapon-event':'302', standard:'200', chronicled:'500', beginners:'100' };
@@ -44,7 +44,7 @@ export function readPaimonExport(value, itemCatalogue = {}) {
         type === 'character' && /^traveler_(anemo|geo|electro|dendro|hydro|pyro|cryo)$/.test(item)
           ? [labelOf(item), 5] : null;
       const rank = known?.[1] ?? (type === 'unknown_3_star' ? 3 : row.rank == null ? null : Number(row.rank));
-      target.pulls.push({ id: 'pm:' + signature + ':' + occurrence, banner, rank, time,
+      target.pulls.push({ id: 'legacy:' + signature + ':' + occurrence, banner, rank, time,
         name: known?.[0] ?? (type === 'unknown_3_star' ? 'Unknown 3★ item' : labelOf(item)), itemId: null, legacyOrder });
     }
   }
@@ -67,7 +67,7 @@ export function assignPaimonUids(accounts, assigned) {
         first: rows[0].id, last: rows.at(-1).id, count: rows.length, ...stats
       };
     }
-    if (Object.keys(snapshots).length) account.paimonCounters = snapshots;
+    if (Object.keys(snapshots).length) account.importedCounters = snapshots;
   });
   return document;
 }

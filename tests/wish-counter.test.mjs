@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assignPaimonUids, readPaimonExport } from '../js/wish-paimon.mjs';
 import { wishItems } from '../js/wish-items.mjs';
-import { bannerSummary, mergeWishFile, parseWishFile } from '../js/wish-data.mjs';
+import { bannerSummary, makeWishBackup, mergeWishFile, parseWishFile } from '../js/wish-data.mjs';
 
 const uid = '712345678';
 const other = '812345678';
@@ -88,7 +88,7 @@ test('Paimon backup uses item slugs not Wish IDs, ignores unrelated keys and req
   assert.deepEqual(preview.map(row => [row.added,row.duplicates]), [[0,3],[0,1]]);
   assert.deepEqual(mergeWishFile(empty, parseWishFile(JSON.parse(JSON.stringify(document)))).document,document);
   assert.ok(!JSON.stringify(input).includes('patreon-token'));
-  assert.ok(input.accounts[0].pulls.every(p => p.id.startsWith('pm:')));
+  assert.ok(input.accounts[0].pulls.every(p => p.id.startsWith('legacy:')));
   assert.equal(readPaimonExport({ 'other-token':'ignored' }), null);
   assert.throws(() => readPaimonExport({ 'wish-uid':uid, 'wish-counter-standard':{pulls:[{...legacy('debate_club'),uid:other}]} }), /UID/);
 });
@@ -176,7 +176,7 @@ test('Paimon stored pity survives duplicate reimport and backup, but not a chang
   const load = raw => assignPaimonUids(readPaimonExport(raw,wishItems),[]);
   // Reimport over an older Leyra copy that did not store pity counters.
   const before = load(raw);
-  delete before.accounts[0].paimonCounters;
+  delete before.accounts[0].importedCounters;
   const merged = mergeWishFile(before,load(raw));
   assert.deepEqual(merged.preview.map(x=>[x.added,x.duplicates]),[[0,4]]);
   const snapshot = account(parseWishFile(JSON.parse(JSON.stringify(merged.document))));
@@ -249,4 +249,24 @@ test('5-star pity shows the recorded pull count when no 5-star is in the import'
   assert.deepEqual(bannerSummary(after, '301').fiveStatus, {kind:'recorded',count:4});
   const unknown = importedAccount([wish(1, '301', null), wish(2, '301', 3)]);
   assert.deepEqual(bannerSummary(unknown, '301').fiveStatus, {kind:'unavailable',count:null});
+});
+
+test('native Leyra export removes old Paimon metadata, preserving pulls, pity and matching links', () => {
+  const time = '2026-12-04 10:00:00';
+  const pm = 'pm:301:2026-12-04_10:00:00:weapon:debate_club:1';
+  const document = {format:'leyra.wishes',version:1,accounts:[{
+    uid,pulls:[{id:pm,banner:'301',rank:3,time,name:'Debate Club',legacyOrder:0}],
+    coverage:[{banner:'301',first:pm,last:pm,count:1}],
+    paimonCounters:{301:{first:pm,last:pm,count:1,legendary:5,rare:2}},
+  }]};
+  const backup = makeWishBackup(document);
+  const bytes = JSON.stringify(backup);
+  assert.doesNotMatch(bytes,/pm:|paimon|wish-counter-|leyra-wish-backup/i);
+  assert.equal(backup.format,'leyra.wishes');
+  assert.equal(account(backup).coverage.length,1);
+  assert.equal(bannerSummary(account(backup),'301').importedPity,5);
+  assert.equal(mergeWishFile(parseWishFile(backup),legacyDocument([legacy('debate_club')])).preview[0].added,0);
+  const oldHybrid = {...document,accounts:[{uid,pulls:[{...wish(1),matchedPaimonId:pm}]}]};
+  const restored = parseWishFile(makeWishBackup(oldHybrid));
+  assert.equal(mergeWishFile(restored,legacyDocument([legacy('debate_club')])).preview[0].total,1);
 });

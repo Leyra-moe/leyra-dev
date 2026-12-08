@@ -12,7 +12,11 @@ export const bannerOrder = ['301', '302', '200', '500', '100'];
 const empty = () => ({ format: 'leyra.wishes', version: 1, accounts: [] });
 export const uidPattern = /^[1-9]\d{8,9}$/;
 const wishId = /^[1-9]\d{0,19}$/;
-const legacyId = /^pm:[a-z0-9_:.-]{1,200}$/;
+const legacyId = /^legacy:[a-z0-9_:.-]{1,200}$/;
+// Older Leyra backups used source-specific synthetic IDs. Normalize those on read.
+const normalizeWishId = value => typeof value === 'string' && value.startsWith('pm:') ?
+  'legacy:' + value.slice(3) : value;
+const normalizeSpanIds = span => ({...span, first:normalizeWishId(span.first), last:normalizeWishId(span.last)});
 const isWishId = value => wishId.test(value) || legacyId.test(value);
 const timePattern = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})?$/;
 const numericIdOrder = (a, b) => a.id.length - b.id.length || (a.id < b.id ? -1 : Number(a.id > b.id));
@@ -24,7 +28,8 @@ function byId(a,b) {
 const bannerKey = value => String(value) === '400' ? '301' : String(value);
 
 function validPull(row, allowLegacy = false) {
-  const { id, time } = row ?? {};
+  const { time } = row ?? {};
+  const id = allowLegacy ? normalizeWishId(row?.id) : row?.id;
   const banner = bannerKey(row?.banner);
   const rank = row?.rank == null || row.rank === '' ? null : Number(row.rank);
   const itemId = row?.itemId == null || row.itemId === '' ? null : String(row.itemId);
@@ -36,22 +41,23 @@ function validPull(row, allowLegacy = false) {
     throw new Error('A wish has an invalid ID, banner, item, rarity or timestamp.');
   }
   const legacyOrder = row.legacyOrder;
-  const matchedPaimonId = allowLegacy && !legacyId.test(id) &&
-    typeof row.matchedPaimonId === 'string' && legacyId.test(row.matchedPaimonId)
-    ? row.matchedPaimonId : null;
+  const matchId = normalizeWishId(row.sourceMatchId ?? row.matchedPaimonId);
+  const sourceMatchId = allowLegacy && !legacyId.test(id) &&
+    typeof matchId === 'string' && legacyId.test(matchId)
+    ? matchId : null;
   if (legacyId.test(id) && (!Number.isSafeInteger(legacyOrder) || legacyOrder < 0 || legacyOrder >= 60_000)) {
     throw new Error('A Paimon.moe wish has an invalid import position.');
   }
   return { id, banner, rank, time: time.replace('T', ' '), itemId, name,
     ...(legacyId.test(id) ? { legacyOrder } : {}),
-    ...(matchedPaimonId ? { matchedPaimonId } : {}) };
+    ...(sourceMatchId ? { sourceMatchId } : {}) };
 }
 
 // Paimon backups lack original IDs. Use one match per identical banner, game
 // timestamp, known item and rarity. Persist the pairing so partial reimports
 // and multiple identical drops in a ten-pull cannot consume extra entries.
 function crossSourceKey(row) {
-  if (row.rank == null || /^pm:.*:(?:unknown|unknown_3_star):/.test(row.id)) return null;
+  if (row.rank == null || /^legacy:.*:(?:unknown|unknown_3_star):/.test(row.id)) return null;
   const item = Object.hasOwn(wishItemsById, row.itemId) ? wishItemsById[row.itemId] : null;
   const name = (item?.[0] ?? row.name ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
   return name ? JSON.stringify([row.banner,row.time,row.rank,name]) : null;
@@ -66,13 +72,13 @@ function reconcilePaimon(records) {
   for (const row of original) {
     const key = crossSourceKey(row);
     if (!key) continue;
-    const alias = row.matchedPaimonId;
+    const alias = row.sourceMatchId;
     if (alias && !claimed.has(alias) &&
         (!records.has(alias) || crossSourceKey(records.get(alias)) === key)) {
       claimed.set(alias,row.id);
     } else {
       if (alias) {
-        const {matchedPaimonId, ...withoutAlias} = row;
+        const {sourceMatchId, ...withoutAlias} = row;
         records.set(row.id,withoutAlias);
       }
       if (!pending.has(key)) pending.set(key,[]);
@@ -84,7 +90,7 @@ function reconcilePaimon(records) {
     if (!key) continue;
     const exactId = claimed.get(row.id) ?? pending.get(key)?.pop();
     if (!exactId) continue;
-    records.set(exactId, {...records.get(exactId), matchedPaimonId:row.id});
+    records.set(exactId, {...records.get(exactId), sourceMatchId:row.id});
     records.delete(row.id);
     replacements.set(row.id,exactId);
   }
@@ -121,8 +127,8 @@ function mergePulls(before, incoming) {
     if (conflicts) throw new Error('Two records for the same UID and Wish ID disagree on banner, rarity or item.');
     records.set(row.id, { ...known, name: known.name ?? row.name,
       itemId: known.itemId ?? row.itemId, rank: known.rank ?? row.rank,
-      ...((known.matchedPaimonId ?? row.matchedPaimonId)
-        ? { matchedPaimonId:known.matchedPaimonId ?? row.matchedPaimonId } : {}) });
+      ...((known.sourceMatchId ?? row.sourceMatchId)
+        ? { sourceMatchId:known.sourceMatchId ?? row.sourceMatchId } : {}) });
     duplicates++;
   }
   const originalIds = new Set(before.map(row => row.id));
@@ -163,7 +169,7 @@ export function validPaimonCounters(value, banner) {
   return legendary !== null || rare !== null ? { legendary, rare } : null;
 }
 
-function paimonCountersWithin(pulls, groups) {
+function importedCountersWithin(pulls, groups) {
   const bannersByKey = new Map();
   for (const { banner, id } of pulls) {
     const span = bannersByKey.get(banner);
@@ -179,7 +185,7 @@ function paimonCountersWithin(pulls, groups) {
       if (stats) { snapshots[banner] = { ...span, ...stats }; break; }
     }
   }
-  return Object.keys(snapshots).length ? { paimonCounters:snapshots } : {};
+  return Object.keys(snapshots).length ? { importedCounters:snapshots } : {};
 }
 
 export function parseWishFile(value) {
@@ -212,7 +218,8 @@ export function parseWishFile(value) {
       });
     });
     const { pulls, duplicates, replacements } = mergePulls([], normalized);
-    const coverage = own ? account.coverage ?? [] : [];
+    const ranges = own ? account.coverage ?? [] : [];
+    const coverage = Array.isArray(ranges) ? ranges.map(span => span && normalizeSpanIds(span)) : ranges;
     if (!Array.isArray(coverage) || coverage.length > rows.length ||
         !coverage.every(span => span && Object.hasOwn(banners, span.banner) &&
           typeof span.first === 'string' && typeof span.last === 'string' &&
@@ -220,14 +227,24 @@ export function parseWishFile(value) {
       throw new Error('Invalid coverage range.');
     }
     return { uid, pulls, coverage: coverageWithin(pulls, coverage.map(span => remapSpan(span,replacements))), duplicates,
-      ...paimonCountersWithin(pulls, own ? [remapCounters(account.paimonCounters,replacements)] : []) };
+      ...importedCountersWithin(pulls, own ? [remapCounters(account.importedCounters ?? account.paimonCounters,replacements)] : []) };
   }) };
 }
 
 const remapSpan = (span, ids) => ({...span, first:ids.get(span.first) ?? span.first, last:ids.get(span.last) ?? span.last});
 const remapCounters = (counters, ids) => Object.fromEntries(Object.entries(counters ?? {})
   .filter(([, span]) => span && typeof span === 'object')
-  .map(([banner,span]) => [banner,remapSpan(span,ids)]));
+  .map(([banner,span]) => [banner,remapSpan(normalizeSpanIds(span),ids)]));
+
+export function needsWishFormatMigration(document) {
+  return document.accounts.some(account => Object.hasOwn(account,'paimonCounters') ||
+    account.pulls.some(row => row.id.startsWith('pm:') || Object.hasOwn(row,'matchedPaimonId')));
+}
+
+export function makeWishBackup(document) {
+  const validated = parseWishFile(document);
+  return {...validated, accounts:validated.accounts.map(({duplicates, ...account}) => account)};
+}
 
 export function mergeWishFile(existing, incoming, complete = new Set()) {
   const accounts = new Map(existing.accounts.map(account => [account.uid, account]));
@@ -243,7 +260,7 @@ export function mergeWishFile(existing, incoming, complete = new Set()) {
     }
     const coverage = coverageWithin(pulls, spans.map(span => remapSpan(span,replacements)));
     accounts.set(account.uid, { uid: account.uid, pulls, coverage,
-      ...paimonCountersWithin(pulls, [remapCounters(account.paimonCounters,replacements), remapCounters(before?.paimonCounters,replacements)]) });
+      ...importedCountersWithin(pulls, [remapCounters(account.importedCounters,replacements), remapCounters(before?.importedCounters,replacements)]) });
     preview.push({ uid: account.uid, added, duplicates: duplicates + (account.duplicates ?? 0),
       previous: before?.pulls.length ?? 0, total: pulls.length,
       ...(hasUnmatchedOverlap(pulls) ? { unmatchedOverlap:true } : {}) });
@@ -293,8 +310,8 @@ export function bannerSummary(account, banner) {
   const recordedSinceFour = recordedSince(lastFour);
   const pity = lastFive >= start ? recordedSinceFive : null;
   const sinceFour = lastFour >= start ? recordedSinceFour : null;
-  const importedPity = account.paimonCounters?.[banner]?.legendary ?? null;
-  const importedFour = account.paimonCounters?.[banner]?.rare ?? null;
+  const importedPity = account.importedCounters?.[banner]?.legendary ?? null;
+  const importedFour = account.importedCounters?.[banner]?.rare ?? null;
   const hardPity = banner === '302' ? 80 : 90;
   // No recorded reset: a known-rarity history below hard pity can be shown as
   // a recorded count, but never as exact pity without the missing reset.
