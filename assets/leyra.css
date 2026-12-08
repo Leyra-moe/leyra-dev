@@ -1870,3 +1870,21 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
 .archive-confirm-dialog .archive-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 18px 0 0; }
 .archive-confirm-dialog .archive-confirm-danger { background: #7e3549; border-color: #b9697e; color: #fff3f6; }
 .archive-confirm-dialog .archive-confirm-danger:hover { background: #98445c; border-color: #dc879d; }
+
+/* Only private archived portraits use this local-only link; their accessible label
+   already includes “Private archived build”. The padlock is purely visual. */
+#profile-character-builds .portrait-choice[data-portrait-build][href="#profile-character-builds"] > .portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 2px;
+  inset-block-end: 2px;
+  z-index: 1;
+  box-sizing: border-box;
+  inline-size: clamp(16px, calc(var(--showcase-portrait-size, 64px) * .28), 21px);
+  aspect-ratio: 1;
+  border: 1px solid #a68aca;
+  border-radius: 50%;
+  background: #251b35 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2e7ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3m-4 4v2'/%3E%3C/svg%3E") center / 69% no-repeat;
+  box-shadow: 0 1px 5px #09060f96;
+  pointer-events: none;
+}
