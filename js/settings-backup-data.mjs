@@ -1,6 +1,6 @@
 import { browserCollectionKey, characterId, collectionFormat, emptyCollection, validateCollection } from './collection-data.mjs';
 import { collectionScope, scopedCollectionStorageKey } from './collection-accounts.mjs?v=20261205.uid-collections';
-import { maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-import-icons';
+import { maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-language';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { regions, uidRegion } from './regions.mjs';
 

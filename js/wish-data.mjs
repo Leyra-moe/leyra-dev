@@ -1,4 +1,6 @@
 import { wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
+import { knownWishItem } from './wish-item-identity.mjs?v=20261208.wish-language';
+import { wishNameKey } from './wish-name-key.mjs?v=20261208.wish-language';
 
 export const maxWishFileBytes = 40 * 1024 * 1024;
 export const banners = {
@@ -28,6 +30,12 @@ function byId(a,b) {
 }
 const bannerKey = value => String(value) === '400' ? '301' : String(value);
 
+function withKnownItem(row) {
+  if (row.itemId || /^legacy:.*:(?:unknown|unknown_3_star):/.test(row.id)) return row;
+  const item = knownWishItem(row.name,row.rank);
+  return item ? {...row,itemId:item.id} : row;
+}
+
 function validPull(row, allowLegacy = false) {
   const { time } = row ?? {};
   const id = allowLegacy ? normalizeWishId(row?.id) : row?.id;
@@ -49,9 +57,10 @@ function validPull(row, allowLegacy = false) {
   if (legacyId.test(id) && (!Number.isSafeInteger(legacyOrder) || legacyOrder < 0 || legacyOrder >= 60_000)) {
     throw new Error('A Paimon.moe wish has an invalid import position.');
   }
-  return { id, banner, rank, time: time.replace('T', ' '), itemId, name,
+  // The original numeric ID wins; a missing ID can be filled from the catalogue.
+  return withKnownItem({ id, banner, rank, time: time.replace('T', ' '), itemId, name,
     ...(legacyId.test(id) ? { legacyOrder } : {}),
-    ...(sourceMatchId ? { sourceMatchId } : {}) };
+    ...(sourceMatchId ? { sourceMatchId } : {}) });
 }
 
 // Paimon backups lack original IDs. Use one match per identical banner, game
@@ -59,9 +68,9 @@ function validPull(row, allowLegacy = false) {
 // and multiple identical drops in a ten-pull cannot consume extra entries.
 function crossSourceKey(row) {
   if (row.rank == null || /^legacy:.*:(?:unknown|unknown_3_star):/.test(row.id)) return null;
-  const item = Object.hasOwn(wishItemsById, row.itemId) ? wishItemsById[row.itemId] : null;
-  const name = (item?.[0] ?? row.name ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
-  return name ? JSON.stringify([row.banner,row.time.slice(0,19),row.rank,name]) : null;
+  const item = row.itemId ? 'item:'+row.itemId : '';
+  const fallback = wishNameKey(row.name);
+  return item || fallback ? JSON.stringify([row.banner,row.time.slice(0,19),row.rank,item || 'name:'+fallback]) : null;
 }
 
 // Official history often gives the server wall clock without a zone. Match it
@@ -73,11 +82,25 @@ const wishOffset = row => {
 };
 const compatibleClocks = (a,b) => !wishOffset(a) || !wishOffset(b) || wishOffset(a) === wishOffset(b);
 
+function localizedLegacyIdentity(id, rank) {
+  const m = /^legacy:(\d+):(\d{4}-\d{2}-\d{2}_\d{2}:\d{2}:\d{2}(?:z|[p-]\d{2}:\d{2})?):(character|weapon):([a-z0-9_-]+):(\d+)$/.exec(id ?? '');
+  if (!m || rank == null) return null;
+  const [,banner,clock,type,token,occurrence] = m;
+  const item = knownWishItem(token.startsWith('localized-') ? token.slice(10) : token,rank,type);
+  return item ? {itemId:item.id, token, key:JSON.stringify([bannerKey(banner),clock,item.id,rank,occurrence])} : null;
+}
+
 function reconcilePaimon(records) {
   const claimed = new Map(), pending = new Map(), replacements = new Map();
   const original = [], legacy = [];
   for (const row of records.values()) (legacyId.test(row.id) ? legacy : original).push(row);
   if (!legacy.length || !original.length) return replacements;
+  const localized = new Map();
+  for (const row of legacy) {
+    const identity = localizedLegacyIdentity(row.id,row.rank);
+    if (identity?.itemId !== row.itemId) continue;
+    localized.set(identity.key,localized.has(identity.key) ? null : row);
+  }
   // Reverse numeric order gives a stable one-to-one match without rescanning
   // the same second or collapsing multiple identical items in a ten-pull.
   original.sort((a,b) => numericIdOrder(b,a));
@@ -85,10 +108,13 @@ function reconcilePaimon(records) {
     const key = crossSourceKey(row);
     if (!key) continue;
     const alias = row.sourceMatchId;
-    const legacyMatch = records.get(alias);
-    if (alias && !claimed.has(alias) && (!legacyMatch ||
+    const pointer = localizedLegacyIdentity(alias,row.rank);
+    const localizedMatch = pointer?.itemId === row.itemId ? localized.get(pointer.key) : null;
+    const legacyMatch = records.get(alias) ?? localizedMatch;
+    const claimId = legacyMatch?.id ?? alias;
+    if (alias && !claimed.has(claimId) && (!legacyMatch ||
         (crossSourceKey(legacyMatch) === key && compatibleClocks(row,legacyMatch)))) {
-      claimed.set(alias,row.id);
+      claimed.set(claimId,row.id);
     } else {
       if (alias) {
         const {sourceMatchId, ...withoutAlias} = row;
@@ -123,6 +149,29 @@ function reconcilePaimon(records) {
   return replacements;
 }
 
+// Older language-specific backup keys had no stable item ID. Distinct slots
+// in the same source must be preserved (e.g. two identical items in one ten-pull).
+// Only align known equivalent legacy entries at the same ordinal, exact timestamp,
+// item and occurrence, and only when their original item tokens differ.
+function reconcileLocalizedLegacy(records) {
+  const groups = new Map(), replaced = new Map();
+  for (const row of records.values()) {
+    const identity = localizedLegacyIdentity(row.id,row.rank);
+    if (!identity || identity.itemId !== row.itemId) continue;
+    const key = JSON.stringify([row.banner,row.time,row.legacyOrder,identity.key]);
+    const group = groups.get(key) ?? [];
+    group.push({row,token:identity.token});
+    groups.set(key,group);
+  }
+  for(const rows of groups.values()) {
+    if (rows.length !== 2 || rows[0].token === rows[1].token) continue;
+    const first = rows[0].row, second = rows[1].row;
+    records.delete(second.id);
+    replaced.set(second.id,first.id);
+  }
+  return replaced;
+}
+
 function hasUnmatchedOverlap(pulls) {
   const ranges = new Map();
   for (const row of pulls) {
@@ -139,8 +188,8 @@ function hasUnmatchedOverlap(pulls) {
 }
 
 function mergePulls(before, incoming) {
-  const records = new Map(before.map(row => [row.id, row]));
-  let added = 0, duplicates = 0;
+  const records = new Map(before.map(row => [row.id, withKnownItem(row)]));
+  let added = 0, duplicates = 0, repaired = 0;
   for (const row of incoming) {
     const known = records.get(row.id);
     if (!known) {
@@ -158,16 +207,22 @@ function mergePulls(before, incoming) {
     duplicates++;
   }
   const originalIds = new Set(before.map(row => row.id));
+  const localized = reconcileLocalizedLegacy(records);
+  for (const row of records.values()) {
+    const alias = localized.get(row.sourceMatchId);
+    if (alias) records.set(row.id,{...row,sourceMatchId:alias});
+  }
   const replacements = reconcilePaimon(records);
+  for (const [from,to] of localized) replacements.set(from,replacements.get(to) ?? to);
   for (const [legacy, exact] of replacements) {
     if (!(originalIds.has(legacy) && originalIds.has(exact))) {
       added--;
       duplicates++;
-    }
+    } else repaired++;
   }
   const unique = [...records.values()];
   if (unique.length > 60_000) throw new Error('Each UID supports up to 60,000 saved wishes.');
-  return { pulls: unique.sort([...records.keys()].some(key => legacyId.test(key)) ? byId : numericIdOrder), added, duplicates, replacements };
+  return { pulls: unique.sort([...records.keys()].some(key => legacyId.test(key)) ? byId : numericIdOrder), added, duplicates, repaired, replacements };
 }
 
 function coverageWithin(pulls, spans) {
@@ -234,7 +289,9 @@ export function parseWishFile(value) {
     const normalized = rows.map(row => {
       if (row?.uid != null && String(row.uid) !== uid) throw new Error('A wish UID does not match its account.');
       if (own) return validPull(row, true);
-      const itemId = row?.item_id;
+      const type = wishNameKey(row?.item_type);
+      const itemId = row?.item_id || knownWishItem(row?.name,row?.rank_type || null,
+        /^(character|figur|charakter)$/.test(type) ? 'character' : /^(weapon|waffe)$/.test(type) ? 'weapon' : undefined)?.id;
       const item = Object.hasOwn(wishItemsById, String(itemId)) ? wishItemsById[String(itemId)] : null;
       const provided = (value, fallback) => value == null || value === '' ? fallback : value;
       return validPull({
@@ -277,7 +334,7 @@ export function mergeWishFile(existing, incoming, complete = new Set()) {
   const preview = [];
   for (const account of incoming.accounts) {
     const before = accounts.get(account.uid);
-    const { pulls, added, duplicates, replacements } = mergePulls(before?.pulls ?? [], account.pulls);
+    const { pulls, added, duplicates, repaired, replacements } = mergePulls(before?.pulls ?? [], account.pulls);
     const spans = [...account.coverage, ...(before?.coverage ?? [])];
     for (const banner of Object.keys(banners)) {
       if (!complete.has(account.uid + ':' + banner)) continue;
@@ -289,6 +346,7 @@ export function mergeWishFile(existing, incoming, complete = new Set()) {
       ...importedCountersWithin(pulls, [remapCounters(account.importedCounters,replacements), remapCounters(before?.importedCounters,replacements)]) });
     preview.push({ uid: account.uid, added, duplicates: duplicates + (account.duplicates ?? 0),
       previous: before?.pulls.length ?? 0, total: pulls.length,
+      ...(repaired > 0 ? { repaired } : {}),
       ...(hasUnmatchedOverlap(pulls) ? { unmatchedOverlap:true } : {}) });
   }
   if (accounts.size > 100) throw new Error('Up to 100 UIDs can be saved.');

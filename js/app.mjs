@@ -37,7 +37,7 @@ import { userProfile, connectUserShare, connectProfileOverview, connectMainAccou
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261208.account-uid-separation');
-const settingsModule = () => import('./settings.mjs?v=20261208.wish-import-icons');
+const settingsModule = () => import('./settings.mjs?v=20261208.wish-language');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
@@ -49,7 +49,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.events-banner';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.skeleton-parity';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.wish-import-icons';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.wish-language';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.skeleton-parity';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
@@ -450,7 +450,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261208.wish-import-icons');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261208.wish-language');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -459,7 +459,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.wish-import-icons');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.wish-language');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();

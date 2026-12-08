@@ -1,4 +1,4 @@
-import { maxWishFileBytes, needsWishFormatMigration, parseWishFile } from './wish-data.mjs?v=20261208.wish-import-icons';
+import { maxWishFileBytes, needsWishFormatMigration, parseWishFile } from './wish-data.mjs?v=20261208.wish-language';
 
 export const wishKey = 'leyra.wish-counter.v1';
 const dbName = 'leyra-wish-history';

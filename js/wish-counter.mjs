@@ -1,14 +1,14 @@
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
-import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-import-icons';
+import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-language';
 import { escapeText as e } from './views.mjs?v=20261208.account-uid-separation';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-import-icons';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-import-icons';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-import-icons';
+import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-language';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-language';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-language';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
@@ -47,7 +47,7 @@ const wishTransferIcon = up => `<svg width="30" height="30" viewBox="0 0 24 24" 
   <path d="${up ? 'M12 14V3m-4 4 4-4 4 4' : 'M12 3v11m-4-4 4 4 4-4'} M4 16v4h16v-4"/>
 </svg>`;
 // Copied into PowerShell; pinned to a reviewed commit of Leyra-org/LeyraWishExport.
-const wishExportCommand = 'iex (irm "https://raw.githubusercontent.com/Leyra-org/LeyraWishExport/6187afbd469f4b2ead6a7cd3e348e68428a1690e/LeyraWishExport.ps1")';
+const wishExportCommand = 'iex (irm "https://raw.githubusercontent.com/Leyra-org/LeyraWishExport/5d4e7cbe580c735241757a871103e75e774ea425/LeyraWishExport.ps1")';
 const pageSize = 25;
 const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
@@ -656,6 +656,7 @@ export function showWishCounter(root, active) {
       ${preview.some(row => row.unmatchedOverlap) ? '<p>Some overlapping Paimon.moe wishes could not be matched reliably. They are kept rather than deleted, so totals may include duplicates.</p>' : ''}
       <ul class="wish-preview-accounts">${preview.map(row => `<li><strong>UID ${row.uid}</strong>
         <p>${row.added} new · ${row.duplicates} duplicate · ${row.previous} previously saved · ${row.total} after import</p>
+        ${row.repaired ? `<p>${row.repaired} matching copies already in this history will be merged.</p>` : ''}
         ${importBannerCounts(pullsByUid.get(row.uid) ?? [])}
       </li>`).join('')}</ul>
       ${needsTargetConfirmation ? `<label class="wish-coverage"><input type="checkbox" name="confirm-targets" required>
