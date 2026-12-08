@@ -32,7 +32,13 @@ test('the six Teyvat metrics keep their original tiles and missing-value handlin
   assert.match(profileShowcaseStats({stats:{achievements:0}}),/<small>Achievements<\/small><strong>0<\/strong>/);
 });
 
-test('linked account headers get their own stats without double-fetching the selected Showcase', async () => {
+test('linked account headers get their own stats without double-fetching the selected Showcase', async t => {
+  const previousLocation = globalThis.location;
+  globalThis.location = {hostname:'example.invalid'};
+  t.after(() => {
+    if (previousLocation === undefined) delete globalThis.location;
+    else globalThis.location = previousLocation;
+  });
   const mockNode = () => ({isConnected:true, innerHTML:'', setAttribute(){}, removeAttribute(){}});
   const body = mockNode(), link = {}, headers = [mockNode(),mockNode()];
   const items = headers.map((header,i) => ({dataset:{accountId:'p-' + String(i+1).repeat(32)},querySelector:() => header}));
