@@ -89,10 +89,22 @@ function facts(pairs){
 const rarity = item => (item.rarities??[item.rarity]).filter(Boolean).join(' / ')+'★';
 const filterAssets={element:{Pyro:'UI_Buff_Element_Fire',Hydro:'UI_Buff_Element_Water',Dendro:'UI_Buff_Element_Grass',Electro:'UI_Buff_Element_Electric',Anemo:'UI_Buff_Element_Wind',Cryo:'UI_Buff_Element_Ice',Geo:'UI_Buff_Element_Rock'},weapon:{Sword:'UI_EquipIcon_Sword',Claymore:'UI_EquipIcon_Claymore',Polearm:'UI_EquipIcon_Pole',Bow:'UI_EquipIcon_Bow',Catalyst:'UI_EquipIcon_Catalyst'}};
 function filterIcon(name,value){
- const asset=filterAssets[name]?.[value];
- const fallback=name==='weapon'?`https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_${value==='Polearm'?'Pole':value}.png`:value==='Cryo'? 'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':'';
- const src=asset&&gameAsset(asset);
- return src?`<img class="game-filter-icon" data-alt-src="${fallback}" src="${gameImage(src)}" width="24" height="24" alt="" referrerpolicy="no-referrer">`:'';
+ const assets=filterAssets[name];
+ if(!assets || !Object.hasOwn(assets,value)) return '';
+ const src=name==='weapon'
+   ? `https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_${value==='Polearm'?'Pole':value}.png`
+   : gameImage(gameAsset(assets[value]));
+ const fallback=name==='element' && value==='Cryo' ? 'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':'';
+ const initial=name==='weapon' && value==='Claymore' ? 'Cl' : String(value).slice(0,2);
+ return `<img class="game-filter-icon" data-alt-src="${fallback}" src="${e(src)}" width="24" height="24" alt="" referrerpolicy="no-referrer"><span class="game-filter-initial" aria-hidden="true">${e(initial)}</span>`;
+}
+function recoverFilterIcon(img){
+ if(!img.matches?.('img.game-filter-icon')) return;
+ if(img.dataset.altSrc){
+   const next=img.dataset.altSrc;
+   delete img.dataset.altSrc;
+   img.src=next;
+ }else img.remove();
 }
 const toolbarElements=['Anemo','Geo','Electro','Dendro','Hydro','Pyro','Cryo'];
 function gameFacet(name,label,items){
@@ -103,7 +115,7 @@ function gameFacet(name,label,items){
      <button type="button" class="team-element-option game-facet-all" data-game-facet-all aria-pressed="true" aria-label="All ${e(label.toLowerCase())}">All</button>
      ${items.map(([v,t])=>`<label class="game-chip${name==='element'?' rank-element-'+v.toLowerCase():''}" title="${e(t)}">
        <input type="checkbox" name="${name}" value="${e(v)}" aria-label="${e(t)}">
-       <span class="team-element-option" data-filter-value="${e(v)}">${iconFacet?filterIcon(name,v)+'<span class="game-filter-initial" aria-hidden="true">'+e(String(v).slice(0,2))+'</span>':e(t)}</span></label>`).join('')}
+       <span class="team-element-option" data-filter-value="${e(v)}">${iconFacet?filterIcon(name,v):e(t)}</span></label>`).join('')}
    </div>
  </fieldset>`;
 }
@@ -155,7 +167,9 @@ export function gameDirectory(root,category,params,active){
   else root.innerHTML=directoryMarkup(category);
   const form=root.querySelector('.db-toolbar'),grid=root.querySelector('.db-grid'),status=root.querySelector('.game-status'),more=root.querySelector('.game-more');
   if(category==='characters'&&elementOrder.includes(params.get('element')))form.querySelector('input[name=element][value="'+params.get('element')+'"]').checked=true;
-  for(const img of form.querySelectorAll('.game-filter-icon')){const recover=()=>{if(img.dataset.altSrc){const next=img.dataset.altSrc;delete img.dataset.altSrc;img.src=next;}else img.remove();};img.addEventListener('error',recover);if(img.complete&&!img.naturalWidth)recover();}
+  // Error does not bubble; capture it on both the toolbar and the dynamically populated grid.
+  for(const container of [form,grid]) container.addEventListener('error',event=>recoverFilterIcon(event.target),true);
+  for(const img of form.querySelectorAll('.game-filter-icon')) if(img.complete&&!img.naturalWidth) recoverFilterIcon(img);
   const facetGroups=[...form.querySelectorAll('[data-game-facet]')];
   const syncFacetButtons=()=>{
     for(const group of facetGroups)group.querySelector('[data-game-facet-all]').setAttribute('aria-pressed',String(!group.querySelector('input:checked')));

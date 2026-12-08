@@ -420,3 +420,5 @@
 @media (max-width:640px) {
   .db-toolbar-facets > .game-chip-group, .db-toolbar-facets > .game-filter { width:100%; }
 }
+
+.db-card-badge .game-filter-initial { color:#eee7fa; font-size:.65rem; font-weight:740; line-height:1; }
