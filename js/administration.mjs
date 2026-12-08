@@ -1,3 +1,4 @@
+import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.discord-invite';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
@@ -126,10 +127,20 @@ function dashboard(data,counts) {
     panel('Recent import attempts',data.imports.map(x=>`<p>${link('players',x.profile_id,formatOutcome(x.outcome))} · ${date(x.created_at)}</p>`).join('') || empty('Import history unavailable.'));
   return overviewLayout(attentionSection(counts),metrics,activity);
 }
-function system(data) {
+function betaMembership(data) {
+  if (!data) return panel('Beta Membership', '<p>Beta membership is unavailable right now.</p>');
+  const members = Array.isArray(data.testers) ? data.testers.filter(account => typeof account === 'string') : [];
+  return panel('Beta Membership', `<p>Beta membership is independent of Member, Supporter and staff roles. It stays assigned when Closed Beta ends and can be used for future previews.</p>
+    <div class="actions"><button class="button primary" type="button" data-beta-operation="grant">Add Beta member</button></div>
+    ${members.length ? `<ul class="beta-testers">${members.map(account => `<li><span>${e(account)}</span>
+      <button class="button" type="button" data-beta-operation="revoke" data-beta-account="${e(account)}">Remove Beta</button></li>`).join('')}</ul>`
+      : '<p>No Beta members yet.</p>'}`);
+}
+
+function system(data, owner) {
   return panel('Maintenance Mode',`<p>${data.maintenance?'Enabled':'Disabled'} · ${e(data.message)}</p>
     ${button('maintenance','maintenance',data.maintenance?'Disable maintenance':'Enable maintenance',String(!data.maintenance))}`) +
-    `<div class="admin-columns">${Object.entries(features).map(([key,[label,summary,locked]]) => panel(label,
+    (owner ? discordInviteSettings() : '') + `<div class="admin-columns">${Object.entries(features).map(([key,[label,summary,locked]]) => panel(label,
       `<p>${summary}</p><p>${key==='leaderboards' ? 'Disabled' : locked ? 'Not Implemented' : data.flags[key] ? 'Enabled' : 'Disabled'}</p>
       ${locked ? '' : button('feature',key,data.flags[key]?'Disable':'Enable',String(!data.flags[key]))}`)).join('')}</div>`;
 }
@@ -142,6 +153,7 @@ const roleNote = `<details class="admin-role-note"><summary>How roles work</summ
   <p><strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}</p>
   <p>Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
   Supporter is planned and cannot be assigned yet. Members have no administrative access.</p>
+  <p>Beta is a separate membership. Owners can manage it under System Settings → Beta Membership.</p>
   <p>Use the Role filter to list staff. As Owner, open an account and choose Change role.</p></details>`;
 
 // Audit entries as one readable line plus the fields that changed.
@@ -733,11 +745,15 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
     results.innerHTML=listSkeleton();
     try {
       const readSection=section==='roles' && filter.filter==='Member' ? 'users' : section;
-      const current=await api('admin',{operation:'read',section:readSection,...filter,offset});
+      const [current,beta] = await Promise.all([
+        api('admin',{operation:'read',section:readSection,...filter,offset}),
+        section==='system' && account.role==='Owner' ? api('admin',{operation:'read',section:'beta'}).catch(()=>null) : null,
+      ]);
       if(!active()||version!==requestId)return;
       data=current;
-      results.innerHTML=section==='dashboard'?dashboard(data,mergeCounts(attentionCache.get(root)?.counts,attentionCounts(data))):section==='system'?system(data):
+      results.innerHTML=section==='dashboard'?dashboard(data,mergeCounts(attentionCache.get(root)?.counts,attentionCounts(data))):section==='system'?((account.role==='Owner'?betaMembership(beta):'')+system(data,account.role==='Owner')):
         (data.rows.slice(0,20).map(item=>row(section,item,account.role)).join('')||empty('No results.'));
+      if (section==='system' && account.role==='Owner') connectDiscordInviteSettings(results,api,active);
       pager.innerHTML=(offset?'<button type="button" class="button" data-page="-1">Previous</button>':'')+
         (data.rows?.length>20?'<button type="button" class="button" data-page="1">Next</button>':'');
     }catch(error){
@@ -771,6 +787,19 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
       return;
     }
     if(trigger.dataset.page){offset+=20*Number(trigger.dataset.page);void load();return;}
+    const {betaOperation,betaAccount}=trigger.dataset;
+    if (section==='system' && account.role==='Owner' && ['grant','revoke'].includes(betaOperation)) {
+      const grant=betaOperation==='grant';
+      const fields=(grant
+        ? '<label>Leyra username or Discord user ID<input name="account" required maxlength="24" autocomplete="off"></label><p>The member must sign in at least once first.</p>'
+        : `<p>Remove Beta membership for ${e(betaAccount)}? Their main role stays unchanged.</p>`)
+        + '<label>Reason<textarea name="reason" minlength="5" maxlength="320" required></textarea></label><label class="account-checkbox"><input type="checkbox" required> Confirm this change</label>';
+      openForm(root,grant?'Add Beta member':'Remove Beta membership',fields,async values=>{
+        await api('admin',{section:'beta',operation:betaOperation,account:betaAccount??values.account,reason:values.reason,confirm:true});
+        await load();
+      });
+      return;
+    }
     const {operation,id}=trigger.dataset;
     if(!operation)return;
     try{

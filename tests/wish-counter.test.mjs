@@ -207,14 +207,14 @@ test('six calendar months are banner-local, month-end clamped, and strict at the
   assert.deepEqual(bannerSummary(snapshot, '200').fiveStatus, {kind:'recorded',count:1});
 });
 
-test('unknown tail or old unconfirmed counts reaching hard pity cannot be estimated', () => {
+test('unknown tail is incomplete while over-limit known runs are inconsistent', () => {
   const reset = (banner, count) => [withTime(1, banner, 5, '2025-01-01 10:00:00'),
     ...Array.from({ length: count }, (_, n) => withTime(2+n, banner, 3, '2026-01-01 10:00:00'))];
   const five = (banner, count) => bannerSummary(importedAccount(reset(banner, count)), banner).fiveStatus;
   assert.deepEqual(five('302',79), {kind:'estimate',count:79});
-  assert.deepEqual(five('302',80), {kind:'unavailable',count:null});
+  assert.deepEqual(five('302',80), {kind:'inconsistent',count:null});
   assert.deepEqual(five('301',89), {kind:'estimate',count:89});
-  assert.deepEqual(five('301',90), {kind:'unavailable',count:null});
+  assert.deepEqual(five('301',90), {kind:'inconsistent',count:null});
   const unknown = importedAccount([withTime(1, '301', 5, '2025-01-01 10:00:00'),
     withTime(2, '301', null, '2026-01-01 10:00:00')]);
   assert.deepEqual(bannerSummary(unknown,'301').fiveStatus, {kind:'unavailable',count:null});
@@ -244,7 +244,7 @@ test('5-star pity shows the recorded pull count when no 5-star is in the import'
   assert.equal(summary.pity, null);
   assert.deepEqual(summary.fiveStatus, {kind:'recorded',count:50});
   assert.deepEqual(bannerSummary(snapshot(50), '302').fiveStatus, {kind:'unavailable',count:null});
-  assert.deepEqual(bannerSummary(snapshot(90), '301').fiveStatus, {kind:'unavailable',count:null});
+  assert.deepEqual(bannerSummary(snapshot(90), '301').fiveStatus, {kind:'inconsistent',count:null});
   const after = importedAccount([wish(1, '301', 5), ...Array.from({ length:4 }, (_, n) => wish(n+2, '301', 3))]);
   assert.deepEqual(bannerSummary(after, '301').fiveStatus, {kind:'recorded',count:4});
   const unknown = importedAccount([wish(1, '301', null), wish(2, '301', 3)]);
@@ -269,4 +269,52 @@ test('native Leyra export removes old Paimon metadata, preserving pulls, pity an
   const oldHybrid = {...document,accounts:[{uid,pulls:[{...wish(1),matchedPaimonId:pm}]}]};
   const restored = parseWishFile(makeWishBackup(oldHybrid));
   assert.equal(mergeWishFile(restored,legacyDocument([legacy('debate_club')])).preview[0].total,1);
+});
+
+test('mixed imports pair one copy per matching server-clock second, rarity and item', () => {
+  const native = [
+    {...wish(1), time:'2026-12-04 10:00:00'},
+    {...wish(2), time:'2026-12-04 10:00:00'},
+    {...wish(3), time:'2026-12-04 10:00:00', name:'Cool Steel'},
+  ];
+  const third = { ...legacy('debate_club'), time:'2026-12-04T10:00:00+01:00' };
+  const old = legacyDocument([third,third,third]);
+  const plain = data(native);
+  for (const [first, second] of [[plain,old],[old,plain]]) {
+    const merged = mergeWishFile(first,second);
+    const rows = account(merged.document).pulls;
+    assert.equal(rows.length,4); // third authentic same-second legacy copy stays
+    assert.equal(rows.filter(row => row.id.startsWith('legacy:')).length,1);
+    assert.equal(merged.preview[0].duplicates,2);
+    const roundtrip = parseWishFile(JSON.parse(JSON.stringify(merged.document)));
+    assert.equal(mergeWishFile(roundtrip,old).preview[0].total,4);
+    assert.equal(mergeWishFile(roundtrip,plain).preview[0].total,4);
+  }
+  const differingZone = data([{...wish(1),time:'2026-12-04 10:00:00+02:00'}]);
+  const ambiguous = mergeWishFile(differingZone,old);
+  assert.equal(ambiguous.preview[0].duplicates,0);
+  assert.equal(ambiguous.preview[0].total,4);
+  assert.equal(ambiguous.preview[0].unmatchedOverlap,true);
+  assert.equal(mergeWishFile(data(native,other),old).document.accounts.length,2);
+});
+
+test('114 wishes do not become pity even in recent, confirmed or imported snapshots', () => {
+  for (const banner of ['301','302','200','500']) {
+    const make = count => [wish(1,banner,5), ...Array.from({length:count}, (_,i) => wish(i+2,banner,(i+1)%8===0?4:3))];
+    const limit = banner === '302' ? 80 : 90;
+    const recent = importedAccount(make(114));
+    const confirmed = importedAccount(make(114),confirm(banner));
+    for (const fixture of [recent, confirmed, {...confirmed, importedCounters:{[banner]:{legendary:52}}}]) {
+      const summary = bannerSummary(fixture,banner);
+      assert.deepEqual(summary.fiveStatus,{kind:'inconsistent',count:null});
+      assert.equal(summary.pity,null);
+      assert.equal(summary.pulls.length,115);
+    }
+    assert.deepEqual(bannerSummary(importedAccount(make(limit-1),confirm(banner)),banner).fiveStatus,{kind:'exact',count:limit-1});
+    const reset = [...make(limit-1),wish(limit+1,banner,5)];
+    assert.deepEqual(bannerSummary(importedAccount(reset,confirm(banner)),banner).fiveStatus,{kind:'exact',count:0});
+  }
+  const rare = importedAccount([wish(1,'301',4),...Array.from({length:114},(_,i)=>wish(i+2))],confirm('301'));
+  assert.deepEqual(bannerSummary(rare,'301').fourStatus,{kind:'inconsistent',count:null});
+  assert.deepEqual(bannerSummary(importedAccount([wish(1,'301',5),wish(2,'301',null),wish(3)]),'301').fiveStatus,{kind:'unavailable',count:null});
 });

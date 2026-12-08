@@ -1,6 +1,8 @@
+import { paintDiscordInvites, refreshDiscordInvite } from './discord-invite.mjs?v=20261208.discord-invite';
 import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.dev-account-parity';
 import { canOpenConsole } from './console-access.mjs?v=20261206.console-staff';
 import { isDevPreview } from './dev-host.mjs';
+import { betaEntryPreview, isBetaEntryPreview, isPublicAboutRoute } from './beta-entry.mjs?v=20261208.beta-entry';
 import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
@@ -21,7 +23,7 @@ import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261207.profile-url-reload';
-import { api, setApiSessionProvider } from './api.mjs?v=20261207.leaderboard-start';
+import { api, setApiSessionProvider } from './api.mjs?v=20261208.beta-preflight';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
@@ -31,11 +33,11 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261207.leaderboard-start';
+import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.beta-preflight';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
-const consoleModule = () => import('./administration.mjs?v=20261207.rank-no-count2');
-const settingsModule = () => import('./settings.mjs?v=20261208.native-wishes-compact-upcoming');
+const consoleModule = () => import('./administration.mjs?v=20261208.beta-preflight');
+const settingsModule = () => import('./settings.mjs?v=20261208.beta-preflight');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
@@ -47,7 +49,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.events-banner';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.skeleton-parity';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.skeleton-parity';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.wish-pity-integrity';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.skeleton-parity';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
@@ -268,6 +270,17 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const [path, query] = currentRoute().slice(1).split('?');
   const params = new URLSearchParams(query);
   const [section, rawId, extra] = path.split('/');
+  if (isBetaEntryPreview(location.search, section, rawId, extra)) {
+    content.innerHTML = betaEntryPreview();
+    paintDiscordInvites(content);
+    content.removeAttribute('aria-busy');
+    content.removeAttribute('data-page');
+    content.removeAttribute('data-tool');
+    renderedHash = renderedUser = undefined;
+    document.title = 'Leyra · Beta preview';
+    if (moveFocus) content.querySelector('#beta-entry-heading')?.focus();
+    return;
+  }
   const homeRoute = section === '' || section === 'home';
   document.body.dataset.sky = skyForRoute(section, rawId, document.documentElement.dataset.skyStyle === 'classic');
   const page = pages.includes(section) ? section : ['builds', 'saved'].includes(section) ? 'players' : 'home';
@@ -429,7 +442,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const staffViewer = accountSettings?.currentUser();
     const isAdminStaff = canOpenConsole(availability, staffViewer, availabilityCheckedUser, consoleStateKnown);
     adminEntry.hidden = !isAdminStaff;
-    const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
+    const essential = isPublicAboutRoute(section, rawId, extra) || section==='support' ||
+      (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.skeleton-parity2');
       if (isCurrent()) showEventCalendar(content, isCurrent);
@@ -445,7 +459,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.skeleton-parity');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.wish-pity-integrity');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -917,7 +931,7 @@ async function readLinkedPreview(reader, isCurrent) {
   const token = await accessToken();
   if (!active() || !token) return null;
   // Explicit authentication keeps this read-only preview client independent.
-  const { api: readApi } = await import('./api.mjs?v=20261207.leaderboard-start');
+  const { api: readApi } = await import('./api.mjs?v=20261208.beta-preflight');
   return reader((action, options) => readApi(action, options, token), active);
 }
 let initializingProfile;
@@ -1681,6 +1695,7 @@ window.addEventListener('leyra:open-refresh', event => {
   }
 });
 void route();
+void refreshDiscordInvite(api);
 
 // Leaderboard search: name or Genshin UID → that player's page, with the row highlighted.
 function connectRankingFind(root, { slug, selected, highlight, demoRows }) {

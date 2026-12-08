@@ -1,3 +1,4 @@
+import { fiveStarGuarantee } from './wish-data.mjs?v=20261208.wish-pity-integrity';
 import { wishItems, wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
 
 const names = new Map();
@@ -20,13 +21,19 @@ const metric = ({count,gapSum,gapCount},total) => ({
   count, share:total ? 100*count/total : 0, average:gapCount ? gapSum/gapCount : null,
 });
 
-export function wishBreakdown(pulls) {
+export function wishBreakdown(pulls, banner = pulls[0]?.banner) {
   const five=aggregate(), four=aggregate(), three=aggregate(), characters=aggregate(), weapons=aggregate();
   const gaps=new Map(), latest=[];
-  let previousFive=null, previousFour=null, unknown=0, unknownFour=0;
+  let previousFive=null, previousFour=null, unknown=0, unknownFour=0, inconsistentFive=0;
+  const invalidFiveGaps=new Set();
   pulls.forEach((pull,i)=>{
     if (pull.rank===5) {
-      const gap=previousFive===null?null:i-previousFive;
+      let gap=previousFive===null?null:i-previousFive;
+      if (gap!==null && gap>fiveStarGuarantee(banner)) {
+        inconsistentFive++;
+        invalidFiveGaps.add(pull.id);
+        gap=null;
+      }
       add(five,gap);
       gaps.set(pull.id,gap);
       latest.push({pull,gap});
@@ -51,7 +58,7 @@ export function wishBreakdown(pulls) {
   });
   const total=pulls.length;
   return {
-    total, unknown, unknownFour, gaps, latest:latest.reverse(),
+    total, unknown, unknownFour, inconsistentFive, invalidFiveGaps, gaps, latest:latest.reverse(),
     five:metric(five,total), four:metric(four,total), three:metric(three,total),
     characters:metric(characters,total), weapons:metric(weapons,total),
   };

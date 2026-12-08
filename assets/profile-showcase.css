@@ -155,3 +155,10 @@ div.leyra-genshin-accounts { grid-template-columns: minmax(0, 600px); }
   .leyra-overview-tabs { margin-left: 0; width: 100%; }
   .leyra-overview-tabs [role="tab"] { flex: 1; justify-content: center; }
 }
+
+
+/* Account badges: a membership can sit alongside the profile's main role. */
+.leyra-profile-chip.leyra-badge--developer { color: #aee2fc; border-color: #73c8f066; background: #489cd31a; }
+.leyra-profile-chip.leyra-badge--supporter { color: #ffc9e2; border-color: #f29ac866; background: #dc74ac1a; }
+.leyra-profile-chip.leyra-badge--member { color: var(--muted); border-color: var(--line); background: var(--raised); }
+.leyra-profile-chip.leyra-badge--beta { color: #cfc8ff; border-color: #9d89f977; background: #a48aff24; }

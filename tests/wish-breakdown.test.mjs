@@ -41,3 +41,16 @@ test('retains all recorded five-star drops in newest-first order',()=>{
   assert.deepEqual(results.latest.map(({pull})=>Number(pull.id)),Array.from({length:18},(_,i)=>35-2*i));
   assert.equal(results.latest.at(-1).gap,null);
 });
+
+test('past impossible five-star gaps are not reported or included in the average',()=>{
+  const result = wishBreakdown([pull(1,5,'One'),...Array.from({length:114},(_,i)=>pull(i+2,3,'Common')),
+    pull(116,5,'Two'),pull(117,5,'Three')],'301');
+  assert.equal(result.five.count,3);
+  assert.equal(result.five.average,1);
+  assert.deepEqual([...result.invalidFiveGaps],['116']);
+  assert.equal(result.gaps.get('116'),null);
+  assert.equal(result.gaps.get('117'),1);
+  const exactly = (banner, gap) => wishBreakdown([pull(1,5,'One'),...Array.from({length:gap-1},(_,i)=>pull(i+2,3,'Common')),pull(gap+1,5,'Two')],banner);
+  assert.equal(exactly('302',80).five.average,80);
+  assert.equal(exactly('302',81).five.average,null);
+});

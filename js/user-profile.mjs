@@ -22,8 +22,17 @@ function art(source, className) {
 }
 
 
+// Main account rank and Beta membership are independent. Only a server boolean
+// can grant the Beta badge; never interpret an arbitrary profile string as a role.
+export function accountBadges({role, betaTester} = {}) {
+  const rank = ['Owner', 'Developer', 'Supporter'].includes(role) ? role : 'Member';
+  const glyph = {Owner:'shield', Developer:'shield', Supporter:'heart', Member:'users'}[rank];
+  return `<span class="leyra-profile-chip leyra-profile-chip--role leyra-badge--${rank.toLowerCase()}">${icon(glyph, 12)}${rank}</span>` +
+    (betaTester === true ? `<span class="leyra-profile-chip leyra-badge--beta" title="Leyra Beta member">${icon('star', 12)}Beta</span>` : '');
+}
+
 export function userProfile(profile, discordName) {
-  const { displayName, bio, role, isOwner, memberSince } = profile;
+  const { displayName, bio, isOwner, memberSince } = profile;
   const since = memberMonth(memberSince);
   const accounts = [...(profile.accounts ?? [])].sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)));
   const banner = bannerSource(profile.banner);
@@ -37,7 +46,7 @@ export function userProfile(profile, discordName) {
         <div class="leyra-profile-name">
           <h1>${escapeText(displayName)}</h1>
           <div class="leyra-profile-badges">
-            <span class="leyra-profile-chip leyra-profile-chip--role">${icon('star', 12)}${escapeText(role)}</span>
+            ${accountBadges(profile)}
             ${profile.showAccounts && accounts.length ? '<span class="leyra-profile-chip leyra-profile-chip--verified">✓ Verified</span>' : ''}
             ${isOwner && !profile.public ? `<span class="leyra-profile-chip">${icon('eye', 12)}Private profile</span>` : ''}
           </div>

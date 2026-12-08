@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261207.leaderboard-start';
+import { api } from './api.mjs?v=20261208.beta-preflight';
 
 const builds = new Map();
 const lifetimes = new Map();

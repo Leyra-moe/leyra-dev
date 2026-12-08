@@ -56,7 +56,7 @@ const messages = {
   not_found: 'This profile or build is unavailable. You can try importing the profile from Players.',
 };
 
-const previewReads = new Set(['availability', 'announcements', 'build', 'build-score', 'leaderboard', 'players', 'profile', 'rankings', 'showcase-endgame']);
+const previewReads = new Set(['availability', 'discord-invite', 'announcements', 'build', 'build-score', 'leaderboard', 'players', 'profile', 'rankings', 'showcase-endgame']);
 export async function api(action, options = {}, accessToken) {
   const operation = options.operation;
   const accountRead = action === 'user' && ['get', 'me', 'options', 'availability'].includes(operation);

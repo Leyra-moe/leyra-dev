@@ -1,0 +1,24 @@
+--- a/index.mjs
++++ b/index.mjs
+@@ -262,6 +262,7 @@
+   const body = await requestBody(request);
+   if (!body) return failure('invalid_request', 400);
+   const action = body.action;
++  if (action === 'discord-invite') return send(await rpc('discord_invite', {}) ?? {url:null});
+   const identity = await accountIdentity(request,project,serviceKey);
+   const state = await rpc('availability',identity ?? {});
+   if (action === 'availability') return send(state);
+--- a/administration.mjs
++++ b/administration.mjs
+@@ -38,6 +38,11 @@
+   const respond = result => result?.error ? failure(result.error,errors[result.error] ?? 500) : send(result);
+   if (admin) {
+     if (section === 'rankings') return adminRankingsRequest(body,{rankingsRpc,identity,state,send,failure});
++    if (section === 'discord') {
++      if (state.role !== 'Owner') return failure('forbidden',403);
++      if (!['read','save'].includes(operation) || (operation==='save' && typeof body.url !== 'string')) return failure('invalid_request',400);
++      return respond(await rpc('admin_discord',{ ...identity,p_operation:operation,p_url:body.url ?? null }));
++    }
+     if (section === 'beta') {
+       if (state.role !== 'Owner') return failure('forbidden',403);
+       if (!['read','configure','grant','revoke'].includes(operation)) return failure('invalid_request',400);

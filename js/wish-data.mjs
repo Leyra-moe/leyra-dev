@@ -9,6 +9,7 @@ export const banners = {
   '100': 'Beginner',
 };
 export const bannerOrder = ['301', '302', '200', '500', '100'];
+export const fiveStarGuarantee = banner => banner === '302' ? 80 : 90;
 const empty = () => ({ format: 'leyra.wishes', version: 1, accounts: [] });
 export const uidPattern = /^[1-9]\d{8,9}$/;
 const wishId = /^[1-9]\d{0,19}$/;
@@ -60,36 +61,61 @@ function crossSourceKey(row) {
   if (row.rank == null || /^legacy:.*:(?:unknown|unknown_3_star):/.test(row.id)) return null;
   const item = Object.hasOwn(wishItemsById, row.itemId) ? wishItemsById[row.itemId] : null;
   const name = (item?.[0] ?? row.name ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
-  return name ? JSON.stringify([row.banner,row.time,row.rank,name]) : null;
+  return name ? JSON.stringify([row.banner,row.time.slice(0,19),row.rank,name]) : null;
 }
+
+// Official history often gives the server wall clock without a zone. Match it
+// with a zone-qualified listing of the same wall-clock second, but do not guess
+// when both sources explicitly disagree on the zone.
+const wishOffset = row => {
+  const zone = row.time.slice(19);
+  return ['Z','+00:00','-00:00'].includes(zone) ? 'Z' : zone;
+};
+const compatibleClocks = (a,b) => !wishOffset(a) || !wishOffset(b) || wishOffset(a) === wishOffset(b);
 
 function reconcilePaimon(records) {
   const claimed = new Map(), pending = new Map(), replacements = new Map();
   const original = [], legacy = [];
   for (const row of records.values()) (legacyId.test(row.id) ? legacy : original).push(row);
   if (!legacy.length || !original.length) return replacements;
-  original.sort(numericIdOrder);
+  // Reverse numeric order gives a stable one-to-one match without rescanning
+  // the same second or collapsing multiple identical items in a ten-pull.
+  original.sort((a,b) => numericIdOrder(b,a));
   for (const row of original) {
     const key = crossSourceKey(row);
     if (!key) continue;
     const alias = row.sourceMatchId;
-    if (alias && !claimed.has(alias) &&
-        (!records.has(alias) || crossSourceKey(records.get(alias)) === key)) {
+    const legacyMatch = records.get(alias);
+    if (alias && !claimed.has(alias) && (!legacyMatch ||
+        (crossSourceKey(legacyMatch) === key && compatibleClocks(row,legacyMatch)))) {
       claimed.set(alias,row.id);
     } else {
       if (alias) {
         const {sourceMatchId, ...withoutAlias} = row;
         records.set(row.id,withoutAlias);
       }
-      if (!pending.has(key)) pending.set(key,[]);
-      pending.get(key).push(row.id);
+      const bucket = pending.get(key) ?? { all:new Set(), zones:new Map() };
+      const zone = wishOffset(row);
+      if (!bucket.zones.has(zone)) bucket.zones.set(zone,new Set());
+      bucket.zones.get(zone).add(row.id);
+      bucket.all.add(row.id);
+      pending.set(key,bucket);
     }
   }
   for (const row of legacy.sort(byId).reverse()) {
     const key = crossSourceKey(row);
     if (!key) continue;
-    const exactId = claimed.get(row.id) ?? pending.get(key)?.pop();
-    if (!exactId) continue;
+    let exactId = claimed.get(row.id);
+    if (!exactId) {
+      const bucket = pending.get(key), zone = wishOffset(row);
+      if (!bucket) continue;
+      exactId = zone
+        ? bucket.zones.get(zone)?.values().next().value ?? bucket.zones.get('')?.values().next().value
+        : bucket.all.values().next().value;
+      if (!exactId) continue;
+      bucket.all.delete(exactId);
+      bucket.zones.get(wishOffset(records.get(exactId)))?.delete(exactId);
+    }
     records.set(exactId, {...records.get(exactId), sourceMatchId:row.id});
     records.delete(row.id);
     replacements.set(row.id,exactId);
@@ -164,7 +190,7 @@ function coverageWithin(pulls, spans) {
 // Keep imported counters only while they match the stored banner snapshot.
 export function validPaimonCounters(value, banner) {
   const valid = (n, limit) => Number.isSafeInteger(n) && n >= 0 && n <= limit;
-  const legendary = valid(value?.legendary, banner === '302' ? 80 : 90) ? value.legendary : null;
+  const legendary = valid(value?.legendary, fiveStarGuarantee(banner) - 1) ? value.legendary : null;
   const rare = valid(value?.rare, 10) ? value.rare : null;
   return legendary !== null || rare !== null ? { legendary, rare } : null;
 }
@@ -308,24 +334,37 @@ export function bannerSummary(account, banner) {
   const lastFour = pulls.findLastIndex(row => row.rank === 4);
   const recordedSinceFive = recordedSince(lastFive);
   const recordedSinceFour = recordedSince(lastFour);
-  const pity = lastFive >= start ? recordedSinceFive : null;
-  const sinceFour = lastFour >= start ? recordedSinceFour : null;
-  const importedPity = account.importedCounters?.[banner]?.legendary ?? null;
-  const importedFour = account.importedCounters?.[banner]?.rare ?? null;
-  const hardPity = banner === '302' ? 80 : 90;
+  // Even a confirmed or recent snapshot can contain mismatched or missing pulls.
+  // The guaranteed pull itself would have reset the active counter to zero.
+  const hardPity = fiveStarGuarantee(banner);
+  const inconsistentFive = latest - Math.max(lastFive,lastUnknown) >= hardPity;
+  const pity = !inconsistentFive && lastFive >= start ? recordedSinceFive : null;
+  const inconsistentFour = latest - Math.max(lastFour,lastFive,lastUnknown) >= 10;
+  const fourUnclear = recordedSinceFour !== null && recordedSinceFour > 10;
+  const sinceFour = !inconsistentFour && !fourUnclear && lastFour >= start ? recordedSinceFour : null;
+  const importedFive = account.importedCounters?.[banner]?.legendary ?? null;
+  const importedPity = !inconsistentFive && Number.isSafeInteger(importedFive) && importedFive >= 0 && importedFive < hardPity
+    ? importedFive : null;
+  const importedRare = account.importedCounters?.[banner]?.rare ?? null;
+  const importedFour = !inconsistentFour && Number.isSafeInteger(importedRare) && importedRare >= 0 && importedRare <= 10
+    ? importedRare : null;
   // No recorded reset: a known-rarity history below hard pity can be shown as
   // a recorded count, but never as exact pity without the missing reset.
   const recordedWithoutFive = lastFive < 0 && lastUnknown < 0 && pulls.length > 0 && pulls.length < hardPity;
-  const fiveStatus = importedPity === null && recordedWithoutFive
-    ? { kind: 'recorded', count: pulls.length }
-    : counterStatus({ exact: importedPity ?? pity, recorded: recordedSinceFive,
-      anchor: pulls[lastFive], latest: pulls[latest], hardPity });
+  const fiveStatus = inconsistentFive || (importedFive !== null && importedPity === null)
+    ? { kind: 'inconsistent', count: null }
+    : importedPity === null && recordedWithoutFive
+      ? { kind: 'recorded', count: pulls.length }
+      : counterStatus({ exact: importedPity ?? pity, recorded: recordedSinceFive,
+        anchor: pulls[lastFive], latest: pulls[latest], hardPity });
 
   return {
     pulls, lastFive: pulls[lastFive] ?? null,
     pity, sinceFour, recordedSinceFive, recordedSinceFour, importedPity, importedFour,
     fiveStatus,
-    fourStatus: counterStatus({ exact: importedFour ?? sinceFour, recorded: recordedSinceFour,
-      anchor: pulls[lastFour], latest: pulls[latest] }),
+    fourStatus: inconsistentFour || (importedRare !== null && importedFour === null)
+      ? { kind: 'inconsistent', count: null }
+      : counterStatus({ exact: importedFour ?? sinceFour, recorded: fourUnclear ? null : recordedSinceFour,
+        anchor: pulls[lastFour], latest: pulls[latest] }),
   };
 }

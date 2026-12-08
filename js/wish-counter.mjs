@@ -1,14 +1,14 @@
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
-import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
+import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-pity-integrity';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { api } from './api.mjs?v=20261207.leaderboard-start';
+import { api } from './api.mjs?v=20261208.beta-preflight';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.events-banner3';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.events-banner3';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.native-wishes-compact-upcoming';
+import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-pity-integrity';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-pity-integrity';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-pity-integrity';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
@@ -70,9 +70,10 @@ const wishCount = (status, imported, empty) => {
 const estimateLabel = status => status.kind === 'estimate' ?
   '<span class="wish-estimate">Estimated</span>' : '';
 function pityMetric(rank, banner, status, imported, empty) {
-  const cap=rank===5 ? (banner==='302' ? 80 : 90) : 10;
+  const cap=rank===5 ? fiveStarGuarantee(banner) : 10;
   const source=empty ? 'No history' : imported!==null ? 'Imported' :
-    status.kind==='recorded' ? 'Recorded only' : status.kind==='unavailable' ? 'Not enough data' :
+    status.kind==='recorded' ? 'Recorded only' : status.kind==='inconsistent' ? 'Check imported history' :
+      status.kind==='unavailable' ? 'Not enough data' :
       rank===4 && status.kind==='exact' ? 'Since last 4★' : '';
   return `<span class="wish-pity-metric"><span class="wish-pity-copy">
     <small class="wish-pity-label">${rank}★ Pity</small>
@@ -93,14 +94,14 @@ function itemIcon(wish) {
 }
 
 const formatMetric = new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
-function wishGapBadge(gap, rank, banner) {
-  const label = rank!==4&&rank!==5 ? 'Recorded gaps are shown for 4★ and 5★ only' : gap==null?'No previous recorded drop to compare':`${gap} wishes since the previous recorded ${rank}★`;
+function wishGapBadge(gap, rank, banner, inconsistent = false) {
+  const label = inconsistent ? 'Gap exceeds the 5★ guarantee. Check imported history.' : rank!==4&&rank!==5 ? 'Recorded gaps are shown for 4★ and 5★ only' : gap==null?'No previous recorded drop to compare':`${gap} wishes since the previous recorded ${rank}★`;
   return `<span class="wish-gap-badge" data-gap-tone="${wishGapTone(gap,rank,banner)}" title="${label}">${gap ?? '—'}</span>`;
 }
 
-function recentDropList(drops, key) {
+function recentDropList(drops, key, invalidFiveGaps) {
   return `<ul class="wish-breakdown-drops">${drops.map(({pull,gap})=>`<li>${itemIcon(pull)}
-    <span>${e(itemName(pull))}</span>${wishGapBadge(gap,5,key)}</li>`).join('')}</ul>`;
+    <span>${e(itemName(pull))}</span>${wishGapBadge(gap,5,key,invalidFiveGaps.has(pull.id))}</li>`).join('')}</ul>`;
 }
 
 function breakdownMarkup(breakdowns) {
@@ -133,7 +134,7 @@ function breakdownMarkup(breakdowns) {
           ${row.unknown||row.unknownFour?`<p class="wish-breakdown-note">${row.unknown ? `${countFormat.format(row.unknown)} without rarity. ` : ''}
             ${row.unknownFour ? `${countFormat.format(row.unknownFour)} 4★ without known item type.` : ''}</p>`:''}
           <div class="wish-breakdown-recent"><h4>5★ pulls</h4>
-            ${row.latest.length ? `<div class="wish-breakdown-scroll"${row.latest.length > 3 ? ` tabindex="0" role="region" aria-label="${bannerLabel(key)} 5-star pulls"` : ''}>${recentDropList(row.latest, key)}</div>` : '<p>No 5★ wishes recorded.</p>'}
+            ${row.latest.length ? `<div class="wish-breakdown-scroll"${row.latest.length > 3 ? ` tabindex="0" role="region" aria-label="${bannerLabel(key)} 5-star pulls"` : ''}>${recentDropList(row.latest, key, row.invalidFiveGaps)}</div>` : '<p>No 5★ wishes recorded.</p>'}
           </div>
         </article>`;
       }).join('')}
@@ -375,7 +376,7 @@ export function showWishCounter(root, active) {
       activity = collectWishActivity(account.pulls) ?? emptyWishActivity();
     }
     summaries = new Map(statsBanners.map(key => [key, bannerSummary(account, key)]));
-    breakdowns = new Map(statsBanners.map(key => [key, wishBreakdown(summaries.get(key).pulls)]));
+    breakdowns = new Map(statsBanners.map(key => [key, wishBreakdown(summaries.get(key).pulls,key)]));
     dashboard.querySelector('[data-wish-breakdown]').innerHTML = breakdownMarkup(breakdowns);
     dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
       const row = summaries.get(key);
@@ -399,7 +400,7 @@ export function showWishCounter(root, active) {
     const summary = summaries.get(banner);
     if (!summary) return;
     const { pulls, fiveStatus, fourStatus, importedPity, importedFour } = summary;
-    const gaps = breakdowns.get(banner).gaps;
+    const { gaps, invalidFiveGaps } = breakdowns.get(banner);
     const statuses = [fiveStatus.kind, fourStatus.kind];
     const filters = pulls.some(wish => wish.rank == null) ? [5,4,3,null] : [5,4,3];
     const visible = pulls.filter(wish => historyRarities.has(wish.rank ?? null));
@@ -410,6 +411,7 @@ export function showWishCounter(root, active) {
       statuses.includes('estimate') && 'Estimated: the last recorded drop is more than six months before the latest wish in this banner history. Missing wishes can change the true count.',
       statuses.includes('recorded') && 'Recorded only: missing pulls or a missing 5★ can change the true pity.',
       (importedPity !== null || importedFour !== null) && 'Imported pity values are from your Paimon.moe backup.',
+      (statuses.includes('inconsistent') || invalidFiveGaps.size > 0) && 'Some recorded counts exceed the banner guarantee. Check for missing high-rarity drops or duplicate imports. Your wishes were kept; unreliable counts are hidden.',
       pulls.length && statuses.includes('unavailable') && '— means there is not enough reliable history to show this count.',
     ].filter(Boolean);
     const notesOpen = historyDialog.querySelector('.wish-history-notes')?.open;
@@ -442,7 +444,7 @@ export function showWishCounter(root, active) {
       ${list.length ? `<div class="wish-history-columns" aria-hidden="true"><span>Item</span><span>Rarity</span><span>Gap</span><span>Time</span></div><ul class="wish-pulls wish-pulls-with-gap">${list.map(wish => `<li data-pull-rarity="${wish.rank ?? ''}">
         <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong></span>
         <span class="wish-rarity" data-rarity="${wish.rank ?? ''}">${wish.rank ? wish.rank + '★' : 'Unknown'}</span>
-        <span class="wish-history-gap">${wishGapBadge(gaps.get(wish.id),wish.rank,banner)}</span>
+        <span class="wish-history-gap">${wishGapBadge(gaps.get(wish.id),wish.rank,banner,invalidFiveGaps.has(wish.id))}</span>
         <time>${e(wish.time)}</time>
       </li>`).join('')}</ul>` : `<p class="wish-history-empty">${pulls.length ? 'No pulls match the selected rarities.' : 'No wishes for this banner.'}</p>`}
     </div>
