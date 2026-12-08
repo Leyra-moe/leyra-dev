@@ -1795,3 +1795,5 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
     radial-gradient(80% 140% at 0% 100%, #2a1d46 0%, transparent 60%),
     linear-gradient(100deg, #150f22, #1b132d 60%, #1d1530) !important;
 }
+/* No star dots on any tile. */
+:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-account-band, .home-updates, .database-atlas-card) { --calm-stars:linear-gradient(transparent,transparent); }
