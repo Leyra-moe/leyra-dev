@@ -7,7 +7,7 @@ import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readC
 import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.event-archive-webp';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.event-archive-webp';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.skeleton-parity';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.skeleton-parity2';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -232,7 +232,7 @@ export function showEventCalendar(root, isCurrent) {
   } catch { /* The calendar works without storage. */ }
   root.innerHTML = `<div class="calendar-page">
   <div class="calendar-switch" role="group" aria-label="Calendar view">
-    <button type="button" aria-pressed="true" data-calendar-view="current">Current events</button>
+    <button type="button" aria-pressed="true" data-calendar-view="current">Current</button>
     <button type="button" aria-pressed="false" data-calendar-view="upcoming">Upcoming</button>
     <button type="button" aria-pressed="false" data-calendar-view="archive">Archive</button>
     <button type="button" aria-pressed="false" data-calendar-view="news">Patch news</button>

@@ -57,7 +57,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261207.uid-keep-card';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261208.skeleton-parity';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261208.skeleton-parity2';
 
 // Dev: hide the rotating public directory, while leaving direct name/UID search available.
 const showcasePlayerDirectoryEnabled = false;
@@ -431,7 +431,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.skeleton-parity');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.skeleton-parity2');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
