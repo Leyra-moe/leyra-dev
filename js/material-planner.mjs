@@ -1,3 +1,4 @@
+import { localPlannerMaterialIcon } from './material-planner-art.mjs?v=20261208.calc-local-icons';
 import { connectWeaponCalculator } from './weapon-calculator.mjs?v=20261208.weapon-calculator';
 import { travelerBases, travelerElement as elementOf, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
@@ -15,7 +16,7 @@ const catalogueUrl = new URL('../assets/data/material-planner.json?v=20261208.ca
 const imageArt = (name, lazy = false) => {
   const remote = gameAsset(name);
   if (!remote) return '';
-  const src = gameImage(remote);
+  const src = localPlannerMaterialIcon(name) ?? gameImage(remote);
   const fallback = src !== remote ? remote : name.endsWith('_HD') ? gameAsset(name.slice(0, -3)) : null;
   return '<img src="' + e(src) + '" alt="" width="44" height="44" decoding="async" referrerpolicy="no-referrer"' +
     (fallback ? ' data-planner-icon-fallback="' + e(fallback) + '"' : '') + (lazy ? ' loading="lazy"' : '') + '>';

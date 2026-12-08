@@ -9,3 +9,9 @@ export const plannerMaterialIconOverrides = Object.freeze({
   101274: 'UI_ItemIcon_101274',
   113093: 'UI_ItemIcon_113093',
 });
+
+const localMaterialIcons = new Set(Object.values(plannerMaterialIconOverrides));
+const materialIconRoot = new URL('../assets/planner-materials/', import.meta.url);
+export function localPlannerMaterialIcon(name) {
+  return localMaterialIcons.has(name) ? new URL(name + '.webp', materialIconRoot).href : null;
+}
