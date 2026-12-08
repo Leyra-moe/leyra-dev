@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.no-gold-frame';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 const shape = cls => `<span class="skeleton-shape ${cls ?? ''}"></span>`;
 const copy = () => `${shape('calendar-skeleton-tag')}${shape('calendar-skeleton-line')}${shape('calendar-skeleton-meta')}`;

@@ -93,7 +93,8 @@ function installCategoryStyles() {
 }
 .database-category-hero::before {
   content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; opacity:.55;
-  background:url('assets/leyra-constellations.svg') right -40px center / auto 150% no-repeat,
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20400%22%20fill%3D%22none%22%20stroke%3D%22%23e9d9ff%22%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%22190%22%20stroke-opacity%3D%22.18%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%22150%22%20stroke-opacity%3D%22.22%22%20stroke-dasharray%3D%222%208%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%22112%22%20stroke-opacity%3D%22.16%22/%3E%3Cpath%20d%3D%22M200%204v392M4%20200h392%22%20stroke-opacity%3D%22.08%22/%3E%3Cpath%20d%3D%22m200%2040%2018%20142%20142%2018-142%2018-18%20142-18-142-142-18%20142-18z%22%20stroke-opacity%3D%22.14%22/%3E%3C/svg%3E") right -70px center / auto 175% no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Cg%20fill%3D%22%23f3e6c4%22%3E%3Cpath%20d%3D%22M40%2030c1%206%203%208%209%209-6%201-8%203-9%209-1-6-3-8-9-9%206-1%208-3%209-9z%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M180%20110c.7%204%202%205.3%206%206-4%20.7-5.3%202-6%206-.7-4-2-5.3-6-6%204-.7%205.3-2%206-6z%22%20opacity%3D%22.45%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23d9c8ff%22%3E%3Cpath%20d%3D%22M120%2070c.6%203.5%201.8%204.6%205.2%205.2-3.4.6-4.6%201.8-5.2%205.2-.6-3.4-1.8-4.6-5.2-5.2%203.4-.6%204.6-1.8%205.2-5.2z%22%20opacity%3D%22.5%22/%3E%3C/g%3E%3C/svg%3E") 0 0 / 240px 160px,
     radial-gradient(circle, #fff 0 1px, transparent 1.6px) 30px 20px / 120px 90px,
     radial-gradient(circle, #e6d8ff 0 1px, transparent 1.6px) 80px 60px / 170px 110px;
   -webkit-mask-image:linear-gradient(90deg, transparent 20%, #000 70%); mask-image:linear-gradient(90deg, transparent 20%, #000 70%);
