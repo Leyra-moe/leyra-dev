@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
+import { escapeText as e } from './views.mjs?v=20261208.account-uid-separation';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
 

@@ -1,6 +1,6 @@
 import { notifySignatureRefresh, sameVerification, signatureCheckPlan } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
-import { api } from './api.mjs?v=20261208.beta-preflight';
+import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { forgetVerification, readVerification, saveVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 const challengeRequests = new Map();
@@ -369,8 +369,6 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
         open.href = name.getAttribute('href');
         open.textContent = 'Open showcase';
         buttons.prepend(open);
-        buttons.append(action('Remove public showcase', button => mutate(button, entry, 'remove',
-          'Remove this public showcase and its builds? Imports and refreshes will be blocked until you opt in again.', 'Public showcase removed.'), true));
       }
       if (!published && !entry.removed && !entry.banned) {
         const importLink = document.createElement('a');
@@ -518,10 +516,9 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
       if (!active()) return;
       deletionForm.hidden = !state.recent;
       reauth.hidden = state.recent;
-      deletionForm.elements.remove.disabled = state.deletionPending;
       dialog.querySelector('#account-deletion-auth').textContent = state.deletionPending
         ? 'Deletion is pending. Sign in again if required and confirm to finish.'
-        : state.recent ? 'Choose whether to remove your public showcases, then confirm.'
+        : state.recent ? 'Your public UID profiles and Showcase builds stay available. Confirm to delete only your Leyra account.'
           : 'Sign in again with Discord, then reopen Settings to confirm deletion.';
       if (state.recent) deletionForm.elements.confirm.focus();
     });
@@ -533,7 +530,6 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
     void run(deletionStatus, event.submitter, async request => {
       await request('delete', {
         confirm: deletionForm.elements.confirm.value,
-        removeShowcases: deletionForm.elements.remove.checked,
       });
       if (currentUser() === activeAccount) await accountDeleted();
     });

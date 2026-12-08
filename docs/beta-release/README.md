@@ -14,3 +14,11 @@ Changes on Dev only. Do not publish to leyra.org or change its Closed Beta mode 
 - Include the refreshed Calculator catalogue, the three bundled material icons, and the standalone Weapon Calculator with its checked-in catalogue. The weapon tool shows XP, ore equivalent, ascension materials and ascension Mora; enhancement Mora is not included.
 - On Leyra profiles display only the existing validated public UID, or a dash when none is available; keep hidden linked accounts hidden.
 - For decorative badges, apply the separate SQL migration and admin Edge hunk to the target's own sources after the Beta/Discord migration. Add the Owner-only Profile badges form under System Settings and render the account's validated badges alongside existing role chips. No role is granted; manual badges can be assigned or removed by exact username. Anniversary badges use whole calendar years in UTC from the account's server registration date.
+
+## Account deletion is separate from Genshin UID deletion
+
+- These migrations do not delete users or change existing visibility. Future profile initialization always uses a generated public Leyra alias, without publishing Discord identity or linked showcases by default. Admin moderation can still remove a profile from public view.
+- Self deletion and support-account deletion preserve public UID profiles and current Showcase builds, including for legacy combined requests. The existing **Request removal** action still queues requests; only the separate Showcase Profiles admin action deletes a UID profile.
+- The direct Console account deletion action is for a freshly signed-in Owner, requires the exact account ID, confirmation and an audit reason, and protects Owner accounts. It also refuses to destroy legacy public named builds and does not let a client supply the UID-removal flag.
+- The account list now distinguishes a Discord login with no Leyra profile from an existing public profile. On Main's Closed Beta, a newly registered Discord user can be pending until approved by numeric Discord ID and then opening My Profile; old account roles and links are not restored.
+- Port the three audited migrations and the Edge handlers to Main's own current source, only with release approval. Do not execute any account deletion as a smoke test on live data.

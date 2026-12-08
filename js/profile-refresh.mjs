@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261208.beta-preflight';
+import { api } from './api.mjs?v=20261208.account-uid-separation';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

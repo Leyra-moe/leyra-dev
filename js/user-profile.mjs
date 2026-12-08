@@ -1,7 +1,7 @@
 import { publicProfileBadges } from './profile-badges.mjs?v=20261208.custom-badges';
 import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { bannerImageUrl } from './banner-image.mjs';
-import { escapeText } from './views.mjs?v=20261207.uid-profile-v2o';
+import { escapeText } from './views.mjs?v=20261208.account-uid-separation';
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
@@ -50,7 +50,7 @@ export function userProfile(profile, discordName) {
             ${accountBadges(profile)}
             ${publicProfileBadges(profile.badges)}
             ${profile.showAccounts && accounts.length ? '<span class="leyra-profile-chip leyra-profile-chip--verified">✓ Verified</span>' : ''}
-            ${isOwner && !profile.public ? `<span class="leyra-profile-chip">${icon('eye', 12)}Private profile</span>` : ''}
+            ${isOwner && !profile.public ? `<span class="leyra-profile-chip">${icon('eye', 12)}Not publicly listed</span>` : ''}
           </div>
           <p class="leyra-profile-meta">${[isOwner && discordName ? `<span>${icon('discord', 14)}${escapeText(discordName)}</span>` : '', since ? `<span>${icon('clock', 14)}Member since ${escapeText(since)}</span>` : ''].filter(Boolean).join('')}</p>
         </div>

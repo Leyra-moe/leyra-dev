@@ -399,7 +399,7 @@ export function about() {
       <h2>A closer look at your builds</h2>
       <p>Browse public Genshin Impact profiles and character builds, compare artifact rolls on the leaderboards, or use the Artifact Analyzer to see how a build is scored. Leyra also offers a curated Tier List, a game database, and an achievement tracker.</p>
       <h2 id="privacy-information">Public profiles and privacy</h2>
-      <p>Public UID profiles can display a player’s Genshin name, full UID, and imported builds. Leyra encrypts stored UIDs. Links to public player profiles can contain the UID; build links use separate identifiers. Verified owners can save named builds and manage the visibility of their saved builds and linked accounts. Use <strong>Request removal</strong> on a UID profile to ask Leyra to remove the public showcase and block future imports.</p>
+      <p>Public UID profiles can display a player’s Genshin name, full UID, and imported builds. Leyra encrypts stored UIDs. Links to public player profiles can contain the UID; build links use separate identifiers. Verified owners can save named builds and manage the visibility of their saved builds and linked accounts. Use <strong>Request removal</strong> on a UID profile to ask the Leyra team to review a showcase takedown. Deleting a Leyra account does not remove public UID profiles or their Showcase builds.</p>
       <h2>Credits &amp; Data Sources</h2>
       <ul>
         <li><a href="https://enka.network/">Enka Network</a> provides public showcase data, showcase metadata, artwork, most element and weapon filter icons, and Tooltips v2.</li>

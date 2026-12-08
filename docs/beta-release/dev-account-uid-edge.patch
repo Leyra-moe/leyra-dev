@@ -1,0 +1,37 @@
+--- a/account.mjs
++++ b/account.mjs
+@@ -6 +6 @@
+-  protected_account: 403, suspended: 403, authentication_required: 401, recent_auth_required: 403, ownership_required: 403,
++  protected_account: 403, showcase_removal_request_required:403, suspended: 403, authentication_required: 401, recent_auth_required: 403, ownership_required: 403,
+@@ -66,2 +66,2 @@
+-    if (body.confirm !== 'DELETE' || typeof body.removeShowcases !== 'boolean') return failure('invalid_request', 400);
+-    const prepared = await change('delete', { p_remove: body.removeShowcases });
++    if (body.confirm !== 'DELETE' || (body.removeShowcases !== undefined && body.removeShowcases !== false)) return failure('invalid_request', 400);
++    const prepared = await change('delete', { p_remove: false });
+@@ -136 +136,2 @@
+-  if ((action === 'unlink' || action === 'remove') && body.confirm === true) {
++  if (action === 'remove') return failure('showcase_removal_request_required',403);
++  if (action === 'unlink' && body.confirm === true) {
+--- a/administration.mjs
++++ b/administration.mjs
+@@ -7 +7 @@
+-  not_found:404, invalid_request:400, duplicate_report:409, ticket_closed:409, request_required:409, pending_removal_request:409 };
++  not_found:404, invalid_request:400, duplicate_report:409, ticket_closed:409, request_required:409, pending_removal_request:409, recent_admin_auth_required:403, conflicting_account_deletion:409, showcase_snapshot_present:409 };
+@@ -11 +11 @@
+-const userActions = new Set(['role','suspend','restore','moderate','hide-profile','report-review','ticket-update','ticket-reply','ticket-note','account-removal']);
++const userActions = new Set(['role','suspend','restore','moderate','hide-profile','report-review','ticket-update','ticket-reply','ticket-note','account-removal','delete-account']);
+@@ -99,0 +100,11 @@
++    if (change === 'delete-account') {
++      if (state.role !== 'Owner') return failure('forbidden',403);
++      if (body.confirm !== true || body.deleteConfirmation !== body.id) return failure('invalid_request',400);
++      const prepared = await rpc('admin_prepare_delete_account',{
++        ...identity,p_target:body.id,p_reason:body.reason,p_confirm:body.confirm,p_typed:body.deleteConfirmation,
++      });
++      if (prepared?.error) return respond(prepared);
++      if (prepared?.userId !== body.id) return failure('invalid_request',400);
++      try { if (await deleteAccount(prepared.userId)) return send({ok:true}); } catch { /* Prepared deletion can be retried. */ }
++      return failure('account_delete_retry',503);
++    }
+@@ -119 +130 @@
+-  return respond(await rpc('feedback',{ ...identity,p_operation:mode,p_data:{ ...body,offset } }));
++  return respond(await rpc('feedback',{ ...identity,p_operation:mode,p_data:{ ...body,offset,...(mode==='create' && action==='support' ? {removeShowcases:false} : {}) } }));

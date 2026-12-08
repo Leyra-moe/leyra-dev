@@ -1,4 +1,4 @@
-import { connectPrivacy, pendingVerificationFor } from './account-privacy.mjs?v=20261207.main-account';
+import { connectPrivacy, pendingVerificationFor } from './account-privacy.mjs?v=20261208.account-uid-separation';
 
 import { readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 

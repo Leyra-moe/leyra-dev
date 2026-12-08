@@ -23,7 +23,7 @@ import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261207.profile-url-reload';
-import { api, setApiSessionProvider } from './api.mjs?v=20261208.beta-preflight';
+import { api, setApiSessionProvider } from './api.mjs?v=20261208.account-uid-separation';
 import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
@@ -33,16 +33,16 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.custom-badges';
+import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.account-uid-separation';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
-const consoleModule = () => import('./administration.mjs?v=20261208.custom-badges');
-const settingsModule = () => import('./settings.mjs?v=20261208.custom-badges');
+const consoleModule = () => import('./administration.mjs?v=20261208.account-uid-separation');
+const settingsModule = () => import('./settings.mjs?v=20261208.account-uid-separation');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
-import * as views from './views.mjs?v=20261207.uid-profile-v2o';
-import { connectProfileLink } from './profile-link.mjs?v=20261207.dev-account-parity';
+import * as views from './views.mjs?v=20261208.account-uid-separation';
+import { connectProfileLink } from './profile-link.mjs?v=20261208.account-uid-separation';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261207.showcase-favorite-fix';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261207.rank-no-count2';
@@ -931,7 +931,7 @@ async function readLinkedPreview(reader, isCurrent) {
   const token = await accessToken();
   if (!active() || !token) return null;
   // Explicit authentication keeps this read-only preview client independent.
-  const { api: readApi } = await import('./api.mjs?v=20261208.beta-preflight');
+  const { api: readApi } = await import('./api.mjs?v=20261208.account-uid-separation');
   return reader((action, options) => readApi(action, options, token), active);
 }
 let initializingProfile;

@@ -3,7 +3,7 @@ import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup,
 import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.dev-account-parity';
 import { createDriveSync, driveFingerprint, driveSyncDecision, manualSyncCooldown, usesDriveAutoSync } from './settings-drive-sync.mjs?v=20261207.dev-account-parity';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-pity-integrity';
-import { api } from './api.mjs?v=20261208.beta-preflight';
+import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { currentRoute } from './routes.mjs?v=20261207.profile-url-reload';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-pity-integrity';

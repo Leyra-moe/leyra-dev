@@ -113,7 +113,7 @@
   <link rel="modulepreload" href="js/page-sky.mjs?v=20261205.quiet-route-skies">
   <link rel="modulepreload" href="js/artifact-analyzer.mjs?v=20261207.rank-no-count2">
   <link rel="modulepreload" href="js/rv-display.mjs?v=20261204.leyra-dev-rv-cap99">
-  <link rel="modulepreload" href="js/views.mjs?v=20261207.uid-profile-v2o">
+  <link rel="modulepreload" href="js/views.mjs?v=20261208.account-uid-separation">
   <link rel="modulepreload" href="js/section-switch.mjs?v=20261205.settings-switch">
   <link rel="modulepreload" href="js/showcase-demo.mjs?v=20261206.dev-review">
   <link rel="modulepreload" href="js/showcase-endgame.mjs?v=20261205.showcase-demo-shelves">
@@ -122,7 +122,7 @@
   <link rel="modulepreload" href="js/data.mjs?v=20261205.alpha-031">
   <link rel="modulepreload" href="js/features.mjs">
   <link rel="modulepreload" href="js/showcase-cache.mjs?v=20261206.scoring-v2">
-  <link rel="modulepreload" href="js/api.mjs?v=20261208.beta-preflight">
+  <link rel="modulepreload" href="js/api.mjs?v=20261208.account-uid-separation">
   <link rel="modulepreload" href="js/profile-refresh.mjs?v=20261206.scoring-v2">
   <link rel="modulepreload" href="js/auth.mjs?v=20261207.profile-url-reload">
   <link rel="modulepreload" href="js/account-menu.mjs?v=20261207.profile-url-reload">
@@ -137,15 +137,15 @@
   <link rel="modulepreload" href="js/database-category-hero.mjs?v=20261208.banner-bg2">
   <link rel="modulepreload" href="js/card-local-splash.mjs?v=20261207.artwork-autosave">
   <link rel="modulepreload" href="js/saved-builds.mjs?v=20261207.card-stable-cv">
-  <link rel="modulepreload" href="js/user-profile.mjs?v=20261208.custom-badges">
+  <link rel="modulepreload" href="js/user-profile.mjs?v=20261208.account-uid-separation">
   <link rel="modulepreload" href="js/profile-badges.mjs?v=20261208.custom-badges">
   <link rel="modulepreload" href="js/banner-image.mjs">
   <link rel="modulepreload" href="js/console-skeleton.mjs?v=20261208.skeleton-parity">
   <link rel="modulepreload" href="js/skeleton.mjs?v=20261208.skeleton-parity">
   <link rel="modulepreload" href="js/mobile-navigation.mjs?v=20261207.profile-url-reload">
   <link rel="modulepreload" href="js/desktop-navigation.mjs?v=20261207.profile-url-reload">
-  <link rel="modulepreload" href="js/profile-link.mjs?v=20261207.dev-account-parity">
-  <link rel="modulepreload" href="js/account-privacy.mjs?v=20261207.main-account">
+  <link rel="modulepreload" href="js/profile-link.mjs?v=20261208.account-uid-separation">
+  <link rel="modulepreload" href="js/account-privacy.mjs?v=20261208.account-uid-separation">
   <link rel="modulepreload" href="js/signature-refresh.mjs?v=20261204.uid-auto-signature1">
   <link rel="modulepreload" href="js/player-favorites.mjs?v=20261207.showcase-favorite-fix">
   <link rel="modulepreload" href="js/home.mjs?v=20261207.rank-no-count2">
@@ -172,7 +172,7 @@
   <link rel="modulepreload" href="js/desktop-card-scale.mjs?v=20261207.uid-keep-card">
   <link rel="modulepreload" href="js/event-calendar-skeleton.mjs?v=20261208.skeleton-parity2">
   <!-- module-preloads:end -->
-  <script type="module" src="js/app.mjs?v=20261208.custom-badges"></script>
+  <script type="module" src="js/app.mjs?v=20261208.account-uid-separation"></script>
 </head>
 <body data-sky="home">
   <a class="skip" href="#content">Skip to content</a>
@@ -361,13 +361,12 @@
     <div data-account-panel="account" hidden>
       <section class="danger-zone" aria-labelledby="danger-title">
         <h3 id="danger-title">Danger Zone</h3>
-        <p>Delete your Leyra account, settings, and verified ownership associations. This action is permanent.</p>
+        <p>Delete your Leyra account, settings, and verified ownership links. Your public Genshin UID profiles and Showcase builds stay available. Account deletion is permanent.</p>
         <button type="button" class="button destructive" id="open-account-deletion">Delete Leyra Account</button>
         <div id="account-deletion" hidden>
           <p id="account-deletion-auth" role="status"></p>
           <button type="button" class="button" id="account-reauth" hidden>Sign in again with Discord</button>
           <form id="account-deletion-form" class="account-form" hidden>
-            <label class="account-checkbox"><input type="checkbox" name="remove">Also remove my verified public showcases and block future imports</label>
             <label>Type DELETE to confirm<input name="confirm" pattern="DELETE" required autocomplete="off"></label>
             <button type="submit" class="button destructive">Permanently delete my Leyra account</button>
           </form>

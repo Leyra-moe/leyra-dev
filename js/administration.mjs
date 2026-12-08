@@ -7,7 +7,7 @@ export { consoleAccessTtl, consolePageSkeleton };
 import { connectGameAdmin } from './game-admin.mjs?v=20261207.rank-no-count2';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.rank-no-count2';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261207.rank-no-count2';
-import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
+import { escapeText as e } from './views.mjs?v=20261208.account-uid-separation';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
@@ -123,7 +123,7 @@ function dashboard(data,counts) {
   const activity = panel('System health',`<p>Supabase · Connected</p>
     <p>Enka · ${data.enkaPause ? 'Cooldown until '+date(data.enkaPause) : data.imports.length ? 'Latest recorded attempt: '+e(formatOutcome(data.imports[0].outcome)) : 'Unavailable'}</p>
     <p>Last successful synchronization · ${date(data.lastSync)}</p>`) +
-    panel('Recent registrations',data.recentUsers.map(x=>`<p>${e(x.display_name??x.username??'Profile pending')} · ${date(x.created_at)}</p>`).join('') || empty('No registrations.')) +
+    panel('Recent registrations',data.recentUsers.map(x=>`<p>${e(x.display_name??x.username??'Profile not set up')} · ${date(x.created_at)}</p>`).join('') || empty('No registrations.')) +
     panel('Recent administration',data.recentActivity.map(x=>`<p>${e(x.action)} · ${date(x.created_at)}</p>`).join('') || empty('No activity recorded.')) +
     panel('Recent import attempts',data.imports.map(x=>`<p>${link('players',x.profile_id,formatOutcome(x.outcome))} · ${date(x.created_at)}</p>`).join('') || empty('Import history unavailable.'));
   return overviewLayout(attentionSection(counts),metrics,activity);
@@ -182,7 +182,7 @@ function personRow({id,name,tag,avatar:source,role,state,accounts,note,demo=fals
   return `<button type="button" class="admin-list-row admin-profile-trigger" aria-haspopup="dialog" data-tone="${e(String(role).toLowerCase())}"
       ${demo?'data-demo-console-user':'data-console-user'}="${e(demo?tag:id)}">
     ${profilePortrait(name,source)}
-    <span class="admin-person-name"><strong>${e(name)}</strong><small>@${e(tag)}</small></span>
+    <span class="admin-person-name"><strong>${e(name)}</strong>${tag ? `<small>@${e(tag)}</small>` : '<small>No Leyra username yet</small>'}</span>
     <span class="admin-person-role">${icon('shield',13)} ${e(role)}</span>
     <span class="admin-list-meta">${icon('builds',13)} ${e(accounts)} ${Number(accounts)===1?'UID':'UIDs'}</span>
     <span class="admin-list-meta admin-list-note">${e(note??'')}</span>
@@ -199,7 +199,7 @@ export function consoleUidLabel({uid,last_four}) {
 function row(section,x,role) {
   const canManage = canManageAccount(role, x.role);
   if (section==='users' || section==='roles') return personRow({
-    id:x.id,name:x.display_name??x.username??'Profile pending',tag:x.username??'unknown',avatar:x.avatar,role:x.role,
+    id:x.id,name:x.display_name??x.username??'Profile not set up',tag:x.username??'',avatar:x.avatar,role:x.role,
     state:x.suspended?'Suspended':'Active',accounts:x.accounts,
     note:x.suspended&&x.expires_at?'Until '+date(x.expires_at):'Joined '+date(x.created_at)});
 
@@ -292,7 +292,10 @@ function adminForm(root,trigger,sectionData,api,refresh) {
   if (change==='unlink') fields='<p>The Genshin account will be unlinked and lose its verified badge. Its public showcase and imported builds will stay available.</p>';
   if (change==='delete-uid-profile') fields='<p>This permanently deletes the public UID profile and its automatic and saved builds. The UID may be imported again.</p><label>Type DELETE<input name="deleteConfirmation" pattern="DELETE" required></label>';
   if (change==='ban-uid-profile') fields='<p>This deletes the UID profile and its builds and blocks future imports and restoration.</p><label>Type BAN<input name="deleteConfirmation" pattern="BAN" required></label>';
-  if (change==='account-removal') fields='<p>The account holder requested deletion. Processing the request permanently deletes the account and follows their showcase-removal choice.</p>';
+  if (change==='account-removal') fields='<p>The account holder requested deletion. Processing the request permanently deletes the Leyra account. Public UID profiles and current Showcase builds stay available.</p>';
+  if (change==='delete-account') fields=`<p>This permanently deletes the Leyra account and unlinks its Genshin UIDs. Public UID profiles and current Showcase builds stay available.</p>
+    <p>For a UID takedown, use the separate Showcase Profiles action. A recent Discord sign-in is required.</p>
+    <label>Type the Leyra account ID <code>${e(id)}</code><input name="deleteConfirmation" pattern="${e(id)}" spellcheck="false" autocomplete="off" required></label>`;
   if (change==='role') fields=picker('value','New role',assignableRoles)+'<p>Developer can open the Console and moderate Member accounts.</p>';
   if (change==='restore') fields='<p>Lift this account’s Leyra suspension? This does not change Genshin UID bans or Wish data.</p>';
   if (change==='suspend') fields='<label>Expiration (optional, local time)<input type="datetime-local" name="expiresAt"></label><p>Leave empty for a permanent suspension.</p>';
@@ -314,6 +317,12 @@ function adminForm(root,trigger,sectionData,api,refresh) {
       await api('admin',{operation:'change',change,id,value,feature:id,enabled:value==='true',...data,confirm:true});
       await refresh();
     });
+  if (change==='delete-account') {
+    const submit = form.querySelector('button[type=submit]');
+    submit.classList.remove('primary');
+    submit.classList.add('destructive');
+    submit.textContent='Permanently delete account';
+  }
   if (['report-review','ticket-update','role'].includes(change)) form.elements.value.value=value;
 }
 
@@ -522,14 +531,15 @@ function consoleProfileActions(section,user,role) {
     ? (role==='Owner' && assignableRoles.includes(user.role)
         ? button('role',user.id,'Change role',user.role) : '')+
       (section==='users' ? button(user.suspended?'restore':'suspend',user.id,user.suspended?'Lift suspension':'Suspend account')+
-        button('moderate',user.id,'Moderate profile')+button('hide-profile',user.id,'Hide public profile') : '')
+        (user.username ? button('moderate',user.id,'Moderate profile')+button('hide-profile',user.id,'Hide public profile') : '')+
+        (role==='Owner' && user.role!=='Owner' ? button('delete-account',user.id,'Delete Leyra account') : '') : '')
     : '';
   return {navigation:publicLink+review, management};
 }
 
 function openConsoleProfile(root,user,actions,{preview=false,onAction,extra='',onOpen}={}) {
-  const name=user.display_name??user.name??user.username??'Profile pending';
-  const displayTag=user.username??user.tag??'unknown';
+  const name=user.display_name??user.name??user.username??'Profile not set up';
+  const displayTag=user.username??user.tag??'';
   const state=user.state??(user.suspended?'Suspended':'Active');
   const presentDate=value=>value&&Number.isFinite(Date.parse(value))?date(value):'Not available';
   const dialog=document.createElement('dialog');
@@ -537,7 +547,7 @@ function openConsoleProfile(root,user,actions,{preview=false,onAction,extra='',o
   dialog.setAttribute('aria-labelledby','console-user-dialog-title');
   dialog.innerHTML=`<header class="admin-profile-dialog-header">
       ${profilePortrait(name,user.avatar)}
-      <div><h2 id="console-user-dialog-title">${e(name)}</h2><p>@${e(displayTag)}</p>
+      <div><h2 id="console-user-dialog-title">${e(name)}</h2><p>${displayTag && displayTag!=='unknown' ? `@${e(displayTag)}` : 'Discord sign-in recorded; no Leyra profile yet.'}</p>
         <div class="admin-profile-badges"><span>${e(user.role)}</span><span>${e(state)}</span></div></div>
       <button type="button" class="button admin-profile-close" aria-label="Close profile actions" data-console-profile-close autofocus>×</button>
     </header>
@@ -778,8 +788,8 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
             <div class="admin-profile-actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div></section>` : '';
       if(user)openConsoleProfile(root,user,consoleProfileActions(section,user,account.role),{
         onAction: action=>{if(active())adminForm(root,action,data,api,load);},
-        extra: section==='users' ? `<section><h3>Linked Genshin accounts (${e(user.accounts)})</h3><div class="admin-profile-linked" data-linked-results><p>Loading linked accounts…</p></div></section>${cloud}` : '',
-        onOpen: section==='users' ? async dialog=>{
+        extra: section==='users' ? `<section><h3>Linked Genshin accounts (${e(user.accounts)})</h3><div class="admin-profile-linked" data-linked-results>${Number(user.accounts)===0 ? empty('No linked Genshin accounts.') : '<p>Loading linked accounts…</p>'}</div></section>${cloud}` : '',
+        onOpen: section==='users' && Number(user.accounts)!==0 ? async dialog=>{
           const output=dialog.querySelector('[data-linked-results]');
           try{
             const {rows}=await api('admin',{operation:'read',section:'linked',query:user.id});
@@ -953,11 +963,11 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
       '<label>Subject<input name="subject" required minlength="3" maxlength="80" placeholder="Short summary"></label>'+
       '<label>Message<textarea name="message" rows="5" maxlength="1600" required placeholder="What happened? Add your UID or the page if it helps."></textarea></label>'+
       '<fieldset data-removal-request hidden><legend>Account deletion request</legend><p>To request permanent account deletion, type DELETE. Leave this blank for other privacy requests.</p>'+
-      '<label>Type DELETE<input name="deleteConfirmation" pattern="DELETE"></label>'+
-      '<label class="account-checkbox"><input type="checkbox" name="removeShowcases">Also remove my public Genshin showcases</label></fieldset>',
+      '<p>Public UID profiles and Showcase builds stay available after account deletion.</p>'+
+      '<label>Type DELETE<input name="deleteConfirmation" pattern="DELETE"></label></fieldset>',
       async data=>{
-        const {deleteConfirmation,removeShowcases,...ticket}=data;
-        if (deleteConfirmation) Object.assign(ticket,{deleteConfirmation,removeShowcases:removeShowcases==='on'});
+        const {deleteConfirmation,...ticket}=data;
+        if (deleteConfirmation) Object.assign(ticket,{deleteConfirmation,removeShowcases:false});
         await api('support',{operation:'create',...ticket});
         await load();
         showThanks('Thanks! Your ticket was sent. We will reply under Your tickets.');

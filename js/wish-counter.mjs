@@ -1,8 +1,8 @@
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-pity-integrity';
-import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
+import { escapeText as e } from './views.mjs?v=20261208.account-uid-separation';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { api } from './api.mjs?v=20261208.beta-preflight';
+import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';

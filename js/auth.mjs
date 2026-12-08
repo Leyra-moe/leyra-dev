@@ -1,5 +1,5 @@
 import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261207.profile-url-reload';
-import { api } from './api.mjs?v=20261208.beta-preflight';
+import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { connectAccountMenu } from './account-menu.mjs?v=20261207.profile-url-reload';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { devProject, devPublishableKey, devSite, isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
