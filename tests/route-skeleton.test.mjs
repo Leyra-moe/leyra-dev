@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pageSkeleton, pageSkeletonKind } from '../js/skeleton.mjs';
+import { pageSkeleton, pageSkeletonKind, collectionGridSkeleton, achievementPageSkeleton, profileBuildSkeleton } from '../js/skeleton.mjs';
 
 test('calculator mirrors portrait, levels, talents, and materials panels', () => {
   const page = pageSkeleton('calculator', {withBack:false});
@@ -38,4 +38,15 @@ test('public profile loader matches the profile identity rather than obsolete us
   const markup = pageSkeleton('public-profile');
   assert.match(markup,/leyra-profile-hero.*leyra-profile-banner.*leyra-profile-avatar.*user-profile-avatar/s);
   assert.doesNotMatch(markup,/user-cover/);
+});
+
+test('collection and achievements reserve the controls unique to each view', () => {
+  assert.match(collectionGridSkeleton('weapons'),/collection-weapon-portrait/);
+  assert.doesNotMatch(collectionGridSkeleton('characters'),/collection-weapon-portrait/);
+  assert.match(achievementPageSkeleton(false),/achievement-toolbar/);
+  assert.doesNotMatch(achievementPageSkeleton(true),/achievement-toolbar/);
+});
+test('embedded Showcase build skips the analyzer placeholder but standalone retains it', () => {
+  assert.doesNotMatch(profileBuildSkeleton(),/skeleton-build-analysis/);
+  assert.match(pageSkeleton('build'),/skeleton-build-analysis/);
 });

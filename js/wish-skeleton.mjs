@@ -14,7 +14,7 @@ export function wishDashboardSkeleton() {
       <span class="wish-last">${bar('42%','.76rem')}<span class="wish-last-item">${bar('2rem','2rem')}${bar('55%','.8rem')}</span></span>
     </div>`)}</div>
     <div class="wish-breakdown">
-      <div class="wish-breakdown-skeleton-heading">${bar('11rem','1.35rem')}${bar('14rem','.78rem')}</div>
+      <header class="wish-breakdown-heading"><div class="wish-skeleton-copy">${bar('11rem','1.35rem')}${bar('14rem','.78rem')}</div><div class="wish-gap-legend">${repeat(4, () => bar('2rem','1.25rem'))}</div></header>
       <div class="wish-breakdown-grid">${repeat(4, () => `<div class="panel wish-breakdown-card wish-breakdown-skeleton-card">
         ${bar('72%','1.46rem')}${repeat(5, () => bar('100%','1rem'))}
         ${bar('38%','.84rem')}${repeat(3, () => bar('100%','1.42rem'))}
@@ -32,7 +32,7 @@ export function wishPageSkeleton() {
   return `${databaseCategoryHero('wish')}
     <section class="wish-account-section wish-account-toolbar" aria-hidden="true">
       <div class="wish-account-strip">${wishAccountSkeleton()}</div>
-      <div class="wish-actions wish-account-actions skeleton-shell">${repeat(4, () => bar('7.2rem','2.3rem'))}</div>
+      <div class="wish-actions wish-account-actions skeleton-shell">${repeat(4, () => `<span class="button">${bar('1.1rem','1.1rem')}${bar('min(2.4rem,100%)','.65rem')}</span>`)}</div>
     </section>
     ${wishDashboardSkeleton()}`;
 }

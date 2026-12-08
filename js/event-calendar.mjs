@@ -7,7 +7,7 @@ import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readC
 import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.event-archive-webp';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.event-archive-webp';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.events-banner';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.skeleton-parity';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });

@@ -150,8 +150,13 @@ function tile(category,item){
     <span class="db-card-name">${e(item.name)}</span>${sub?`<small class="db-card-sub">${e(sub)}</small>`:''}</a>`;
 }
 function directoryTiles(category) {
-  const cls = category === 'artifacts' ? 'db-row' : 'db-card';
-  return Array.from({length:24}, () => `<div class="${cls} db-loading" aria-hidden="true"><span class="skeleton-shape"></span></div>`).join('');
+  const shape = cls => `<span class="skeleton-shape ${cls ?? ''}"></span>`;
+  return Array.from({length:24}, () => category === 'artifacts' ?
+    `<div class="db-row db-loading" aria-hidden="true"><span class="db-row-icon">${shape('db-loading-image')}</span>
+      <span class="db-row-copy"><strong>${shape('db-loading-title')}</strong><small class="db-stars">${shape('db-loading-short')}</small><small class="db-row-bonus">${shape('db-loading-meta')}</small></span></div>` :
+    `<div class="db-card db-loading" aria-hidden="true"><span class="db-card-art">${shape('db-loading-image')}
+      ${shape('db-card-badge')}<span class="db-card-stars">${shape('db-loading-short')}</span></span>
+      <span class="db-card-name">${shape('db-loading-title')}</span><small class="db-card-sub">${shape('db-loading-meta')}</small></div>`).join('');
 }
 const directoryMarkup = category => `${databaseCategoryHero(category)}
     <section class="game-directory db-directory db-directory--${category}" aria-label="${categories[category]} database"><form class="db-toolbar">${fieldsFor(category)}</form>

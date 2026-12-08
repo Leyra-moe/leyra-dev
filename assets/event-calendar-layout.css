@@ -607,3 +607,13 @@ a.calendar-wish-featured-link:focus-visible { outline:2px solid #ffdf94; outline
   .calendar-upcoming-layout { grid-template-columns:minmax(0, min(58%, 740px)); }
   .calendar-upcoming-layout.has-stories { grid-template-columns:minmax(0, min(56%, 740px)) minmax(0,1fr); }
 }
+
+.calendar-reset-icon { width:36px; height:36px; flex:none; border-radius:8px; }
+.calendar-route-loading .calendar-reset div { gap:4px; max-width:100%; }
+.calendar-route-loading .calendar-reset .calendar-skeleton-tag,
+.calendar-route-loading .calendar-reset .calendar-skeleton-line,
+.calendar-route-loading .calendar-reset .calendar-skeleton-meta { max-width:100%; }
+@media (max-width:560px) {
+  .calendar-reset-icon { width:28px; height:28px; }
+  .calendar-route-loading .calendar-reset .calendar-skeleton-meta { display:none; }
+}

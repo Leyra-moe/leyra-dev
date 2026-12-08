@@ -277,3 +277,7 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .planner-loading .planner-inputs input.skeleton-shape,
 .planner-loading .planner-presets button.skeleton-shape { color: transparent; background-color: #2a2335; }
 .planner-loading .planner-presets button.skeleton-shape { width: auto; height: auto; }
+
+.skeleton-uid-page .endgame-copy h3 .skeleton-shape { width:min(8rem,100%);height:.65em }
+.skeleton-uid-page .endgame-copy .endgame-value .skeleton-shape { width:3.75rem;height:.82em;vertical-align:middle }
+.skeleton-uid-page .endgame-copy .endgame-sub .skeleton-shape { width:2.5rem;height:.65em }

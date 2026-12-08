@@ -1,4 +1,4 @@
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { createTravelerDraft, travelerDraftChanges } from './collection-editor.mjs?v=20261208.collection-edit';
@@ -377,7 +377,12 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     if (dialog.open) dialog.close();
     get('.collection-options').open = false;
     get('[data-browser]').hidden = true;
-    if (!grid.dataset.loadingSkeleton) grid.replaceChildren();
+    grid.dataset.collectionSection = section;
+    grid.setAttribute('aria-busy','true');
+    if (grid.dataset.loadingSkeleton !== section || !grid.firstElementChild) {
+      grid.dataset.loadingSkeleton = section;
+      grid.innerHTML = collectionGridSkeleton(section);
+    }
     get('[data-count]').textContent = '';
     syncStatus.textContent = '';
     status.textContent = 'Loading collection…';

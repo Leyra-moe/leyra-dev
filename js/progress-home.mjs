@@ -36,7 +36,7 @@ export function progressHome(loading = false) {
           : `<img class="progress-hub-game-icon" src="${art}" alt="" width="365" height="365" decoding="async" draggable="false" aria-hidden="true">`}
         <div class="progress-live-head"><h2>${title}</h2><span class="progress-live-badge" data-live-badge="${key}" hidden></span></div>
         <div class="progress-live" data-live="${key}" aria-live="polite">${liveSkeleton}</div>
-        <div class="progress-hub-foot">${loading ? '' : `Open ${title} ${arrow}`}</div>
+        <div class="progress-hub-foot">${loading ? '<span class="skeleton-shape" style="width:7rem;height:1em"></span><span class="skeleton-shape" style="width:20px;height:20px"></span>' : `Open ${title} ${arrow}`}</div>
       </${loading ? 'div' : 'a'}>`).join('')}</div>
   </div>`;
 }

@@ -64,8 +64,9 @@ export function achievementSkeleton(detail, { guest = true, preview = false } = 
     <span>${guest ? 'Progress is saved in this browser only. Sign in and link a Genshin UID to sync it across devices.' :
     'Progress is saved in this browser only. Account sync is unavailable on this preview.'}</span>
     ${guest ? '<span class="button">Sign in</span>' : ''}</div>` : '';
+  const transfers = detail ? '' : `<div class="panel achievement-toolbar"><div class="achievement-transfers"><span class="button">${block('achievement-meta')}</span><span class="button">${block('achievement-meta')}</span></div></div>`;
   return `<div class="skeleton-shell achievement-content${detail ? ' achievement-category-layout' : ''}" aria-hidden="true">
-    ${sidebar}<div class="achievement-main">${note}${summary}${filters}${results}</div></div>`;
+    ${sidebar}<div class="achievement-main">${transfers}${note}${summary}${filters}${results}</div></div>`;
 }
 
 export function achievementPageSkeleton(detail, options) {
@@ -124,17 +125,16 @@ export function buildCardSkeleton() {
   </article></div>`;
 }
 
-export function profileBuildSkeleton() {
+export function profileBuildSkeleton({ standalone = false } = {}) {
   return `<div class="build-switcher" aria-hidden="true"></div><div id="build-card-view" aria-hidden="true">${buildCardSkeleton()}</div>
     <div class="actions card-actions skeleton-build-actions" aria-hidden="true">${repeat(4, () => '<span class="button build-action-icon skeleton-uid-label">&nbsp;</span>')}</div>
-    <div class="panel details artifact-analysis skeleton-build-analysis" aria-hidden="true"><span class="skeleton-shape"></span></div>`;
+    ${standalone ? '<div class="panel details artifact-analysis skeleton-build-analysis" aria-hidden="true"><span class="skeleton-shape"></span></div>' : ''}`;
 }
 
 function endgameSkeleton() {
-  return `<section class="endgame"><div class="endgame-grid">${[3,3,2].map((count,index) =>
-    `<article class="endgame-card"><h3><span class="endgame-icon skeleton-shape"></span><span class="skeleton-uid-label">&nbsp;</span></h3>
-      <dl class="facts">${repeat(count, row => `<div${index === 2 && row === 0 ? ' class="skeleton-endgame-medal-row"' : ''}>
-        <dt class="skeleton-uid-label">&nbsp;</dt><dd class="skeleton-uid-label">&nbsp;</dd></div>`)}</dl></article>`
+  return `<section class="endgame"><div class="endgame-grid">${['abyss','theater','stygian'].map(key =>
+    `<article class="endgame-card endgame-card--${key}"><span class="endgame-icon skeleton-shape"></span>
+      <div class="endgame-copy"><h3>${block('short')}</h3><p class="endgame-value">${block('filter')}</p><p class="endgame-sub">${block('short')}</p></div></article>`
   ).join('')}</div></section>`;
 }
 
@@ -154,9 +154,11 @@ function uidProfileSkeleton() {
     </section>`);
 }
 
-export function collectionGridSkeleton() {
-  return repeat(18, () => `<article class="collection-character" aria-hidden="true">
-    <div class="collection-card-detail"><span class="collection-portrait skeleton-shape"></span><span class="skeleton-shape skeleton-collection-name"></span></div>
+export function collectionGridSkeleton(section = 'characters') {
+  const weapon = section === 'weapons';
+  return repeat(18, () => `<article class="collection-character${weapon ? ' collection-weapon' : ''}" aria-hidden="true">
+    <div class="collection-card-detail"><span class="collection-portrait${weapon ? ' collection-weapon-portrait' : ''} skeleton-shape"></span><span class="skeleton-shape skeleton-collection-name"></span>
+    ${weapon ? '<span class="collection-progression"><span class="skeleton-shape skeleton-collection-name"></span></span>' : ''}</div>
   </article>`);
 }
 
@@ -174,7 +176,7 @@ function collectionPageSkeleton(back) {
         </div>
         ${shape('owned')}
       </div>
-      <div class="collection-sync">${shape('caption')}</div>
+      
     </div>
     <div class="collection-grid" data-collection-section="characters">${collectionGridSkeleton()}</div>`);
 }
@@ -318,7 +320,7 @@ const routeBackSkeleton = () => '<span class="back skeleton-route-back"><span>�
 
 function calculatorSkeleton() {
   const silhouette = value => `<span class="achievement-skeleton-text">${value}</span>`;
-  const level = label => `<div><label>${label}</label><input class="skeleton-shape" type="number" disabled><p></p></div>`;
+  const level = (label, suggestion = false) => `<div><label>${label}</label><input class="skeleton-shape" type="number" disabled>${suggestion ? '<p></p>' : ''}</div>`;
   return `${loadingHeading('Upgrade Calculator', 'game-heading planner-page-heading', 'Pick a character and see exactly what to farm.')}
     ${shell('planner-loading', `<div class="planner-layout" inert>
       <form class="panel planner-inputs"><div class="planner-choice">
@@ -327,7 +329,7 @@ function calculatorSkeleton() {
           <div class="planner-character-name-row"><strong class="planner-character-name">${silhouette('Choose a character')}</strong></div>
           <p class="planner-character-hint">${silhouette('Select the portrait to switch.')}</p><p>${silhouette('Loading character data…')}</p>
         </div></div>
-        <div class="planner-progression">${level('Current level')}<span class="planner-arrow">→</span>${level('Target level')}
+        <div class="planner-progression">${level('Current level',true)}<span class="planner-arrow">→</span>${level('Target level')}
           <div class="planner-presets">${[70,80,90].map(value=>`<button type="button" class="skeleton-shape" disabled>${value}</button>`).join('')}</div></div>
         <section class="planner-talent-plan"><h2>Talents</h2><p class="planner-talent-intro">${silhouette('Choose a character to plan talents.')}</p></section><p></p>
       </form>
@@ -393,7 +395,7 @@ export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest
     case 'player-directory':
       return shell('', `${back}${heading()}${filters(2)}<div class="skeleton-list-grid">${rows(8)}</div>`);
     case 'build':
-      return shell('', `${back}${heading()}<div class="panel skeleton-build">${block('art')}<div class="skeleton-copy">${lines()}${block()}${block('short')}</div></div>${tiles(5)}`);
+      return shell('', `${back}${heading()}${profileBuildSkeleton({ standalone:true })}`);
     case 'collection':
       return collectionPageSkeleton(back);
     case 'calculator':
@@ -454,7 +456,8 @@ function rankingLayoutSkeleton(markup,selected) {
   const fragment = template.content;
   fragment.querySelector('dialog.character-filter-dialog')?.remove();
   const body = fragment.querySelector('.ranking-table tbody');
-  if (body) body.innerHTML = repeat(20, i => `<tr class="ranking-build-row ranking-loading-row"><td class="ranking-rank-cell"><button class="ranking-open-build" type="button">${i + 1}</button></td><td class="ranking-player-cell"><span class="identity"><span class="avatar skeleton-shape"></span><span class="ranking-player-name skeleton-shape" style="width:${50 + (i * 13) % 46}px"></span></span></td><td class="ranking-weapon-cell"><span class="ranking-loadout"><span class="ranking-loading-gear skeleton-shape"></span><span class="ranking-loading-word skeleton-shape"></span></span></td><td class="ranking-constellation-cell"><span class="ranking-loading-number skeleton-shape"></span></td><td class="ranking-artifact-cell"><span class="ranking-loading-gear skeleton-shape"></span></td><td class="ranking-score-cell ranking-rv-cell"><span class="ranking-loading-number skeleton-shape"></span></td><td class="ranking-score-cell ranking-cv-cell"><span class="ranking-loading-number skeleton-shape"></span></td></tr>`);
+  const extraStats = fragment.querySelectorAll('.ranking-table thead .ranking-stat-cell').length;
+  if (body) body.innerHTML = repeat(20, i => `<tr class="ranking-build-row ranking-loading-row"><td class="ranking-rank-cell"><button class="ranking-open-build" type="button">${i + 1}</button></td><td class="ranking-player-cell"><span class="identity"><span class="avatar skeleton-shape"></span><span class="ranking-player-name skeleton-shape" style="width:${50 + (i * 13) % 46}px"></span></span></td><td class="ranking-weapon-cell"><span class="ranking-loadout"><span class="ranking-loading-gear skeleton-shape"></span><span class="ranking-loading-word skeleton-shape"></span></span></td><td class="ranking-constellation-cell"><span class="ranking-loading-number skeleton-shape"></span></td><td class="ranking-artifact-cell"><span class="ranking-loading-gear skeleton-shape"></span></td><td class="ranking-score-cell ranking-rv-cell"><span class="ranking-loading-number skeleton-shape"></span></td><td class="ranking-score-cell ranking-cv-cell"><span class="ranking-loading-number skeleton-shape"></span></td>${repeat(extraStats, () => '<td class="ranking-stat-cell"><span class="ranking-loading-number skeleton-shape"></span></td>')}</tr>`);
   for (const node of fragment.querySelectorAll('[src],[srcset],[href],[id],[aria-controls],[aria-labelledby],[data-fallback]')) {
     for (const attr of ['src','srcset','href','id','aria-controls','aria-labelledby','data-fallback']) node.removeAttribute(attr);
   }

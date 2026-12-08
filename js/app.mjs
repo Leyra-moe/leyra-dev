@@ -32,7 +32,7 @@ import { connectLocalSplashControls, paintLocalSplash } from './card-local-splas
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
 import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261207.leaderboard-start';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.discord-account-bottom';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.rank-no-count2');
 const settingsModule = () => import('./settings.mjs?v=20261208.native-wishes-compact-upcoming');
@@ -46,18 +46,18 @@ import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } f
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261207.rank-no-count2';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.events-banner';
-import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.events-banner';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.events-banner';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.weapon-type-badges';
+import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.skeleton-parity';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.skeleton-parity';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.skeleton-parity';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.profile-url-reload';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261207.uid-keep-card';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261208.events-banner';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261208.skeleton-parity';
 
 // Dev: hide the rotating public directory, while leaving direct name/UID search available.
 const showcasePlayerDirectoryEnabled = false;
@@ -431,7 +431,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.event-archive-webp');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.skeleton-parity');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
@@ -445,7 +445,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.events-banner');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.skeleton-parity');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -479,7 +479,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261208.collection-edit');
+      const { showCollection } = await import('./collection.mjs?v=20261208.skeleton-parity');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});
@@ -1239,7 +1239,7 @@ function connectRankingCards(isCurrent, demoBuild) {
     const profile = profileId ? '#players/' + profileId : '';
     actions.hidden = Boolean(demoBuild);
     actions.innerHTML = demoBuild ? '' : `<a class="button" href="${routeHref('#builds/' + id)}">Full build &amp; artifact analysis →</a>${profile ? `<a class="button" href="${routeHref(profile)}">Player profile →</a>` : ''}`;
-    body.textContent = 'Loading build card…';
+    body.innerHTML = '<p class="sr-only" role="status">Loading build card…</p>' + buildCardSkeleton();
     dialog.showModal();
     try {
       const build = demoBuild ? demoBuild(id) : await loadBuild(id);

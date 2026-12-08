@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261208.weapon-type-badges';
+import { rankingDetail } from './game-database.mjs?v=20261208.skeleton-parity';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 
 export function connectEventWishPreview(page) {
