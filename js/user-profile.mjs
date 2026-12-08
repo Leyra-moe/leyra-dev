@@ -10,6 +10,8 @@ import { characterSelector } from './personal-card.mjs?v=20261208.showcase-archi
 import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261208.showcase-archive';
 import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261208.leyra-profile-showcase';
 
+import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
+
 const imagePattern = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
 const discordAvatar = /^https:\/\/cdn\.discordapp\.com\/(?:avatars\/\d+\/[a-z0-9_]+|embed\/avatars\/\d+)\.(?:png|webp|jpe?g|gif)$/i;
 const memberMonth = value => /^\d{4}-(0[1-9]|1[0-2])$/.test(value ?? '')
@@ -116,8 +118,24 @@ export function userProfile(profile, discordName) {
   </section>`;
 }
 
+const count = new Intl.NumberFormat('en-GB');
+const tile = (iconMarkup, label, value, extra = '') => `<div class="leyra-overview-tile${extra}"><span class="leyra-overview-icon" aria-hidden="true">${iconMarkup}</span>
+  <span><small>${label}</small><strong>${escapeText(value)}</strong></span></div>`;
+
+export function profileShowcaseStats(player) {
+  const stats = player.stats ?? {};
+  const numbers = [
+    ['<b>WL</b>', 'World Level', stats.worldLevel],
+    ['<img src="assets/icons/profile/Icon_Profile_Achievement.webp" alt="" width="26" height="26">', 'Achievements', stats.achievements],
+    ['<img src="assets/icons/profile/Icon_Profile_Friendship_Level.webp" alt="" width="26" height="26">', 'Friendship', stats.maxFriendship],
+  ].map(([mark, label, value]) => Number.isFinite(value) ? tile(mark, label, count.format(value)) : tile(mark, label, '—', ' is-empty'));
+  const endgame = showcaseEndgame(stats).map(({ label, icon: art, value, badge }) =>
+    tile(`<img src="${escapeText(badge ?? 'assets/event-art/' + art)}" alt="" width="26" height="26" referrerpolicy="no-referrer">`, label, value || '—', value ? '' : ' is-empty'));
+  return `<div class="leyra-overview"><div class="leyra-overview-stats" role="group" aria-label="Genshin account stats">${[...numbers, ...endgame].join('')}</div></div>`;
+}
+
 function showcaseLoading() {
-  return `<div class="profile-character-strip skeleton-shell" aria-hidden="true">
+  return `<div class="leyra-overview skeleton-shell" aria-hidden="true"><div class="leyra-overview-stats">${'<div class="leyra-overview-tile skeleton-shape"></div>'.repeat(6)}</div></div><div class="profile-character-strip skeleton-shell" aria-hidden="true">
     <div class="character-selector">${Array.from({length:6},()=>'<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>').join('')}</div></div>`;
 }
 
@@ -162,7 +180,7 @@ export function connectProfileShowcase(root, api, active) {
       if (!player || player.id !== id) throw new Error('Public Showcase unavailable');
       const builds = profileShowcaseBuilds(player);
       body.removeAttribute('aria-busy');
-      body.innerHTML = profileShowcaseMarkup(builds);
+      body.innerHTML = profileShowcaseStats(player) + profileShowcaseMarkup(builds);
       if (!builds.length) return;
       const nav = body.querySelector('.character-selector');
       const toggle = body.querySelector('[data-current-builds]');
