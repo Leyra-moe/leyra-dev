@@ -1287,6 +1287,8 @@ function connectRankingCards(isCurrent, demoBuild) {
 }
 
 function connectBuild(build, isCurrent, embedded = false) {
+  const downloadControl = content.querySelector('.card-actions #export-card');
+  downloadControl?.parentElement.prepend(downloadControl);
   connectArtifactAnalyzer(content, () => build.savedName || build.id?.startsWith('s-') ?
     savedRequest('get', { id:build.id, analysis:true }) : api('build', { id:build.id, analysis:true, githubSetScoring: isDevPreview(location) }), isCurrent);
   let disconnectCard = connectRankingDetails(content.querySelector('#build-card-view'));
