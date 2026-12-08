@@ -1032,7 +1032,7 @@
 /* Keep the artwork more visible while editing a build on desktop. */
 @media (min-width: 891px) and (hover: hover) and (pointer: fine) {
   #card-settings.card-edit-dialog {
-    translate: min(18.5vw, calc(50vw - 236px)) 0;
+    translate: var(--card-editor-x, min(18.5vw, calc(50vw - 236px))) 0;
     background: linear-gradient(155deg, #24203185, #15131d78 65%);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);

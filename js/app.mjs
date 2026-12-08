@@ -1301,8 +1301,21 @@ function connectBuild(build, isCurrent, embedded = false) {
   const settings = content.querySelector('#card-settings');
   const status = content.querySelector('#build-status');
   let splashEditor;
+  const desktopEdit = matchMedia('(min-width: 891px) and (hover: hover) and (pointer: fine)');
+  const positionEdit = () => {
+    settings.style.removeProperty('--card-editor-x');
+    if (!settings.open || !desktopEdit.matches || !card?.isConnected) return;
+    const frame = card.querySelector('.build-card-frame') ?? card;
+    const viewport = document.documentElement.clientWidth;
+    const width = settings.getBoundingClientRect().width;
+    const side = Math.min(frame.getBoundingClientRect().right + 18, viewport - width - 18);
+    settings.style.setProperty('--card-editor-x', Math.round(Math.max(0,side - (viewport - width) / 2)) + 'px');
+  };
   content.querySelector('#display-card').addEventListener('click', () => {
     settings.showModal();
+    positionEdit();
+    window.addEventListener('resize',positionEdit);
+    settings.addEventListener('close',()=>window.removeEventListener('resize',positionEdit),{once:true});
     splashEditor?.refreshPreviewAspect();
   });
   settings.addEventListener('change', event => {
