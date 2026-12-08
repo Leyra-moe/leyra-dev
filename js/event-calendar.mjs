@@ -6,7 +6,7 @@ import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readC
 import { buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.events-archive-upcoming';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.events-archive-upcoming';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.events-archive-upcoming';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.native-wishes-compact-upcoming';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -200,10 +200,11 @@ function newsGroup(group,index) {
   const lead = available.find(entry=>entry.kind===preferred && entry.cover) ??
     available.find(entry=>entry.cover) ?? available[0];
   const rest = available.filter(entry=>entry !== lead);
+  const stories = rest.length ? `<div class="calendar-news-grid" aria-label="More official posts">${rest.map(entry=>newsCard(entry)).join('')}</div>` : '';
   return `<section class="calendar-news-group${index ? ' calendar-news-next' : ''}" aria-labelledby="patch-news-group-${index}">
     <header class="calendar-news-group-title"><h3 id="patch-news-group-${index}">${group.title}</h3>
       <span class="calendar-kicker">${group.version ? 'VERSION ' + esc(group.version) : 'NOT ANNOUNCED'}</span></header>
-    ${lead ? newsCard(lead,true) + (rest.length ? `<div class="calendar-news-grid">${rest.map(entry=>newsCard(entry)).join('')}</div>` : '') :
+    ${lead ? (index ? `<div class="calendar-upcoming-layout${rest.length ? ' has-stories' : ''}">${newsCard(lead,true)}${stories}</div>` : newsCard(lead,true) + stories) :
      '<p class="calendar-empty">No official posts in this feed yet.</p>'}
   </section>`;
 }
@@ -302,11 +303,11 @@ export function showEventCalendar(root, isCurrent) {
       const index = upcoming ? 1 : 0;
       const title = upcoming ? 'Upcoming' : 'Patch news';
       const group = groupNews(news?.rows,version,now)[index];
-      const intro = upcoming ? 'Official news for the next version goes here once the Special Program has revealed it.' : 'Official news and update notes for the current version.';
+      const intro = 'Official news and update notes for the current version.';
       list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-news-title">
-        <h2 id="calendar-news-title">${title}</h2><p class="calendar-intro">${intro}</p>
-        ${!newsSettled ? patchNewsSkeleton([group.title]) : upcoming && !group.version
-          ? '<p class="calendar-empty">No next-version details confirmed yet. Check back after the Special Program.</p>'
+        <h2 id="calendar-news-title"${upcoming ? ' class="sr-only"' : ''}>${title}</h2>${upcoming ? '' : `<p class="calendar-intro">${intro}</p>`}
+        ${!newsSettled ? patchNewsSkeleton([group.title], { upcoming }) : upcoming && !group.version
+          ? '<h3>Upcoming patch</h3><p class="calendar-empty">No next-version details confirmed yet. Check back after the Special Program.</p>'
           : `<div class="calendar-news-columns calendar-news-single">${newsGroup(group,index)}</div>`}</section>`;
       return;
     }

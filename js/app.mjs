@@ -35,7 +35,7 @@ import { userProfile, connectUserShare, connectProfileOverview, connectMainAccou
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.discord-account-bottom';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261207.rank-no-count2');
-const settingsModule = () => import('./settings.mjs?v=20261208.wish-cross-import');
+const settingsModule = () => import('./settings.mjs?v=20261208.native-wishes-compact-upcoming');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
@@ -47,7 +47,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.tiles-calm3';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.tiles-calm3';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.tiles-calm3';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.native-wishes-compact-upcoming';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.tiles-calm3';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
@@ -57,7 +57,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261207.uid-keep-card';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261208.events-archive-upcoming';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261208.native-wishes-compact-upcoming';
 
 // Dev: hide the rotating public directory, while leaving direct name/UID search available.
 const showcasePlayerDirectoryEnabled = false;
@@ -431,7 +431,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.events-archive-upcoming');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.native-wishes-compact-upcoming');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
@@ -445,7 +445,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.tiles-calm3');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.native-wishes-compact-upcoming');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();

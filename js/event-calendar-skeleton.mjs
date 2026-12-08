@@ -30,11 +30,11 @@ function newsPlaceholder(featured=false) {
       <div class="calendar-news-copy calendar-skeleton-copy">${copy()}</div></div>
   </article>`;
 }
-export function patchNewsSkeleton(titles = ['Current patch','Upcoming patch']) {
+export function patchNewsSkeleton(titles = ['Current patch','Upcoming patch'], { upcoming = false } = {}) {
   return `<div class="skeleton-shell calendar-news-loading calendar-news-columns${titles.length === 1 ? ' calendar-news-single' : ''}" aria-hidden="true" inert>
     ${titles.map(title=>`<section class="calendar-news-group">
       <header class="calendar-news-group-title"><h3>${title}</h3>${shape('calendar-skeleton-tag')}</header>
-      ${newsPlaceholder(true)}<div class="calendar-news-grid">${repeat(2,()=>newsPlaceholder())}</div>
+      ${upcoming ? '<div class="calendar-upcoming-layout has-stories">' : ''}${newsPlaceholder(true)}<div class="calendar-news-grid">${repeat(2,()=>newsPlaceholder())}</div>${upcoming ? '</div>' : ''}
     </section>`).join('')}
   </div>`;
 }

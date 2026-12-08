@@ -1,12 +1,12 @@
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup, planBackup, planLinkedAchievements, restoreLinkedAchievements } from './settings-backup-data.mjs?v=20261208.wish-cross-import';
+import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup, planBackup, planLinkedAchievements, restoreLinkedAchievements } from './settings-backup-data.mjs?v=20261208.native-wishes-compact-upcoming';
 import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.dev-account-parity';
 import { createDriveSync, driveFingerprint, driveSyncDecision, manualSyncCooldown, usesDriveAutoSync } from './settings-drive-sync.mjs?v=20261207.dev-account-parity';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-cross-import';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.native-wishes-compact-upcoming';
 import { api } from './api.mjs?v=20261207.leaderboard-start';
 import { currentRoute } from './routes.mjs?v=20261207.profile-url-reload';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-cross-import';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.native-wishes-compact-upcoming';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 
 const requestAchievements = (operation, data) => api('achievements',{operation,...data});

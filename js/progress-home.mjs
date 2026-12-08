@@ -97,7 +97,7 @@ async function achievementsLive({ api, userId }) {
 
 async function wishLive() {
   const [{ loadWishes }, { bannerSummary }] = await Promise.all([
-    import('./wish-storage.mjs?v=20261208.wish-cross-import'), import('./wish-data.mjs?v=20261208.wish-cross-import')]);
+    import('./wish-storage.mjs?v=20261208.native-wishes-compact-upcoming'), import('./wish-data.mjs?v=20261208.native-wishes-compact-upcoming')]);
   const { document } = await loadWishes();
   const account = document?.accounts?.find(entry => entry.pulls?.length);
   if (!account) return { html: empty('No wish history yet.', 'Import your wishes') };

@@ -6,10 +6,10 @@ import { api } from './api.mjs?v=20261207.leaderboard-start';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-cross-import';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-cross-import';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-cross-import';
-import { buildLeyraWishExport, readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
+import { bannerOrder, banners, bannerSummary, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.native-wishes-compact-upcoming';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.native-wishes-compact-upcoming';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.native-wishes-compact-upcoming';
+import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
 import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.tiles-calm3';
@@ -552,7 +552,7 @@ export function showWishCounter(root, active) {
     backup.onclick = async () => {
       backup.disabled = true;
       try {
-        const { document } = await buildLeyraWishExport(snapshot.document);
+        const document = makeWishBackup(snapshot.document);
         downloadWishJson(document, 'Leyra-wish.json');
       } catch {
         if (backup.isConnected) backup.textContent = 'Backup failed. Try again.';
@@ -845,7 +845,7 @@ export function showWishCounter(root, active) {
         status.textContent = 'No wish history to export.';
         return;
       }
-      const { document } = await buildLeyraWishExport(saved.document);
+      const document = makeWishBackup(saved.document);
       if (!active() || dialog.open || historyDialog.open) return;
       downloadWishJson(document, 'Leyra-wish.json');
       status.textContent = 'Backup download started.';

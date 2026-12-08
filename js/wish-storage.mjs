@@ -1,4 +1,4 @@
-import { maxWishFileBytes, parseWishFile } from './wish-data.mjs?v=20261208.wish-cross-import';
+import { maxWishFileBytes, needsWishFormatMigration, parseWishFile } from './wish-data.mjs?v=20261208.native-wishes-compact-upcoming';
 
 export const wishKey = 'leyra.wish-counter.v1';
 const dbName = 'leyra-wish-history';
@@ -49,7 +49,8 @@ function legacyStorage() {
 export async function loadWishes(factory = globalThis.indexedDB, storage = legacyStorage()) {
   let migrated = null;
   const result = await update(factory, saved => {
-    if (saved) return { result: saved };
+    if (saved) return { result: needsWishFormatMigration(saved.document) ?
+      {...saved, document:parseWishFile(saved.document)} : saved };
     const original = storage?.getItem(wishKey) ?? null;
     if (original === null) return { result: { revision: null, document: empty() } };
     const document = parseWishFile(JSON.parse(original));
