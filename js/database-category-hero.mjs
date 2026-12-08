@@ -146,7 +146,6 @@ export function databaseCategoryHero(key, { heading = 'h1', extra = '' } = {}) {
   installCategoryStyles();
   const { title, subtitle, kicker, glyph, scene, medals } = banners[key];
   return `<header class="database-category-hero database-category-hero--${key}">
-    ${goldFrame()}
     <div class="database-category-copy">
       <span class="database-category-kicker">${icon(glyph,16)} ${kicker}</span>
       <${heading}>${title}</${heading}>

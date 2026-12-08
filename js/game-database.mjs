@@ -4,7 +4,7 @@ import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { weaponCardStatChips } from './personal-card.mjs?v=20261207.card-stable-cv';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.events-banner';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.no-gold-frame';
 
 const endpoint='https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra-game';
 export const categories={characters:'Characters',weapons:'Weapons',artifacts:'Artifacts'};

@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.events-banner';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.no-gold-frame';
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261207.rank-no-count2';
