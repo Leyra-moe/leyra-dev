@@ -1,20 +1,24 @@
+import { connectWeaponCalculator } from './weapon-calculator.mjs?v=20261208.weapon-calculator';
 import { travelerBases, travelerElement as elementOf, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
-import { collectionPlannerProgression, markedPlannerCollection, plannerCharacterBase, plannerScopeStorage, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, writePlannerFavorites } from './material-planner-characters.mjs?v=20261205.uid-collections';
+import { collectionPlannerProgression, markedPlannerCollection, plannerCharacterBase, plannerCharacterMatches, plannerScopeStorage, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, writePlannerFavorites } from './material-planner-characters.mjs?v=20261208.calc-roster';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
+import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-merged-traveler';
 
 const format = new Intl.NumberFormat('en-GB');
 const amount = (value, partial = false) => value === null ? 'Unknown' : (partial ? '≥ ' : '') + format.format(value);
-const talentUrl = new URL('../assets/data/material-planner-talents.json?v=20261204.planner-talents', import.meta.url);
-const catalogueUrl = new URL('../assets/data/material-planner.json?v=20261204.planner-icons', import.meta.url);
+const talentUrl = new URL('../assets/data/material-planner-talents.json?v=20261208.calc-roster', import.meta.url);
+const catalogueUrl = new URL('../assets/data/material-planner.json?v=20261208.calc-roster', import.meta.url);
 
-const artPath = name => typeof name === 'string' && /^(?:UI_|Skill_)[a-zA-Z0-9_]+$/.test(name) ?
-  'https://enka.network/ui/' + name + '.png' : '';
 const imageArt = (name, lazy = false) => {
-  const src = artPath(name);
-  return src ? '<img src="' + src + '" alt="" width="44" height="44" decoding="async"' + (lazy ? ' loading="lazy"' : '') + '>' : '';
+  const remote = gameAsset(name);
+  if (!remote) return '';
+  const src = gameImage(remote);
+  const fallback = src !== remote ? remote : name.endsWith('_HD') ? gameAsset(name.slice(0, -3)) : null;
+  return '<img src="' + e(src) + '" alt="" width="44" height="44" decoding="async" referrerpolicy="no-referrer"' +
+    (fallback ? ' data-planner-icon-fallback="' + e(fallback) + '"' : '') + (lazy ? ' loading="lazy"' : '') + '>';
 };
 const portraitArt = (name, lazy = false) => '✦' + imageArt(name, lazy);
 const travelerArt = lazy => '✦' + travelerPortraitFiles.map((name, i) =>
@@ -103,9 +107,15 @@ export async function showMaterialPlanner(root, active, loadLinked = async () =>
     </div>`;
   // Keep the decorative fallback if a catalogue icon is not available on the CDN.
   const layout = root.querySelector('.planner-layout');
+  void connectWeaponCalculator(root, active);
   layout.addEventListener('error', event => {
     const img = event.target;
-    if (img instanceof HTMLImageElement && img.closest('.planner-art, .planner-portrait')) img.remove();
+    if (!(img instanceof HTMLImageElement) || !img.closest('.planner-art, .planner-portrait')) return;
+    if (img.dataset.plannerIconFallback) {
+      const backup = img.dataset.plannerIconFallback;
+      delete img.dataset.plannerIconFallback;
+      img.src = backup;
+    } else img.remove();
   }, true);
   const form = root.querySelector('form');
   const picker = root.querySelector('#planner-picker');
@@ -226,7 +236,7 @@ export async function showMaterialPlanner(root, active, loadLinked = async () =>
     const query = plannerSearchKey(pickerSearch.value);
     const ordinary = [...characters.values()].filter(character =>
       travelerIdentity(character.id) === character.id && character.id !== travelerId &&
-      plannerSearchKey(character.name).includes(query));
+      plannerCharacterMatches(character, query));
     const hasTraveler = [...characters.keys()].some(id => travelerIdentity(id) === travelerId);
     const matches = [...ordinary, ...(hasTraveler && travelerSearch.includes(query) ?
       [{id:travelerId, name:'Traveler'}] : [])].sort((a,b) => a.name.localeCompare(b.name, 'en'));

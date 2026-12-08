@@ -2,6 +2,11 @@ import { travelerBase, travelerCollectionLevel } from './traveler-planning.mjs?v
 
 const favoriteKey = 'leyra.planner.favorite-characters.v1';
 export const plannerSearchKey = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
+export function plannerCharacterMatches(character, query) {
+  const term = plannerSearchKey(query);
+  return plannerSearchKey(character?.name).includes(term) ||
+    (character?.id === 'c-10000137' && 'valerie'.includes(term));
+}
 const validCharacter = id => typeof id === 'string' && /^c-\d{1,10}(?:-\d{1,10})?$/.test(id);
 const validProfile = id => typeof id === 'string' && /^p-[a-f0-9]{32}$/.test(id);
 

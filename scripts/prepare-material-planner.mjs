@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { plannerMaterialIconOverrides, plannerPortraitOverrides } from '../js/material-planner-art.mjs';
 
 const [packageDirectory, avatarsPath, expPath, output] = process.argv.slice(2);
 const require = createRequire(resolve(packageDirectory, 'package.json'));
@@ -29,13 +30,14 @@ for (const character of library.characters('names', options)) {
       if (typeof name === 'string' && name) {
         materials[id] = name;
         const item = materialCatalogue.get(String(id));
-        if (String(item?.id) === String(id) && item.images?.filename_icon) icons[id] = item.images.filename_icon;
+        const icon = String(item?.id) === String(id) ? item.images?.filename_icon : null;
+        if (icon || plannerMaterialIconOverrides[id]) icons[id] = icon || plannerMaterialIconOverrides[id];
       }
       return [String(id), count];
     });
   }
   const id = String(character.id);
-  characters.push({ id: 'c-' + id, name: character.name, portrait: character.images?.filename_icon, ascension });
+  characters.push({ id: 'c-' + id, name: character.name, portrait: character.images?.filename_icon || plannerPortraitOverrides['c-' + id], ascension });
   if (id === '10000005' || id === '10000007') {
     for (const [key, avatar] of Object.entries(avatars)) {
       if (!key.startsWith(id + '-') || !elements[avatar.Element]) continue;

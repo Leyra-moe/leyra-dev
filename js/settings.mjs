@@ -3,7 +3,7 @@ import { motionPreference, setReducedMotion, userReducedMotion } from './motion-
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261207.uid-profile-v2o';
 import { connectPrivacy } from './account-privacy.mjs?v=20261207.main-account';
-import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261208.beta-preflight';
+import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261208.calculator-and-uids';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 

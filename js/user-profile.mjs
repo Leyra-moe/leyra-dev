@@ -1,7 +1,7 @@
 import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { bannerImageUrl } from './banner-image.mjs';
 import { escapeText } from './views.mjs?v=20261207.uid-profile-v2o';
-import { maskedUid } from './data.mjs?v=20261205.alpha-031';
+import { publicUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -74,7 +74,7 @@ export function userProfile(profile, discordName) {
             <span class="leyra-genshin-open" aria-hidden="true">→</span>
           </div>
           <dl class="leyra-genshin-stats">
-            <div><dt>UID</dt><dd>${maskedUid(account.uidLastFour)}</dd></div>
+            <div><dt>UID</dt><dd>${publicUid(account.uid)}</dd></div>
             <div><dt>Region</dt><dd>${escapeText(regionLabel(account.region))}</dd></div>
             ${account.rank != null ? `<div><dt><abbr title="Adventure Rank">AR</abbr></dt><dd>${escapeText(account.rank)}</dd></div>` : ''}
           </dl>
