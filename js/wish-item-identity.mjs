@@ -1,6 +1,6 @@
 import { wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
-import { localizedWishItemIds } from './wish-item-locales.mjs?v=20261208.wish-language';
-import { wishNameKey } from './wish-name-key.mjs?v=20261208.wish-language';
+import { localizedWishItemIds } from './wish-item-locales.mjs?v=20261208.wish-export-v1';
+import { wishNameKey } from './wish-name-key.mjs?v=20261208.wish-export-v1';
 
 const english = new Map();
 for (const [id,[name]] of Object.entries(wishItemsById)) {

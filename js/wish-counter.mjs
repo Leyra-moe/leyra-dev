@@ -1,14 +1,14 @@
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
-import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-language';
+import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-export-v1';
 import { escapeText as e } from './views.mjs?v=20261208.account-uid-separation';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-language';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-language';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-language';
+import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-export-v1';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-export-v1';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-export-v1';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';

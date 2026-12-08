@@ -1,4 +1,4 @@
-import { fiveStarGuarantee } from './wish-data.mjs?v=20261208.wish-language';
+import { fiveStarGuarantee } from './wish-data.mjs?v=20261208.wish-export-v1';
 import { wishItems, wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
 
 const names = new Map();
