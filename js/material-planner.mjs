@@ -1,11 +1,11 @@
 import { localPlannerMaterialIcon, localPlannerPortraitIcon, plannerPortraitName } from './material-planner-art.mjs?v=20261208.calc-portrait-icons';
-import { connectWeaponCalculator } from './weapon-calculator.mjs?v=20261208.weapon-calculator';
+import { connectWeaponCalculator } from './weapon-calculator.mjs?v=20261208.build-card-beta';
 import { travelerBases, travelerElement as elementOf, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
 import { collectionPlannerProgression, markedPlannerCollection, plannerCharacterBase, plannerCharacterMatches, plannerScopeStorage, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, writePlannerFavorites } from './material-planner-characters.mjs?v=20261208.calc-roster';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
-import { escapeText as e } from './views.mjs?v=20261208.account-uid-separation';
+import { escapeText as e } from './views.mjs?v=20261208.build-card-beta';
 import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-merged-traveler';
 
 const format = new Intl.NumberFormat('en-GB');

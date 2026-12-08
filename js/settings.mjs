@@ -1,9 +1,9 @@
 import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261208.wish-names';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
-import { escapeText } from './views.mjs?v=20261208.account-uid-separation';
+import { escapeText } from './views.mjs?v=20261208.build-card-beta';
 import { connectPrivacy } from './account-privacy.mjs?v=20261208.account-uid-separation';
-import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261208.account-uid-separation';
+import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261208.build-card-beta';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 

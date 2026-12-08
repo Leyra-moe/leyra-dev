@@ -15,10 +15,10 @@ import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261207.rank-no-count2';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261208.build-card-beta';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261207.leaderboard-start';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.scoring-v2';
-import { personalCard } from './personal-card.mjs?v=20261207.card-stable-cv';
+import { personalCard } from './personal-card.mjs?v=20261208.build-card-beta';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
@@ -29,28 +29,28 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261207.rank-no-count2';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261208.build-card-beta';
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261207.card-stable-cv';
-import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.account-uid-separation';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261208.build-card-beta';
+import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.build-card-beta';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
-const consoleModule = () => import('./administration.mjs?v=20261208.discord-short-links');
-const settingsModule = () => import('./settings.mjs?v=20261208.account-layout');
-const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
+const consoleModule = () => import('./administration.mjs?v=20261208.build-card-beta');
+const settingsModule = () => import('./settings.mjs?v=20261208.build-card-beta');
+const achievementsModule = () => import('./achievements.mjs?v=20261208.build-card-beta');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261208.join-community';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
-import * as views from './views.mjs?v=20261208.account-uid-separation';
+import * as views from './views.mjs?v=20261208.build-card-beta';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.account-uid-separation';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261207.showcase-favorite-fix';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261207.rank-no-count2';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261208.build-card-beta';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.events-banner';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.skeleton-parity';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.wish-names';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.skeleton-parity';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.build-card-beta';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
 
@@ -445,12 +445,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const essential = isPublicAboutRoute(section, rawId, extra) || section==='support' ||
       (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.skeleton-parity2');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.build-card-beta');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261208.wish-names');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261208.build-card-beta');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -459,7 +459,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.wish-names');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261208.build-card-beta');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -493,7 +493,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261208.collection-constellation');
+      const { showCollection } = await import('./collection.mjs?v=20261208.build-card-beta');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});

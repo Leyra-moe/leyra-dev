@@ -1,7 +1,7 @@
 import { publicProfileBadges } from './profile-badges.mjs?v=20261208.custom-badges';
 import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { bannerImageUrl } from './banner-image.mjs';
-import { escapeText } from './views.mjs?v=20261208.account-uid-separation';
+import { escapeText } from './views.mjs?v=20261208.build-card-beta';
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';

@@ -44,3 +44,24 @@ test('turning off CV keeps the UID slot and hides CV without changing the icon g
   assert.match(css,/\.card-cv-placeholder\s*\{[^}]*visibility: hidden/);
   assert.match(css,/\.card-character-info h2\s*\{[^}]*inline-size: fit-content/);
 });
+
+test('Dev Build Cards and PNG markup display Beta right after the Leyra wordmark', () => {
+  const prior = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  const at = (hostname, pathname) =>
+    Object.defineProperty(globalThis, 'location', { configurable: true, value: { hostname, pathname } });
+  try {
+    for (const host of ['leyra-org.github.io', 'leyraindex.github.io']) {
+      at(host, '/leyra-dev/showcase/712345678');
+      for (const interactive of [true, false]) {
+        assert.match(personalCard(build, {}, interactive), /<span class="card-footer-brand"><img[^>]*> Leyra\.<span class="card-beta-badge">Beta<\/span><\/span>/);
+      }
+    }
+    for (const [hostname, pathname] of [['leyra.org', '/showcase/712345678'], ['leyra-org.github.io', '/other-site']]) {
+      at(hostname, pathname);
+      assert.doesNotMatch(personalCard(build, {}), /card-beta-badge/);
+    }
+  } finally {
+    if (prior) Object.defineProperty(globalThis, 'location', prior);
+    else delete globalThis.location;
+  }
+});
