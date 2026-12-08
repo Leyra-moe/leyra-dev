@@ -658,3 +658,33 @@
 .wish-import-destination p { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; }
 .wish-account-placeholder { border-color:#c5a5f2; box-shadow:inset 0 0 0 1px #c5a5f24d; }
 .wish-account-placeholder .wish-uid-chip { color:var(--muted); }
+
+/* Wish Counter banner: keep the shared frame, restore the gold and purple shooting stars and the Fate watermark. */
+#content .database-category-hero--wish {
+  background:
+    radial-gradient(ellipse at 86% 0%,#57428f94, transparent 64%),
+    radial-gradient(ellipse at 68% 115%,#3634759c,transparent 58%),
+    linear-gradient(113deg,#1b172f 6%,#272040 64%,#252746);
+}
+#content .database-category-hero--wish::before {
+  opacity:.85;
+  background:
+    url('home/progress/wish-shooting-stars.svg') no-repeat 56% center / min(97%,49rem) auto,
+    radial-gradient(circle,#e9d9ff91 0 1px,transparent 1.7px) 25px 22px / 157px 131px,
+    radial-gradient(circle,#9cbff582 0 1px,transparent 1.7px) 62px 58px / 211px 179px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 23%,#000 55%); mask-image:linear-gradient(90deg,transparent 23%,#000 55%);
+}
+#content .database-category-hero--wish::after {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.18;
+  background:url('event-art/hero-fate.webp') no-repeat 86% center / min(31%,11rem) auto;
+  -webkit-mask-image:linear-gradient(90deg,transparent 62%,#000 82%); mask-image:linear-gradient(90deg,transparent 62%,#000 82%);
+}
+#content .database-category-hero--wish .database-category-medals { display:none; }
+@media (max-width:768px) {
+  #content .database-category-hero--wish::before {
+    background-position:right -70px center,25px 22px,62px 58px; background-size:max(100%,28rem) auto,157px 131px,211px 179px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 32%,#000); mask-image:linear-gradient(90deg,transparent 32%,#000); opacity:.55;
+  }
+  #content .database-category-hero--wish::after { opacity:.12; background-position:right -17px center; }
+  #content .database-category-hero--wish .database-category-copy { padding-right:0; }
+}
