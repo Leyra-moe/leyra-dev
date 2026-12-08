@@ -479,7 +479,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261208.database-v2');
+      const { showCollection } = await import('./collection.mjs?v=20261208.collection-edit');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});

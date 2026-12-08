@@ -1,6 +1,7 @@
 import { collectionGridSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
+import { createTravelerDraft, travelerDraftChanges } from './collection-editor.mjs?v=20261208.collection-edit';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
@@ -570,13 +571,13 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
         const portrait = isTraveler ? travelerPortraitFiles.map((file, i) =>
           `<img draggable="false" class="collection-traveler-half collection-traveler-half--${i}" data-collection-icon="${gameAsset(file)}" alt="" loading="lazy" width="128" height="128">`).join('') :
           image ? `<img draggable="false" data-collection-icon="${image}" alt="" loading="lazy" width="128" height="128">` : '';
-        const progressionText = [shown.level == null ? '' : 'Lv. ' + shown.level,
-          shown.constellation == null ? '' : 'C' + shown.constellation].filter(Boolean).join(' · ');
+        const levelLabel = shown.level == null ? '' : 'Lv. ' + shown.level;
+        const progressionText = shown.constellation == null ? '' : 'C' + shown.constellation;
         const detailTag = editing || isOwned ? 'button' : 'div';
         const rarity = [item.rarity, ...(item.rarities ?? [])].map(String).find(value => value === '5' || value === '4') ?? '';
         rows.push(`<article class="collection-character${isOwned ? '' : ' collection-missing'}" data-character-rarity="${rarity}">
-          <${detailTag}${detailTag === 'button' ? ' type="button" data-edit="' + e(item.id) + '" aria-label="' + (editing ? 'Edit ' : 'View ') + e(item.name) + '"' : ''} class="collection-card-detail">
-            <span class="collection-portrait${isTraveler ? ' collection-traveler-portrait' : ''}" aria-hidden="true">${portrait}</span>
+          <${detailTag}${detailTag === 'button' ? ' type="button" data-edit="' + e(item.id) + '" aria-label="' + (editing ? 'Edit ' : 'View ') + e([item.name,levelLabel,progressionText].filter(Boolean).join(', ')) + '"' : ''} class="collection-card-detail">
+            <span class="collection-portrait${isTraveler ? ' collection-traveler-portrait' : ''}" aria-hidden="true">${portrait}${levelLabel ? `<span class="collection-portrait-level">${e(levelLabel)}</span>` : ''}</span>
             <strong>${e(item.name)}</strong>
             <span class="collection-progression">${e(progressionText)}</span>
           </${detailTag}>
@@ -707,13 +708,7 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     }
   }
 
-  function travelerOwnershipChanges(ownedValue) {
-    const rows = data.collection.characters;
-    return [...new Set([travelerId, ...Object.keys(rows).filter(travelerBase)])]
-      .map(id => ({ section:'characters', id, before:rows[id], after:{ ...rows[id], owned:ownedValue } }));
-  }
-
-  function editor(id, copy, travelerChoice, editNow = false) {
+  function editor(id, copy, travelerChoice, editNow = false, draft = null) {
     const category = section;
     const edit = editing || editNow;
     const item = index().items.get(id);
@@ -726,24 +721,38 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     const observations = isTraveler && element ? allObserved.filter(build =>
       travelerElement(build.characterId) === element || build.element === element) : allObserved;
     const candidates = isTraveler && element ? travelerBases.map(base => travelerForm(base, element)).filter(Boolean) : [];
-    const key = isTraveler ? candidates.find(candidate => observations.some(build => build.characterId === candidate)) ??
+    const savedForm = candidate => {
+      const row = data.collection.characters[candidate];
+      return row?.constellation != null || Object.keys(row?.talents ?? {}).length > 0;
+    };
+    const key = isTraveler ? draft?.forms.get(element)?.id ?? candidates.find(savedForm) ??
+      candidates.find(candidate => observations.some(build => build.characterId === candidate)) ??
       candidates.find(candidate => data.collection.characters[candidate]) ?? candidates[0] ?? travelerId :
       isCharacter ? id : copy ?? crypto.randomUUID();
     const row = data.collection[category][key];
     const observed = observations[0];
-    const displayed = isTraveler ? { ...observed, ...row, talents:{ ...observed?.talents, ...row?.talents } } : row;
-    const level = isTraveler ? travelerCollectionLevel(data.collection.characters) ?? allObserved[0]?.level : row?.level;
+    const sharedLevel = travelerCollectionLevel(data.collection.characters) ?? allObserved[0]?.level;
+    if (edit && isTraveler && !draft) draft = createTravelerDraft(sharedLevel);
+    const displayed = draft?.forms.get(element)?.values ??
+      (isCharacter ? { ...observed, ...row, talents:{ ...observed?.talents, ...row?.talents } } : row);
+    const level = isTraveler ? (draft ? draft.level : sharedLevel) : displayed?.level;
     const ownedByDefault = isTraveler || (row?.owned ?? Boolean(observations.length));
     const elementChoice = isTraveler ? `<label class="game-filter"><span>Traveler element</span>
       <select aria-label="Traveler element" data-collection-traveler-element>
         <option value="">General</option>${travelerElements.map(([name]) =>
           `<option value="${name}"${name === element ? ' selected' : ''}>${name}</option>`).join('')}
       </select></label>` : '';
+    const collectTravelerDraft = (form, includeForm = false) => {
+      const values = new FormData(form);
+      draft.capture(element,key,values,includeForm || form.dataset.travelerFormDirty === 'true');
+    };
     const connectElement = () => dialog.querySelector('[data-collection-traveler-element]')?.addEventListener('change', event => {
-      // Changing the detail view never saves or discards typed edits without confirmation.
-      if (edit && dialog.querySelector('form')?.dataset.travelerDirty === 'true' &&
-          !window.confirm('Discard unsaved Traveler changes?')) { event.target.value = element; return; }
-      editor(id, copy, event.target.value, edit);
+      if (edit) {
+        const form = dialog.querySelector('form');
+        if (!form.reportValidity()) { event.target.value = element; return; }
+        collectTravelerDraft(form);
+      }
+      editor(id, copy, event.target.value, edit, draft);
       dialog.querySelector('[data-collection-traveler-element]')?.focus();
     });
     const head = isCharacter ? characterHead(item, isTraveler, observations[0]) : '';
@@ -782,7 +791,7 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
           </div></fieldset>
           <div class="cdlg-field"><span class="cdlg-label">Talents</span><div class="cdlg-talents">
             ${Object.entries(talentLabels).map(([field, label]) => `<label><span>${({ normal:'Normal', skill:'Skill', burst:'Burst' })[field]}</span>
-              <input name="${field}" type="number" min="1" max="15" step="1" value="${displayed?.talents?.[field] ?? ''}" placeholder="—" aria-label="${label}"></label>`).join('')}
+              <input name="${field}" type="number" min="1" max="20" step="1" value="${displayed?.talents?.[field] ?? ''}" placeholder="—" aria-label="${label}"></label>`).join('')}
           </div></div>` : ''}
         </div>
         ${observations.length ? `<div class="cdlg-builds">${observations.map(buildMarkup).join('')}</div>` : ''}
@@ -816,7 +825,8 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
       preview([{ section: category, id: key, before: row }], 'Remove weapon copy'));
     connectElement();
     dialog.querySelector('form').addEventListener('input', event => {
-      if (isTraveler && !event.target.matches('[data-collection-traveler-element]')) event.currentTarget.dataset.travelerDirty = 'true';
+      if (isTraveler && ['constellation', ...Object.keys(talentLabels)].includes(event.target.name))
+        event.currentTarget.dataset.travelerFormDirty = 'true';
     });
     dialog.querySelector('form').addEventListener('submit', event => {
       event.preventDefault();
@@ -824,20 +834,8 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
       const numbers = fields => Object.fromEntries(fields.flatMap(field =>
         values.get(field) == null || values.get(field) === '' ? [] : [[field, Number(values.get(field))]]));
       if (isTraveler) {
-        const ownedValue = true;
-        const changes = travelerOwnershipChanges(ownedValue);
-        const shared = changes.find(change => change.id === travelerId);
-        delete shared.after.level;
-        Object.assign(shared.after, numbers(['level']));
-        if (element && key !== travelerId) {
-          const existing = changes.find(change => change.id === key);
-          const after = { ...row, owned:ownedValue, talents:numbers(Object.keys(talentLabels)) };
-          delete after.constellation;
-          Object.assign(after, numbers(['constellation']));
-          if (existing) existing.after = after;
-          else changes.push({section:category,id:key,before:row,after});
-        }
-        void save(changes);
+        collectTravelerDraft(event.currentTarget,true);
+        void save(travelerDraftChanges(data.collection.characters,draft));
         return;
       }
       const after = isCharacter ? { owned: values.has('owned'), ...numbers(['level', 'constellation']),

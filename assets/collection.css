@@ -462,3 +462,12 @@
 .cdlg-quick { flex:1 1 0; min-width:0; }
 .cdlg-quick { white-space:nowrap; padding:0 4px; }
 @media (max-width:560px) { .cdlg-level-row input { flex:1.4 1 0; } .cdlg-quick { font-size:.85rem; } }
+
+/* Keep the character level visible without taking a second line below the portrait. */
+.collection-portrait { position:relative; }
+.collection-portrait-level {
+  position:absolute; z-index:2; bottom:.28rem; left:.28rem;
+  padding:.15rem .32rem; border:1px solid #fff3; border-radius:.35rem;
+  background:#151120e8; color:#f7f3ff; font-size:.67rem; font-weight:750;
+  line-height:1.15; font-variant-numeric:tabular-nums; pointer-events:none;
+}
