@@ -3,6 +3,11 @@ const phase70 = 'https://genshin.hoyoverse.com/en/news/detail/165904';
 const phase71 = 'https://genshin.hoyoverse.com/en/news/detail/166666';
 const coverRoot = 'https://upload-os-bbs.hoyolab.com/upload/';
 const cover = file => coverRoot + file;
+export const archivePatchCovers = {
+  '7.0':cover('2026/08/11/0/bce0963941ee2f288f37d8153053d04c_6055301608089306545.jpeg'),
+  '7.1':cover('2026/09/22/0/769afb257533e1e3fc075b3262ba0623_8479938435863502783.jpeg'),
+  '7.2':cover('2026/11/03/0/4fb6643771f39afd98e992be24db7c2a_1890517915922016676.jpeg'),
+};
 const article = id => 'https://www.hoyolab.com/article/' + id;
 
 // Earlier, manually verified entries available before archive snapshots began.
@@ -41,6 +46,36 @@ const link = (value, hosts) => {
     return url.protocol === 'https:' && !url.username && !url.password && hosts.includes(url.host) ? url.origin + url.pathname : '';
   } catch { return ''; }
 };
+const coverHosts = ['sdk.hoyoverse.com','upload-os-bbs.hoyolab.com','static.wikia.nocookie.net'];
+const archiveImageName = /([\w.-]{1,180})\.(?:webp|jpe?g|png)$/i;
+export function archiveCoverPath(version, rawSource) {
+  if (!versionPattern.test(version) && version !== unversioned) return '';
+  const source = /^assets\/event-art\/[\w-]+\.(?:webp|jpe?g|png)$/i.test(rawSource ?? '')
+    ? rawSource : link(rawSource,coverHosts);
+  const name = archiveImageName.exec(source)?.[1];
+  if (!name) return '';
+  // Include a stable source fingerprint to distinguish common CDN filenames.
+  let hash = 2166136261;
+  for (let i=0;i<source.length;i++) hash = Math.imul(hash ^ source.charCodeAt(i),16777619);
+  return 'assets/event/' + version + '/' + name.slice(0,100) + '-' + (hash>>>0).toString(16).padStart(8,'0') + '.webp';
+}
+
+export function archiveCoverEntries(history, now = Date.now()) {
+  const covers = [
+    ...Object.entries(archivePatchCovers),
+    ...Object.entries(archived).flatMap(([version,group]) => group.entries.map(entry => [version,entry[4]])),
+    ...history.filter(row=>Date.parse(row.end)+13*3600000 <= now).map(row=>[row.version,row.cover]),
+  ];
+  const entries = new Map();
+  for (const [version, rawSource] of covers) {
+    const path = archiveCoverPath(version,rawSource);
+    if (!path) continue;
+    const source = rawSource.startsWith('assets/') ? rawSource : link(rawSource,coverHosts);
+    if (source) entries.set(path,source);
+  }
+  return [...entries].map(([path,source])=>({path,source}));
+}
+
 function normalizeArchiveRow(row) {
   if (!row || !['banner','event'].includes(row.kind) || (!versionPattern.test(row.version) && row.version !== unversioned) ||
       !timePattern.test(row.end) || !Number.isFinite(Date.parse(row.end)) ||

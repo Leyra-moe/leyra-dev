@@ -288,3 +288,28 @@ test('Upcoming waits for published next-version details rather than a stream ann
   assert.equal(groupNews(rows,'7.3',now)[1].version,'7.4');
   assert.equal(groupNews(rows,'7.4',now)[1].version,undefined);
 });
+
+test('historical artwork has a stable versioned WebP destination and validates the source', async () => {
+  const { archiveCoverEntries, archiveCoverPath } = await import('../js/event-calendar-archive.mjs');
+  const cover = 'https://sdk.hoyoverse.com/upload/ann/2026/10/banner.png';
+  const path = archiveCoverPath('7.1',cover);
+  assert.match(path,/^assets\/event\/7\.1\/banner-[a-f0-9]{8}\.webp$/);
+  assert.equal(archiveCoverPath('7.1',cover + '?size=720'),path);
+  assert.notEqual(archiveCoverPath('7.1',cover.replace('/10/','/11/')),path);
+  assert.equal(archiveCoverPath('../',cover),'');
+  assert.equal(archiveCoverPath('7.1','https://unrelated.test/banner.png'),'');
+  assert.equal(archiveCoverPath('7.1','assets/event-art/../banner.png'),'');
+  const now = Date.parse('2026-11-05T00:00:00Z');
+  const covers = archiveCoverEntries([
+    {version:'7.1',end:'2026-11-03T00:00:00Z',cover},
+    {version:'7.1',end:'2026-11-04T20:00:00Z',cover:cover.replace('banner','not-ended')},
+    {version:'7.1',end:'2026-11-03T00:00:00Z',cover},
+  ],now);
+  assert.equal(covers.filter(entry=>entry.path === path).length,1);
+  assert.ok(covers.some(entry=>entry.path.startsWith('assets/event/7.0/')));
+  assert.ok(!covers.some(entry=>entry.path.includes('not-ended')));
+  const html = eventCardHTML({title:'Archive example',kind:'event',tone:'blue',cover,archiveVersion:'7.1',dates:'Earlier'},
+    {state:'archived'});
+  assert.ok(html.includes(path));
+  assert.ok(html.includes('data-cover-src="' + cover + '"'));
+});

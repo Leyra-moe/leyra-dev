@@ -1,5 +1,6 @@
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { archiveFeedRows, curatedArchiveRows, mergeEventHistory } from '../js/event-calendar-archive.mjs';
+import { access, readFile, mkdir, writeFile } from 'node:fs/promises';
+import sharp from 'sharp';
+import { archiveCoverEntries, archiveFeedRows, curatedArchiveRows, mergeEventHistory } from '../js/event-calendar-archive.mjs';
 import { feedURL, parseCalendarFeed } from '../js/event-calendar-feed.mjs';
 
 const file = new URL('../assets/event-archive/history.json', import.meta.url);
@@ -26,3 +27,46 @@ const rows = mergeEventHistory(earlier,[...feed,...curatedArchiveRows()]);
 await mkdir(new URL('.',file),{recursive:true});
 await writeFile(file,JSON.stringify(rows,null,2)+'\n');
 console.log(rows.length+' dated events and banners recorded.');
+
+const maxBytes = 12 * 1024 * 1024;
+async function readImage(source) {
+  if (source.startsWith('assets/event-art/')) return readFile(new URL('../' + source, import.meta.url));
+  const result = await fetch(source, {signal:AbortSignal.timeout(18000), redirect:'error'});
+  if (!result.ok || !result.body) throw new Error('HTTP ' + result.status);
+  if (Number(result.headers.get('content-length')) > maxBytes) {
+    await result.body.cancel();
+    throw new Error('Image exceeds size limit');
+  }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of result.body) {
+    size += chunk.length;
+    if (size > maxBytes) throw new Error('Image exceeds size limit');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks,size);
+}
+const pending = archiveCoverEntries(rows);
+let made = 0, existing = 0, unavailable = 0;
+async function saveCover({path, source}) {
+  const target = new URL('../' + path, import.meta.url);
+  try { await access(target); existing++; return; }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  try {
+    const input = await readImage(source);
+    if (input.length > maxBytes) throw new Error('Image exceeds size limit');
+    const pipeline = sharp(input,{limitInputPixels:32000000});
+    const {format} = await pipeline.metadata();
+    if (!['png','jpeg','webp'].includes(format)) throw new Error('Unsupported image type');
+    const image = await pipeline.rotate().resize({width:960,height:600,fit:'inside',withoutEnlargement:true})
+      .webp({quality:79}).toBuffer();
+    await mkdir(new URL('.',target),{recursive:true});
+    await writeFile(target,image,{flag:'wx'});
+    made++;
+  } catch (error) {
+    unavailable++;
+    console.warn('Archive cover unavailable:',path,error.message);
+  }
+}
+for (let i=0;i<pending.length;i+=4) await Promise.all(pending.slice(i,i+4).map(saveCover));
+console.log('Archive covers: ' + made + ' saved, ' + existing + ' already stored, ' + unavailable + ' unavailable.');

@@ -4,8 +4,8 @@ import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.rew
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261207.rank-no-count2';
 import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
-import { buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.events-archive-upcoming';
-import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.events-archive-upcoming';
+import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.event-archive-webp';
+import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.event-archive-webp';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.events-banner';
 const key = 'leyra.events.server';
@@ -74,7 +74,16 @@ function timerParts(target, now = Date.now()) {
 }
 // Events page cards use the 720 px local copy made by the asset sync; the original banner is the fallback.
 const coverPattern = /^https:\/\/sdk\.hoyoverse\.com\/upload\/ann\/[\w/.-]*?([\w.-]+)\.(?:png|webp|jpe?g)$/i;
-function coverSource(url) {
+function coverSource(url, archiveVersion) {
+  const archivePath = archiveCoverPath(archiveVersion, url);
+  if (archivePath) {
+    const local = new URL('../' + archivePath, import.meta.url);
+    // Scheduled commits can reach GitHub before GitHub Pages republishes.
+    const raw = local.hostname === 'leyra-org.github.io' ?
+      'https://raw.githubusercontent.com/Leyra-org/leyra-dev/main/' + archivePath : '';
+    return `src="${esc(local.href)}" data-archive-raw="${esc(raw)}" data-cover-src="${esc(url)}"
+      onerror="if(this.dataset.archiveRaw){this.src=this.dataset.archiveRaw;this.dataset.archiveRaw=''}else{this.onerror=null;this.src=this.dataset.coverSrc}"`;
+  }
   const name = coverPattern.exec(url ?? '')?.[1];
   if (!name) return `src="${esc(url)}"`;
   const local = new URL(`../assets/event-covers/${name}-720.webp`, import.meta.url).href;
@@ -83,7 +92,7 @@ function coverSource(url) {
 function eventMedia(entry, featured = '') {
   if (entry.kind !== 'event' && !entry.cover && !featured) return '';
   return `<div class="calendar-event-media"${featured ? '' : ' aria-hidden="true"'}>
-    <span aria-hidden="true">✦</span>${entry.cover ? `<img ${coverSource(entry.cover)} alt="" width="800" height="320"
+    <span aria-hidden="true">✦</span>${entry.cover ? `<img ${coverSource(entry.cover, entry.archiveVersion)} alt="" width="800" height="320"
       loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     ${entry.patchArt ? '<span class="calendar-media-note">Patch artwork</span>' : ''}
     ${featured}
@@ -271,11 +280,7 @@ export function showEventCalendar(root, isCurrent) {
       const archive = buildArchives(version,now,server,stamp=>shortDate.format(stamp),history,feed?.entries ?? []);
       const group = archive.find(item=>item.version === archiveVersion) ?? archive[0];
       archiveVersion = group?.version ?? '';
-      const patchCover = {
-        '7.0':'https://upload-os-bbs.hoyolab.com/upload/2026/08/11/0/bce0963941ee2f288f37d8153053d04c_6055301608089306545.jpeg',
-        '7.1':'https://upload-os-bbs.hoyolab.com/upload/2026/09/22/0/769afb257533e1e3fc075b3262ba0623_8479938435863502783.jpeg',
-        '7.2':'https://upload-os-bbs.hoyolab.com/upload/2026/11/03/0/4fb6643771f39afd98e992be24db7c2a_1890517915922016676.jpeg',
-      }[archiveVersion];
+      const patchCover = archivePatchCovers[archiveVersion];
       list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-archive-title">
         <h2 id="calendar-archive-title">Event archive</h2>
         <p class="calendar-intro">Finished events and Event Wishes, grouped by version. Older entries are kept as new versions arrive.</p>
@@ -287,7 +292,7 @@ export function showEventCalendar(root, isCurrent) {
             <h3 id="archive-version-${esc(group.version)}">${esc(group.title)}</h3></div>
           ${group.entries.length ? `<div class="calendar-grid">${group.entries.map(([title,dates,url,subtitle,cover,tag], index) =>
             eventCardHTML({ kind:'event', tag:tag || 'Ended', title, dates, source:url, subtitle,
-              cover:cover || patchCover, patchArt:!cover && Boolean(patchCover),
+              cover:cover || patchCover, archiveVersion:group.version, patchArt:!cover && Boolean(patchCover),
               tone:['gold','mint','blue','rose'][index%4] },{ state:'archived' })).join('')}</div>` :
             '<p class="calendar-empty">No archived events for this patch yet.</p>'}
         </section>` : '<p class="calendar-empty">No finished events have been recorded yet.</p>'}</section>`;
