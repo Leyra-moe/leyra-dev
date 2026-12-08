@@ -161,6 +161,14 @@ export function connectMobileNavigation({ nav }) {
       section.append(summary, entries);
       links.append(section);
     }
+    // The external invite uses the same state and updates as the header and
+    // footer. Leave the anchor native rather than routing it through the SPA.
+    const community = document.querySelector('[data-header-community]')?.cloneNode(true);
+    if (community) {
+      community.removeAttribute('data-header-community');
+      community.className = 'mobile-community-link';
+      links.append(community);
+    }
     body.append(links);
     body.append(accountSection);
   }

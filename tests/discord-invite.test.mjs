@@ -74,3 +74,12 @@ test('console accepts short Discord invites but keeps strict host validation',()
   for (const bad of ['discord.gg.fake.example/x','discord.gg/@evil.test','//discord.gg/x','http://discord.gg/x','discord.gg/x?no=1'])
     assert.equal(normalizeDiscordInviteInput(bad),null,bad);
 });
+
+test('header, open mobile menu, and footer share one invite and hide when it is cleared', async () => {
+  const links = Array.from({length: 3}, () => mock().link);
+  const document = { querySelectorAll: selector => selector === '[data-discord-invite]' ? links : [] };
+  await refreshDiscordInvite(async () => ({url:'https://discord.gg/LeyraTest'}),document);
+  assert.deepEqual(links.map(link => [link.hidden, link.attrs.href]), Array(3).fill([false, 'https://discord.gg/LeyraTest']));
+  await refreshDiscordInvite(async () => ({url:''}),document);
+  assert.deepEqual(links.map(link => [link.hidden, link.attrs.href]), Array(3).fill([true, undefined]));
+});

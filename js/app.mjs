@@ -39,7 +39,7 @@ import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=
 const consoleModule = () => import('./administration.mjs?v=20261208.discord-short-links');
 const settingsModule = () => import('./settings.mjs?v=20261208.account-layout');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261208.join-community';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
 import * as views from './views.mjs?v=20261208.account-uid-separation';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.account-uid-separation';

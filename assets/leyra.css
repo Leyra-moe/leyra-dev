@@ -488,6 +488,15 @@ img.avatar[src$="/UI_AvatarIcon_Xiao.png"]{border-radius:50%;object-fit:cover;ob
 .site-header #navigation a { font-size: .94rem; font-weight: 650; }
 .header-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: .42rem; }
 .site-header .account-nav { margin: 0; }
+.site-header .header-community { color: var(--accent); gap: .4rem; white-space: nowrap; }
+.site-header .header-community:hover { border-color: var(--accent); }
+@media (min-width: 891px) and (max-width: 1360px) {
+  .site-header .header-community { width: 36px; padding-inline: 0; justify-content: center; }
+  .site-header .header-community span { display: none; }
+}
+@media (max-width: 890px) {
+  .site-header .header-community { display: none; }
+}
 .site-header .header-actions .button, .site-header .mobile-toggle { min-height: 36px; border-radius: 9px; font-size: .75rem; }
 .site-header .account-toggle { width: auto; height: 36px; min-height: 36px; padding: 2px 7px 2px 3px; border: 1px solid #55426c; border-radius: 20px; background: var(--raised); }
 .site-header .account-toggle .account-avatar { width: 28px; height: 28px; flex-basis: 28px; }
