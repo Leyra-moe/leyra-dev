@@ -225,3 +225,14 @@ div.leyra-genshin-accounts { grid-template-columns: minmax(0, 600px); }
   .leyra-profile-showcase .leyra-overview-tabs { width: 100%; }
   .leyra-profile-showcase .leyra-overview-tabs [role="tab"] { min-width: 0; flex: 1 1 auto; }
 }
+
+/* The old overview tiles now live inside each linked account's header card. */
+.leyra-genshin-profile-metrics { grid-column: 1 / -1; min-width: 0; container-type: inline-size; }
+.leyra-genshin-profile-metrics .leyra-overview-tile { box-sizing: border-box; }
+.leyra-profile-stats-unavailable { color: var(--muted); }
+@container (max-width: 460px) {
+  .leyra-genshin-profile-metrics .leyra-overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leyra-genshin-profile-metrics .leyra-overview-tile { gap: .4rem; padding-inline: .5rem; }
+  .leyra-genshin-profile-metrics .leyra-overview-icon { width: 28px; height: 28px; }
+  .leyra-genshin-profile-metrics .leyra-overview-icon img { width: 22px; height: 22px; }
+}

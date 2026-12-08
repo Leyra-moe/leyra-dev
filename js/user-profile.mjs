@@ -85,6 +85,7 @@ export function userProfile(profile, discordName) {
             <div><dt>Region</dt><dd>${escapeText(regionLabel(account.region))}</dd></div>
             ${account.rank != null ? `<div><dt><abbr title="Adventure Rank">AR</abbr></dt><dd>${escapeText(account.rank)}</dd></div>` : ''}
           </dl>
+          <div class="leyra-genshin-profile-metrics" data-genshin-profile-metrics aria-busy="true">${profileStatsSkeleton()}</div>
         </a>${isOwner && accounts.length > 1 && !account.primary ? `<button class="leyra-main-button" type="button" data-set-main="${escapeText(account.id)}">${icon('star', 13)}Set as main account</button>` : ''}</li>`).join('')}</ul>
       ${isOwner && accounts.length > 1 ? '<p class="leyra-main-status" role="status"></p>' : ''}
     </section>` : ''}
@@ -131,13 +132,16 @@ export function profileShowcaseStats(player) {
   ].map(([mark, label, value]) => Number.isFinite(value) ? tile(mark, label, count.format(value)) : tile(mark, label, '—', ' is-empty'));
   const endgame = showcaseEndgame(stats).map(({ label, icon: art, value, badge }) =>
     tile(`<img src="${escapeText(badge ?? 'assets/event-art/' + art)}" alt="" width="26" height="26" referrerpolicy="no-referrer">`, label, value || '—', value ? '' : ' is-empty'));
-  return `<div class="leyra-overview"><div class="leyra-overview-stats" role="group" aria-label="Genshin account stats">${[...numbers, ...endgame].join('')}</div></div>`;
+  return `<div class="leyra-overview-stats" role="group" aria-label="Genshin account stats">${[...numbers, ...endgame].join('')}</div>`;
+}
+
+function profileStatsSkeleton() {
+  return `<div class="leyra-overview-stats skeleton-shell" aria-hidden="true">${'<div class="leyra-overview-tile skeleton-shape"></div>'.repeat(6)}</div>`;
 }
 
 function showcaseLoading() {
-  const stats = `<div class="leyra-overview skeleton-shell" aria-hidden="true"><div class="leyra-overview-stats">${'<div class="leyra-overview-tile skeleton-shape"></div>'.repeat(6)}</div></div>`;
   return `<div class="profile-character-strip skeleton-shell" aria-hidden="true">
-    <div class="character-selector">${Array.from({length:6},()=>'<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>').join('')}</div></div>${stats}`;
+    <div class="character-selector">${Array.from({length:6},()=>'<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>').join('')}</div></div>`;
 }
 
 export function profileShowcaseBuilds(player) {
@@ -145,13 +149,11 @@ export function profileShowcaseBuilds(player) {
     !build.archivePrivate && /^b-[a-f0-9]{32}$/.test(build.id ?? ''));
 }
 
-function profileShowcaseMarkup(player, builds) {
-  const stats = profileShowcaseStats(player);
-  if (!builds.length) return `<p class="leyra-profile-showcase-empty">No public builds for this Genshin account yet.</p>${stats}`;
+function profileShowcaseMarkup(builds) {
+  if (!builds.length) return '<p class="leyra-profile-showcase-empty">No public builds for this Genshin account yet.</p>';
   return `<div class="leyra-profile-showcase-filter"><label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label></div>
     <div class="profile-character-strip"><nav class="character-selector" aria-label="Showcase characters">${characterSelector(builds)}</nav></div>
     <p class="leyra-profile-showcase-empty" data-profile-build-status role="status" hidden></p>
-    ${stats}
     <div data-profile-build-preview></div>`;
 }
 
@@ -161,6 +163,28 @@ export function connectProfileShowcase(root, api, active) {
   const body = section.querySelector('[data-profile-showcase-body]');
   const fullShowcase = section.querySelector('[data-profile-showcase-link]');
   const tabs = [...section.querySelectorAll('[data-overview-tab]')];
+  const headers = new Map([...root.querySelectorAll('.leyra-profile-accounts-panel [data-account-id]')]
+    .map(item => [item.dataset.accountId, item.querySelector('[data-genshin-profile-metrics]')]));
+  const requests = new Map();
+  function readProfile(id) {
+    if (requests.has(id)) return requests.get(id);
+    const header = headers.get(id);
+    header?.setAttribute('aria-busy', 'true');
+    const pageIsCurrent = () => active() && Boolean(header?.isConnected);
+    const pending = Promise.resolve().then(() => api('profile', { id })).then(player => {
+      if (!player || player.id !== id) throw new Error('Public Showcase unavailable');
+      if (pageIsCurrent()) header.innerHTML = profileShowcaseStats(player);
+      return player;
+    }).catch(error => {
+      requests.delete(id);
+      if (pageIsCurrent()) header.innerHTML = '<small class="leyra-profile-stats-unavailable">Genshin stats unavailable.</small>';
+      throw error;
+    }).finally(() => {
+      if (pageIsCurrent()) header.removeAttribute('aria-busy');
+    });
+    requests.set(id, pending);
+    return pending;
+  }
   let current = '', revision = 0;
   let disconnectBuilds;
   function show(id) {
@@ -178,12 +202,11 @@ export function connectProfileShowcase(root, api, active) {
     }
     body.setAttribute('aria-busy','true');
     body.innerHTML = showcaseLoading();
-    void Promise.resolve().then(() => api('profile', { id })).then(player => {
+    void readProfile(id).then(player => {
       if (!live()) return;
-      if (!player || player.id !== id) throw new Error('Public Showcase unavailable');
       const builds = profileShowcaseBuilds(player);
       body.removeAttribute('aria-busy');
-      body.innerHTML = profileShowcaseMarkup(player, builds);
+      body.innerHTML = profileShowcaseMarkup(builds);
       if (!builds.length) return;
       const nav = body.querySelector('.character-selector');
       const toggle = body.querySelector('[data-current-builds]');
@@ -229,6 +252,9 @@ export function connectProfileShowcase(root, api, active) {
     show(tabs[next].dataset.overviewTab);
   });
   show(section.dataset.profileShowcase);
+  for (const id of headers.keys()) {
+    if (id !== current) void readProfile(id).catch(() => {});
+  }
 }
 
 // Lets the owner choose which linked account is shown first and in the overview.
