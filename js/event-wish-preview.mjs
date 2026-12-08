@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261208.build-card-beta';
+import { rankingDetail } from './game-database.mjs?v=20261208.showcase-archive';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 
 export function connectEventWishPreview(page) {

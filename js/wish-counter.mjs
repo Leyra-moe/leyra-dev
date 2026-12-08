@@ -1,7 +1,7 @@
 import { wishItemDetails } from './wish-item-identity.mjs?v=20261208.wish-names';
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-names';
-import { escapeText as e } from './views.mjs?v=20261208.build-card-beta';
+import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';

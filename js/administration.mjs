@@ -8,7 +8,7 @@ export { consoleAccessTtl, consolePageSkeleton };
 import { connectGameAdmin } from './game-admin.mjs?v=20261208.build-card-beta';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261208.build-card-beta';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261208.build-card-beta';
-import { escapeText as e } from './views.mjs?v=20261208.build-card-beta';
+import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';

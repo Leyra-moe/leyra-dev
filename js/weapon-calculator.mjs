@@ -1,5 +1,5 @@
 import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
-import { escapeText as e } from './views.mjs?v=20261208.build-card-beta';
+import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
 
 const catalogueUrl = new URL('../assets/data/weapon-calculator.json?v=20261208.weapon-calculator', import.meta.url);
 const format = new Intl.NumberFormat('en-GB');

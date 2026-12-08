@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261208.build-card-beta';
+import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
 

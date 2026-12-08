@@ -5,7 +5,7 @@ import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talent
 import { collectionPlannerProgression, markedPlannerCollection, plannerCharacterBase, plannerCharacterMatches, plannerScopeStorage, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, writePlannerFavorites } from './material-planner-characters.mjs?v=20261208.calc-roster';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
-import { escapeText as e } from './views.mjs?v=20261208.build-card-beta';
+import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
 import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-merged-traveler';
 
 const format = new Intl.NumberFormat('en-GB');
