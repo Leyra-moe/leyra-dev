@@ -38,7 +38,7 @@ import { userProfile, connectUserShare, connectProfileShowcase, connectMainAccou
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261208.registration-webhook');
-const settingsModule = () => import('./settings.mjs?v=20261208.leyra-profile-showcase');
+const settingsModule = () => import('./settings.mjs?v=20261208.leyra-profile-stats');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.build-card-beta');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261208.showcase-header-link';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261208.showcase-header-link';
