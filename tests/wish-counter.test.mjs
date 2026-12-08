@@ -318,3 +318,15 @@ test('114 wishes do not become pity even in recent, confirmed or imported snapsh
   assert.deepEqual(bannerSummary(rare,'301').fourStatus,{kind:'inconsistent',count:null});
   assert.deepEqual(bannerSummary(importedAccount([wish(1,'301',5),wish(2,'301',null),wish(3)]),'301').fiveStatus,{kind:'unavailable',count:null});
 });
+
+test('a later recorded tail is available, but ambiguous same-second or empty tails remain unavailable', () => {
+  const old = legacyDocument([legacy('mona','character'), { type:'unknown', time:'2026-12-05 10:00:00' }]);
+  const later = parseWishFile({uid,wishes:[
+    {id:id(1),gacha_type:'301',rank_type:'3',name:'Debate Club',time:'2026-12-05 10:00:00'},
+    {id:id(2),gacha_type:'301',rank_type:'3',name:'Cool Steel',time:'2026-12-06 10:00:00'},
+  ]});
+  const merged = mergeWishFile(old,later).document;
+  assert.equal(account(merged).pulls.length,4);
+  assert.deepEqual(bannerSummary(account(merged),'301').fiveStatus,{kind:'partial',count:1});
+  assert.deepEqual(bannerSummary(account(old),'301').fiveStatus,{kind:'unavailable',count:null});
+});

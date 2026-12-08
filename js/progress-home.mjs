@@ -97,7 +97,7 @@ async function achievementsLive({ api, userId }) {
 
 async function wishLive() {
   const [{ loadWishes }, { bannerSummary }] = await Promise.all([
-    import('./wish-storage.mjs?v=20261208.wish-pity-integrity'), import('./wish-data.mjs?v=20261208.wish-pity-integrity')]);
+    import('./wish-storage.mjs?v=20261208.wish-import-icons'), import('./wish-data.mjs?v=20261208.wish-import-icons')]);
   const { document } = await loadWishes();
   const account = document?.accounts?.find(entry => entry.pulls?.length);
   if (!account) return { html: empty('No wish history yet.', 'Import your wishes') };
@@ -105,7 +105,7 @@ async function wishLive() {
     const summary = bannerSummary(account, banner);
     const status = summary.fiveStatus;
     const pity = Number.isFinite(status?.count) ? status.count : null;
-    const prefix = status?.kind === 'estimate' ? '~' : '';
+    const prefix = ['estimate','partial'].includes(status?.kind) ? '~' : '';
     return `<span class="progress-live-pity"><span>${label}</span>
       ${bar(pity ?? 0, hard, pity != null && pity >= hard * .8 ? 'hot' : 'gold')}
       <b>${pity == null ? '—' : prefix + pity}<small>/${hard}</small></b></span>`;

@@ -22,3 +22,8 @@ Changes on Dev only. Do not publish to leyra.org or change its Closed Beta mode 
 - The direct Console account deletion action is for a freshly signed-in Owner, requires the exact account ID, confirmation and an audit reason, and protects Owner accounts. It also refuses to destroy legacy public named builds and does not let a client supply the UID-removal flag.
 - The account list now distinguishes a Discord login with no Leyra profile from an existing public profile. On Main's Closed Beta, a newly registered Discord user can be pending until approved by numeric Discord ID and then opening My Profile; old account roles and links are not restored.
 - Port the three audited migrations and the Edge handlers to Main's own current source, only with release approval. Do not execute any account deletion as a smoke test on live data.
+
+## Wish import and icon follow-up
+
+- Paimon.moe is an input only. The browser converts identifiable items to native Genshin item IDs and exports only the active UID's Leyra-format JSON. Keep unmatched pulls; never infer an item from an unidentified entry.
+- Include the local Mitya/Valeriy portrait handling in Wish and Calculator, along with the catalogue and module cache version changes. Confirm the Weapon Calculator is included on Main before testing its portraits.

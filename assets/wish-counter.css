@@ -164,6 +164,7 @@
     var(--wish-icon-columns) var(--wish-icon-rows) no-repeat, var(--wish-icon-tone, #354968);
   box-shadow:inset 0 0 0 1px #ffffff30;
 }
+.wish-item-icon.wish-item-portrait { background:var(--wish-icon-tone, #354968); object-fit:contain; }
 .wish-item-icon[data-rarity="4"] { --wish-icon-tone:#634482; }
 .wish-item-icon[data-rarity="5"] { --wish-icon-tone:#976837; }
 .wish-skeleton-copy { display:grid; gap:.45rem; }

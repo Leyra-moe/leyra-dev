@@ -1,18 +1,19 @@
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
-import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-pity-integrity';
+import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-import-icons';
 import { escapeText as e } from './views.mjs?v=20261208.account-uid-separation';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-pity-integrity';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-pity-integrity';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-pity-integrity';
+import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-import-icons';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-import-icons';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-import-icons';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
 import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.skeleton-parity';
+import { wishItemPortrait } from './wish-item-portraits.mjs?v=20261208.wish-local-portraits';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishJson(snapshot, filename) {
@@ -65,14 +66,14 @@ const displayName = wish => wish ? itemName(wish) : '—';
 const wishCount = (status, imported, empty) => {
   if (empty && imported === null) return 0;
   if (imported !== null) return `<span title="Paimon.moe backup value">${imported}<span class="sr-only"> from Paimon.moe backup</span></span>`;
-  return status.count ?? '—';
+  return status.kind === 'partial' ? `~${status.count}` : status.count ?? '—';
 };
 const estimateLabel = status => status.kind === 'estimate' ?
   '<span class="wish-estimate">Estimated</span>' : '';
 function pityMetric(rank, banner, status, imported, empty) {
   const cap=rank===5 ? fiveStarGuarantee(banner) : 10;
   const source=empty ? 'No history' : imported!==null ? 'Imported' :
-    status.kind==='recorded' ? 'Recorded only' : status.kind==='inconsistent' ? 'Check imported history' :
+    status.kind==='partial' ? 'Incomplete history' : status.kind==='recorded' ? 'Recorded only' : status.kind==='inconsistent' ? 'Check imported history' :
       status.kind==='unavailable' ? 'Not enough data' :
       rank===4 && status.kind==='exact' ? 'Since last 4★' : '';
   return `<span class="wish-pity-metric"><span class="wish-pity-copy">
@@ -85,8 +86,10 @@ function pityMetric(rank, banner, status, imported, empty) {
 
 const countFormat = new Intl.NumberFormat('en-GB');
 function itemIcon(wish) {
+  const portrait = wishItemPortrait(wish);
+  if (portrait) return `<img class="wish-item-icon wish-item-portrait" data-rarity="${wish.rank ?? ''}" src="${e(portrait)}" alt="" width="32" height="32" loading="lazy" decoding="async" draggable="false">`;
   const match = wishItemPosition(wish);
-  if (!match) return '';
+  if (match === null) return '';
   const column = match % wishIconColumns;
   const row = Math.floor(match / wishIconColumns);
   return `<span class="wish-item-icon" data-rarity="${wish.rank ?? ''}" aria-hidden="true"
@@ -409,6 +412,7 @@ export function showWishCounter(root, active) {
     const list = visible.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
     const notes = [
       statuses.includes('estimate') && 'Estimated: the last recorded drop is more than six months before the latest wish in this banner history. Missing wishes can change the true count.',
+      statuses.includes('partial') && 'Incomplete history: only wishes recorded after the last unknown drop are counted here. This is not exact pity.',
       statuses.includes('recorded') && 'Recorded only: missing pulls or a missing 5★ can change the true pity.',
       (importedPity !== null || importedFour !== null) && 'Imported pity values are from your Paimon.moe backup.',
       (statuses.includes('inconsistent') || invalidFiveGaps.size > 0) && 'Some recorded counts exceed the banner guarantee. Check for missing high-rarity drops or duplicate imports. Your wishes were kept; unreliable counts are hidden.',
@@ -648,7 +652,7 @@ export function showWishCounter(root, active) {
     const pullsByUid = new Map(incoming.accounts.map(account => [account.uid, account.pulls]));
     dialog.innerHTML = `<form>
       <h2 id="wish-import-title">Review wish import</h2>
-      ${paimon ? '<p>Paimon.moe backups do not include original wish IDs. Leyra matches copies by banner, item, rarity and time, including repeated identical pulls.</p>' : ''}
+      ${paimon ? '<p>Your wishes will be saved in Leyra format in this browser. Matching wishes are counted once.</p>' : ''}
       ${preview.some(row => row.unmatchedOverlap) ? '<p>Some overlapping Paimon.moe wishes could not be matched reliably. They are kept rather than deleted, so totals may include duplicates.</p>' : ''}
       <ul class="wish-preview-accounts">${preview.map(row => `<li><strong>UID ${row.uid}</strong>
         <p>${row.added} new · ${row.duplicates} duplicate · ${row.previous} previously saved · ${row.total} after import</p>

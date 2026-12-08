@@ -1,9 +1,17 @@
-import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261208.wish-pity-integrity';
+import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261208.wish-import-icons';
+
+import { wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
 
 const keyPattern = /^(?:([a-z0-9_-]{1,80})-)?wish-counter-(character-event|weapon-event|standard|chronicled|beginners)$/i;
 const pools = { 'character-event':'301', 'weapon-event':'302', standard:'200', chronicled:'500', beginners:'100' };
 const labelOf = id => id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
 const itemKey = id => id.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const gameItemIds = new Map();
+for (const [id, [name, rank]] of Object.entries(wishItemsById)) {
+  const key = [id.length === 8 ? 'character' : 'weapon', itemKey(name), rank].join(':');
+  gameItemIds.set(key, gameItemIds.has(key) ? null : id);
+}
+
 
 // Settings backups are a flat storage-key dump, not a UIGF file. Only read wish keys.
 export function readPaimonExport(value, itemCatalogue = {}) {
@@ -39,13 +47,15 @@ export function readPaimonExport(value, itemCatalogue = {}) {
       const signature = [banner, time.toLowerCase().replace(' ', '_').replace('+', 'p'), type, item.toLowerCase()].join(':');
       const occurrence = (occurrences.get(signature) ?? 0) + 1;
       occurrences.set(signature, occurrence);
-      const knownKey = type + ':' + itemKey(item);
+      const slug = itemKey(item);
+      const knownKey = type + ':' + (type === 'character' && slug === 'valerie' ? 'valeriy' : slug);
       const known = Object.hasOwn(itemCatalogue, knownKey) ? itemCatalogue[knownKey] :
         type === 'character' && /^traveler_(anemo|geo|electro|dendro|hydro|pyro|cryo)$/.test(item)
           ? [labelOf(item), 5] : null;
       const rank = known?.[1] ?? (type === 'unknown_3_star' ? 3 : row.rank == null ? null : Number(row.rank));
       target.pulls.push({ id: 'legacy:' + signature + ':' + occurrence, banner, rank, time,
-        name: known?.[0] ?? (type === 'unknown_3_star' ? 'Unknown 3★ item' : labelOf(item)), itemId: null, legacyOrder });
+        name: known?.[0] ?? (type === 'unknown_3_star' ? 'Unknown 3★ item' : labelOf(item)),
+        itemId: known ? gameItemIds.get([type, itemKey(known[0]), rank].join(':')) ?? null : null, legacyOrder });
     }
   }
   if (!accounts.size) return null;

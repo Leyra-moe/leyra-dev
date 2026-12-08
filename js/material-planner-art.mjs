@@ -10,6 +10,18 @@ export const plannerMaterialIconOverrides = Object.freeze({
   113093: 'UI_ItemIcon_113093',
 });
 
+const localPortraitNames = new Set(Object.values(plannerPortraitOverrides));
+const portraitRoot = new URL('../assets/game/', import.meta.url);
+
+export function plannerPortraitName(character) {
+  return character?.portrait || (Object.hasOwn(plannerPortraitOverrides, character?.id)
+    ? plannerPortraitOverrides[character.id] : null);
+}
+
+export function localPlannerPortraitIcon(name) {
+  return localPortraitNames.has(name) ? new URL(name + '.webp', portraitRoot).href : null;
+}
+
 const localMaterialIcons = new Set(Object.values(plannerMaterialIconOverrides));
 const materialIconRoot = new URL('../assets/planner-materials/', import.meta.url);
 export function localPlannerMaterialIcon(name) {

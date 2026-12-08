@@ -1,4 +1,4 @@
-import { fiveStarGuarantee } from './wish-data.mjs?v=20261208.wish-pity-integrity';
+import { fiveStarGuarantee } from './wish-data.mjs?v=20261208.wish-import-icons';
 import { wishItems, wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
 
 const names = new Map();

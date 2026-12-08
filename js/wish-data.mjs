@@ -355,8 +355,12 @@ export function bannerSummary(account, banner) {
     ? { kind: 'inconsistent', count: null }
     : importedPity === null && recordedWithoutFive
       ? { kind: 'recorded', count: pulls.length }
-      : counterStatus({ exact: importedPity ?? pity, recorded: recordedSinceFive,
-        anchor: pulls[lastFive], latest: pulls[latest], hardPity });
+      : importedPity === null && lastUnknown > lastFive && latest > lastUnknown &&
+          pulls[lastUnknown].time.slice(0,19) !== pulls[latest].time.slice(0,19)
+        ? { kind: 'partial', count: pulls.filter((row,i) => i > lastUnknown &&
+            row.time.slice(0,19) > pulls[lastUnknown].time.slice(0,19)).length }
+        : counterStatus({ exact: importedPity ?? pity, recorded: recordedSinceFive,
+          anchor: pulls[lastFive], latest: pulls[latest], hardPity });
 
   return {
     pulls, lastFive: pulls[lastFive] ?? null,

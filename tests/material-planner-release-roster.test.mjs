@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { gameAsset, gameImage } from '../js/game.mjs';
 import { plannerCharacterMatches } from '../js/material-planner-characters.mjs';
-import { localPlannerMaterialIcon, plannerMaterialIconOverrides, plannerPortraitOverrides } from '../js/material-planner-art.mjs';
+import { localPlannerMaterialIcon, localPlannerPortraitIcon, plannerPortraitName, plannerMaterialIconOverrides, plannerPortraitOverrides } from '../js/material-planner-art.mjs';
 
 const file = path => new URL('../' + path, import.meta.url);
 const catalogue = JSON.parse(readFileSync(file('assets/data/material-planner.json'), 'utf8'));
@@ -34,4 +34,28 @@ test('all ascension materials have a validated icon asset name, including the th
     assert.equal(gameAsset(name), `https://enka.network/ui/UI_ItemIcon_${id}.png`);
   }
   for (const id of Object.keys(catalogue.materials)) assert.ok(gameAsset(catalogue.icons[id]), `Missing icon for ${id}`);
+});
+
+test('Calculator release portraits survive old cached catalogues with absent portrait fields', () => {
+  for (const [id, name] of Object.entries(plannerPortraitOverrides)) {
+    assert.equal(plannerPortraitName({ id }), name);
+    const local = localPlannerPortraitIcon(name);
+    assert.ok(local.endsWith('/assets/game/' + name + '.webp'));
+    assert.ok(existsSync(new URL(local)));
+  }
+  assert.equal(plannerPortraitName({ id: 'c-10000002', portrait: 'UI_AvatarIcon_Ayaka' }), 'UI_AvatarIcon_Ayaka');
+  assert.equal(plannerPortraitName({ id: 'toString' }), null);
+  assert.equal(localPlannerPortraitIcon('../unrelated'), null);
+});
+
+test('every Calculator character and weapon portrait is backed by a local WebP', () => {
+  const weaponCatalogue = JSON.parse(readFileSync(file('assets/data/weapon-calculator.json'), 'utf8'));
+  const icons = [...catalogue.characters.map(row => [row.name, plannerPortraitName(row)]),
+    ...weaponCatalogue.weapons.map(row => [row.name, row.icon])];
+  for (const [name, icon] of icons) {
+    const source = localPlannerPortraitIcon(icon) ?? gameImage(gameAsset(icon));
+    assert.ok(source?.startsWith('file:'), 'Missing local portrait for ' + name);
+    const bytes = readFileSync(new URL(source));
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', 'Invalid WebP for ' + name);
+  }
 });
