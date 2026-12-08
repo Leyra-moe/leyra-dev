@@ -1788,3 +1788,10 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
 }
 .database-atlas-card .database-atlas-foot { border-top:1px solid #d9bf8626; background:#0d091626; }
 .home-news-card { background:#ffffff08 !important; border-color:#d9bf8626 !important; }
+/* Home tiles: same calm gradient, without the star dots. */
+:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-account-band, .home-updates) {
+  background:
+    radial-gradient(55% 110% at 88% 40%, color-mix(in srgb, var(--calm-tint) 18%, transparent), transparent 70%),
+    radial-gradient(80% 140% at 0% 100%, #2a1d46 0%, transparent 60%),
+    linear-gradient(100deg, #150f22, #1b132d 60%, #1d1530) !important;
+}
