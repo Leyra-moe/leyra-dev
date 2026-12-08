@@ -8,3 +8,9 @@ Changes on Dev only. Do not publish to leyra.org or change its Closed Beta mode 
 - Fresh tester on Main: sign in with Discord first; send numeric Discord ID privately or use existing Leyra username; Owner grants membership; reload. Try Showcase/PNG on iPhone, two-UID local JSON restore/reimport, then a separate Google Drive test when configured. Staff bypass the beta gate and are not valid test accounts.
 - Wishes: the client converts Paimon imports to native Leyra data before preview and matches overlapping pulls conservatively across formats. Keep true repeated pulls and separate UIDs. If recorded pity is impossible, flag inconsistent history; don't cap the number silently or delete history.
 - Main preflight had the same fourteen older automated failures as the baseline. Review separately, don't mark them fixed by this Dev release. Don't enable a private-build control until direct links, ranking results, and share previews enforce the same visibility.
+
+## Calculator, public UID and decorative badge additions
+
+- Include the refreshed Calculator catalogue, the three bundled material icons, and the standalone Weapon Calculator with its checked-in catalogue. The weapon tool shows XP, ore equivalent, ascension materials and ascension Mora; enhancement Mora is not included.
+- On Leyra profiles display only the existing validated public UID, or a dash when none is available; keep hidden linked accounts hidden.
+- For decorative badges, apply the separate SQL migration and admin Edge hunk to the target's own sources after the Beta/Discord migration. Add the Owner-only Profile badges form under System Settings and render the account's validated badges alongside existing role chips. No role is granted; manual badges can be assigned or removed by exact username. Anniversary badges use whole calendar years in UTC from the account's server registration date.

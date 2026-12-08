@@ -1,3 +1,4 @@
+import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.mjs?v=20261208.custom-badges';
 import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.discord-invite';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
@@ -140,7 +141,7 @@ function betaMembership(data) {
 function system(data, owner) {
   return panel('Maintenance Mode',`<p>${data.maintenance?'Enabled':'Disabled'} · ${e(data.message)}</p>
     ${button('maintenance','maintenance',data.maintenance?'Disable maintenance':'Enable maintenance',String(!data.maintenance))}`) +
-    (owner ? discordInviteSettings() : '') + `<div class="admin-columns">${Object.entries(features).map(([key,[label,summary,locked]]) => panel(label,
+    (owner ? discordInviteSettings() + customBadgeSettings() : '') + `<div class="admin-columns">${Object.entries(features).map(([key,[label,summary,locked]]) => panel(label,
       `<p>${summary}</p><p>${key==='leaderboards' ? 'Disabled' : locked ? 'Not Implemented' : data.flags[key] ? 'Enabled' : 'Disabled'}</p>
       ${locked ? '' : button('feature',key,data.flags[key]?'Disable':'Enable',String(!data.flags[key]))}`)).join('')}</div>`;
 }
@@ -753,7 +754,10 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
       data=current;
       results.innerHTML=section==='dashboard'?dashboard(data,mergeCounts(attentionCache.get(root)?.counts,attentionCounts(data))):section==='system'?((account.role==='Owner'?betaMembership(beta):'')+system(data,account.role==='Owner')):
         (data.rows.slice(0,20).map(item=>row(section,item,account.role)).join('')||empty('No results.'));
-      if (section==='system' && account.role==='Owner') connectDiscordInviteSettings(results,api,active);
+      if (section==='system' && account.role==='Owner') {
+        connectDiscordInviteSettings(results,api,active);
+        connectCustomBadgeSettings(results,api,active);
+      }
       pager.innerHTML=(offset?'<button type="button" class="button" data-page="-1">Previous</button>':'')+
         (data.rows?.length>20?'<button type="button" class="button" data-page="1">Next</button>':'');
     }catch(error){

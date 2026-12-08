@@ -1,3 +1,4 @@
+import { publicProfileBadges } from './profile-badges.mjs?v=20261208.custom-badges';
 import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { bannerImageUrl } from './banner-image.mjs';
 import { escapeText } from './views.mjs?v=20261207.uid-profile-v2o';
@@ -47,6 +48,7 @@ export function userProfile(profile, discordName) {
           <h1>${escapeText(displayName)}</h1>
           <div class="leyra-profile-badges">
             ${accountBadges(profile)}
+            ${publicProfileBadges(profile.badges)}
             ${profile.showAccounts && accounts.length ? '<span class="leyra-profile-chip leyra-profile-chip--verified">✓ Verified</span>' : ''}
             ${isOwner && !profile.public ? `<span class="leyra-profile-chip">${icon('eye', 12)}Private profile</span>` : ''}
           </div>

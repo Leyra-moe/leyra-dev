@@ -1,0 +1,15 @@
+--- a/administration.mjs
++++ b/administration.mjs
+@@ -38,6 +38,12 @@
+   const respond = result => result?.error ? failure(result.error,errors[result.error] ?? 500) : send(result);
+   if (admin) {
+     if (section === 'rankings') return adminRankingsRequest(body,{rankingsRpc,identity,state,send,failure});
++    if (section === 'badges') {
++      if (state.role !== 'Owner') return failure('forbidden',403);
++      if (!['read','create','assign','revoke'].includes(operation)) return failure('invalid_request',400);
++      return respond(await rpc('admin_profile_badges',{...identity,p_operation:operation,
++        p_data:{id:body.id,label:body.label,tone:body.tone,icon:body.icon,minYears:body.minYears,account:body.account}}));
++    }
+     if (section === 'discord') {
+       if (state.role !== 'Owner') return failure('forbidden',403);
+       if (!['read','save'].includes(operation) || (operation==='save' && typeof body.url !== 'string')) return failure('invalid_request',400);
