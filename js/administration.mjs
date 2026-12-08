@@ -1,6 +1,6 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261207.leaderboard-start';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261207.discord-account-bottom';
+import { listSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 export { consoleAccessTtl, consolePageSkeleton };
 import { connectGameAdmin } from './game-admin.mjs?v=20261207.rank-no-count2';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261207.rank-no-count2';

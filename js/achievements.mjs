@@ -2,7 +2,7 @@ import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-moti
 import { publicUid } from './data.mjs?v=20261205.alpha-031';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
-import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261207.leaderboard-start';
+import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261208.skeleton-parity';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
 import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 
