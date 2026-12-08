@@ -135,8 +135,9 @@ export function profileShowcaseStats(player) {
 }
 
 function showcaseLoading() {
-  return `<div class="leyra-overview skeleton-shell" aria-hidden="true"><div class="leyra-overview-stats">${'<div class="leyra-overview-tile skeleton-shape"></div>'.repeat(6)}</div></div><div class="profile-character-strip skeleton-shell" aria-hidden="true">
-    <div class="character-selector">${Array.from({length:6},()=>'<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>').join('')}</div></div>`;
+  const stats = `<div class="leyra-overview skeleton-shell" aria-hidden="true"><div class="leyra-overview-stats">${'<div class="leyra-overview-tile skeleton-shape"></div>'.repeat(6)}</div></div>`;
+  return `<div class="profile-character-strip skeleton-shell" aria-hidden="true">
+    <div class="character-selector">${Array.from({length:6},()=>'<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>').join('')}</div></div>${stats}`;
 }
 
 export function profileShowcaseBuilds(player) {
@@ -144,11 +145,13 @@ export function profileShowcaseBuilds(player) {
     !build.archivePrivate && /^b-[a-f0-9]{32}$/.test(build.id ?? ''));
 }
 
-function profileShowcaseMarkup(builds) {
-  if (!builds.length) return '<p class="leyra-profile-showcase-empty">No public builds for this Genshin account yet.</p>';
+function profileShowcaseMarkup(player, builds) {
+  const stats = profileShowcaseStats(player);
+  if (!builds.length) return `<p class="leyra-profile-showcase-empty">No public builds for this Genshin account yet.</p>${stats}`;
   return `<div class="leyra-profile-showcase-filter"><label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label></div>
     <div class="profile-character-strip"><nav class="character-selector" aria-label="Showcase characters">${characterSelector(builds)}</nav></div>
     <p class="leyra-profile-showcase-empty" data-profile-build-status role="status" hidden></p>
+    ${stats}
     <div data-profile-build-preview></div>`;
 }
 
@@ -180,7 +183,7 @@ export function connectProfileShowcase(root, api, active) {
       if (!player || player.id !== id) throw new Error('Public Showcase unavailable');
       const builds = profileShowcaseBuilds(player);
       body.removeAttribute('aria-busy');
-      body.innerHTML = profileShowcaseStats(player) + profileShowcaseMarkup(builds);
+      body.innerHTML = profileShowcaseMarkup(player, builds);
       if (!builds.length) return;
       const nav = body.querySelector('.character-selector');
       const toggle = body.querySelector('[data-current-builds]');

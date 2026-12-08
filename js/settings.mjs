@@ -3,7 +3,7 @@ import { motionPreference, setReducedMotion, userReducedMotion } from './motion-
 import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
 import { escapeText } from './views.mjs?v=20261208.showcase-archive';
 import { connectPrivacy } from './account-privacy.mjs?v=20261208.account-uid-separation';
-import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261208.leyra-profile-stats';
+import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261208.leyra-showcase-tiles';
 
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
