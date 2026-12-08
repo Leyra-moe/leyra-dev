@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.events-banner';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.no-gold-frame';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
