@@ -471,3 +471,5 @@
   background:#151120e8; color:#f7f3ff; font-size:.67rem; font-weight:750;
   line-height:1.15; font-variant-numeric:tabular-nums; pointer-events:none;
 }
+
+.collection-portrait-constellation { left:auto; right:.28rem; }

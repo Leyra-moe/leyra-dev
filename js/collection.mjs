@@ -124,7 +124,7 @@ function buildMarkup(build) {
   const values = pairs => `<dl class="collection-stats">${pairs.map(([label, value]) =>
     `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
   const weapon = build.weapon;
-  return `<details class="collection-build"><summary>Enka equipped build · ${e(Number.isFinite(Date.parse(build.observedAt)) ? new Date(build.observedAt).toLocaleString() : 'Current showcase')}</summary>
+  return `<details class="collection-build"><summary>Equipped build · ${e(Number.isFinite(Date.parse(build.observedAt)) ? new Date(build.observedAt).toLocaleString() : 'Current showcase')}</summary>
     <p>${e(progression(build))}${build.constellation === undefined ? ' · Constellation unknown' : ''}</p>
     ${build.talents ? values(Object.entries(build.talents).map(([key, value]) => [talentLabels[key], value])) : ''}
     ${weapon ? `<p><strong>Equipped weapon</strong> · ${e(weapon.name)} · ${e(progression({ ...weapon, weaponId: weapon.itemId }))}</p>` : ''}
@@ -572,7 +572,21 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
       if (section === 'characters') {
         const observed = observations[0];
         const isTraveler = item.id === travelerId;
-        const shown = isTraveler ? { level:travelerCollectionLevel(data.collection.characters) ?? observed?.level } : { ...observed, ...row };
+        const knownTravelerForms = new Map();
+        if (isTraveler) {
+          for (const build of observations) {
+            const element = travelerElement(build.characterId) || build.element;
+            if (element && Number.isInteger(build.constellation)) knownTravelerForms.set(element,build.constellation);
+          }
+          for (const [id,form] of Object.entries(data.collection.characters)) {
+            const element = travelerElement(id);
+            if (element && Number.isInteger(form.constellation)) knownTravelerForms.set(element,form.constellation);
+          }
+        }
+        const selectedTravelerElement = selectedElements.size === 1 ? [...selectedElements][0] : '';
+        const shown = isTraveler ? { level:travelerCollectionLevel(data.collection.characters) ?? observed?.level,
+          constellation:selectedTravelerElement ? knownTravelerForms.get(selectedTravelerElement) :
+            knownTravelerForms.size === 1 ? knownTravelerForms.values().next().value : undefined } : { ...observed, ...row };
         const portrait = isTraveler ? travelerPortraitFiles.map((file, i) =>
           `<img draggable="false" class="collection-traveler-half collection-traveler-half--${i}" data-collection-icon="${gameAsset(file)}" alt="" loading="lazy" width="128" height="128">`).join('') :
           image ? `<img draggable="false" data-collection-icon="${image}" alt="" loading="lazy" width="128" height="128">` : '';
@@ -582,9 +596,8 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
         const rarity = [item.rarity, ...(item.rarities ?? [])].map(String).find(value => value === '5' || value === '4') ?? '';
         rows.push(`<article class="collection-character${isOwned ? '' : ' collection-missing'}" data-character-rarity="${rarity}">
           <${detailTag}${detailTag === 'button' ? ' type="button" data-edit="' + e(item.id) + '" aria-label="' + (editing ? 'Edit ' : 'View ') + e([item.name,levelLabel,progressionText].filter(Boolean).join(', ')) + '"' : ''} class="collection-card-detail">
-            <span class="collection-portrait${isTraveler ? ' collection-traveler-portrait' : ''}" aria-hidden="true">${portrait}${levelLabel ? `<span class="collection-portrait-level">${e(levelLabel)}</span>` : ''}</span>
+            <span class="collection-portrait${isTraveler ? ' collection-traveler-portrait' : ''}" aria-hidden="true">${portrait}${levelLabel ? `<span class="collection-portrait-level">${e(levelLabel)}</span>` : ''}${progressionText ? `<span class="collection-portrait-level collection-portrait-constellation" title="Constellation ${shown.constellation}">${e(progressionText)}</span>` : ''}</span>
             <strong>${e(item.name)}</strong>
-            <span class="collection-progression">${e(progressionText)}</span>
           </${detailTag}>
           ${editing && !isTraveler ? `<label class="collection-check"><input type="checkbox" data-check="${e(item.id)}" aria-label="Own ${e(item.name)}"${isOwned ? ' checked' : ''}></label>` : ''}
         </article>`);
