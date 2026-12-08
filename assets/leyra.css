@@ -1825,3 +1825,13 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
 .admin-discord-invite-form > :is(p,label) { margin:0; }
 .admin-discord-invite-form > .actions { margin-top:0; }
 .admin-discord-invite-form > [role="status"]:empty { display:none; }
+
+/* A subtle in-row boundary between active and previously imported Showcase builds. */
+.character-selector .showcase-character-divider {
+  flex: 0 0 1px;
+  align-self: flex-start;
+  height: clamp(34px, 4vw, 48px);
+  margin: .55rem .15rem 0;
+  background: rgba(224, 206, 255, .22);
+  pointer-events: none;
+}

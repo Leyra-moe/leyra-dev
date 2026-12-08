@@ -1,6 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261208.build-card-beta';
+import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261208.showcase-archive';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 
 const preferenceKey = 'leyra.current-builds';
@@ -155,6 +155,13 @@ export function paintCharacters(nav, builds, selected, status) {
   if (status) status.textContent = items.length ? '' : message;
   else if (!items.length) nav.textContent = message;
   return items;
+}
+
+export function savedBuildShowcaseRoute(build) {
+  const player = build?.playerId;
+  return typeof player === 'string' && /^p-[0-9a-f]{32}$/.test(player)
+    ? '#players/' + player + '?tab=characters'
+    : '#players';
 }
 
 export function paintSaved(nav, builds, selected) {

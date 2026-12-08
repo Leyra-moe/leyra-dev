@@ -60,6 +60,31 @@ export function splashPosition(value) {
       ? Math.round(clamp(value[axis], 0, 100)) : fallback]));
 }
 
+// Keep legacy cover-crop positions separate. A dimension can have zero cover
+// overflow; frame-relative panning still moves the artwork on that axis.
+// The center can travel as far as the frame edge, not beyond it.
+const panLimit = 50;
+export function splashPan(value) {
+  const clean = coordinate => typeof coordinate === 'number' && Number.isFinite(coordinate)
+    ? Math.round(clamp(coordinate, -panLimit, panLimit) * 10) / 10 || 0 : 0;
+  return { panX: clean(value?.panX), panY: clean(value?.panY) };
+}
+
+export function splashDragPosition(start, point, size) {
+  const delta = (origin, destination, length) =>
+    Number.isFinite(origin) && Number.isFinite(destination) && Number.isFinite(length) && length > 0
+      ? (destination - origin) / length * 100 : 0;
+  return splashPan({
+    panX: start.panX + delta(start.px, point.clientX, size.width),
+    panY: start.panY + delta(start.py, point.clientY, size.height),
+  });
+}
+
+export function splashTransform(value) {
+  const { panX, panY } = splashPan(value);
+  return panX || panY ? `translate(${panX}%, ${panY}%)` : '';
+}
+
 export function artworkColor(pixels) {
   const sums = [0, 0, 0];
   let total = 0;
@@ -190,7 +215,7 @@ async function readSplash(key) {
       palette = samplePalette(image);
     } catch { /* Keep the saved fallback color if decoding fails. */ }
   }
-  return { blob, ...splashPosition(stored), adaptive, palette: palette ?? (adaptive ? legacyPalette(stored.palette) : null),
+  return { blob, ...splashPosition(stored), ...splashPan(stored), adaptive, palette: palette ?? (adaptive ? legacyPalette(stored.palette) : null),
     color: isHexColor(stored.color) ? stored.color : null, src };
 }
 
@@ -241,6 +266,7 @@ function applySplash(art, artwork) {
   }
   const position = artwork.x + '% ' + artwork.y + '%';
   current.style.objectPosition = bleed.style.objectPosition = position;
+  current.style.transform = bleed.style.transform = splashTransform(artwork);
 }
 
 export async function paintLocalSplash(root, build) {
@@ -272,10 +298,10 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
       <div class="card-art-position" data-art-position hidden>
         <h4>Adjust artwork</h4>
         <div class="card-art-preview" data-art-preview><img alt="" draggable="false"></div>
-        <p class="card-art-hint">Drag or use the sliders to preview changes on the card.</p>
+        <p class="card-art-hint">Drag in any direction or use the sliders. Reset position brings the artwork back.</p>
         <div class="card-art-axes">
-          <label>Horizontal <input type="range" min="0" max="100" data-art-x></label>
-          <label>Vertical <input type="range" min="0" max="100" data-art-y></label>
+          <label>Horizontal <input type="range" min="${-panLimit}" max="${panLimit}" step="0.1" data-art-x></label>
+          <label>Vertical <input type="range" min="${-panLimit}" max="${panLimit}" step="0.1" data-art-y></label>
         </div>
         <label class="card-art-match"><input type="checkbox" data-art-adaptive> Adaptive background</label>
         <div class="card-art-actions">
@@ -299,7 +325,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   let editVersion = 0;
   let selected = null;
   let busy = false;
-  let draft = { ...defaultPosition, adaptive: false };
+  let draft = { ...defaultPosition, ...splashPan(), adaptive: false };
   let previewPalette = null;
   let drag = null;
   let saveTimer;
@@ -328,8 +354,9 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     ? paintCard({ ...selected, ...draft, palette: previewPalette }) : false;
   const paintPreview = () => {
     preview.style.objectPosition = draft.x + '% ' + draft.y + '%';
-    horizontal.value = draft.x;
-    vertical.value = draft.y;
+    preview.style.transform = splashTransform(draft);
+    horizontal.value = draft.panX;
+    vertical.value = draft.panY;
     adaptive.checked = draft.adaptive;
     paintPalette(frame, draft.adaptive ? previewPalette : null, '--card-art-preview-');
     paintDraft();
@@ -352,7 +379,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     choose.textContent = hasCustom ? 'Replace image' : 'Choose file';
     if (!hasCustom) { preview.removeAttribute('src'); return; }
     previewPalette = artwork.palette;
-    draft = { ...splashPosition(artwork), adaptive: artwork.adaptive };
+    draft = { ...splashPosition(artwork), ...splashPan(artwork), adaptive: artwork.adaptive };
     if (preview.getAttribute('src') !== artwork.src) preview.src = artwork.src;
     previewAspect();
     paintPreview();
@@ -420,14 +447,14 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     } finally { setBusy(false); }
   };
   const setPosition = value => {
-    const next = splashPosition(value);
-    if (draft.x === next.x && draft.y === next.y) return;
+    const next = { ...splashPosition(value), ...splashPan(value) };
+    if (Object.keys(next).every(key => draft[key] === next[key])) return;
     Object.assign(draft, next);
     paintPreview();
     scheduleAdjustment();
   };
-  horizontal.addEventListener('input', () => setPosition({ ...draft, x: +horizontal.value }));
-  vertical.addEventListener('input', () => setPosition({ ...draft, y: +vertical.value }));
+  horizontal.addEventListener('input', () => setPosition({ ...draft, panX: +horizontal.value }));
+  vertical.addEventListener('input', () => setPosition({ ...draft, panY: +vertical.value }));
   horizontal.addEventListener('change', () => void flushAdjustments());
   vertical.addEventListener('change', () => void flushAdjustments());
   adaptive.addEventListener('change', () => {
@@ -444,17 +471,13 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   frame.addEventListener('pointerdown', event => {
     if (busy || drag || event.button !== 0 || !preview.naturalWidth) return;
     const width = frame.clientWidth, height = frame.clientHeight;
-    const scale = Math.max(width / preview.naturalWidth, height / preview.naturalHeight);
-    drag = { id: event.pointerId, px: event.clientX, py: event.clientY, x: draft.x, y: draft.y,
-      dx: preview.naturalWidth * scale - width, dy: preview.naturalHeight * scale - height };
+    if (!width || !height) return;
+    drag = { id: event.pointerId, px: event.clientX, py: event.clientY, ...splashPan(draft), width, height };
     frame.setPointerCapture(event.pointerId);
   });
   frame.addEventListener('pointermove', event => {
     if (busy || !drag || drag.id !== event.pointerId) return;
-    setPosition({
-      x: drag.dx > 1 ? drag.x - (event.clientX - drag.px) * 100 / drag.dx : drag.x,
-      y: drag.dy > 1 ? drag.y - (event.clientY - drag.py) * 100 / drag.dy : drag.y
-    });
+    setPosition({ ...draft, ...splashDragPosition(drag, event, drag) });
   });
   frame.addEventListener('lostpointercapture', event => {
     if (drag?.id !== event.pointerId) return;

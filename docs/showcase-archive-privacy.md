@@ -1,0 +1,7 @@
+# Archived Showcase build controls (Dev)
+
+The normal Genshin Showcase stores imported builds in one list. Current builds cannot be hidden or removed from Leyra through these controls. After a successful refresh establishes that a character is absent, its verified Showcase owner can make the retained build private or permanently delete that retained build. When a character is publicly showcased in-game again, the next successful import can replace/recreate that build and any archive privacy setting is cleared. Named legacy snapshots are separate and are not deleted by these controls.
+
+The Dev Edge handler accepts the session-authenticated `archive-build` action. It passes the verified Leyra identity to the service-only `leyra_archive_build` RPC. The RPC checks verified Showcase ownership for lists, private reads and writes, and locks mutations against the same profile import lock. The private payload is excluded from all public read and old ranking queries; the V2 ranking source already includes only current builds. Profile metadata and OG render only current characters in Dev. Images and previews already copied or cached by Discord or another third party cannot be recalled.
+
+When preparing any environment rollout, compare that environment's canonical public readers, old and new rankings, featured builds, direct links and Cloudflare/OG caching before enabling the UI. Do not copy the full Dev Edge bundle or overwrite production gate logic.

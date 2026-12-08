@@ -13,8 +13,8 @@ export function clearShowcase(playerId) {
 
 export function loadBuild(id, playerId) {
   if (!playerId) {
-    const known = builds.get(id);
-    if (known && known.expires > Date.now()) return known.promise;
+    // Standalone links and ranking overlays must consult the server so a build
+    // retained in this tab cannot still open after its owner makes it private.
     return api('build', { id });
   }
   const known = builds.get(id);

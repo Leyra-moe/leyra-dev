@@ -99,18 +99,26 @@ export const portraitConstellationBadgesEnabled = false;
 export function characterSelector(builds, selected) {
   const order = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
   const rank = b => { const i = order.findIndex(e => e.toLowerCase() === String(b.element ?? '').toLowerCase()); return i < 0 ? order.length : i; };
-  return [...builds].sort((a,b) => rank(a)-rank(b) || String(a.name ?? '').localeCompare(String(b.name ?? ''),'en') || String(a.savedName ?? '').localeCompare(String(b.savedName ?? ''),'en')).map(build => {
+  const sortByElement = (a,b) => rank(a)-rank(b) || String(a.name ?? '').localeCompare(String(b.name ?? ''),'en') || String(a.savedName ?? '').localeCompare(String(b.savedName ?? ''),'en');
+  const render = build => {
     const saved = build.id?.startsWith('s-');
     const label = build.savedName ?? build.name;
     const c = portraitConstellationBadgesEnabled && Number.isInteger(build.constellations) && build.constellations >= 0 && build.constellations <= 6 ? 'C' + build.constellations : '';
-    const description = c ? label + ' · ' + c : label;
-    return `<a draggable="false" class="portrait-choice${saved ? ' saved-portrait-choice' : ''}" href="#${saved ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}"
+    const privateArchive = !saved && build.archivePrivate === true;
+    const description = [label, c, privateArchive ? 'Private archived build' : ''].filter(Boolean).join(' · ');
+    const href = privateArchive ? '#profile-character-builds' : `#${saved ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}`;
+    return `<a draggable="false" class="portrait-choice${saved ? ' saved-portrait-choice' : ''}" href="${href}"
       data-portrait-build="${cardText(build.id)}" data-portrait-label="${cardText(label)}"
       title="${cardText(description)}" aria-label="${cardText(description)}"${build.id === selected?.id ? ' aria-current="true"' : ''}>
       <span class="portrait-frame">${asset(build.portrait ?? build.artwork, 'selector-image')}${portraitConstellationBadgesEnabled ? `<span class="portrait-constellation" aria-hidden="true"${c ? '' : ' hidden'}>${c}</span>` : ''}</span><span>${cardText(label)}</span>
       ${saved ? `<small>${cardText(dateOnly(build.savedAt))}${build.public ? '' : ' · Private'}</small>` : `
       `}</a>`;
-  }).join('');
+  };
+  if (builds.some(build => build.id?.startsWith('s-'))) return [...builds].sort(sortByElement).map(render).join('');
+  const current = builds.filter(build => build.current === true).sort(sortByElement);
+  const archived = builds.filter(build => build.current !== true).sort(sortByElement);
+  const divider = current.length && archived.length ? '<span class="showcase-character-divider" aria-hidden="true"></span>' : '';
+  return current.map(render).join('') + divider + archived.map(render).join('');
 }
 
 export function personalCard(build, settings, interactive = false, titleId = 'personal-card-title') {

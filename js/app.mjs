@@ -17,8 +17,9 @@ import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261208.build-card-beta';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261207.leaderboard-start';
-import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.scoring-v2';
-import { personalCard } from './personal-card.mjs?v=20261208.build-card-beta';
+import { connectArchiveBuildControls } from './archive-build-controls.mjs?v=20261208.showcase-archive';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261208.showcase-archive';
+import { personalCard } from './personal-card.mjs?v=20261208.showcase-archive';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.scoring-v2';
 import { looksLikeUid, uidRegion } from './regions.mjs';
@@ -29,10 +30,10 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.tier-icons';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261208.build-card-beta';
-import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261207.artwork-autosave';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261208.showcase-archive';
+import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261208.free-artwork-pan';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261208.build-card-beta';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, savedBuildShowcaseRoute } from './saved-builds.mjs?v=20261208.showcase-archive';
 import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.build-card-beta';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
@@ -41,7 +42,7 @@ const settingsModule = () => import('./settings.mjs?v=20261208.build-card-beta')
 const achievementsModule = () => import('./achievements.mjs?v=20261208.build-card-beta');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261208.join-community';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
-import * as views from './views.mjs?v=20261208.build-card-beta';
+import * as views from './views.mjs?v=20261208.showcase-archive';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.account-uid-separation';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261207.showcase-favorite-fix';
@@ -50,7 +51,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.events-banner';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.skeleton-parity';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.wish-names';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.build-card-beta';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.showcase-archive';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
 
@@ -551,10 +552,15 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       }
     } else if (section === 'leaderboards' && !leaderboardsEnabled) {
       content.innerHTML = views.errorPage('Leaderboards are temporarily unavailable.');
-    } else if (section === 'saved' && !enabled('saved')) {
-      content.innerHTML = views.errorPage('Saved builds are no longer available. You can still view current builds in Showcase.');
-    } else if (section === 'builds' || section === 'saved') {
-      const build = id ? await (section === 'saved' ? savedRequest('get', { id }) : loadBuild(id)) : null;
+    } else if (section === 'saved') {
+      // Retire only the standalone screen. An old link can resolve its owner
+      // through the existing privacy-checked endpoint, never from untrusted URL data.
+      const snapshot = id?.startsWith('s-') && enabled('saved')
+        ? await savedRequest('get', { id }).catch(() => null) : null;
+      if (isCurrent()) navigate(savedBuildShowcaseRoute(snapshot), { replace: true });
+      return;
+    } else if (section === 'builds') {
+      const build = id ? await loadBuild(id) : null;
       if (!isCurrent()) return;
       content.innerHTML = views.build(build, settingsForBuild(build));
       if (build) {
@@ -1034,6 +1040,40 @@ function connectProfile(player, isCurrent, initialTab) {
     const selector = panel.querySelector('nav');
     const toggle = content.querySelector('[data-current-builds]');
     const status = panel.querySelector('#profile-characters-status');
+    const archiveOwner = accountSettings?.currentUser();
+    const sameArchiveOwner = () => isCurrent() && Boolean(archiveOwner) && archiveOwner === accountSettings?.currentUser();
+    let builds = player.showcase ?? [];
+    let canManageArchive = false;
+    let activeBuild;
+    const archiveRequest = async (operation, options = {}) => {
+      const token = await accessToken();
+      if (!token || !sameArchiveOwner()) throw new Error('Sign in to manage archived builds.');
+      return api('archive-build', { operation, id: player.id, ...options }, token);
+    };
+    const archiveAccess = archiveOwner ? archiveRequest('list').catch(() => null) : Promise.resolve(null);
+    const mountArchiveControls = build => {
+      if (!canManageArchive || !sameArchiveOwner() || build.savedName) return;
+      const actions = target.querySelector('[data-archive-build-actions]');
+      if (!actions) return;
+      actions.hidden = false;
+      connectArchiveBuildControls(actions, build, {
+        request: archiveRequest,
+        active: () => sameArchiveOwner() && activeBuild === build,
+        onChanged(operation, result) {
+          if (!sameArchiveOwner() || activeBuild !== build) return;
+          clearShowcase(player.id);
+          warm.delete(build.id);
+          if (operation === 'delete') builds = builds.filter(row => row.id !== build.id);
+          else builds = builds.map(row => row.id === build.id ? { ...row, archivePrivate: result.archivePrivate === true } : row);
+          activeId = activeVariant = activeBuild = undefined;
+          pendingId = pendingCharacterId = undefined;
+          visibleBuild++;
+          selection++;
+          if (operation === 'delete') target.replaceChildren();
+          updateSelection(operation === 'delete' ? undefined : build.id);
+        },
+      });
+    };
     connectSelector(selector);
     disconnectPortraitConstellations = connectPortraitConstellations(selector, id => loadBuild(id, player.id), isCurrent);
     let selection = 0;
@@ -1043,6 +1083,11 @@ function connectProfile(player, isCurrent, initialTab) {
     let pendingId, pendingCharacterId;
     const warm = new Map();
     const prepare = id => {
+      const row = builds.find(entry => entry.id === id);
+      // Private payloads never enter the shared public cache. Recheck retained
+      // public builds even if a different tab previously warmed the ID.
+      if (row?.archivePrivate) return archiveRequest('get', { build:id });
+      if (row?.current === false) return api('build', { id });
       if (warm.has(id)) return warm.get(id);
       const promise = loadBuild(id, player.id).then(async build => {
         if (!build) return build;
@@ -1075,7 +1120,8 @@ function connectProfile(player, isCurrent, initialTab) {
       pendingId = key;
       pendingCharacterId = id;
       const token = ++selection;
-      const current = () => isCurrent() && token === selection;
+      const isPrivate = builds.some(row => row.id === id && row.archivePrivate);
+      const current = () => isCurrent() && token === selection && (!isPrivate || sameArchiveOwner());
       target.setAttribute('aria-busy', 'true');
       if (!activeId && !target.querySelector('.skeleton-build-frame')) target.innerHTML = profileBuildSkeleton();
       try {
@@ -1089,14 +1135,16 @@ function connectProfile(player, isCurrent, initialTab) {
         disconnectTooltips?.(); disconnectTooltips = undefined;
         activeId = id;
         activeVariant = variant;
-        for (const link of selector.querySelectorAll('a')) {
-          if (linkRoute(link) === '#builds/' + encodeURIComponent(id)) link.setAttribute('aria-current', 'true');
+        activeBuild = build;
+        for (const link of selector.querySelectorAll('a[data-portrait-build]')) {
+          if (link.dataset.portraitBuild === id) link.setAttribute('aria-current', 'true');
           else link.removeAttribute('aria-current');
         }
         revealMobileSelection(selector,true);
         target.innerHTML = html;
         if (replacing) target.querySelector('.build-card-frame')?.classList.add('build-card-arrived');
         connectBuild(build, isVisible, true);
+        mountArchiveControls(build);
         void savedList.then(({builds}) => {
           if (!isVisible()) return;
           const variants = builds.filter(b => b.characterId && b.characterId === build.characterId);
@@ -1128,11 +1176,12 @@ function connectProfile(player, isCurrent, initialTab) {
       const link = event.target.closest('a');
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const id = routeKey(linkRoute(link).split('/')[1]);
+      const id = routeKey(link.dataset.portraitBuild);
       if (id) void select(id);
     });
-    const updateSelection = () => {
-      const visible = paintCharacters(selector, player.showcase ?? [], { id: activeId }, status).map(build => build.id);
+    const updateSelection = (preferId = undefined) => {
+      if (toggle?.closest('label')) toggle.closest('label').hidden = !builds.length;
+      const visible = paintCharacters(selector, builds, { id: activeId }, status).map(build => build.id);
       if (pendingCharacterId && !visible.includes(pendingCharacterId)) {
         selection++;
         pendingId = pendingCharacterId = undefined;
@@ -1141,10 +1190,10 @@ function connectProfile(player, isCurrent, initialTab) {
       if (!visible.length) {
         selection++;
         visibleBuild++;
-        pendingId = pendingCharacterId = activeId = activeVariant = undefined;
+        pendingId = pendingCharacterId = activeId = activeVariant = activeBuild = undefined;
         target.removeAttribute('aria-busy');
         target.replaceChildren();
-        if (!player.showcase?.length) {
+        if (!builds.length) {
           target.innerHTML = '<div class="empty-state profile-empty-builds"><h3>No character builds available</h3><p>This Genshin profile is saved on Leyra, but the player has no characters currently displayed in their public in-game showcase. Builds will appear here after characters are added to the showcase and the profile is refreshed.</p></div>';
         } else if (toggle?.checked) {
           target.innerHTML = '<div class="empty-state profile-empty-builds"><h3>No builds in the latest in-game showcase</h3><p>Turn off “In-game Showcase Only” to view previously imported builds.</p></div>';
@@ -1153,17 +1202,28 @@ function connectProfile(player, isCurrent, initialTab) {
       } else if (!visible.includes(activeId)) {
         if (activeId) {
           visibleBuild++;
-          activeId = activeVariant = undefined;
+          activeId = activeVariant = activeBuild = undefined;
           disconnectTooltips?.(); disconnectTooltips = undefined;
           target.innerHTML = profileBuildSkeleton();
         }
-        if (!pendingCharacterId) void select(visible[0]);
+        if (!pendingCharacterId) void select(visible.includes(preferId) ? preferId : visible[0]);
       }
     };
     if (toggle) currentFilter(toggle, updateSelection);
     updateSelection();
+    void archiveAccess.then(result => {
+      if (!sameArchiveOwner() || result?.canManage !== true) return;
+      canManageArchive = true;
+      const byId = new Map(builds.map(row => [row.id, row]));
+      for (const row of result.builds ?? []) {
+        if (row?.archivePrivate === true && row.current === false && /^b-[a-f0-9]{32}$/.test(row.id)) byId.set(row.id, row);
+      }
+      builds = [...byId.values()];
+      updateSelection();
+      if (activeBuild) mountArchiveControls(activeBuild);
+    });
     void (async () => {
-      for (const sibling of (player.showcase ?? []).slice(1, 6)) {
+      for (const sibling of builds.filter(row => row.current === true).slice(1, 6)) {
         if (!isCurrent()) break;
         await prepare(sibling.id).catch(() => {});
       }
@@ -1509,11 +1569,10 @@ function connectBuild(build, isCurrent, embedded = false) {
   if (!enabled('saved')) return;
   void savedRequest('list', { id: build.playerId }).then(result => {
     if (!isCurrent()) return;
-    if (build.savedName && selector) paintSaved(selector, result.builds, build);
     if (!result.canManage || (build.savedName && !build.canManage)) return;
-    connectSavedActions(content.querySelector('#saved-build-actions'), build, savedRequest, (action, response) => {
+    connectSavedActions(content.querySelector('#saved-build-actions'), build, savedRequest, action => {
       if (!isCurrent()) return;
-      if (action === 'create') navigate(`saved/${response.id}`);
+      if (action === 'create') navigate(savedBuildShowcaseRoute(build));
       else if (action === 'delete') navigate(`players/${build.playerId}`);
       else void route();
     });

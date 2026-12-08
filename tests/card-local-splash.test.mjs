@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { artworkColor, artworkPalette, artworkSpectrum, imageFromClipboard, splashKey, splashPosition } from '../js/card-local-splash.mjs';
+import { artworkColor, artworkPalette, artworkSpectrum, imageFromClipboard, splashKey, splashPosition, splashPan, splashDragPosition, splashTransform } from '../js/card-local-splash.mjs';
 
 test('local artwork is keyed by character, independent of player or build', () => {
   assert.equal(splashKey({characterId:'c-10000014',id:'b-first'}), splashKey({characterId:10000014,id:'b-second'}));
@@ -33,7 +33,7 @@ test('clipboard accepts an image file without interpreting copied links or HTML'
   assert.equal(imageFromClipboard({ files: [gif] }), gif); // Normal validation shows the supported formats.
 });
 
-test('saved artwork position defaults for old uploads and clamps drag offsets', () => {
+test('legacy cover crop retains its stored position and clamps invalid values', () => {
   assert.deepEqual(splashPosition(new Blob()), { x: 50, y: 40 });
   assert.deepEqual(splashPosition({ x: -72, y: 1000 }), { x: 0, y: 100 });
   assert.deepEqual(splashPosition({ x: Infinity, y: '50' }), { x: 50, y: 40 });
@@ -103,4 +103,27 @@ test('artifact artwork is raised only in the PNG export frame', () => {
   const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
   assert.match(css, /:is\(#content, #leyra-export-frame\) \.personal-card img\.card-artifact-icon \{[^}]*inset-block-end: calc\(-\.85cqw - 42px\)/);
   assert.match(css, /#leyra-export-frame \.personal-card img\.card-artifact-icon \{\s*inset-block-end: calc\(-\.85cqw - 36px\)/);
+});
+
+test('frame-relative pan works on both axes with no crop overflow', () => {
+  const start = { px: 20, py: 25, panX: 0, panY: 0 };
+  const size = { width: 200, height: 100 };
+  assert.deepEqual(splashDragPosition(start,{clientX:35,clientY:45},size),{panX:7.5,panY:20});
+  assert.deepEqual(splashDragPosition(start,{clientX:140,clientY:-45},size),{panX:50,panY:-50});
+  assert.deepEqual(splashDragPosition(start,{clientX:240,clientY:-100},size),{panX:50,panY:-50});
+  assert.deepEqual(splashPan({x:20,y:90}),{panX:0,panY:0});
+  assert.deepEqual(splashPan({panX:Infinity,panY:'0'}),{panX:0,panY:0});
+});
+
+test('same normalized pan is painted on preview, live artwork and exported layers', () => {
+  const draft = {x: 43,y: 60,panX: -42.25,panY: 26.4};
+  assert.equal(splashTransform(draft),'translate(-42.2%, 26.4%)');
+  assert.equal(splashTransform({x:43,y:60}),'');
+  const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
+  const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
+  assert.match(local, /preview\.style\.transform = splashTransform\(draft\)/);
+  assert.match(local, /current\.style\.transform = bleed\.style\.transform = splashTransform\(artwork\)/);
+  assert.match(card, /await paintLocalSplash\(frame, build\)/);
+  assert.match(card, /const snapshot = frame\.cloneNode\(true\)/);
+  assert.doesNotMatch(card.slice(card.indexOf('async function rasterizeSplash')), /image\.style\.transform/);
 });

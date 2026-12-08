@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { connectArchiveBuildControls } from '../js/archive-build-controls.mjs';
+
+const id = 'b-' + 'a'.repeat(32);
+function fixture() {
+  const calls = [], notices = [], updates = [];
+  let confirm = true;
+  let handler = async () => ({ ok: true });
+  const doc = {
+    defaultView: { confirm(description) { notices.push(description); return confirm; } },
+    createElement() {
+      return {
+        setAttribute(name, value) { this[name] = value; },
+        addEventListener(event, callback) { this[event] = callback; },
+        remove() { this.removed = true; },
+      };
+    },
+  };
+  const container = { ownerDocument: doc, isConnected: true, replaceChildren(...children) { this.children = children; } };
+  const options = { request: async (...args) => { calls.push(args); return handler(); },
+    onChanged: (...args) => updates.push(args) };
+  return { container, options, calls, notices, updates,
+    confirm(value) { confirm = value; }, handle(fn) { handler = fn; } };
+}
+
+test('archive controls never appear for active, unknown, named-snapshot or unowned inputs', () => {
+  for (const [build, active] of [
+    [{id, current: true}, true], [{id}, true],
+    [{id: id.replace(/^b/, 's'), current: false}, true],
+    [{id, current: false}, false], [{id: 'b-unsafe', current: false}, true],
+  ]) {
+    const {container, options} = fixture();
+    connectArchiveBuildControls(container, build, {...options, active: () => active});
+    assert.equal(container.children, undefined);
+  }
+});
+
+test('making a build private warns about visibility and never mutates before confirmation', async () => {
+  const t = fixture();
+  connectArchiveBuildControls(t.container, {id, current:false}, t.options);
+  const [toggle, remove, status] = t.container.children;
+  assert.equal(toggle.textContent, 'Make private');
+  assert.equal(remove.textContent, 'Delete build');
+  assert.equal(status.role, 'status');
+  t.confirm(false);
+  await toggle.click();
+  assert.match(t.notices[0], /Only you.*public in-game Showcase.*public again/);
+  assert.deepEqual(t.calls, []);
+  t.confirm(true);
+  await toggle.click();
+  assert.deepEqual(t.calls, [['visibility', {build:id, private:true}]]);
+  assert.equal(toggle.textContent, 'Make public');
+  assert.match(status.textContent, /Only you/);
+  await toggle.click();
+  assert.deepEqual(t.calls[1], ['visibility', {build:id, private:false}]);
+  assert.equal(t.updates.length, 2);
+});
+
+test('permanent delete requires confirmation and leaves no selected controls', async () => {
+  const t = fixture();
+  connectArchiveBuildControls(t.container, {id, current:false, archivePrivate:true}, t.options);
+  const [toggle, remove, status] = t.container.children;
+  t.confirm(false);
+  await remove.click();
+  assert.match(t.notices[0], /Permanently delete.*cannot be undone/);
+  assert.deepEqual(t.calls, []);
+  t.confirm(true);
+  await remove.click();
+  assert.deepEqual(t.calls, [['delete', {build:id}]]);
+  assert.deepEqual(t.updates, [['delete', {ok:true}]]);
+  assert.equal(toggle.removed, true);
+  assert.equal(remove.removed, true);
+  assert.equal(status.textContent, 'Archived build deleted.');
+});
+
+test('concurrent changes are blocked and a denied operation leaves the controls usable', async () => {
+  const t = fixture();
+  let rejectRequest;
+  t.handle(() => new Promise((_resolve, reject) => { rejectRequest = reject; }));
+  connectArchiveBuildControls(t.container, {id,current:false}, t.options);
+  const [toggle, remove, status] = t.container.children;
+  const saving = toggle.click();
+  await remove.click();
+  assert.equal(toggle.disabled, true);
+  assert.equal(t.calls.length, 1);
+  rejectRequest(Error('backend detail not for display'));
+  await saving;
+  assert.match(status.textContent, /Could not change visibility/);
+  assert.doesNotMatch(status.textContent, /backend detail/);
+  assert.equal(remove.disabled, false);
+  assert.deepEqual(t.updates, []);
+});
