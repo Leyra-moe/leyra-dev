@@ -1,7 +1,7 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.no-gold-frame';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const entries = [
