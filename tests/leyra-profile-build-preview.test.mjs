@@ -116,7 +116,8 @@ test('replacing the profile or deactivating the route invalidates a request', as
     else h.replacePreview();
     resolve(build(currentId));
     await pending;
-    assert.equal(old.children.length,1);
+    assert.equal(old.children.length,2);
+    assert.match(old.children[1].innerHTML,/skeleton-personal-card/);
   }
 });
 

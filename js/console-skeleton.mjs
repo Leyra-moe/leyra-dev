@@ -1,6 +1,6 @@
 // Kept apart from administration.mjs so the Console placeholder and access timeout
 // are available without loading the whole Console.
-import { listSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-showcase';
+import { listSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-loading';
 
 export const consoleAccessTtl = 12_000;
 export function consolePageSkeleton(section) {

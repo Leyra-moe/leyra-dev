@@ -1,4 +1,4 @@
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-showcase';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-loading';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { createTravelerDraft, travelerDraftChanges } from './collection-editor.mjs?v=20261208.collection-edit';

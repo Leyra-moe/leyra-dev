@@ -2,7 +2,7 @@ import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.m
 import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.discord-short-links';
 import { connectDiscordWebhookSettings, discordWebhookSettings } from './discord-webhook-settings.mjs?v=20261208.registration-webhook';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-showcase';
+import { listSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-loading';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 export { consoleAccessTtl, consolePageSkeleton };
 import { connectGameAdmin } from './game-admin.mjs?v=20261208.build-card-beta';

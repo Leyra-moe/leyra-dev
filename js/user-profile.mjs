@@ -8,7 +8,7 @@ import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-ic
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { characterSelector } from './personal-card.mjs?v=20261208.showcase-archive';
 import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261208.showcase-archive';
-import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261208.leyra-profile-showcase';
+import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261208.leyra-profile-loading';
 
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 

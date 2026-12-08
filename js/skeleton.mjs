@@ -363,17 +363,22 @@ function aboutSkeleton(back) {
       <h2>${block('route-card-title')}</h2><p>${block('line')}${block('line')}${block('short')}</p>`)}</section>`)}`;
 }
 
-function publicProfileLoading(back) {
-  return shell('', `${back}<section class="user-profile leyra-profile">
+function publicProfileLoading() {
+  return shell('', `<section class="user-profile leyra-profile">
     <header class="panel leyra-profile-hero"><div class="leyra-profile-banner leyra-profile-banner--empty skeleton-shape"></div>
       <div class="leyra-profile-main"><div class="leyra-profile-avatar"><span class="user-profile-avatar skeleton-shape"></span></div>
-        <div class="leyra-profile-name"><h1>${block('route-title')}</h1><div class="leyra-profile-badges">${block('route-chip')}</div>
+        <div class="leyra-profile-name"><div class="leyra-profile-kicker">${block('route-short-line')}</div><h1>${block('route-title')}</h1><div class="leyra-profile-badges">${block('route-chip')}</div>
           <p class="leyra-profile-meta">${block('route-short-line')}</p></div>
         <div class="leyra-profile-actions">${block('route-action')}</div>
       </div></header>
     <section class="leyra-profile-section leyra-profile-accounts-panel"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2></div>
-      <ul class="leyra-genshin-accounts"><li><span class="leyra-genshin-card skeleton-shape" style="min-height:86px"></span></li></ul></section>
-    <section class="leyra-profile-section leyra-profile-showcase"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2></div>
+      <ul class="leyra-genshin-accounts"><li><div class="leyra-genshin-card">
+        <div class="leyra-genshin-top"><span class="leyra-genshin-avatar skeleton-shape"></span><div class="leyra-genshin-name">${block('route-short-line')}</div></div>
+        <div class="leyra-genshin-stats">${repeat(3, () => '<div>' + block('route-chip') + '</div>')}</div>
+        <div class="leyra-genshin-profile-metrics"><div class="leyra-overview-stats">${repeat(6, () => '<div class="leyra-overview-tile skeleton-shape"></div>')}</div></div>
+      </div></li></ul></section>
+    <section class="leyra-profile-section leyra-profile-showcase"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2>${block('route-action')}</div>
+      <div class="leyra-profile-showcase-filter">${block('route-chip')}</div>
       <div class="profile-character-strip"><div class="character-selector">${repeat(6,()=> '<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>')}</div></div></section>
   </section>`);
 }
@@ -432,7 +437,7 @@ export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest
     case 'player':
       return uidProfileSkeleton();
     case 'public-profile':
-      return publicProfileLoading(routeBack);
+      return publicProfileLoading();
     default:
       return shell('', `${back}${heading()}${story()}`);
   }

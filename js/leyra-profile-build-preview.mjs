@@ -1,6 +1,8 @@
 import { personalCard } from './personal-card.mjs?v=20261208.showcase-archive';
 import { paintLocalSplash } from './card-local-splash.mjs?v=20261208.custom-art-fades';
 
+import { buildCardSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-loading';
+
 const choiceSelector = 'a[data-profile-build-choice]';
 const previewSelector = '[data-profile-build-preview]';
 const buildId = /^b-[0-9a-f]{32}$/;
@@ -41,7 +43,11 @@ export function connectLeyraProfileBuildPreview(root, player, api, active = () =
 
     preview.setAttribute('aria-busy', 'true');
     const status = makeStatus('Loading build…');
-    preview.replaceChildren(status);
+    status.className = 'sr-only';
+    const loading = doc.createElement('div');
+    loading.className = 'leyra-profile-inline-build skeleton-shell';
+    loading.innerHTML = buildCardSkeleton();
+    preview.replaceChildren(status, loading);
     try {
       const build = await api('build', {id});
       if (!isLatest()) return;
@@ -61,7 +67,9 @@ export function connectLeyraProfileBuildPreview(root, player, api, active = () =
     } catch {
       if (isLatest()) {
         state = 'error';
+        status.className = 'leyra-profile-build-preview-status';
         status.textContent = 'Could not load this build. Select it again to retry.';
+        preview.replaceChildren(status);
       }
     } finally {
       if (isLatest()) preview.removeAttribute('aria-busy');
