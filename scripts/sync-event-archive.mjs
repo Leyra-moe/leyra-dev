@@ -46,7 +46,9 @@ async function readImage(source) {
   }
   return Buffer.concat(chunks,size);
 }
-const pending = archiveCoverEntries(rows);
+// Start preserving public artwork at the recorded end instead of waiting for
+// the last region. The site's archive still controls when entries appear.
+const pending = archiveCoverEntries(rows, Date.now()+13*3600000);
 let made = 0, existing = 0, unavailable = 0;
 async function saveCover({path, source}) {
   const target = new URL('../' + path, import.meta.url);
