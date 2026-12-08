@@ -32,12 +32,12 @@ export function profileSettingsContent(profile, guest = false) {
   </section>`;
   return `<div class="settings-profile-layout" data-settings-profile-editor>
     <section class="settings-card settings-profile-main">
-      ${profileCardHeading('Profile appearance', 'Edit the name, bio, profile picture and banner shown on Leyra.', 'nav-portrait')}
+      <div class="settings-profile-heading">
+        ${profileCardHeading('Profile appearance', 'Edit the name, bio, profile picture and banner shown on Leyra.', 'nav-portrait')}
+        <a class="button settings-view-profile" href="#myprofile">${icon('eye',17)} View my profile</a>
+      </div>
       ${userEditor(profile)}
-      <a class="button" href="#myprofile">${icon('eye',17)} View my profile</a>
     </section>
-    <div class="settings-profile-features">
-    </div>
   </div>`;
 }
 

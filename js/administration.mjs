@@ -1,5 +1,5 @@
 import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.mjs?v=20261208.custom-badges';
-import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.discord-invite';
+import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.discord-short-links';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';

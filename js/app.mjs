@@ -1,4 +1,4 @@
-import { paintDiscordInvites, refreshDiscordInvite } from './discord-invite.mjs?v=20261208.discord-invite';
+import { paintDiscordInvites, refreshDiscordInvite } from './discord-invite.mjs?v=20261208.discord-short-links';
 import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.dev-account-parity';
 import { canOpenConsole } from './console-access.mjs?v=20261206.console-staff';
 import { isDevPreview } from './dev-host.mjs';
@@ -36,8 +36,8 @@ import { connectSavedActions, connectSelector, connectPortraitConstellations, re
 import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.account-uid-separation';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
-const consoleModule = () => import('./administration.mjs?v=20261208.account-uid-separation');
-const settingsModule = () => import('./settings.mjs?v=20261208.wish-names');
+const consoleModule = () => import('./administration.mjs?v=20261208.discord-short-links');
+const settingsModule = () => import('./settings.mjs?v=20261208.account-layout');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.data-backup-hub');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261207.profile-url-reload';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';

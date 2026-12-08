@@ -8,6 +8,14 @@ export function normalizeDiscordInvite(value) {
   return match ? 'https://discord.gg/' + match[1] : null;
 }
 
+// Only this owner-input boundary accepts a short invite. Public reads and the
+// server still require the same validated, canonical HTTPS URL.
+export function normalizeDiscordInviteInput(value) {
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  return normalizeDiscordInvite(/^(?:discord\.gg\/|discord\.com\/invite\/)/i.test(text) ? 'https://' + text : text);
+}
+
 let invite = '';
 let revision = 0;
 let loading;
@@ -39,10 +47,10 @@ export function refreshDiscordInvite(api, root = document) {
 export function discordInviteSettings() {
   return `<article class="panel details admin-card">
     <h2>Discord community link</h2>
-    <form data-discord-invite-form>
+    <form class="account-form admin-discord-invite-form" data-discord-invite-form>
       <p>The link appears at the bottom of Leyra. Leave it blank to hide it.</p>
       <label class="select-label">Discord invite URL
-        <input type="text" inputmode="url" name="invite" maxlength="128" autocapitalize="off" spellcheck="false" placeholder="https://discord.gg/…" disabled>
+        <input type="text" inputmode="url" name="invite" maxlength="128" autocapitalize="off" spellcheck="false" placeholder="discord.gg/…" disabled>
       </label>
       <div class="actions"><button class="button primary" type="submit" disabled>Save Discord link</button></div>
       <p role="status" data-discord-invite-status>Loading Discord link…</p>
@@ -69,7 +77,7 @@ export function connectDiscordInviteSettings(container, api, active) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!alive() || submit.disabled) return;
-    const url = normalizeDiscordInvite(input.value);
+    const url = normalizeDiscordInviteInput(input.value);
     if (url === null) {
       status.textContent = 'Enter a Discord invite URL from discord.gg or discord.com/invite.';
       input.focus();

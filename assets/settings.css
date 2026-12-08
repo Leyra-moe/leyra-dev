@@ -298,24 +298,27 @@
   .settings-tabs-layout .settings-account-grid { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); }
 }
 
-/* The profile editor uses the same workspace cards as the rest of Settings. */
-.settings-profile-layout, .settings-profile-features {
-  display:grid; align-items:start; gap:1rem; min-width:0;
-}
+/* Account profile editor stays as wide as the other workspace cards. */
+.settings-profile-layout { min-width:0; }
+.settings-profile-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem 1rem; }
+.settings-profile-heading .settings-card-heading { flex:1 1 270px; min-width:0; }
+.settings-view-profile { flex:0 0 auto; display:inline-flex; align-items:center; gap:.45rem; }
 .settings-tabs-layout .settings-profile-layout .account-form { max-width:none; margin-top:.85rem; }
-.settings-profile-main > a.button { display:inline-flex; align-items:center; gap:.45rem; margin-top:.55rem; }
-.settings-profile-layout .user-editor { gap:.8rem; }
+.settings-profile-layout .user-editor { min-width:0; gap:.85rem; }
+.settings-profile-layout .user-editor > * { min-width:0; }
+.settings-profile-layout .user-editor .user-editor-fields { grid-template-columns:minmax(0,1fr); }
 .settings-profile-layout .user-editor textarea { resize:vertical; }
 .settings-profile-layout .user-editor .user-upload {
-  min-width:0; padding:.7rem; border:1px solid var(--line); border-radius:11px; background:var(--surface);
+  min-width:0; padding:.75rem; border:1px solid var(--line); border-radius:11px; background:var(--surface);
 }
-.settings-profile-layout .profile-showcase-settings .actions { display:flex; flex-wrap:wrap; gap:.45rem; }
-.settings-profile-layout .profile-showcase-settings :is(input,select) { max-width:100%; min-width:0; }
+.settings-profile-layout .user-editor > button[type="submit"] { justify-self:start; }
 .settings-profile-layout [role="status"]:empty { display:none; }
-.settings-profile-layout .profile-edit-order { margin-block:.65rem; }
-.settings-profile-layout .profile-edit-order:empty { display:none; }
-@media (min-width:1180px) {
-  .settings-profile-layout { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); }
+@media (min-width: 891px) {
+  .settings-profile-layout .user-editor {
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:start;
+  }
+  .settings-profile-layout .user-editor > .user-upload { align-self:stretch; align-content:start; }
+  .settings-profile-layout .user-editor > :is(button[type="submit"], [role="status"]) { grid-column:1 / -1; }
 }
 
 /* Google Drive connection and sync status */

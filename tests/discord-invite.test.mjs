@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { connectDiscordInviteSettings, discordInviteSettings, normalizeDiscordInvite, refreshDiscordInvite } from '../js/discord-invite.mjs';
+import { connectDiscordInviteSettings, discordInviteSettings, normalizeDiscordInvite, normalizeDiscordInviteInput, refreshDiscordInvite } from '../js/discord-invite.mjs';
 
 test('only canonical HTTPS Discord invites become links; blank means hidden', () => {
   assert.equal(normalizeDiscordInvite(' https://discord.gg/Test_ab-1/ '), 'https://discord.gg/Test_ab-1');
@@ -54,7 +54,7 @@ test('owner form validates before requests and clearing immediately hides all pa
   await form.save();
   assert.equal(history.length,1);
   assert.equal(input.focused,true);
-  input.value='https://discord.com/invite/New';
+  input.value='discord.com/invite/New';
   await form.save();
   assert.equal(history[1][1].url,'https://discord.gg/New');
   assert.equal(link.attrs.href,'https://discord.gg/New');
@@ -65,4 +65,12 @@ test('owner form validates before requests and clearing immediately hides all pa
   assert.equal(link.hidden,true);
   assert.match(status.textContent,/hidden/);
   assert.equal(form.ownerDocument,document);
+});
+
+test('console accepts short Discord invites but keeps strict host validation',()=>{
+  assert.equal(normalizeDiscordInviteInput(' discord.gg/Test_ab-1/ '),'https://discord.gg/Test_ab-1');
+  assert.equal(normalizeDiscordInviteInput('discord.com/invite/Test_ab-1'),'https://discord.gg/Test_ab-1');
+  assert.equal(normalizeDiscordInvite('discord.gg/Test_ab-1'),null);
+  for (const bad of ['discord.gg.fake.example/x','discord.gg/@evil.test','//discord.gg/x','http://discord.gg/x','discord.gg/x?no=1'])
+    assert.equal(normalizeDiscordInviteInput(bad),null,bad);
 });

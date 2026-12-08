@@ -97,3 +97,13 @@ test('Discord connection stays below the Leyra profile and account actions in th
   }
   assert.match(pageSkeleton('settings-layout',{settingsGuest:true}), /Discord connection/);
 });
+
+test('Account profile fills the workspace and only its form splits on wide screens',()=>{
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  const source = read('js/settings.mjs');
+  const css = read('assets/settings.css');
+  assert.doesNotMatch(source,/settings-profile-features/);
+  assert.match(source,/class="settings-profile-heading"[\s\S]*?class="button settings-view-profile"[\s\S]*?\${userEditor\(profile\)}/);
+  assert.doesNotMatch(css,/\.settings-profile-layout\s*\{[^}]*grid-template-columns/);
+  assert.match(css,/@media \(min-width: 891px\)\s*\{\s*\.settings-profile-layout \.user-editor\s*\{\s*grid-template-columns:/);
+});

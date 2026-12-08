@@ -1811,3 +1811,8 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
 }
 /* No star dots on any tile. */
 :is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-account-band, .home-updates, .database-atlas-card) { --calm-stars:linear-gradient(transparent,transparent); }
+
+.admin-discord-invite-form { max-inline-size:42rem; }
+.admin-discord-invite-form > :is(p,label) { margin:0; }
+.admin-discord-invite-form > .actions { margin-top:0; }
+.admin-discord-invite-form > [role="status"]:empty { display:none; }
