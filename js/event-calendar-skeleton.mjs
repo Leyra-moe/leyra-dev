@@ -1,3 +1,4 @@
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.events-banner';
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 const shape = cls => `<span class="skeleton-shape ${cls ?? ''}"></span>`;
 const copy = () => `${shape('calendar-skeleton-tag')}${shape('calendar-skeleton-line')}${shape('calendar-skeleton-meta')}`;
@@ -11,12 +12,7 @@ export function eventCalendarSkeleton() {
   return `<div class="skeleton-shell calendar-route-loading" aria-hidden="true" inert>
     <div class="calendar-page">
     <div class="calendar-switch"><button type="button" disabled>Current events</button><button type="button" disabled>Upcoming</button><button type="button" disabled>Archive</button><button type="button" disabled>Patch news</button></div>
-    <header class="calendar-hero">
-      ${eventHeroArtwork}
-      <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
-      <p>See what’s running, what’s next, and how long you have left.</p></div>
-      <label class="calendar-server">Game server <select disabled><option>Automatic · Europe</option></select></label>
-    </header>
+    ${databaseCategoryHero('events', { extra:'<div class="calendar-hero-meta"><label class="calendar-server calendar-server--inline"><span>Game server</span><select disabled><option>Automatic · Europe</option></select></label></div>' })}
     <section class="calendar-section"><h2>Endgame</h2><div class="calendar-grid calendar-endgame-grid">${['blue','mint','rose'].map(tone=>`<article class="calendar-card calendar-${tone} calendar-endgame-card">
       <div class="calendar-endgame-top"><div class="calendar-endgame-media">${shape('calendar-skeleton-image')}</div>
       <div class="calendar-endgame-copy">${shape('calendar-endgame-icon')}<div class="calendar-skeleton-copy">${copy()}</div></div></div>

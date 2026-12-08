@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.tiles-calm3';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.events-banner';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -6,13 +6,13 @@ import { api } from './api.mjs?v=20261207.leaderboard-start';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.native-wishes-compact-upcoming';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.native-wishes-compact-upcoming';
+import { bannerOrder, banners, bannerSummary, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.events-banner3';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.events-banner3';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.native-wishes-compact-upcoming';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.tiles-calm3';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.events-banner';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishJson(snapshot, filename) {

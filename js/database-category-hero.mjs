@@ -23,6 +23,11 @@ const banners = {
     kicker:'Adventurer’s Toolkit', glyph:'nav-progress', scene:'sumeru', tint:'#f1bdd4',
     medals:['achievement-icons/UI_AchievementIcon_O001', 'event-art/hero-fate', 'home/progress/heros-wit'],
   },
+  events: {
+    title:'Events &amp; Banners', subtitle:'See what’s running, what’s next, and how long you have left.',
+    kicker:'Teyvat Calendar', glyph:'spark', scene:'', tint:'#b8d2ff',
+    medals:['event-art/hero-primogem', 'event-art/hero-fate', 'event-art/hero-crown'],
+  },
   wish: {
     title:'Wish Counter', subtitle:'Your Genshin wish history stays in this browser.',
     kicker:'Progress · Wishes', glyph:'nav-progress', scene:'', tint:'#cdb6ff',
@@ -68,6 +73,7 @@ function installCategoryStyles() {
 .database-category-hero--weapons { --banner-tint:#ffd88f; }
 .database-category-hero--artifacts { --banner-tint:#a8f0dd; }
 .database-category-hero--progress { --banner-tint:#f1bdd4; }
+.database-category-hero--events { --banner-tint:#b8d2ff; }
 @media (max-width:768px) {
   .database-category-hero { display:block; min-height:0; padding:clamp(108px, 30vw, 170px) 18px 18px; border-radius:18px; background:#150f22; }
   .database-category-scene { inset:0 0 auto; width:100%; height:clamp(140px, 40vw, 220px);
@@ -136,7 +142,7 @@ function installCategoryStyles() {
 
 export const goldFrame = () => `<span class="dch-frame" aria-hidden="true"><svg class="dch-corner dch-corner--tl" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--tr" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--bl" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg><svg class="dch-corner dch-corner--br" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M2 38V14Q2 2 14 2h24" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 38V17Q7 7 17 7h21" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="m2 2 4 4-4 4-4-4z" transform="translate(5 5)" fill="currentColor"/></svg></span>`;
 
-export function databaseCategoryHero(key, { heading = 'h1' } = {}) {
+export function databaseCategoryHero(key, { heading = 'h1', extra = '' } = {}) {
   installCategoryStyles();
   const { title, subtitle, kicker, glyph, scene, medals } = banners[key];
   return `<header class="database-category-hero database-category-hero--${key}">
@@ -145,7 +151,7 @@ export function databaseCategoryHero(key, { heading = 'h1' } = {}) {
       <span class="database-category-kicker">${icon(glyph,16)} ${kicker}</span>
       <${heading}>${title}</${heading}>
       <span class="dch-divider" aria-hidden="true"><i></i><b>✦</b><i></i></span>
-      <p>${subtitle}</p>
+      <p>${subtitle}</p>${extra}
     </div>
     <div class="database-category-medals" aria-hidden="true">${medals.map(src => `<img src="assets/${src}.webp" width="58" height="58" alt="" draggable="false" decoding="async">`).join('')}</div>
   </header>`;

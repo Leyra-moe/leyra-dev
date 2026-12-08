@@ -1,3 +1,4 @@
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.events-banner';
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261207.rank-no-count2';
@@ -6,7 +7,7 @@ import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readC
 import { buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.events-archive-upcoming';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.events-archive-upcoming';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.native-wishes-compact-upcoming';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.events-banner';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -227,16 +228,10 @@ export function showEventCalendar(root, isCurrent) {
     <button type="button" aria-pressed="false" data-calendar-view="archive">Archive</button>
     <button type="button" aria-pressed="false" data-calendar-view="news">Patch news</button>
   </div>
-  <header class="calendar-hero">
-      ${eventHeroArtwork}
-    <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
-    <p>See what’s running, what’s next, and how long you have left.</p>
-    <ul class="calendar-summary" data-calendar-summary aria-live="polite"></ul></div>
-    <label class="calendar-server">Game server <select>
+  ${databaseCategoryHero('events', { extra:`<div class="calendar-hero-meta"><ul class="calendar-summary" data-calendar-summary aria-live="polite"></ul><label class="calendar-server calendar-server--inline"><span>Game server</span> <select>
      <option value="auto"${serverChoice === 'auto' ? ' selected' : ''}>Automatic · ${esc(servers[detectedServer].name)}</option>
      ${Object.entries(servers).map(([id, region]) => `<option value="${id}"${serverChoice === id ? ' selected' : ''}>${esc(region.name)} · ${region.zone}</option>`).join('')}
-    </select></label>
-  </header>
+    </select></label></div>` })}
   <div data-calendar-list></div><footer class="calendar-note">
     <p data-calendar-sync role="status">Checking for updates…</p>
   </footer></div>`;

@@ -1,4 +1,4 @@
-import { maxWishFileBytes, needsWishFormatMigration, parseWishFile } from './wish-data.mjs?v=20261208.native-wishes-compact-upcoming';
+import { maxWishFileBytes, needsWishFormatMigration, parseWishFile } from './wish-data.mjs?v=20261208.events-banner3';
 
 export const wishKey = 'leyra.wish-counter.v1';
 const dbName = 'leyra-wish-history';
