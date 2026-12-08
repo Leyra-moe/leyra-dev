@@ -40,8 +40,12 @@ test('making a build private warns about visibility and never mutates before con
   const t = fixture();
   connectArchiveBuildControls(t.container, {id, current:false}, t.options);
   const [toggle, remove, status] = t.container.children;
-  assert.equal(toggle.textContent, 'Make private');
-  assert.equal(remove.textContent, 'Delete build');
+  assert.equal(toggle['aria-label'], 'Make private');
+  assert.equal(remove['aria-label'], 'Delete build');
+  assert.match(toggle.className, /\bbuild-action-icon\b/);
+  assert.match(remove.className, /\bbuild-action-icon\b/);
+  assert.match(toggle.innerHTML, /<svg[\s\S]*build-action-label">Make private/);
+  assert.match(remove.innerHTML, /<svg[\s\S]*build-action-label">Delete build/);
   assert.equal(status.role, 'status');
   t.confirm(false);
   await toggle.click();
@@ -50,7 +54,7 @@ test('making a build private warns about visibility and never mutates before con
   t.confirm(true);
   await toggle.click();
   assert.deepEqual(t.calls, [['visibility', {build:id, private:true}]]);
-  assert.equal(toggle.textContent, 'Make public');
+  assert.equal(toggle['aria-label'], 'Make public');
   assert.match(status.textContent, /Only you/);
   await toggle.click();
   assert.deepEqual(t.calls[1], ['visibility', {build:id, private:false}]);

@@ -1,3 +1,5 @@
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+
 const buildId = /^b-[0-9a-f]{32}$/;
 
 export function connectArchiveBuildControls(container, build, { request, active = () => true, onChanged } = {}) {
@@ -13,14 +15,19 @@ export function connectArchiveBuildControls(container, build, { request, active 
   const alive = () => active() && container.isConnected;
 
   visibility.type = remove.type = 'button';
-  visibility.className = 'button';
-  remove.className = 'button danger';
-  remove.textContent = 'Delete build';
+  visibility.className = 'button build-action-icon';
+  remove.className = 'button build-action-icon danger';
+  const labelButton = (button, glyph, label) => {
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.innerHTML = icon(glyph, 18) + '<span class="build-action-label">' + label + '</span>';
+  };
+  labelButton(remove, 'trash', 'Delete build');
   status.className = 'archived-build-status';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-atomic', 'true');
   const paint = () => {
-    visibility.textContent = isPrivate ? 'Make public' : 'Make private';
+    labelButton(visibility, 'eye', isPrivate ? 'Make public' : 'Make private');
     status.textContent = isPrivate ? 'Private · Only you can see this build.' : '';
   };
   paint();

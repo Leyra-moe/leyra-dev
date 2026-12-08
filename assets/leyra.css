@@ -1838,3 +1838,8 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
   background: rgba(224, 206, 255, .22);
   pointer-events: none;
 }
+
+/* Archived actions are peers of Download and Edit, not a nested flex row. */
+.card-actions .archive-build-actions:not([hidden]) { display: contents; }
+.card-actions .archived-build-status { flex: 0 0 100%; }
+.card-actions .archived-build-status:empty { display: none; }
