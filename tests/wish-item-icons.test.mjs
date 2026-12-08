@@ -26,5 +26,5 @@ test('both import formats resolve new portraits and slot zero is an icon', () =>
   assert.equal(wishItemPosition({ itemId: '10000005' }), 0);
   const renderer = readFileSync(new URL('../js/wish-counter.mjs', import.meta.url), 'utf8');
   assert.match(renderer, /if \(match === null\) return '';/);
-  assert.match(renderer, /wishItemPortrait\(wish\)/);
+  assert.match(renderer, /wishItemPortrait\(iconWish\)/);
 });

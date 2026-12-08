@@ -1,14 +1,15 @@
+import { wishItemDetails } from './wish-item-identity.mjs?v=20261208.wish-names';
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
-import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-export-v2';
+import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-names';
 import { escapeText as e } from './views.mjs?v=20261208.account-uid-separation';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { api } from './api.mjs?v=20261208.account-uid-separation';
 import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-export-v2';
-import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-export-v2';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-export-v2';
+import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-names';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-names';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-names';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
@@ -61,7 +62,7 @@ const bannerFates = {
 const bannerTileIcon = key => bannerFates[key]
   ? `<img class="wish-banner-fate" src="${e(bannerFates[key])}" alt="" width="18" height="18" draggable="false">`
   : icon(bannerIcons[key], 18);
-const itemName = wish => wish?.name ?? (wish?.itemId ? 'Item #' + wish.itemId : 'Unknown item');
+const itemName = wish => wishItemDetails(wish)?.name ?? wish?.name ?? (wish?.itemId ? 'Item #' + wish.itemId : 'Unknown item');
 const displayName = wish => wish ? itemName(wish) : '—';
 const wishCount = (status, imported, empty) => {
   if (empty && imported === null) return 0;
@@ -86,9 +87,11 @@ function pityMetric(rank, banner, status, imported, empty) {
 
 const countFormat = new Intl.NumberFormat('en-GB');
 function itemIcon(wish) {
-  const portrait = wishItemPortrait(wish);
+  const item = wishItemDetails(wish);
+  const iconWish = item ? { ...wish, itemId:item.id, name:item.name } : wish;
+  const portrait = wishItemPortrait(iconWish);
   if (portrait) return `<img class="wish-item-icon wish-item-portrait" data-rarity="${wish.rank ?? ''}" src="${e(portrait)}" alt="" width="32" height="32" loading="lazy" decoding="async" draggable="false">`;
-  const match = wishItemPosition(wish);
+  const match = wishItemPosition(iconWish);
   if (match === null) return '';
   const column = match % wishIconColumns;
   const row = Math.floor(match / wishIconColumns);
@@ -411,6 +414,7 @@ export function showWishCounter(root, active) {
     page = Math.min(page, pageCount - 1);
     const list = visible.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
     const notes = [
+      'Gap is the distance between pulls of the same rarity, not your current pity.',
       statuses.includes('estimate') && 'Estimated: the last recorded drop is more than six months before the latest wish in this banner history. Missing wishes can change the true count.',
       statuses.includes('partial') && 'Incomplete history: only wishes recorded after the last unknown drop are counted here. This is not exact pity.',
       statuses.includes('recorded') && 'Recorded only: missing pulls or a missing 5★ can change the true pity.',
@@ -426,6 +430,7 @@ export function showWishCounter(root, active) {
         <div class="wish-history-title-block">
           <h2 id="wish-history-title">${banners[banner]} Wish</h2>
           <p aria-live="polite">Showing ${countFormat.format(visible.length)} of ${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
+          <p>Current 5★ pity: <strong>${wishCount(fiveStatus,importedPity,!pulls.length)}</strong> / ${fiveStarGuarantee(banner)}</p>
         </div>
         <button class="button wish-history-close" type="button" data-close-banner-history autofocus aria-label="Close" title="Close">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>

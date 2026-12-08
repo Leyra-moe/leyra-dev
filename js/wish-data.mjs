@@ -1,6 +1,6 @@
 import { wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
-import { knownWishItem } from './wish-item-identity.mjs?v=20261208.wish-export-v2';
-import { wishNameKey } from './wish-name-key.mjs?v=20261208.wish-export-v2';
+import { knownWishItem } from './wish-item-identity.mjs?v=20261208.wish-names';
+import { wishNameKey } from './wish-name-key.mjs?v=20261208.wish-names';
 
 export const maxWishFileBytes = 40 * 1024 * 1024;
 export const banners = {

@@ -1,5 +1,6 @@
-import { fiveStarGuarantee } from './wish-data.mjs?v=20261208.wish-export-v2';
-import { wishItems, wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
+import { fiveStarGuarantee } from './wish-data.mjs?v=20261208.wish-names';
+import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
+import { wishItemDetails } from './wish-item-identity.mjs?v=20261208.wish-names';
 
 const names = new Map();
 for (const [key,[name]] of Object.entries(wishItems)) {
@@ -8,8 +9,7 @@ for (const [key,[name]] of Object.entries(wishItems)) {
   else names.set(slug, type);
 }
 const itemType = wish => {
-  const canonical = Object.hasOwn(wishItemsById, String(wish.itemId)) ? wishItemsById[String(wish.itemId)]?.[0] : null;
-  const name = canonical ?? wish.name;
+  const name = wishItemDetails(wish)?.name ?? wish.name;
   return typeof name === 'string' ? names.get(name.normalize('NFKC').trim().toLowerCase()) ?? null : null;
 };
 const aggregate = () => ({ count:0, gapSum:0, gapCount:0 });

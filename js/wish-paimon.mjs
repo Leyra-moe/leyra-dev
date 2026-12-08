@@ -1,6 +1,6 @@
-import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261208.wish-export-v2';
+import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261208.wish-names';
 
-import { knownWishItem } from './wish-item-identity.mjs?v=20261208.wish-export-v2';
+import { knownWishItem } from './wish-item-identity.mjs?v=20261208.wish-names';
 
 const keyPattern = /^(?:([a-z0-9_-]{1,80})-)?wish-counter-(character-event|weapon-event|standard|chronicled|beginners)$/i;
 const pools = { 'character-event':'301', 'weapon-event':'302', standard:'200', chronicled:'500', beginners:'100' };
