@@ -57,7 +57,7 @@ test('the My Profile shortcut uses a name only for public profiles; privacy sett
   const page = runInNewContext('(async function openUserPage(' + body + ')', {
     authReady:Promise.resolve(), accessToken:async () => 'synthetic', ownProfile:async () => profile,
     userRequest:async () => ({profile}), navigate:(route,params) => navigateCalls.push([route,params.replace]),
-    content,userProfile:() => 'Owner view',accountSettings:{identity:() => ({})},connectUserShare:() => {},connectProfileOverview:() => {},connectMainAccount:() => {},api:async () => ({}),enabled:() => false,availability:{},
+    content,userProfile:() => 'Owner view',accountSettings:{identity:() => ({})},connectUserShare:() => {},connectProfileShowcase:() => {},connectMainAccount:() => {},api:async () => ({}),enabled:() => false,availability:{},
   });
   await page('myprofile',null,null,() => true);
   assert.deepEqual(navigateCalls.splice(0),[['#users/leyra_member',true]]);
