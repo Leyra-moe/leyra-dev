@@ -17,7 +17,7 @@ import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261208.build-card-beta';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards } from './build-score.mjs?v=20261207.leaderboard-start';
-import { connectArchiveBuildControls } from './archive-build-controls.mjs?v=20261208.archive-toolbar';
+import { connectArchiveBuildControls } from './archive-build-controls.mjs?v=20261208.archive-confirm-dialog';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261208.showcase-archive';
 import { personalCard } from './personal-card.mjs?v=20261208.showcase-archive';
 import { leaderboardsEnabled } from './features.mjs';

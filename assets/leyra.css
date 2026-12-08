@@ -1843,3 +1843,30 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
 .card-actions .archive-build-actions:not([hidden]) { display: contents; }
 .card-actions .archived-build-status { flex: 0 0 100%; }
 .card-actions .archived-build-status:empty { display: none; }
+
+/* Build archive confirmations use Leyra's surface and the browser's modal focus handling. */
+.archive-confirm-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 28px));
+  max-block-size: calc(100dvh - 28px);
+  margin: auto;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid #55436e;
+  border-radius: 15px;
+  background: #211a2d;
+  color: #efe6fa;
+  box-shadow: 0 24px 70px #080510bd;
+}
+.archive-confirm-dialog::backdrop { background: #09070dbf; backdrop-filter: blur(2px); }
+.archive-confirm-icon {
+  display: inline-grid; place-items: center;
+  inline-size: 41px; block-size: 41px;
+  border-radius: 11px; background: #38294b; color: #d7bcff;
+}
+.archive-confirm-icon.is-danger { background: #482734; color: #ffb6c4; }
+.archive-confirm-dialog h2 { margin: 12px 0 8px; font-size: 1.18rem; }
+.archive-confirm-dialog p { margin: 0; line-height: 1.5; }
+.archive-confirm-dialog .archive-confirm-note { margin-top: 9px; color: #c1b2ce; font-size: .85rem; }
+.archive-confirm-dialog .archive-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 18px 0 0; }
+.archive-confirm-dialog .archive-confirm-danger { background: #7e3549; border-color: #b9697e; color: #fff3f6; }
+.archive-confirm-dialog .archive-confirm-danger:hover { background: #98445c; border-color: #dc879d; }

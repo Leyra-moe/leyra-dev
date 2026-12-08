@@ -5,11 +5,24 @@ import { connectArchiveBuildControls } from '../js/archive-build-controls.mjs';
 const id = 'b-' + 'a'.repeat(32);
 function fixture() {
   const calls = [], notices = [], updates = [];
-  let confirm = true;
+  let modal;
   let handler = async () => ({ ok: true });
   const doc = {
-    defaultView: { confirm(description) { notices.push(description); return confirm; } },
-    createElement() {
+    body: { append(dialog) { modal = dialog; } },
+    createElement(tag) {
+      if (tag === 'dialog') {
+        const fields = new Map();
+        return {
+          setAttribute(name, value) { this[name] = value; },
+          querySelector(selector) {
+            if (!fields.has(selector)) fields.set(selector, {});
+            return fields.get(selector);
+          },
+          addEventListener(event, callback) { this[event] = callback; },
+          showModal() { notices.push(this.querySelector('#archive-confirm-description').textContent + ' ' + this.querySelector('#archive-confirm-note').textContent); },
+          remove() {},
+        };
+      }
       return {
         setAttribute(name, value) { this[name] = value; },
         addEventListener(event, callback) { this[event] = callback; },
@@ -21,7 +34,8 @@ function fixture() {
   const options = { request: async (...args) => { calls.push(args); return handler(); },
     onChanged: (...args) => updates.push(args) };
   return { container, options, calls, notices, updates,
-    confirm(value) { confirm = value; }, handle(fn) { handler = fn; } };
+    confirm(value) { modal.returnValue = value ? 'confirm' : 'cancel'; modal.close(); },
+    openDialog() { return modal; }, handle(fn) { handler = fn; } };
 }
 
 test('archive controls never appear for active, unknown, named-snapshot or unowned inputs', () => {
@@ -47,16 +61,22 @@ test('making a build private warns about visibility and never mutates before con
   assert.match(toggle.innerHTML, /<svg[\s\S]*build-action-label">Make private/);
   assert.match(remove.innerHTML, /<svg[\s\S]*build-action-label">Delete build/);
   assert.equal(status.role, 'status');
+  let pending = toggle.click();
+  assert.equal(t.openDialog()['aria-labelledby'], 'archive-confirm-title');
+  assert.match(t.openDialog().innerHTML, /value="cancel" autofocus/);
   t.confirm(false);
-  await toggle.click();
+  await pending;
   assert.match(t.notices[0], /Only you.*public in-game Showcase.*public again/);
   assert.deepEqual(t.calls, []);
+  pending = toggle.click();
   t.confirm(true);
-  await toggle.click();
+  await pending;
   assert.deepEqual(t.calls, [['visibility', {build:id, private:true}]]);
   assert.equal(toggle['aria-label'], 'Make public');
   assert.match(status.textContent, /Only you/);
-  await toggle.click();
+  pending = toggle.click();
+  t.confirm(true);
+  await pending;
   assert.deepEqual(t.calls[1], ['visibility', {build:id, private:false}]);
   assert.equal(t.updates.length, 2);
 });
@@ -65,12 +85,14 @@ test('permanent delete requires confirmation and leaves no selected controls', a
   const t = fixture();
   connectArchiveBuildControls(t.container, {id, current:false, archivePrivate:true}, t.options);
   const [toggle, remove, status] = t.container.children;
+  let pending = remove.click();
   t.confirm(false);
-  await remove.click();
+  await pending;
   assert.match(t.notices[0], /Permanently delete.*cannot be undone/);
   assert.deepEqual(t.calls, []);
+  pending = remove.click();
   t.confirm(true);
-  await remove.click();
+  await pending;
   assert.deepEqual(t.calls, [['delete', {build:id}]]);
   assert.deepEqual(t.updates, [['delete', {ok:true}]]);
   assert.equal(toggle.removed, true);
@@ -85,6 +107,10 @@ test('concurrent changes are blocked and a denied operation leaves the controls 
   connectArchiveBuildControls(t.container, {id,current:false}, t.options);
   const [toggle, remove, status] = t.container.children;
   const saving = toggle.click();
+  await remove.click();
+  assert.deepEqual(t.calls, []);
+  t.confirm(true);
+  await Promise.resolve();
   await remove.click();
   assert.equal(toggle.disabled, true);
   assert.equal(t.calls.length, 1);
