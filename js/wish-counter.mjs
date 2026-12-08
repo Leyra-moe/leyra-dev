@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.tiles-calm3';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.events-banner';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
 import { escapeText as e } from './views.mjs?v=20261207.uid-profile-v2o';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
@@ -12,7 +12,7 @@ import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208
 import { buildLeyraWishExport, readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.tiles-calm3';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.events-banner';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishJson(snapshot, filename) {
