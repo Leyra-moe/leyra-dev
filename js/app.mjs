@@ -414,7 +414,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   }
   try {
     let consoleStateKnown = availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < consoleAccessTtl;
-    if (!reuseAdminStatus && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
+    if (!reuseAdminStatus && (isDevWriteLocation(location) || !['tools','events'].includes(section)) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
       await authReady;
       if (!isCurrent()) return;
       const viewer = accountSettings?.currentUser();
@@ -445,6 +445,28 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isAdminStaff;
     const essential = isPublicAboutRoute(section, rawId, extra) || section==='support' ||
       (section==='settings' && ['linked','account'].includes(rawId));
+    const betaPage = isDevWriteLocation(location) && availability.betaMode === true && !essential;
+    const betaMember = staffViewer && availabilityCheckedUser === staffViewer && availability.session === true &&
+      !availability.suspended && (['Owner','Developer'].includes(availability.role) || availability.betaTester === true);
+    if (betaPage && !betaMember && !(availability.maintenance && availability.role !== 'Owner')) {
+      clearTimeout(loadingTimer);
+      renderedHash = renderedUser = undefined;
+      availabilityCheckedAt = 0;
+      content.removeAttribute('aria-busy');
+      content.removeAttribute('data-page');
+      content.removeAttribute('data-tool');
+      content.innerHTML = `<section class="panel details maintenance-screen" aria-labelledby="dev-beta-heading">
+        <h1 id="dev-beta-heading" tabindex="-1">Closed Beta</h1>
+        <p>${staffViewer ? 'This account does not have beta access.' : 'Join the Leyra Discord, then sign in to join the beta.'}</p>
+        <button class="button primary" id="dev-beta-auth" type="button">${staffViewer ? 'Sign out' : 'Sign in with Discord'}</button>
+      </section>`;
+      content.querySelector('#dev-beta-auth').addEventListener('click', () => {
+        if (staffViewer) document.querySelector('#account-sign-out')?.click();
+        else void accountSettings?.reauthenticate();
+      });
+      if (moveFocus) content.querySelector('#dev-beta-heading')?.focus();
+      return;
+    }
     if (section === 'events') {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261208.build-card-beta');
       if (isCurrent()) showEventCalendar(content, isCurrent);
