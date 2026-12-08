@@ -915,6 +915,10 @@
 #card-settings .card-art-preview > img {
   --splash-fade-start: 73%;
   --splash-fade-end: 98%;
+  --splash-right-start: min(90%, calc(var(--splash-fade-start) - var(--splash-pan-x, 0%)));
+  --splash-right-end: min(100%, calc(var(--splash-fade-end) - var(--splash-pan-x, 0%)));
+  --splash-horizontal-mask: linear-gradient(90deg, #000 var(--splash-right-start), transparent var(--splash-right-end));
+  mask-image: var(--splash-horizontal-mask);
 }
 .personal-card .card-character > .card-splash--custom {
   inset: 0;
@@ -1028,7 +1032,7 @@
   touch-action: none; cursor: grab; user-select: none;
 }
 #card-settings .card-art-preview:active { cursor: grabbing; }
-#card-settings .card-art-preview > img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; mask-image: linear-gradient(90deg, #000 var(--splash-fade-start), transparent var(--splash-fade-end)); }
+#card-settings .card-art-preview > img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 #card-settings .card-art-hint { margin: 6px 0; color: #c5b9d1; font-size: .75rem; }
 #card-settings .card-art-axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #card-settings .card-art-axes label { display: grid; gap: 2px; min-width: 0; font-size: .76rem; }
@@ -1058,14 +1062,23 @@
 
 /* Wide custom images carry their right edge beneath the loadout.
    The clear and soft layers share the same crop and drag position. */
-.personal-card .card-character > .card-splash--bleed { display: none; }
+ .personal-card .card-character > :is(.card-splash--bleed,.card-splash--tail) { display: none; }
 @container leyra-wide-card (min-width: 821px) {
-  .personal-card .card-character--wide-art { overflow: visible; }
+  .personal-card .card-character:has(> .card-splash--custom) { overflow: visible; }
+  .personal-card .card-character > .card-splash--custom {
+    --splash-floor-start: 88%;
+    --splash-floor-end: 100%;
+    --splash-bottom-start: min(92%, calc(var(--splash-floor-start) - var(--splash-pan-y, 0%)));
+    --splash-bottom-end: min(100%, calc(var(--splash-floor-end) - var(--splash-pan-y, 0%)));
+    --splash-vertical-mask: linear-gradient(180deg, #000 var(--splash-bottom-start), transparent var(--splash-bottom-end));
+    mask-image: var(--splash-horizontal-mask), var(--splash-vertical-mask);
+    mask-composite: intersect;
+  }
   .personal-card:has(.card-character--wide-art) .card-stats { text-shadow: 0 1px 5px #090711; }
   .personal-card .card-character--wide-art > .card-splash--custom {
     width: 124%;
-    --splash-fade-start: 68%;
-    --splash-fade-end: 88%;
+    --splash-fade-start: 73%;
+    --splash-fade-end: 93%;
   }
   .personal-card .card-character--wide-art > .card-splash--bleed {
     display: block;
@@ -1076,7 +1089,26 @@
     --splash-fade-in-end: 77%;
     --splash-fade-start: 80%;
     --splash-fade-end: 99%;
-    mask-image: linear-gradient(90deg, transparent var(--splash-fade-in-start), #000 var(--splash-fade-in-end), #000 var(--splash-fade-start), transparent var(--splash-fade-end));
+    --splash-horizontal-mask: linear-gradient(90deg,
+      transparent calc(var(--splash-fade-in-start) - var(--splash-pan-x, 0%)),
+      #000 calc(var(--splash-fade-in-end) - var(--splash-pan-x, 0%)),
+      #000 var(--splash-right-start), transparent var(--splash-right-end));
+  }
+  /* A soft continuation below the artwork, beneath the artifact tiles. */
+  .personal-card .card-character > .card-splash--tail {
+    display: block;
+    height: 118%; /* Match the Y adjustment in card-local-splash.mjs. */
+    z-index: -3;
+    filter: blur(7px) brightness(.66);
+    pointer-events: none;
+    opacity: .8;
+    --splash-rise-start: 70%;
+    --splash-rise-end: 84%;
+    --splash-floor-start: 89%;
+    --splash-vertical-mask: linear-gradient(180deg,
+      transparent calc(var(--splash-rise-start) - var(--splash-pan-y, 0%)),
+      #000 calc(var(--splash-rise-end) - var(--splash-pan-y, 0%)),
+      #000 var(--splash-bottom-start), transparent var(--splash-bottom-end));
   }
 }
 

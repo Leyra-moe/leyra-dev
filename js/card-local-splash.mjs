@@ -85,6 +85,29 @@ export function splashTransform(value) {
   return panX || panY ? `translate(${panX}%, ${panY}%)` : '';
 }
 
+// Match the CSS linear-gradient when a compensated stop falls outside the
+// bitmap. Canvas requires offsets in range, so interpolate the boundary colors.
+export function splashMaskStops({start,end,riseStart,riseEnd,pan=0,caps}) {
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return [[0,1],[1,1]];
+  const stops = [];
+  if (Number.isFinite(riseStart) && Number.isFinite(riseEnd)) {
+    stops.push([riseStart-pan,0],[riseEnd-pan,1]);
+  }
+  stops.push([Math.min(caps?.[0] ?? Infinity,start-pan),1],
+    [Math.min(caps?.[1] ?? Infinity,end-pan),0]);
+  for (let i=1;i<stops.length;i++) stops[i][0] = Math.max(stops[i-1][0],stops[i][0]);
+  const alphaAt = x => {
+    if (x < stops[0][0]) return stops[0][1];
+    let left = stops[0];
+    for (const right of stops.slice(1)) {
+      if (x < right[0]) return left[1] + (right[1]-left[1]) * (x-left[0]) / (right[0]-left[0]);
+      left = right;
+    }
+    return left[1];
+  };
+  return [[0,alphaAt(0)], ...stops.filter(([x]) => x>0 && x<100).map(([x,a])=>[x/100,a]), [1,alphaAt(100)]];
+}
+
 export function artworkColor(pixels) {
   const sums = [0, 0, 0];
   let total = 0;
@@ -147,14 +170,46 @@ function regionalArtworkColors(pixels, width, columns) {
 export const artworkPalette = (pixels, width) => regionalArtworkColors(pixels, width, 1);
 export const artworkSpectrum = (pixels, width) => regionalArtworkColors(pixels, width, 2);
 
-function samplePalette(image) {
-  const canvas = document.createElement('canvas');
+// Match object-fit: cover, then apply the same frame-relative translation as
+// the image. Sample only source pixels that intersect the preview window.
+export function visibleSplashCrop(imageSize, frameSize, position) {
+  const { width: imageWidth, height: imageHeight } = imageSize;
+  const { width, height } = frameSize;
+  if (![imageWidth, imageHeight, width, height].every(value => Number.isFinite(value) && value > 0)) return null;
+  const scale = Math.max(width / imageWidth, height / imageHeight);
+  const fittedWidth = imageWidth * scale;
+  const fittedHeight = imageHeight * scale;
+  const { x, y } = splashPosition(position);
+  const { panX, panY } = splashPan(position);
+  const left = (width - fittedWidth) * x / 100 + width * panX / 100;
+  const top = (height - fittedHeight) * y / 100 + height * panY / 100;
+  const visibleLeft = Math.max(0, left);
+  const visibleTop = Math.max(0, top);
+  const visibleWidth = Math.min(width, left + fittedWidth) - visibleLeft;
+  const visibleHeight = Math.min(height, top + fittedHeight) - visibleTop;
+  if (visibleWidth <= 0 || visibleHeight <= 0) return null;
+  return {
+    source: [(visibleLeft - left) / scale, (visibleTop - top) / scale, visibleWidth / scale, visibleHeight / scale],
+    target: [visibleLeft / width, visibleTop / height, visibleWidth / width, visibleHeight / height],
+  };
+}
+
+function samplePalette(image, size, position) {
+  const natural = { width: image.naturalWidth, height: image.naturalHeight };
+  const crop = size ? visibleSplashCrop(natural, size, position) : null;
+  if (size && !crop) return null;
+  const canvas = (image.ownerDocument ?? document).createElement('canvas');
   canvas.width = 48;
   canvas.height = 32;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
   try {
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    if (crop) {
+      const area = crop.target.map((value, i) => value * (i % 2 ? canvas.height : canvas.width));
+      context.drawImage(image, ...crop.source, ...area);
+    } else {
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    }
     return artworkSpectrum(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width);
   } catch { return null; }
 }
@@ -230,10 +285,12 @@ function applySplash(art, artwork) {
     ? validPalette(artwork.palette) ?? (isHexColor(artwork.color) ? Array(6).fill(artwork.color) : null)
     : null;
   paintPalette(card, palette, '--card-art-color-');
-  let current = art.querySelector(':scope > .card-splash--custom:not(.card-splash--bleed)');
+  let current = art.querySelector(':scope > .card-splash--custom:not(.card-splash--bleed,.card-splash--tail)');
   let bleed = art.querySelector(':scope > .card-splash--bleed');
+  let tail = art.querySelector(':scope > .card-splash--tail');
   if (!artwork) {
     bleed?.remove();
+    tail?.remove();
     const original = originals.get(art);
     if (current && original) current.replaceWith(original);
     else current?.remove();
@@ -259,14 +316,29 @@ function applySplash(art, artwork) {
     bleed.draggable = false;
     current.after(bleed);
   }
+  if (!tail) {
+    tail = art.ownerDocument.createElement('img');
+    tail.className = 'card-splash card-splash--custom card-splash--tail';
+    tail.alt = '';
+    tail.draggable = false;
+    bleed.after(tail);
+  }
   if (current.getAttribute('src') !== artwork.src) {
     art.classList.remove('card-character--wide-art');
     current.src = artwork.src;
     bleed.src = artwork.src;
+    tail.src = artwork.src;
   }
   const position = artwork.x + '% ' + artwork.y + '%';
-  current.style.objectPosition = bleed.style.objectPosition = position;
-  current.style.transform = bleed.style.transform = splashTransform(artwork);
+  current.style.objectPosition = bleed.style.objectPosition = tail.style.objectPosition = position;
+  const {panX,panY} = splashPan(artwork);
+  for (const layer of [current,bleed,tail]) {
+    // The soft tail is 18% taller; compensate so all layers move by the same pixels.
+    const y = layer === tail ? panY / 1.18 : panY;
+    layer.style.setProperty('--splash-pan-x', panX + '%');
+    layer.style.setProperty('--splash-pan-y', y + '%');
+    layer.style.transform = layer === tail && (panX || y) ? `translate(${panX}%, ${y}%)` : splashTransform(artwork);
+  }
 }
 
 export async function paintLocalSplash(root, build) {
@@ -327,6 +399,9 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   let busy = false;
   let draft = { ...defaultPosition, ...splashPan(), adaptive: false };
   let previewPalette = null;
+  let paletteTimer;
+  let paletteKey;
+  let lastPreviewSize;
   let drag = null;
   let saveTimer;
   let unsaved = false;
@@ -341,6 +416,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
         preview.naturalHeight > 0 && preview.naturalWidth >= preview.naturalHeight * 1.55;
       const ratio = rect.width / rect.height * (wide ? 1.24 : 1);
       frame.style.setProperty('--card-art-preview-ratio', String(ratio));
+      queuePalette();
     }
   };
   const paintCard = artwork => {
@@ -355,24 +431,45 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   const paintPreview = () => {
     preview.style.objectPosition = draft.x + '% ' + draft.y + '%';
     preview.style.transform = splashTransform(draft);
+    preview.style.setProperty('--splash-pan-x', splashPan(draft).panX + '%');
     horizontal.value = draft.panX;
     vertical.value = draft.panY;
     adaptive.checked = draft.adaptive;
     paintPalette(frame, draft.adaptive ? previewPalette : null, '--card-art-preview-');
     paintDraft();
   };
-  const samplePreview = () => {
-    if (!selected || !draft.adaptive || previewPalette || !preview.naturalWidth) return;
-    previewPalette = samplePalette(preview);
-    paintPreview();
+  const previewSize = () => {
+    if (frame.clientWidth && frame.clientHeight) lastPreviewSize = { width: frame.clientWidth, height: frame.clientHeight };
+    return lastPreviewSize;
   };
-  preview.addEventListener('load', () => {
-    previewAspect();
-    const previous = previewPalette;
-    samplePreview();
-    if (!previous && previewPalette && container.open) scheduleAdjustment();
-  });
+  const samplePreview = () => {
+    if (!selected || !draft.adaptive || !preview.complete || !preview.naturalWidth) return false;
+    const size = previewSize();
+    if (!size) return false;
+    const stamp = [draft.x, draft.y, draft.panX, draft.panY, (size.width / size.height).toFixed(4)].join(':');
+    if (stamp === paletteKey) return false;
+    paletteKey = stamp;
+    const palette = samplePalette(preview, size, draft);
+    // Keep the last meaningful palette if the artwork is dragged entirely out of view.
+    if (!palette || palette.every((color, i) => color === previewPalette?.[i])) return false;
+    previewPalette = palette;
+    paintPreview();
+    if (!container.open) paintCard({ ...selected, ...draft, palette: previewPalette });
+    return true;
+  };
+  const queuePalette = () => {
+    if (!container.open || !selected || !draft.adaptive || paletteTimer !== undefined) return;
+    previewSize();
+    // Batch pointer input while keeping the palette responsive during a drag.
+    paletteTimer = setTimeout(() => {
+      paletteTimer = undefined;
+      if (container.open && section.isConnected && samplePreview() && !unsaved) scheduleAdjustment();
+    }, 72);
+  };
+  preview.addEventListener('load', previewAspect);
   const showState = artwork => {
+    clearTimeout(paletteTimer);
+    paletteTimer = paletteKey = lastPreviewSize = undefined;
     selected = artwork;
     const hasCustom = Boolean(artwork);
     adjust.hidden = reset.hidden = !hasCustom;
@@ -401,7 +498,12 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   };
   const flushAdjustments = () => {
     clearTimeout(saveTimer);
-    if (!selected || !unsaved || busy) return writeTail;
+    clearTimeout(paletteTimer);
+    paletteTimer = undefined;
+    if (!selected || busy) return writeTail;
+    const paletteChanged = samplePreview();
+    if (!unsaved && !paletteChanged) return writeTail;
+    if (paletteChanged && !unsaved) onChange();
     const artwork = { ...selected, ...draft, palette: previewPalette, color: previewPalette?.[2] ?? selected.color };
     const version = adjustmentVersion;
     unsaved = false;
@@ -451,6 +553,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     if (Object.keys(next).every(key => draft[key] === next[key])) return;
     Object.assign(draft, next);
     paintPreview();
+    queuePalette();
     scheduleAdjustment();
   };
   horizontal.addEventListener('input', () => setPosition({ ...draft, panX: +horizontal.value }));
@@ -459,7 +562,6 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   vertical.addEventListener('change', () => void flushAdjustments());
   adaptive.addEventListener('change', () => {
     draft.adaptive = adaptive.checked;
-    samplePreview();
     paintPreview();
     scheduleAdjustment();
     void flushAdjustments();

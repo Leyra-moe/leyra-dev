@@ -3,11 +3,11 @@ import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-wea
 import { personalCard } from './personal-card.mjs?v=20261208.showcase-archive';
 import { fillBuildCardWeapons } from './game-database.mjs?v=20261208.showcase-archive';
 
-import { paintLocalSplash, setWideSplashExtent } from './card-local-splash.mjs?v=20261208.free-artwork-pan';
+import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261208.custom-art-fades';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261208.build-card-beta', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261208.custom-art-fades', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -219,7 +219,7 @@ export async function downloadCard(build, settings) {
   document.body.append(frame);
   try {
     await Promise.all([...frame.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
-    setWideSplashExtent(frame.querySelector('.card-splash--custom:not(.card-splash--bleed)'));
+    setWideSplashExtent(frame.querySelector('.card-splash--custom:not(.card-splash--bleed,.card-splash--tail)'));
     fitWeaponTitles(frame);
     const height = Math.ceil(frame.getBoundingClientRect().height);
     let png;
@@ -255,10 +255,14 @@ async function rasterizeSplash(image) {
   const { width: boxWidth, height: boxHeight } = image.getBoundingClientRect();
   if (boxWidth <= 0 || boxHeight <= 0) return;
   const [positionX, positionY] = style.objectPosition.split(' ').map(value => parseFloat(value) / 100);
-  const fadeStart = parseFloat(style.getPropertyValue('--splash-fade-start')) / 100;
-  const fadeEnd = parseFloat(style.getPropertyValue('--splash-fade-end')) / 100;
-  const fadeInStart = parseFloat(style.getPropertyValue('--splash-fade-in-start')) / 100;
-  const fadeInEnd = parseFloat(style.getPropertyValue('--splash-fade-in-end')) / 100;
+  const get = name => parseFloat(style.getPropertyValue('--splash-' + name));
+  const custom = image.classList.contains('card-splash--custom');
+  const horizontal = splashMaskStops({start:get('fade-start'),end:get('fade-end'),
+    riseStart:get('fade-in-start'),riseEnd:get('fade-in-end'),
+    pan:custom ? get('pan-x') || 0 : 0,caps:custom ? [90,100] : undefined});
+  const vertical = splashMaskStops({start:get('floor-start'),end:get('floor-end'),
+    riseStart:get('rise-start'),riseEnd:get('rise-end'),
+    pan:get('pan-y') || 0,caps:[92,100]});
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(boxWidth * 2);
   canvas.height = Math.ceil(boxHeight * 2);
@@ -270,20 +274,22 @@ async function rasterizeSplash(image) {
   if (image.classList.contains('card-splash--bleed')) {
     if ('filter' in context) context.filter = 'blur(14px) brightness(.60)';
     else context.globalAlpha = .6;
+  } else if (image.classList.contains('card-splash--tail')) {
+    if ('filter' in context) context.filter = 'blur(14px) brightness(.66)';
+    else context.globalAlpha = .66;
   }
   context.drawImage(image, (canvas.width - artWidth) * positionX, (canvas.height - artHeight) * positionY, artWidth, artHeight);
   if ('filter' in context) context.filter = 'none';
   context.globalAlpha = 1;
-  const mask = context.createLinearGradient(0, 0, canvas.width, 0);
-  if (Number.isFinite(fadeInStart) && Number.isFinite(fadeInEnd)) {
-    mask.addColorStop(fadeInStart, 'transparent');
-    mask.addColorStop(fadeInEnd, '#000');
-  }
-  mask.addColorStop(fadeStart, '#000');
-  mask.addColorStop(fadeEnd, 'transparent');
   context.globalCompositeOperation = 'destination-in';
-  context.fillStyle = mask;
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  function applyMask(stops, x, y) {
+    const mask = context.createLinearGradient(0, 0, x, y);
+    for (const [stop,alpha] of stops) mask.addColorStop(stop,`rgba(0,0,0,${alpha})`);
+    context.fillStyle = mask;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  applyMask(horizontal,canvas.width,0);
+  applyMask(vertical,0,canvas.height);
   image.style.objectFit = 'fill';
   image.style.filter = 'none';
   image.style.maskImage = 'none';

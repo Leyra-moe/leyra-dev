@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { artworkColor, artworkPalette, artworkSpectrum, imageFromClipboard, splashKey, splashPosition, splashPan, splashDragPosition, splashTransform } from '../js/card-local-splash.mjs';
+import { artworkColor, artworkPalette, artworkSpectrum, imageFromClipboard, splashKey, splashPosition, splashPan, splashDragPosition, splashTransform, splashMaskStops } from '../js/card-local-splash.mjs';
 
 test('local artwork is keyed by character, independent of player or build', () => {
   assert.equal(splashKey({characterId:'c-10000014',id:'b-first'}), splashKey({characterId:10000014,id:'b-second'}));
@@ -64,11 +64,11 @@ test('adaptive background keeps distinct hues from different regions', () => {
   assert.deepEqual(artworkPalette(partial, 1), ['#c81e1e', '#c81e1e', '#1820f0']);
 });
 
-test('wide custom art layers share their crop and both render in PNG fallback', () => {
+test('wide custom art layers and the vertical tail share their crop and render in PNG fallback', () => {
   const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
-  assert.match(local, /current\.style\.objectPosition = bleed\.style\.objectPosition = position/);
+  assert.match(local, /current\.style\.objectPosition = bleed\.style\.objectPosition = tail\.style\.objectPosition = position/);
   assert.match(card, /querySelectorAll\('\.card-splash'\)\]\.map\(rasterizeSplash\)/);
   assert.match(css, /\.card-character--wide-art > \.card-splash--bleed \{/);
 });
@@ -122,8 +122,27 @@ test('same normalized pan is painted on preview, live artwork and exported layer
   const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
   assert.match(local, /preview\.style\.transform = splashTransform\(draft\)/);
-  assert.match(local, /current\.style\.transform = bleed\.style\.transform = splashTransform\(artwork\)/);
+  assert.match(local, /layer\.style\.transform = layer === tail .*splashTransform\(artwork\)/);
   assert.match(card, /await paintLocalSplash\(frame, build\)/);
   assert.match(card, /const snapshot = frame\.cloneNode\(true\)/);
   assert.doesNotMatch(card.slice(card.indexOf('async function rasterizeSplash')), /image\.style\.transform/);
+});
+
+test('pan compensation keeps both fades anchored and clamps stops for Canvas', () => {
+  const horizontal = splashMaskStops({start:73,end:98,pan:30,caps:[90,100]});
+  assert.deepEqual(horizontal, [[0,1],[.43,1],[.68,0],[1,0]]);
+  assert.deepEqual(splashMaskStops({start:73,end:98,pan:-50,caps:[90,100]}), [[0,1],[.9,1],[1,0]]);
+  assert.deepEqual(splashMaskStops({start:88,end:100,pan:25,caps:[92,100]}), [[0,1],[.63,1],[.75,0],[1,0]]);
+  assert.deepEqual(splashMaskStops({start:80,end:99,riseStart:61,riseEnd:77,pan:-50,caps:[90,100]}), [[0,0],[1,0]]);
+  const croppedRise = splashMaskStops({start:29,end:72,riseStart:5,riseEnd:20,pan:15,caps:[90,100]});
+  assert.ok(Math.abs(croppedRise[0][1] - 2/3) < 1e-10);
+  assert.deepEqual(croppedRise.slice(1),[[.05,1],[.14,1],[.57,0],[1,0]]);
+});
+
+test('the card and canvas export apply the vertical fade behind artifacts', () => {
+  const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
+  const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
+  assert.match(css, /mask-image: var\(--splash-horizontal-mask\), var\(--splash-vertical-mask\)/);
+  assert.match(css, /\.card-splash--tail \{\s*display: block;\s*height: 118%/);
+  assert.match(card, /applyMask\(vertical,0,canvas\.height\)/);
 });
