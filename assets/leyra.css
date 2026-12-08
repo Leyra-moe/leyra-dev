@@ -1746,7 +1746,7 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 }
 /* Keep the Showcase profile framing a little wider than the card on larger desktops. */
 @media (min-width: 1051px) {
-  #content:has(> section.panel.details.uid-v2) {
+  #content:has(> section.panel.details.uid-v2, .leyra-profile) {
     /* Add up to 96px around QHD, keeping Full HD and 4K at their existing widths. */
     --uid-showcase-qhd-extra: clamp(0px, min(calc(15vw - 288px), calc(672px - 20vw)), 96px);
     --uid-showcase-block-width: min(96%, calc(1260px + var(--uid-showcase-qhd-extra)));

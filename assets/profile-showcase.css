@@ -37,7 +37,10 @@
 }
 
 /* Leyra profile page: banner hero, identity row, Genshin account cards. */
-.leyra-profile { display: grid; gap: 1rem; max-width: 1040px; margin-inline: auto; }
+.leyra-profile { display: grid; gap: clamp(.9rem, 2vw, 1.65rem); width: 100%; margin-inline: auto; }
+@media (min-width: 891px) {
+  #content .leyra-profile { width: var(--uid-showcase-block-width, min(92%, 1176px)); box-sizing: border-box; }
+}
 .leyra-profile-hero { position: relative; overflow: hidden; padding: 0; }
 .leyra-profile-banner { position: relative; height: clamp(120px, 21vw, 230px); background: var(--raised); }
 .leyra-profile-banner .user-cover-art { z-index: auto; }
@@ -162,3 +165,63 @@ div.leyra-genshin-accounts { grid-template-columns: minmax(0, 600px); }
 .leyra-profile-chip.leyra-badge--supporter { color: #ffc9e2; border-color: #f29ac866; background: #dc74ac1a; }
 .leyra-profile-chip.leyra-badge--member { color: var(--muted); border-color: var(--line); background: var(--raised); }
 .leyra-profile-chip.leyra-badge--beta { color: #cfc8ff; border-color: #9d89f977; background: #a48aff24; }
+
+/* Leyra account profile: shared Showcase width and a full-size in-page selector. */
+.leyra-profile-hero {
+  border-radius: 17px;
+  background: linear-gradient(120deg, #211a31, #171320 68%);
+}
+.leyra-profile-banner::after { background: linear-gradient(180deg, transparent 53%, #171320d6); }
+.leyra-profile-kicker {
+  margin: 0 0 .28rem;
+  color: #cabbec;
+  font-size: .64rem;
+  font-weight: 750;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.leyra-profile-ring {
+  padding: 2px;
+  background: #ad94dc;
+  box-shadow: 0 8px 26px #0f0a19a1;
+}
+.leyra-profile-actions .button { white-space: normal; }
+.leyra-profile-accounts-panel .leyra-genshin-card { border-radius: 13px; }
+.leyra-profile-showcase { gap: .75rem; min-width: 0; }
+.leyra-profile-showcase > .leyra-profile-section-heading { justify-content: space-between; }
+.leyra-profile-showcase-link {
+  min-height: 34px;
+  padding: .3rem .6rem;
+  font-size: .78rem;
+}
+.leyra-profile-showcase-content { display: grid; gap: .65rem; min-width: 0; }
+.leyra-profile-showcase-filter { display: flex; justify-content: flex-end; }
+.leyra-profile-showcase .leyra-overview-tabs { width: fit-content; max-width: 100%; margin: 0; }
+.leyra-profile-showcase .leyra-overview-tabs [role="tab"] { min-height: 34px; }
+.leyra-profile-showcase-empty, .leyra-profile-build-preview-status {
+  margin: 0;
+  padding: .9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.leyra-profile-showcase-empty p { margin: 0 0 .55rem; }
+.leyra-profile-inline-build { min-width: 0; }
+.leyra-profile-inline-build .build-card-frame { width: 100%; max-width: none; margin-inline: auto; }
+.leyra-profile-portrait-placeholder {
+  width: var(--showcase-portrait-size, 50px);
+  height: var(--showcase-portrait-size, 50px);
+  border-radius: 50%;
+}
+@media (min-width: 891px) {
+  .leyra-profile-accounts-panel .leyra-genshin-accounts:has(> li:only-child) { grid-template-columns: minmax(0, 1fr); }
+  .leyra-profile-accounts-panel .leyra-genshin-accounts > li:only-child > .leyra-genshin-card {
+    grid-template-columns: minmax(0, 1fr) min(51%, 480px);
+    align-items: center;
+  }
+}
+@media (max-width: 640px) {
+  .leyra-profile-showcase .leyra-overview-tabs { width: 100%; }
+  .leyra-profile-showcase .leyra-overview-tabs [role="tab"] { min-width: 0; flex: 1 1 auto; }
+}

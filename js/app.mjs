@@ -34,11 +34,11 @@ import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261208.custom-art-fades';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, savedBuildShowcaseRoute } from './saved-builds.mjs?v=20261208.showcase-archive';
-import { userProfile, connectUserShare, connectProfileOverview, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.build-card-beta';
+import { userProfile, connectUserShare, connectProfileShowcase, connectMainAccount, initialAvatar } from './user-profile.mjs?v=20261208.leyra-profile-showcase';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
 // Page modules that only some visitors need load when their page opens.
 const consoleModule = () => import('./administration.mjs?v=20261208.registration-webhook');
-const settingsModule = () => import('./settings.mjs?v=20261208.build-card-beta');
+const settingsModule = () => import('./settings.mjs?v=20261208.leyra-profile-showcase');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.build-card-beta');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261208.showcase-header-link';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261208.showcase-header-link';
@@ -53,7 +53,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.skeleton-parity
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261208.wish-names';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261208.showcase-archive';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.skeleton-parity';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-showcase';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.profile-url-reload';
@@ -1017,7 +1017,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     }
     content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
     connectUserShare(content, profile.username);
-    connectProfileOverview(content, api, isCurrent);
+    connectProfileShowcase(content, api, isCurrent);
     if (profile.isOwner) connectMainAccount(content, api, isCurrent);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
     if (availability.role && profile.public && !profile.isOwner && enabled('reports')) void consoleModule().then(({connectReport}) => { if (isCurrent()) connectReport(content,profile,api); });

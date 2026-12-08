@@ -371,8 +371,10 @@ function publicProfileLoading(back) {
           <p class="leyra-profile-meta">${block('route-short-line')}</p></div>
         <div class="leyra-profile-actions">${block('route-action')}</div>
       </div></header>
-    <section class="leyra-profile-section"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2></div>
-      <ul class="leyra-genshin-accounts"><li><span class="leyra-genshin-card skeleton-shape" style="min-height:132px"></span></li></ul></section>
+    <section class="leyra-profile-section leyra-profile-accounts-panel"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2></div>
+      <ul class="leyra-genshin-accounts"><li><span class="leyra-genshin-card skeleton-shape" style="min-height:86px"></span></li></ul></section>
+    <section class="leyra-profile-section leyra-profile-showcase"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2></div>
+      <div class="profile-character-strip"><div class="character-selector">${repeat(6,()=> '<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>')}</div></div></section>
   </section>`);
 }
 

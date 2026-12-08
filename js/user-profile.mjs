@@ -6,7 +6,9 @@ import { publicUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
+import { characterSelector } from './personal-card.mjs?v=20261208.showcase-archive';
+import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261208.showcase-archive';
+import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261208.leyra-profile-showcase';
 
 const imagePattern = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
 const discordAvatar = /^https:\/\/cdn\.discordapp\.com\/(?:avatars\/\d+\/[a-z0-9_]+|embed\/avatars\/\d+)\.(?:png|webp|jpe?g|gif)$/i;
@@ -38,13 +40,14 @@ export function userProfile(profile, discordName) {
   const accounts = [...(profile.accounts ?? [])].sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)));
   const banner = bannerSource(profile.banner);
   const showAccounts = (profile.showAccounts || isOwner) && accounts.length;
-  const overviewAccount = showAccounts ? accounts.find(account => account.primary) ?? accounts[0] : null;
+  const showcaseAccount = showAccounts ? accounts.find(account => account.primary) ?? accounts[0] : null;
   return `<section class="user-profile leyra-profile">
     <header class="panel leyra-profile-hero">
       <div class="leyra-profile-banner${banner ? '' : ' leyra-profile-banner--empty'}">${banner ? art(banner, 'user-cover-art') : ''}</div>
       <div class="leyra-profile-main">
         <div class="leyra-profile-avatar"><span class="leyra-profile-ring">${art(profile.avatar, 'user-profile-avatar')}</span></div>
         <div class="leyra-profile-name">
+          <p class="leyra-profile-kicker">Leyra Profile</p>
           <h1>${escapeText(displayName)}</h1>
           <div class="leyra-profile-badges">
             ${accountBadges(profile)}
@@ -62,7 +65,7 @@ export function userProfile(profile, discordName) {
       ${bio ? `<p class="user-bio leyra-profile-bio">${escapeText(bio)}</p>` : ''}
       <p id="user-share-status" role="status"></p>
     </header>
-    ${showAccounts ? `<section class="leyra-profile-section" aria-labelledby="profile-accounts-title">
+    ${showAccounts ? `<section class="leyra-profile-section leyra-profile-accounts-panel" aria-labelledby="profile-accounts-title">
       <div class="leyra-profile-section-heading">
         <h2 id="profile-accounts-title">${accounts.length===1 ? 'Genshin Account' : 'Genshin Accounts'}</h2>
         ${isOwner && !profile.showAccounts ? '<span class="leyra-profile-chip">Hidden from visitors</span>' : ''}
@@ -83,7 +86,7 @@ export function userProfile(profile, discordName) {
         </a>${isOwner && accounts.length > 1 && !account.primary ? `<button class="leyra-main-button" type="button" data-set-main="${escapeText(account.id)}">${icon('star', 13)}Set as main account</button>` : ''}</li>`).join('')}</ul>
       ${isOwner && accounts.length > 1 ? '<p class="leyra-main-status" role="status"></p>' : ''}
     </section>` : ''}
-    ${!accounts.length && isOwner ? `<section class="leyra-profile-section" aria-labelledby="profile-accounts-title">
+    ${!accounts.length && isOwner ? `<section class="leyra-profile-section leyra-profile-accounts-panel" aria-labelledby="profile-accounts-title">
       <div class="leyra-profile-section-heading"><h2 id="profile-accounts-title">Genshin Account</h2>
         <span class="leyra-profile-chip">Preview · only you see this</span></div>
       <div class="leyra-genshin-accounts"><div class="leyra-genshin-card leyra-genshin-card--preview">
@@ -102,76 +105,97 @@ export function userProfile(profile, discordName) {
         </div>
       </div></div>
     </section>` : ''}
-    ${overviewAccount ? `<section class="leyra-profile-section" data-profile-overview="${escapeText(overviewAccount.id)}" aria-labelledby="profile-overview-title">
-      <div class="leyra-profile-section-heading"><h2 id="profile-overview-title">Teyvat Overview</h2>${accounts.length > 1
-        ? `<div class="leyra-overview-tabs" role="tablist" aria-label="Genshin account">${accounts.map(account => `<button type="button" role="tab" data-overview-tab="${escapeText(account.id)}" aria-selected="${account === overviewAccount}" tabindex="${account === overviewAccount ? 0 : -1}">${art(account.avatar, 'leyra-overview-tab-avatar')}<span>${escapeText(account.name)}</span></button>`).join('')}</div>`
-        : `<span class="leyra-profile-chip">${escapeText(overviewAccount.name)}</span>`}</div>
-      <div class="leyra-overview" data-overview-body aria-busy="true">${overviewSkeleton()}</div>
+    ${showcaseAccount ? `<section id="profile-character-builds" class="leyra-profile-section leyra-profile-showcase" data-profile-showcase="${escapeText(showcaseAccount.id)}" aria-labelledby="profile-showcase-title">
+      <div class="leyra-profile-section-heading"><h2 id="profile-showcase-title">Genshin Showcase</h2>
+        <a class="button leyra-profile-showcase-link" data-profile-showcase-link href="#players/${encodeURIComponent(showcaseAccount.id)}">Open full Showcase <span aria-hidden="true">↗</span></a>
+      </div>
+      ${accounts.length > 1 ? `<div class="leyra-overview-tabs" role="tablist" aria-label="Genshin account">${accounts.map(account =>
+        `<button type="button" role="tab" data-overview-tab="${escapeText(account.id)}" aria-selected="${account === showcaseAccount}" tabindex="${account === showcaseAccount ? 0 : -1}">${art(account.avatar, 'leyra-overview-tab-avatar')}<span>${escapeText(account.name)}</span></button>`).join('')}</div>` : ''}
+      <div class="leyra-profile-showcase-content" data-profile-showcase-body aria-busy="true">${showcaseLoading()}</div>
     </section>` : ''}
   </section>`;
 }
 
-const count = new Intl.NumberFormat('en-GB');
-const tile = (iconMarkup, label, value, extra = '') => `<div class="leyra-overview-tile${extra}"><span class="leyra-overview-icon" aria-hidden="true">${iconMarkup}</span>
-  <span><small>${label}</small><strong>${escapeText(value)}</strong></span></div>`;
-
-function overviewSkeleton() {
-  return `<div class="leyra-overview-stats">${Array.from({length:4},()=>'<div class="leyra-overview-tile skeleton-shape"></div>').join('')}</div>
-    <div class="leyra-overview-characters">${Array.from({length:8},()=>'<span class="leyra-overview-portrait skeleton-shape"></span>').join('')}</div>`;
+function showcaseLoading() {
+  return `<div class="profile-character-strip skeleton-shell" aria-hidden="true">
+    <div class="character-selector">${Array.from({length:6},()=>'<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>').join('')}</div></div>`;
 }
 
-function overviewMarkup(player) {
-  const stats = player.stats ?? {};
-  const numbers = [
-    ['<b>WL</b>', 'World Level', stats.worldLevel],
-    ['<img src="assets/icons/profile/Icon_Profile_Achievement.webp" alt="" width="26" height="26">', 'Achievements', stats.achievements],
-    ['<img src="assets/icons/profile/Icon_Profile_Friendship_Level.webp" alt="" width="26" height="26">', 'Friendship', stats.maxFriendship],
-  ].filter(([, , value]) => Number.isFinite(value)).map(([mark, label, value]) => tile(mark, label, count.format(value)));
-  const endgame = showcaseEndgame(stats).map(({ label, icon: art, value, badge }) =>
-    tile(`<img src="${escapeText(badge ?? 'assets/event-art/' + art)}" alt="" width="26" height="26" referrerpolicy="no-referrer">`, label, value || '—', value ? '' : ' is-empty'));
-  const builds = (player.showcase ?? []).slice(0, 12);
-  return `<div class="leyra-overview-stats">${[...numbers, ...endgame].join('')}</div>
-    ${builds.length ? `<div class="leyra-overview-heading"><h3>Showcase characters</h3><a href="#players/${encodeURIComponent(player.id)}">View all <span aria-hidden="true">→</span></a></div>
-    <ul class="leyra-overview-characters">${builds.map(build => {
-      const c = Number.isInteger(build.constellations) && build.constellations >= 0 && build.constellations <= 6 ? 'C' + build.constellations : '';
-      return `<li><a href="#builds/${encodeURIComponent(build.id)}" title="${escapeText(build.name)}${c ? ' · ' + c : ''}">
-        <span class="leyra-overview-portrait">${art(build.portrait ?? build.artwork, 'leyra-overview-art')}${c ? `<span class="leyra-overview-cons">${c}</span>` : ''}</span>
-        <span class="leyra-overview-name">${escapeText(build.name)}</span></a></li>`;
-    }).join('')}</ul>` : ''}`;
+export function profileShowcaseBuilds(player) {
+  return (player.showcase ?? []).filter(build => (build?.current === true || build?.current === false) &&
+    !build.archivePrivate && /^b-[a-f0-9]{32}$/.test(build.id ?? ''));
 }
 
-// Loads the primary Genshin account's public showcase data (endgame, achievements, characters).
-export function connectProfileOverview(root, api, active) {
-  const section = root.querySelector('[data-profile-overview]');
+function profileShowcaseMarkup(builds) {
+  if (!builds.length) return '<p class="leyra-profile-showcase-empty">No public builds for this Genshin account yet.</p>';
+  return `<div class="leyra-profile-showcase-filter"><label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label></div>
+    <div class="profile-character-strip"><nav class="character-selector" aria-label="Showcase characters">${characterSelector(builds)}</nav></div>
+    <p class="leyra-profile-showcase-empty" data-profile-build-status role="status" hidden></p>
+    <div data-profile-build-preview></div>`;
+}
+
+export function connectProfileShowcase(root, api, active) {
+  const section = root.querySelector('[data-profile-showcase]');
   if (!section) return;
-  const body = section.querySelector('[data-overview-body]');
+  const body = section.querySelector('[data-profile-showcase-body]');
+  const fullShowcase = section.querySelector('[data-profile-showcase-link]');
   const tabs = [...section.querySelectorAll('[data-overview-tab]')];
-  const cache = new Map();
-  let current = '';
+  let current = '', revision = 0;
+  let disconnectBuilds;
   function show(id) {
+    if (!id) return;
+    disconnectBuilds?.();
+    disconnectBuilds = undefined;
     current = id;
+    const turn = ++revision;
+    const live = () => active() && section.isConnected && revision === turn;
+    fullShowcase.href = routeHref('#players/' + id);
     for (const tab of tabs) {
       const selected = tab.dataset.overviewTab === id;
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
     }
-    body.setAttribute('aria-busy', 'true');
-    if (!cache.has(id)) {
-      body.innerHTML = overviewSkeleton();
-      cache.set(id, api('profile', { id }).catch(() => null));
-    }
-    void cache.get(id).then(player => {
-      if (!active() || !section.isConnected || current !== id) return;
+    body.setAttribute('aria-busy','true');
+    body.innerHTML = showcaseLoading();
+    void Promise.resolve().then(() => api('profile', { id })).then(player => {
+      if (!live()) return;
+      if (!player || player.id !== id) throw new Error('Public Showcase unavailable');
+      const builds = profileShowcaseBuilds(player);
       body.removeAttribute('aria-busy');
-      if (!player || (!player.stats && !player.showcase?.length)) {
-        if (!tabs.length) { section.remove(); return; }
-        body.innerHTML = '<p class="leyra-overview-empty">No public showcase data for this account yet.</p>';
-        return;
-      }
-      body.innerHTML = overviewMarkup(player);
+      body.innerHTML = profileShowcaseMarkup(builds);
+      if (!builds.length) return;
+      const nav = body.querySelector('.character-selector');
+      const toggle = body.querySelector('[data-current-builds]');
+      const status = body.querySelector('[data-profile-build-status]');
+      let preview;
+      connectSelector(nav);
+      const syncFilter = () => {
+        const previous = nav.querySelector('[aria-current=true]')?.dataset.portraitBuild;
+        const visible = paintCharacters(nav, builds, {id:previous}, status);
+        status.hidden = Boolean(visible.length);
+        for (const link of nav.querySelectorAll('[data-portrait-build]')) link.dataset.profileBuildChoice = link.dataset.portraitBuild;
+        if (!visible.length) {
+          preview?.clear();
+          return;
+        }
+        const first = nav.querySelector('[data-profile-build-choice]')?.dataset.profileBuildChoice;
+        const selected = visible.some(build => build.id === previous) ? previous : first;
+        if (selected) preview?.select?.(selected);
+      };
+      currentFilter(toggle, syncFilter);
+      syncFilter();
+      preview = connectLeyraProfileBuildPreview(body, {...player,showcase:builds}, api, live);
+      const first = nav.querySelector('[data-profile-build-choice]')?.dataset.profileBuildChoice;
+      if (first) preview?.select?.(first);
+      disconnectBuilds = () => preview?.disconnect();
+    }).catch(() => {
+      if (!live()) return;
+      body.removeAttribute('aria-busy');
+      body.innerHTML = '<div class="leyra-profile-showcase-empty"><p>Could not load this Showcase.</p><button class="button" type="button" data-profile-showcase-retry>Try again</button></div>';
     });
   }
   section.addEventListener('click', event => {
+    if (event.target.closest('[data-profile-showcase-retry]')) { show(current); return; }
     const tab = event.target.closest('[data-overview-tab]');
     if (tab && tab.dataset.overviewTab !== current) show(tab.dataset.overviewTab);
   });
@@ -183,7 +207,7 @@ export function connectProfileOverview(root, api, active) {
     tabs[next].focus();
     show(tabs[next].dataset.overviewTab);
   });
-  show(section.dataset.profileOverview);
+  show(section.dataset.profileShowcase);
 }
 
 // Lets the owner choose which linked account is shown first and in the overview.
