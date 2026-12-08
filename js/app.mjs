@@ -40,8 +40,8 @@ import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=
 const consoleModule = () => import('./administration.mjs?v=20261208.registration-webhook');
 const settingsModule = () => import('./settings.mjs?v=20261208.build-card-beta');
 const achievementsModule = () => import('./achievements.mjs?v=20261208.build-card-beta');
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261208.join-community';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261208.showcase-header-link';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261208.showcase-header-link';
 import * as views from './views.mjs?v=20261208.showcase-archive';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.account-uid-separation';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';

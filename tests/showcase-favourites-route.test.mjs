@@ -1,3 +1,4 @@
+import { connectDesktopNavigation } from '../js/desktop-navigation.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { currentRoute, linkRoute, normalizeLegacyRoute, routeHref } from '../js/routes.mjs';
@@ -29,4 +30,14 @@ test('legacy Showcase favorites query and static route redirect land on the clea
   }
   delete globalThis.history;
   delete globalThis.location;
+});
+
+test('desktop Showcase is a direct link, with no Favorites flyout', () => {
+  setLocation('/showcase/');
+  globalThis.matchMedia = () => ({ matches:true, addEventListener() {} });
+  globalThis.window = { addEventListener() {} };
+  globalThis.document = { addEventListener() {}, createElement() { assert.fail('Unexpected Showcase flyout'); } };
+  const nav = { querySelectorAll: () => [{ getAttribute: () => prefix + '/showcase' }] };
+  try { connectDesktopNavigation(nav); }
+  finally { for (const key of ['location','matchMedia','window','document']) delete globalThis[key]; }
 });

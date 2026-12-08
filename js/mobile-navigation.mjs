@@ -2,7 +2,7 @@ import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-moti
 import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261207.profile-url-reload';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { navigationGroups } from './desktop-navigation.mjs?v=20261207.profile-url-reload';
+import { navigationGroups } from './desktop-navigation.mjs?v=20261208.showcase-header-link';
 
 export function connectMobileNavigation({ nav }) {
   const breakpoint = matchMedia('(max-width: 890px)');

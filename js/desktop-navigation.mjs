@@ -15,9 +15,6 @@ export const navigationGroups = {
   ],
 };
 
-// Unlike Database and Progress, Showcase has no flyout in the mobile drawer.
-const showcaseDesktopLinks = [['#players?tab=favorites', 'Favorites']];
-
 export function connectDesktopNavigation(nav) {
   const breakpoint = matchMedia('(min-width: 891px)');
   const hover = matchMedia('(any-hover: hover)');
@@ -74,7 +71,7 @@ export function connectDesktopNavigation(nav) {
     if (!breakpoint.matches) return;
     for (const link of nav.querySelectorAll(':scope > a')) {
       const key = linkRoute(link).slice(1);
-      const entries = key === 'players' ? showcaseDesktopLinks : navigationGroups[key];
+      const entries = navigationGroups[key];
       if (!entries) continue;
       const group = document.createElement('div');
       group.className = 'nav-flyout';
