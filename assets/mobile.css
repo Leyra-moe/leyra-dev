@@ -338,18 +338,25 @@
     padding: var(--mobile-menu-top) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
   #mobile-drawer::backdrop {
-    background: linear-gradient(transparent 0 var(--site-header-height, 60px), #08070d70 var(--site-header-height, 60px));
+    background: linear-gradient(transparent 0 var(--site-header-height, 60px), #08070d48 var(--site-header-height, 60px));
   }
   #mobile-drawer .mobile-drawer-panel {
     box-sizing: border-box;
-    max-width: 400px;
+    max-width: 324px;
     max-height: min(660px, calc(100dvh - var(--mobile-menu-top) - max(8px, env(safe-area-inset-bottom))));
-    padding: 7px 10px 9px;
-    background: #19161f;
+    padding: 7px;
+    background: #1c1824f5;
     color: #f5effa;
-    border: 1px solid #42384c;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px #0e0a177a;
+    border: 1px solid #e6d5ff21;
+    border-radius: 17px;
+    box-shadow: 0 14px 36px #08061068;
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #mobile-drawer .mobile-drawer-panel {
+      background: #1c1824dd;
+      -webkit-backdrop-filter: blur(17px) saturate(115%);
+      backdrop-filter: blur(17px) saturate(115%);
+    }
   }
   #mobile-drawer .mobile-drawer-heading {
     position: sticky; z-index: 1; top: 0;
@@ -380,7 +387,7 @@
     border-radius: 10px; color: #eee3fb;
   }
   #mobile-drawer .mobile-menu-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
-  #mobile-drawer .mobile-menu-secondary { border-top: 1px solid #3c3345; margin-top: 6px; padding-top: 5px; }
+  #mobile-drawer .mobile-menu-secondary { border-top: 1px solid #e6d5ff1c; margin: 4px 5px 0; padding-top: 4px; }
   #mobile-drawer #account-menu {
     position: static; width: 100%; max-width: none; padding: 0; margin: 0;
     background: transparent; border: 0; box-shadow: none;
@@ -394,18 +401,18 @@
   #mobile-drawer [hidden] { display: none !important; }
   #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button) {
     display: flex; width: 100%; min-height: 47px; align-items: center; justify-content: flex-start;
-    gap: 12px; padding: 6px 10px; border: 0; border-radius: 9px; box-shadow: none;
+    gap: 11px; padding: 6px 11px; border: 0; border-radius: 8px; box-shadow: none;
     background: transparent; color: #f5effa; text-align: start; text-decoration: none;
-    font: inherit; font-size: .94rem; font-weight: 580;
+    font: inherit; font-size: .9rem; font-weight: 540;
   }
   #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button) svg {
-    display: block; flex: none; width: 18px; height: 18px; color: #b6a7c7;
+    display: block; flex: none; width: 17px; height: 17px; color: #b3a5bf;
   }
   #mobile-drawer :is(a, button):focus-visible { outline: 2px solid #c7a6fa; outline-offset: -2px; }
   #mobile-drawer :is(.mobile-menu-list, #account-menu) :is([aria-current], [data-current]) {
-    color: #eddcff; background: #31243e;
+    color: #f0dfff; background: #bFA1f218;
   }
-  #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button):active { background: #372b42; }
+  #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button):active { background: #bFA1f224; }
   #mobile-drawer .mobile-menu-next::after {
     content: ''; width: 7px; height: 7px; margin-inline-start: auto; margin-inline-end: 4px; flex: none;
     border: solid #aa98bb; border-width: 1px 1px 0 0; transform: rotate(45deg);
