@@ -8,7 +8,7 @@ import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showca
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261207.uid-links';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261208.public-skeleton-parity';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261207.profile-wish-release';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261214.guides';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261208.beta-main';
@@ -111,7 +111,7 @@ content.addEventListener('contextmenu', event => {
 });
 const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
 const nav = document.querySelector('#navigation');
-const pages = ['home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools', 'events'];
+const pages = ['home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools', 'events', 'guides'];
 let routeVersion = 0;
 let renderedHash;
 let renderedUser;
@@ -328,7 +328,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const playerDirectory = section === 'players' && rawId === undefined;
   const favoritesTab = playerDirectory && params.get('tab') === 'favorites';
   content.dataset.page = playerDirectory ? 'players-directory' :
-    (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin','events'].includes(section) ? section : '');
+    (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin','events','guides'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
   let backTo = gamePage ? '#database' : ['achievements','my-collection'].includes(section) ? '#tools' : '#home';
   if (section === 'build-score') {
@@ -372,7 +372,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const reuseAdminStatus = switchAdminTab && availabilityCheckedUser === currentUser &&
     Date.now() - availabilityCheckedAt < consoleAccessTtl;
   const holdContent = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
-  const standaloneOverview = ['settings','admin','users','myprofile'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
+  const standaloneOverview = ['settings','admin','users','myprofile'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'guides' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
@@ -496,6 +496,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (section === 'events') {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
+    } else if (section === 'guides') {
+      const { showGuides } = await import('./guides.mjs?v=20261214.guides');
+      if (isCurrent()) await showGuides(content, rawId, { params, isCurrent, rerender: () => void route(false) });
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';

@@ -1,5 +1,5 @@
 import { publicProfileBadges } from './profile-badges.mjs?v=20261208.beta-main';
-import { routeHref } from './routes.mjs?v=20261207.profile-wish-release';
+import { routeHref } from './routes.mjs?v=20261214.guides';
 import { bannerImageUrl } from './banner-image.mjs';
 import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
 installAvatarFallback();

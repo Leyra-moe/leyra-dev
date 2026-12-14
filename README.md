@@ -36,6 +36,14 @@ Planner talent costs use the same pinned Genshin-DB package as the ascension cat
 `node scripts/prepare-planner-talents.mjs <package-directory> assets/data/material-planner.json assets/data/material-planner-talents.json`.
 Generic Traveler entries do not guess an element; select an elemental variant to calculate its talent costs.
 
+## Guides
+
+**Guides** (/guides on GitHub Pages) shows the current 5★ banner characters from the Events calendar, New This Patch, and All Guides with search and Element and Role filters. Published guides live in `js/guide-data.mjs`. Every recommendation cites a source and the game version it was checked against.
+
+Creating, reviewing and publishing are simulated on Dev only. Switch roles with the Dev demo bar on the Guides page, and the work stays in this browser's localStorage. The rules are checked in `js/guide-store.mjs`, not only in the interface. Server-side permissions for a live launch are described in `docs/guides-server.md`; nothing there is deployed.
+
+To preview a banner change on Dev, open `/guides?bannerTime=2026-12-16T12:00:00Z`.
+
 ## Wish Counter
 
 Open **Progress → Wish Counter** (/progress/wish) on the GitHub preview. The dashboard starts at zero until you import real wishes. Import a Leyra Wish Counter v1 backup, a Paimon.moe Settings JSON export, a CSV with original Wish IDs, or [UIGF v4.0–4.2](https://uigf.org/en/standards/uigf.html) JSON containing Genshin (`hk4e`) records. Review how many wishes will be added for each UID before applying the import. Reimports retain older wishes. Formats that supply an original decimal Wish ID deduplicate by UID plus that ID. Export a Leyra JSON backup to move all accounts to another browser. The browser stores history in IndexedDB; opening a previous preview migrates its old localStorage data only after the new copy is committed. Leyra does not upload wish data or require sign-in. Storage is per browser and site; export a backup before clearing site data or changing domains.

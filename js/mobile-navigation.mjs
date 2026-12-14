@@ -1,4 +1,4 @@
-import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261207.profile-wish-release';
+import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { navigationGroups } from './desktop-navigation.mjs?v=20261208.beta-rollout2';
