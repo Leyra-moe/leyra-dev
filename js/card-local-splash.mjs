@@ -1,6 +1,7 @@
 // Only browser-local image blobs are used here. No account, backup, or network API.
 const rasterTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
-const maxFileSize = 10 * 1024 * 1024;
+const maxFileSizeMB = 25;
+const maxFileSize = maxFileSizeMB * 1024 * 1024;
 const originals = new WeakMap();
 const paints = new WeakMap();
 
@@ -53,6 +54,7 @@ export function imageFromClipboard(data) {
 }
 
 const defaultPosition = Object.freeze({ x: 50, y: 40 });
+const wholeImagePosition = Object.freeze({ x: 50, y: 50 });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export function splashPosition(value) {
   return Object.fromEntries(Object.entries(defaultPosition).map(([axis, fallback]) =>
@@ -80,9 +82,83 @@ export function splashDragPosition(start, point, size) {
   });
 }
 
+const defaultFraming = Object.freeze({ zoom: 110, fit: true });
+export function splashFraming(value) {
+  return {
+    zoom: typeof value?.zoom === 'number' && Number.isFinite(value.zoom)
+      ? Math.round(clamp(value.zoom, 100, 200)) : defaultFraming.zoom,
+    fit: value?.fit !== false,
+  };
+}
+
 export function splashTransform(value) {
   const { panX, panY } = splashPan(value);
-  return panX || panY ? `translate(${panX}%, ${panY}%)` : '';
+  const { zoom } = splashFraming(value);
+  return [panX || panY ? `translate(${panX}%, ${panY}%)` : '', zoom === 100 ? '' : `scale(${zoom / 100})`].filter(Boolean).join(' ');
+}
+
+// Keep the crop anchored to the card, not to the moving image. Both the browser
+// and PNG renderer use the same feather stops in frame-relative coordinates.
+const framedImages = new WeakMap();
+const framingObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
+  for (const {target} of entries) {
+    if (!target.isConnected) framingObserver.unobserve(target);
+    else refreshFraming(target);
+  }
+}) : null;
+
+function refreshFraming(image) {
+  const value = framedImages.get(image);
+  if (!value) return;
+  const { zoom } = splashFraming(value);
+  if (zoom === 100) {
+    delete image.dataset.artFeather;
+    image.style.maskImage = 'none';
+    image.style.maskComposite = '';
+    image.style.clipPath = '';
+    return;
+  }
+  const factor = zoom / 100;
+  const {panX,panY} = splashPan(value);
+  const inverse = (fraction, pan) => (fraction - .5 - pan / 100) / factor + .5;
+  image.style.clipPath = `inset(${inverse(0,panY)*100}% ${(1-inverse(1,panX))*100}% ${(1-inverse(1,panY))*100}% ${inverse(0,panX)*100}%)`;
+  const crop = visibleSplashCrop({width:image.naturalWidth,height:image.naturalHeight},
+    {width:image.clientWidth,height:image.clientHeight}, value);
+  if (!crop) {
+    delete image.dataset.artFeather;
+    image.style.maskImage = 'none';
+    return;
+  }
+  const [left,top,width,height] = crop.target;
+  const edgeStops = (start, length, startFade, endFade) => {
+    const end = clamp(start+length,0,1);
+    return [
+      ...(start > .012 ? [[start,0],[start + length*startFade,1]] : [[0,1]]),
+      [end - length*endFade,1], [end,0],
+    ];
+  };
+  const horizontal = edgeStops(left,width,.11,.21);
+  const vertical = edgeStops(top,height,.11,.14);
+  image.dataset.artFeather = JSON.stringify([horizontal,vertical]);
+  const gradient = (direction, stops, pan) => `linear-gradient(${direction}, ${stops.map(([offset,alpha]) =>
+    `rgba(0,0,0,${alpha}) ${inverse(offset,pan)*100}%`).join(', ')})`;
+  image.style.maskImage = gradient('90deg',horizontal,panX) + ', ' + gradient('180deg',vertical,panY);
+  image.style.maskComposite = 'intersect';
+}
+
+function paintFraming(image, value) {
+  const { zoom, fit } = splashFraming(value);
+  image.style.objectFit = fit ? 'contain' : '';
+  image.style.maskImage = fit ? 'none' : '';
+  image.style.transform = splashTransform(value);
+  image.style.setProperty('--splash-zoom', zoom / 100);
+  image.style.clipPath = zoom === 100 ? '' : `inset(${(1 - 100 / zoom) * 50}%)`;
+  if (fit) {
+    if (!framedImages.has(image)) image.addEventListener('load', () => refreshFraming(image));
+    framedImages.set(image,value);
+    if (image.isConnected) framingObserver?.observe(image);
+    refreshFraming(image);
+  }
 }
 
 // Match the CSS linear-gradient when a compensated stop falls outside the
@@ -176,17 +252,21 @@ export function visibleSplashCrop(imageSize, frameSize, position) {
   const { width: imageWidth, height: imageHeight } = imageSize;
   const { width, height } = frameSize;
   if (![imageWidth, imageHeight, width, height].every(value => Number.isFinite(value) && value > 0)) return null;
-  const scale = Math.max(width / imageWidth, height / imageHeight);
+  const { zoom, fit } = splashFraming(position);
+  const factor = zoom / 100;
+  const baseScale = (fit ? Math.min : Math.max)(width / imageWidth, height / imageHeight);
+  const scale = baseScale * factor;
   const fittedWidth = imageWidth * scale;
   const fittedHeight = imageHeight * scale;
   const { x, y } = splashPosition(position);
   const { panX, panY } = splashPan(position);
-  const left = (width - fittedWidth) * x / 100 + width * panX / 100;
-  const top = (height - fittedHeight) * y / 100 + height * panY / 100;
-  const visibleLeft = Math.max(0, left);
-  const visibleTop = Math.max(0, top);
-  const visibleWidth = Math.min(width, left + fittedWidth) - visibleLeft;
-  const visibleHeight = Math.min(height, top + fittedHeight) - visibleTop;
+  const offsetX = width * panX / 100, offsetY = height * panY / 100;
+  const left = (width - imageWidth * baseScale) * x / 100 * factor + width * (1 - factor) / 2 + offsetX;
+  const top = (height - imageHeight * baseScale) * y / 100 * factor + height * (1 - factor) / 2 + offsetY;
+  const visibleLeft = Math.max(0, left, fit ? 0 : offsetX);
+  const visibleTop = Math.max(0, top, fit ? 0 : offsetY);
+  const visibleWidth = Math.min(width, left + fittedWidth, fit ? width : width + offsetX) - visibleLeft;
+  const visibleHeight = Math.min(height, top + fittedHeight, fit ? height : height + offsetY) - visibleTop;
   if (visibleWidth <= 0 || visibleHeight <= 0) return null;
   return {
     source: [(visibleLeft - left) / scale, (visibleTop - top) / scale, visibleWidth / scale, visibleHeight / scale],
@@ -230,7 +310,7 @@ function paintPalette(element, palette, prefix) {
 
 async function normalizeImage(file) {
   if (!rasterTypes.has(file.type) || !file.size || file.size > maxFileSize) {
-    throw new Error('Choose a PNG, JPG or WebP up to 10 MB.');
+    throw new Error(`Choose a PNG, JPG or WebP up to ${maxFileSizeMB} MB.`);
   }
   const src = URL.createObjectURL(file);
   try {
@@ -247,8 +327,40 @@ async function normalizeImage(file) {
     const palette = samplePalette(image);
     const blob = await new Promise((resolve, reject) => canvas.toBlob(
       blob => blob ? resolve(blob) : reject(new Error('This image could not be saved.')), 'image/webp', .94));
-    return { blob, palette, color: palette?.[2] ?? null, ...defaultPosition, adaptive: false };
+    return { blob, palette, color: palette?.[2] ?? null, ...defaultPosition, ...defaultFraming, adaptive: false };
   } finally { URL.revokeObjectURL(src); }
+}
+
+function artistName(value) {
+  return typeof value === 'string'
+    ? Array.from(value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,'').replace(/\s+/gu,' ').trim()).slice(0,48).join('').trimEnd()
+    : '';
+}
+
+function paintArtistCredit(art, value) {
+  const name = artistName(value);
+  let meta = art.querySelector(':scope > .card-character-meta');
+  let credit = meta?.querySelector(':scope > .card-artist-credit');
+  if (!name) {
+    credit?.remove();
+    if (meta?.hasAttribute('data-art-credit-only')) meta.remove();
+    return;
+  }
+  const doc = art.ownerDocument;
+  if (!meta) {
+    meta = doc.createElement('div');
+    meta.className = 'card-character-meta';
+    meta.setAttribute('data-art-credit-only','');
+    art.append(meta);
+  }
+  if (!credit) {
+    credit = doc.createElement('span');
+    credit.className = 'card-artist-credit';
+    credit.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4-4a2.1 2.1 0 0 1 3 3l-8 9-3-3 4-5Z"/><path d="M12 14c1 2-.4 5-3 5-2 0-3.5.5-5 2 .3-2.2-1.6-4.1.1-6.2C5.7 12.7 8.5 13 10 14"/></svg><bdi></bdi>';
+    meta.prepend(credit);
+  }
+  credit.title = 'Artwork credit: ' + name;
+  credit.querySelector('bdi').textContent = name;
 }
 
 async function readSplash(key) {
@@ -270,16 +382,21 @@ async function readSplash(key) {
       palette = samplePalette(image);
     } catch { /* Keep the saved fallback color if decoding fails. */ }
   }
-  return { blob, ...splashPosition(stored), ...splashPan(stored), adaptive, palette: palette ?? (adaptive ? legacyPalette(stored.palette) : null),
-    color: isHexColor(stored.color) ? stored.color : null, src };
+  // Center existing artwork at 100% so a legacy pan cannot crop the full image.
+  const framing = splashFraming({ ...stored, zoom: stored?.zoom ?? 100, fit: true });
+  const position = framing.zoom === 100 ? wholeImagePosition : stored;
+  return { blob, ...splashPosition(position), ...splashPan(position), ...framing, adaptive, palette: palette ?? (adaptive ? legacyPalette(stored.palette) : null),
+    color: isHexColor(stored.color) ? stored.color : null, artist: artistName(stored.artist), src };
 }
 
 export function setWideSplashExtent(image) {
   image?.parentElement?.classList.toggle('card-character--wide-art',
     image.naturalHeight > 0 && image.naturalWidth >= image.naturalHeight * 1.55);
+  refreshFraming(image);
 }
 
 function applySplash(art, artwork) {
+  paintArtistCredit(art, artwork?.artist);
   const card = art.closest('.personal-card');
   const palette = artwork?.adaptive
     ? validPalette(artwork.palette) ?? (isHexColor(artwork.color) ? Array(6).fill(artwork.color) : null)
@@ -289,6 +406,7 @@ function applySplash(art, artwork) {
   let bleed = art.querySelector(':scope > .card-splash--bleed');
   let tail = art.querySelector(':scope > .card-splash--tail');
   if (!artwork) {
+    if (current) framingObserver?.unobserve(current);
     bleed?.remove();
     tail?.remove();
     const original = originals.get(art);
@@ -330,14 +448,17 @@ function applySplash(art, artwork) {
     tail.src = artwork.src;
   }
   const position = artwork.x + '% ' + artwork.y + '%';
-  current.style.objectPosition = bleed.style.objectPosition = tail.style.objectPosition = position;
+  current.style.objectPosition = tail.style.objectPosition = position;
+  bleed.style.objectPosition = '50% 40%';
+  paintFraming(bleed, {panX:0,panY:0,zoom:100,fit:false});
   const {panX,panY} = splashPan(artwork);
-  for (const layer of [current,bleed,tail]) {
+  for (const layer of [current,tail]) {
     // The soft tail is 18% taller; compensate so all layers move by the same pixels.
     const y = layer === tail ? panY / 1.18 : panY;
     layer.style.setProperty('--splash-pan-x', panX + '%');
     layer.style.setProperty('--splash-pan-y', y + '%');
-    layer.style.transform = layer === tail && (panX || y) ? `translate(${panX}%, ${y}%)` : splashTransform(artwork);
+    // Keep the soft continuation blended, including when the foreground fits in full.
+    paintFraming(layer, { ...artwork, panY: y, fit: layer === current });
   }
 }
 
@@ -369,15 +490,19 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
       </div>
       <div class="card-art-position" data-art-position hidden>
         <h4>Adjust artwork</h4>
-        <div class="card-art-preview" data-art-preview><img alt="" draggable="false"></div>
-        <p class="card-art-hint">Drag in any direction or use the sliders. Reset position brings the artwork back.</p>
+        <div class="card-art-preview" data-art-preview><img class="card-art-preview-backdrop" alt="" draggable="false"><img data-art-image alt="" draggable="false"></div>
+        <p class="card-art-hint">100% shows the whole image. Zoom in to move it.</p>
         <div class="card-art-axes">
           <label>Horizontal <input type="range" min="${-panLimit}" max="${panLimit}" step="0.1" data-art-x></label>
           <label>Vertical <input type="range" min="${-panLimit}" max="${panLimit}" step="0.1" data-art-y></label>
+          <label><span>Zoom: <output data-art-zoom-value>110%</output></span><input aria-label="Zoom" type="range" min="100" max="200" step="1" value="110" data-art-zoom></label>
         </div>
         <label class="card-art-match"><input type="checkbox" data-art-adaptive> Adaptive background</label>
+        <label class="card-art-artist">Artist name <small>(optional)</small>
+          <input type="text" data-art-artist maxlength="48" autocomplete="off" placeholder="Artist name">
+        </label>
         <div class="card-art-actions">
-          <button type="button" class="button" data-art-center>Reset position</button>
+          <button type="button" class="button" data-art-center>Reset framing</button>
         </div>
       </div>
       <p data-art-status role="status"></p>
@@ -389,15 +514,19 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   const status = section.querySelector('[data-art-status]');
   const adjust = section.querySelector('[data-art-position]');
   const frame = section.querySelector('[data-art-preview]');
-  const preview = frame.querySelector('img');
+  const preview = frame.querySelector('[data-art-image]');
+  const backdrop = frame.querySelector('.card-art-preview-backdrop');
   const horizontal = section.querySelector('[data-art-x]');
   const vertical = section.querySelector('[data-art-y]');
+  const zoom = section.querySelector('[data-art-zoom]');
+  const zoomValue = section.querySelector('[data-art-zoom-value]');
   const adaptive = section.querySelector('[data-art-adaptive]');
+  const artist = section.querySelector('[data-art-artist]');
   const center = section.querySelector('[data-art-center]');
   let editVersion = 0;
   let selected = null;
   let busy = false;
-  let draft = { ...defaultPosition, ...splashPan(), adaptive: false };
+  let draft = { ...defaultPosition, ...splashPan(), ...defaultFraming, adaptive: false };
   let previewPalette = null;
   let paletteTimer;
   let paletteKey;
@@ -430,7 +559,11 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     ? paintCard({ ...selected, ...draft, palette: previewPalette }) : false;
   const paintPreview = () => {
     preview.style.objectPosition = draft.x + '% ' + draft.y + '%';
-    preview.style.transform = splashTransform(draft);
+    paintFraming(preview, draft);
+    zoom.value = draft.zoom;
+    zoom.setAttribute('aria-valuetext', draft.zoom + '%');
+    zoomValue.value = draft.zoom + '%';
+    horizontal.disabled = vertical.disabled = busy || draft.zoom === 100;
     preview.style.setProperty('--splash-pan-x', splashPan(draft).panX + '%');
     horizontal.value = draft.panX;
     vertical.value = draft.panY;
@@ -446,7 +579,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     if (!selected || !draft.adaptive || !preview.complete || !preview.naturalWidth) return false;
     const size = previewSize();
     if (!size) return false;
-    const stamp = [draft.x, draft.y, draft.panX, draft.panY, (size.width / size.height).toFixed(4)].join(':');
+    const stamp = [draft.x, draft.y, draft.panX, draft.panY, draft.zoom, draft.fit, (size.width / size.height).toFixed(4)].join(':');
     if (stamp === paletteKey) return false;
     paletteKey = stamp;
     const palette = samplePalette(preview, size, draft);
@@ -474,10 +607,11 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     const hasCustom = Boolean(artwork);
     adjust.hidden = reset.hidden = !hasCustom;
     choose.textContent = hasCustom ? 'Replace image' : 'Choose file';
-    if (!hasCustom) { preview.removeAttribute('src'); return; }
+    artist.value = artwork?.artist ?? '';
+    if (!hasCustom) { preview.removeAttribute('src'); backdrop.removeAttribute('src'); return; }
     previewPalette = artwork.palette;
-    draft = { ...splashPosition(artwork), ...splashPan(artwork), adaptive: artwork.adaptive };
-    if (preview.getAttribute('src') !== artwork.src) preview.src = artwork.src;
+    draft = { ...splashPosition(artwork), ...splashPan(artwork), ...splashFraming(artwork), adaptive: artwork.adaptive, artist: artistName(artwork.artist) };
+    if (preview.getAttribute('src') !== artwork.src) preview.src = backdrop.src = artwork.src;
     previewAspect();
     paintPreview();
   };
@@ -488,7 +622,8 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   choose.addEventListener('click', () => input.click());
   const setBusy = value => {
     busy = value;
-    for (const control of [choose, reset, horizontal, vertical, adaptive, center]) control.disabled = value;
+    for (const control of [choose, reset, zoom, adaptive, artist, center]) control.disabled = value;
+    horizontal.disabled = vertical.disabled = value || draft.zoom === 100;
   };
   const writeArtwork = artwork => {
     const { src, ...record } = artwork ?? {};
@@ -549,7 +684,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     } finally { setBusy(false); }
   };
   const setPosition = value => {
-    const next = { ...splashPosition(value), ...splashPan(value) };
+    const next = { ...splashPosition(value), ...splashPan(value), ...splashFraming(value) };
     if (Object.keys(next).every(key => draft[key] === next[key])) return;
     Object.assign(draft, next);
     paintPreview();
@@ -560,6 +695,11 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
   vertical.addEventListener('input', () => setPosition({ ...draft, panY: +vertical.value }));
   horizontal.addEventListener('change', () => void flushAdjustments());
   vertical.addEventListener('change', () => void flushAdjustments());
+  zoom.addEventListener('input', () => {
+    const value = +zoom.value;
+    setPosition(value === 100 ? { ...wholeImagePosition, zoom: value } : { ...draft, zoom: value });
+  });
+  zoom.addEventListener('change', () => void flushAdjustments());
   adaptive.addEventListener('change', () => {
     draft.adaptive = adaptive.checked;
     paintPreview();
@@ -571,7 +711,7 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     void flushAdjustments();
   });
   frame.addEventListener('pointerdown', event => {
-    if (busy || drag || event.button !== 0 || !preview.naturalWidth) return;
+    if (busy || drag || draft.zoom === 100 || event.button !== 0 || !preview.naturalWidth) return;
     const width = frame.clientWidth, height = frame.clientHeight;
     if (!width || !height) return;
     drag = { id: event.pointerId, px: event.clientX, py: event.clientY, ...splashPan(draft), width, height };
@@ -602,6 +742,16 @@ export function connectLocalSplashControls(container, root, build, onChange = ()
     else status.textContent = 'Copy the image itself, not its URL or filename.';
   });
   paste.addEventListener('input', () => { paste.value = ''; });
+  artist.addEventListener('input', () => {
+    if (busy || !selected) return;
+    const name = artistName(artist.value);
+    if (name === draft.artist) return;
+    draft.artist = name;
+    const art = root?.querySelector('.card-character');
+    if (art) paintArtistCredit(art, name);
+    scheduleAdjustment();
+  });
+  artist.addEventListener('blur', () => { artist.value = artistName(artist.value); });
   reset.addEventListener('click', () => void change(null));
   container.addEventListener('close', () => void flushAdjustments());
   container.append(section);

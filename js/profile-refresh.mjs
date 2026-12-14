@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261208.account-uid-separation';
+import { api } from './api.mjs?v=20261214.dev-owner-demo';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);
@@ -106,3 +106,4 @@ export function connectProfileRefresh(form, player, updated) {
     clearInterval(interval);
   };
 }
+

@@ -48,7 +48,7 @@ export function discordInviteSettings() {
   return `<article class="panel details admin-card">
     <h2>Discord community link</h2>
     <form class="account-form admin-discord-invite-form" data-discord-invite-form>
-      <p>The link appears at the bottom of Leyra. Leave it blank to hide it.</p>
+      <p>The link appears in the header and footer. Leave it blank to hide it.</p>
       <label class="select-label">Discord invite URL
         <input type="text" inputmode="url" name="invite" maxlength="128" autocapitalize="off" spellcheck="false" placeholder="discord.gg/…" disabled>
       </label>

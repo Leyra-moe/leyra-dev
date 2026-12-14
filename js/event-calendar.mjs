@@ -1,13 +1,13 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.public-skeleton-parity';
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
-import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261208.build-card-beta';
+import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261209.local-game-details';
 import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
-import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.event-archive-webp';
-import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.event-archive-webp';
+import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.public-skeleton-parity';
+import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.public-skeleton-parity';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.skeleton-parity2';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.public-skeleton-parity';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });

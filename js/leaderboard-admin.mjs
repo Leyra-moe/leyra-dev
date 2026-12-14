@@ -1,8 +1,9 @@
 // Console › Leaderboards: create and tune scoring v2 profiles with a live preview.
 // Live: api('admin', {section:'rankings', …}) as described in docs/rankings-server.md.
 // Dev preview: writes are disabled, so saves become browser drafts and JSON exports.
-import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { scoreBuild, rankRows, validateProfile, normalizeProfile, referencePoints, substatNames, mainSlots, mainStatOptions, pieceSlots, defaults } from './scoring-v2.mjs?v=20261206.scoring-v2';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261209.local-collection';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 const reviewSlugs = new Set(defaultRankingProfiles.filter(entry => entry.review).map(entry => entry.slug));
 
@@ -77,12 +78,29 @@ const listFilters = [
   ['draft', 'Drafts', entry => entry.status === 'draft'],
   ['hidden', 'Hidden', entry => entry.status === 'hidden'],
 ];
-function listView(entries, visible, { preview, notice, filter }) {
+function rankingBuildCount(value) {
+  const count = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+  return Number.isSafeInteger(count) && count >= 0 ? count : null;
+}
+
+export function sortRankingEntriesByBuildCount(entries, direction) {
+  if (direction !== 'descending' && direction !== 'ascending') return entries;
+  const factor = direction === 'descending' ? -1 : 1;
+  return [...entries].sort((a,b) => {
+    const left = rankingBuildCount(a.builds), right = rankingBuildCount(b.builds);
+    if (left === null || right === null) return Number(left === null) - Number(right === null);
+    return factor * (left - right);
+  });
+}
+
+function listView(entries, visible, { preview, notice, filter, buildDirection }) {
+  const nextDirection = buildDirection === 'descending' ? 'ascending' : 'descending';
+  const arrow = buildDirection === 'descending' ? '↓' : buildDirection === 'ascending' ? '↑' : '↕';
   const rows = visible.map(entry => `<tr>
       <td><strong>${e(entry.character)}</strong><span class="lb-admin-sub">${e(entry.mode)}</span></td>
       <td>${entry.status !== 'active' ? `<span class="lb-admin-status lb-admin-status-${e(entry.status)}">${e(statusLabels[entry.status] ?? entry.status)}</span>` : ''}${entry.review ? '<span class="lb-admin-review" title="Values were not checked by hand yet">Review</span>' : ''}${entry.local ? '<span class="lb-admin-review">Browser draft</span>' : ''}${entry.status === 'active' && !entry.review && !entry.local ? '<span class="lb-admin-sub">Live</span>' : ''}</td>
       <td>v${e(entry.version ?? 1)}</td>
-      <td>${entry.builds ?? '—'}</td>
+      <td>${rankingBuildCount(entry.builds) ?? '—'}</td>
       <td><button type="button" class="button" data-lb-edit="${e(entry.slug)}">Edit</button></td>
     </tr>`).join('');
   const chips = listFilters.map(([key, label, test]) => `<label><input type="radio" name="lb-filter" value="${key}" data-lb-filter${filter === key ? ' checked' : ''}><span>${label} <b>${entries.filter(test).length}</b></span></label>`).join('');
@@ -92,18 +110,35 @@ function listView(entries, visible, { preview, notice, filter }) {
         <label class="lb-admin-search">Search <input type="search" data-lb-search placeholder="Character or mode"></label>
         <button type="button" class="button primary" data-lb-add>Add character</button></div>
       <fieldset class="admin-status-filter lb-admin-filter"><legend>Show</legend><div>${chips}</div></fieldset>
-      <div class="lb-admin-table-wrap"><table class="lb-admin-table"><thead><tr><th>Character · mode</th><th>Status</th><th>Version</th><th>Builds</th><th></th></tr></thead>
+      <div class="lb-admin-table-wrap"><table class="lb-admin-table"><thead><tr><th>Character · mode</th><th>Status</th><th>Version</th><th scope="col" aria-sort="${buildDirection}"><button type="button" class="lb-admin-sort" data-lb-build-sort aria-label="Builds: sort ${nextDirection}" title="Sort builds ${nextDirection}">Builds <span aria-hidden="true">${arrow}</span></button></th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="5">${entries.length ? 'No rankings match.' : 'No rankings yet.'}</td></tr>`}</tbody></table></div>
       ${preview ? '<p class="lb-admin-sub">Dev preview: saving keeps a draft in this browser. Use Export JSON to move a profile to production.</p>' : ''}
     </section>`;
 }
 
-function addDialog(entries) {
-  const characters = [...new Set(entries.map(x => x.character))].sort();
+export function rankingCharacterNames(entries, catalogue = []) {
+  const names = new Map();
+  const add = name => {
+    const clean = typeof name === 'string' ? name.trim() : '';
+    if (clean && !names.has(clean.toLowerCase())) names.set(clean.toLowerCase(), clean);
+  };
+  for (const row of catalogue) {
+    // The rankings identify the Traveler by element, not by twin or the generic name.
+    if (row?.name === 'Traveler') {
+      if (/^(Anemo|Geo|Electro|Dendro|Hydro|Pyro|Cryo)$/.test(row.element ?? '')) add(row.element + ' Traveler');
+    } else add(row?.name);
+  }
+  for (const entry of entries) add(entry?.character);
+  return [...names.values()].sort((a,b) => a.localeCompare(b,'en',{sensitivity:'base'}));
+}
+
+function addDialog(entries, catalogue) {
+  const characters = rankingCharacterNames(entries, catalogue);
   return `<dialog class="lb-admin-dialog" aria-labelledby="lb-add-title"><form method="dialog" data-lb-add-form>
     <h3 id="lb-add-title">Add character</h3>
     <label>Character <input name="character" required maxlength="60" list="lb-characters" placeholder="Name as in the Database"></label>
     <datalist id="lb-characters">${characters.map(c => `<option value="${e(c)}">`).join('')}</datalist>
+    <p class="lb-admin-sub" data-lb-catalogue-status role="status" hidden></p>
     <label>Mode <input name="mode" required maxlength="60" placeholder="e.g. Vaporize, Support"></label>
     <label>Start from <select name="template"><option value="">Empty profile</option>${entries.map(x => `<option value="${e(x.slug)}">${e(x.character)} · ${e(x.mode)}</option>`).join('')}</select></label>
     <p class="lb-admin-error" data-lb-add-error role="alert"></p>
@@ -165,9 +200,42 @@ function editorView(entry, { preview }) {
 }
 
 // ——— controller ———
-export function connectLeaderboardAdmin(root, { api, active = () => true, preview = false } = {}) {
+export function connectLeaderboardAdmin(root, { api, active = () => true, preview = false,
+  loadCharacters = () => publishedCatalogue('characters') } = {}) {
   const request = (operation, data = {}) => api('admin', { section: 'rankings', operation, ...data });
-  let entries = [], notice = '', serverReady = !preview, query = '', filter = 'all';
+  let entries = [], notice = '', serverReady = !preview, query = '', filter = 'all', buildDirection = 'none';
+  let characterCatalogue;
+  let catalogueRequest;
+  function showAddCharacter() {
+    const dialog = root.querySelector('.lb-admin-dialog');
+    dialog.showModal();
+    const suggestions = dialog.querySelector('#lb-characters');
+    const status = dialog.querySelector('[data-lb-catalogue-status]');
+    const showSuggestions = rows => {
+      if (!active() || !root.contains(dialog)) return;
+      suggestions.replaceChildren(...rankingCharacterNames(entries, rows).map(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        return option;
+      }));
+      status.textContent = '';
+      status.hidden = true;
+    };
+    if (characterCatalogue) {
+      showSuggestions(characterCatalogue);
+      return;
+    }
+    status.hidden = false;
+    status.textContent = 'Loading characters…';
+    catalogueRequest ??= Promise.resolve().then(loadCharacters).then(rows => {
+      if (!Array.isArray(rows) || !rows.length) throw new Error('Empty catalogue');
+      characterCatalogue = rows;
+      return rows;
+    }).finally(() => { catalogueRequest = undefined; });
+    void catalogueRequest.then(showSuggestions).catch(() => {
+      if (active() && root.contains(dialog)) status.textContent = 'Character suggestions could not load. You can still enter the name.';
+    });
+  }
 
   async function loadList() {
     root.innerHTML = '<p class="feedback" role="status">Loading rankings…</p>';
@@ -199,31 +267,46 @@ export function connectLeaderboardAdmin(root, { api, active = () => true, previe
 
   function renderList() {
     const test = listFilters.find(([key]) => key === filter)?.[2] ?? (() => true);
-    const visible = entries.filter(x => test(x) && (!query || (x.character + ' ' + x.mode).toLowerCase().includes(query)));
-    root.innerHTML = listView(entries, visible, { preview: preview || !serverReady, notice, filter }) + addDialog(entries);
+    const term = query.trim().toLowerCase();
+    const visible = sortRankingEntriesByBuildCount(entries.filter(x => test(x) && (!term || (x.character + ' ' + x.mode).toLowerCase().includes(term))), buildDirection);
+    root.innerHTML = listView(entries, visible, { preview: preview || !serverReady, notice, filter, buildDirection }) + addDialog(entries, characterCatalogue);
+    root.querySelector('[data-lb-build-sort]').addEventListener('click', () => {
+      buildDirection = buildDirection === 'descending' ? 'ascending' : 'descending';
+      renderList();
+      root.querySelector('[data-lb-build-sort]')?.focus();
+    });
     for (const chip of root.querySelectorAll('[data-lb-filter]')) chip.addEventListener('change', () => { filter = chip.value; renderList(); root.querySelector(`[data-lb-filter][value="${filter}"]`)?.focus(); });
     const search = root.querySelector('[data-lb-search]');
     search.value = query;
     search.addEventListener('input', () => {
-      query = search.value.trim().toLowerCase();
+      query = search.value;
       const pos = search.selectionStart;
       renderList();
       const next = root.querySelector('[data-lb-search]');
       next.focus(); next.setSelectionRange(pos, pos);
     });
-    root.querySelector('[data-lb-add]').addEventListener('click', () => root.querySelector('.lb-admin-dialog').showModal());
+    root.querySelector('[data-lb-add]').addEventListener('click', showAddCharacter);
     const form = root.querySelector('[data-lb-add-form]');
     form.addEventListener('submit', event => {
       if (event.submitter?.value !== 'create') return;
       const data = Object.fromEntries(new FormData(form));
-      const slug = slugify(data.character + ' ' + data.mode);
+      const typedName = data.character.trim();
+      const character = rankingCharacterNames(entries, characterCatalogue)
+        .find(name => name.toLowerCase() === typedName.toLowerCase()) ?? typedName;
+      const mode = data.mode.trim();
+      if (!character || !mode) {
+        event.preventDefault();
+        form.querySelector('[data-lb-add-error]').textContent = 'Enter a character and mode.';
+        return;
+      }
+      const slug = slugify(character + ' ' + mode);
       if (entries.some(x => x.slug === slug)) {
         event.preventDefault();
         form.querySelector('[data-lb-add-error]').textContent = 'This character already has a ranking with that mode.';
         return;
       }
       const template = entries.find(x => x.slug === data.template);
-      const entry = { slug, character: data.character.trim(), mode: data.mode.trim(), role: template?.role ?? '', status: 'draft', version: 0, isNew: true,
+      const entry = { slug, character, mode, role: template?.role ?? '', status: 'draft', version: 0, isNew: true,
         profile: template ? clone(template.profile) : { weights: { 'CRIT Rate': 1, 'CRIT DMG': 1 }, mains: { Sands: { 'ATK%': 1 }, Goblet: { 'ATK%': 1 }, Circlet: { 'CRIT Rate': 1, 'CRIT DMG': 1 } }, erTarget: 130, critBase: 5 } };
       openEditor(entry);
     });

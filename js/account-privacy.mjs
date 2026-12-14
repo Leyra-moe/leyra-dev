@@ -1,8 +1,9 @@
 import { notifySignatureRefresh, sameVerification, signatureCheckPlan } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { publicUid } from './data.mjs?v=20261205.alpha-031';
-import { api } from './api.mjs?v=20261208.account-uid-separation';
-import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
+import { publicUid } from './data.mjs?v=20261206.release-v2';
+import { api } from './api.mjs?v=20261214.dev-owner-demo';
+import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { forgetVerification, readVerification, saveVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
+import { createRetentionSetting } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 const challengeRequests = new Map();
 
 export function pendingVerificationFor(owner) {
@@ -351,7 +352,7 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
       state.textContent = entry.banned ? 'UID banned' : entry.removed ? 'Showcase removed' : entry.published ? 'Public showcase' : 'No public showcase';
       const badges = document.createElement('div');
       badges.className = 'privacy-badges';
-      for (const label of entry.primary ? ['Verified', 'Main'] : ['Verified']) {
+      for (const label of entry.primary ? ['Verified', 'Primary'] : ['Verified']) {
         const badge = document.createElement('span');
         badge.className = 'privacy-badge';
         badge.textContent = label;
@@ -359,8 +360,8 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
       }
       const buttons = document.createElement('div');
       buttons.className = 'privacy-actions';
-      if (!entry.primary) buttons.append(action('Set as main', button =>
-        mutate(button, entry, 'primary', null, 'Main account updated.')));
+      if (!entry.primary) buttons.append(action('Make primary', button =>
+        mutate(button, entry, 'primary', null, 'Primary account updated.')));
       buttons.append(action('Unlink', button => mutate(button, entry, 'unlink',
         'Unlink this Genshin account? This permanently deletes its Leyra achievement progress. Its public showcase will remain available.', 'Genshin account unlinked.'), true));
       if (published) {
@@ -393,13 +394,19 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
       details.append(name, badges, state);
       identity.append(avatar, details);
       row.append(identity, buttons);
+      const retention = createRetentionSetting(entry, (select, mode) =>
+        mutate(select, entry, 'retention-mode', null, 'Showcase build retention updated.', { mode }));
+      if (retention) row.append(retention);
       const showAvatar = source => {
         if (!isGameAsset(source) || !row.isConnected) return;
         const img = new Image(48,48);
         img.alt = '';
         img.referrerPolicy = 'no-referrer';
         img.onload = () => { if (row.isConnected) avatar.replaceChildren(img); };
-        img.src = source.replace('/UI_AvatarIcon_Side_Xiao.png','/UI_AvatarIcon_Xiao.png');
+        const square = source.replace('/ui/UI_AvatarIcon_Side_', '/ui/UI_AvatarIcon_');
+        const local = gameImage(square);
+        if (local !== square) img.onerror = () => { img.onerror = null; img.src = square; };
+        img.src = local;
       };
       if (published) {
         void api('profile',{id:entry.id}).then(profile => showAvatar(profile?.avatar)).catch(() => {});
@@ -408,13 +415,22 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
     }
   }
 
-  async function mutate(button, entry, operation, confirmation, success) {
+  async function mutate(button, entry, operation, confirmation, success, extra = {}) {
     if (confirmation && !window.confirm(confirmation)) return;
     await run(ownershipStatus, button, async (request, active) => {
-      await request(operation, { id: entry.id, confirm: true });
+      const response = await request(operation, { id: entry.id, confirm: true, ...extra });
+      if (operation === 'retention-mode') {
+        if (response?.mode !== extra.mode) throw new Error('Retention setting could not be confirmed. Reload Settings and try again.');
+        window.dispatchEvent(new Event('leyra:showcase-retention'));
+      }
       const state = await request('state');
       if (active()) {
+        const keepFocus = document.activeElement === button;
         render(state);
+        if (keepFocus && operation === 'retention-mode') {
+          [...list.querySelectorAll('[data-retention-profile]')]
+            .find(select => select.dataset.retentionProfile === entry.id)?.focus();
+        }
         ownershipStatus.textContent = success;
       }
     });
@@ -579,3 +595,4 @@ export function connectPrivacy(dialog, { privacyRequest, reauthenticate, account
     }),
   };
 }
+

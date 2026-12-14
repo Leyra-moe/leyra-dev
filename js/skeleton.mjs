@@ -1,4 +1,4 @@
-import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.dev-account-parity';
+import { settingsCategories, settingsHeader, settingsSwitch } from './settings-switch.mjs?v=20261207.account-settings';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
 const repeat = (count, render) => Array.from({ length: count }, render).join('');
@@ -249,11 +249,11 @@ function settingsPageSkeleton(key, guest) {
       ]),
       settingsCard('Profile visibility','Control what other players can see.', [
         settingsControl('Show verified Genshin accounts and profile links'),
+        settingsControl('Show Featured Builds that visitors can access'),
       ], guest),
     ], true),
     linked: () => `<div class="settings-card settings-management-card settings-linked-card">${settingsManagementSkeleton('link')}</div>`,
     account: () => `<div class="settings-account-unified">
-      ${guest ? '' : `${profileSettingsBodySkeleton(false)}<div class="settings-card settings-account-actions">${settingsManagementSkeleton('account')}</div>`}
       <div class="settings-card settings-identity-card">
         <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
           <div><h3>${settingsSilhouette('Discord connection')}</h3><p>${settingsSilhouette('Your sign-in method for Leyra.')}</p></div></div>
@@ -261,6 +261,7 @@ function settingsPageSkeleton(key, guest) {
           <p>${settingsSilhouette(guest ? 'Sign in to manage your account.' : 'Joined •••••••••')}</p></div></div>
         ${guest ? settingsButton('Sign in') : ''}
       </div>
+      ${guest ? '' : `${profileSettingsBodySkeleton(false)}<div class="settings-card settings-account-actions">${settingsManagementSkeleton('account')}</div>`}
     </div>`,
     data: () => `<div class="settings-data-grid">
       <div class="settings-card settings-backup-card">
@@ -363,23 +364,16 @@ function aboutSkeleton(back) {
       <h2>${block('route-card-title')}</h2><p>${block('line')}${block('line')}${block('short')}</p>`)}</section>`)}`;
 }
 
-function publicProfileLoading() {
-  return shell('', `<section class="user-profile leyra-profile">
+function publicProfileLoading(back) {
+  return shell('', `${back}<section class="user-profile leyra-profile">
     <header class="panel leyra-profile-hero"><div class="leyra-profile-banner leyra-profile-banner--empty skeleton-shape"></div>
       <div class="leyra-profile-main"><div class="leyra-profile-avatar"><span class="user-profile-avatar skeleton-shape"></span></div>
-        <div class="leyra-profile-name"><div class="leyra-profile-kicker">${block('route-short-line')}</div><h1>${block('route-title')}</h1><div class="leyra-profile-badges">${block('route-chip')}</div>
+        <div class="leyra-profile-name"><h1>${block('route-title')}</h1><div class="leyra-profile-badges">${block('route-chip')}</div>
           <p class="leyra-profile-meta">${block('route-short-line')}</p></div>
         <div class="leyra-profile-actions">${block('route-action')}</div>
       </div></header>
-    <section class="leyra-profile-section leyra-profile-accounts-panel"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2></div>
-      <ul class="leyra-genshin-accounts"><li><div class="leyra-genshin-card">
-        <div class="leyra-genshin-top"><span class="leyra-genshin-avatar skeleton-shape"></span><div class="leyra-genshin-name">${block('route-short-line')}</div></div>
-        <div class="leyra-genshin-stats">${repeat(3, () => '<div>' + block('route-chip') + '</div>')}</div>
-        <div class="leyra-genshin-profile-metrics"><div class="leyra-overview-stats">${repeat(6, () => '<div class="leyra-overview-tile skeleton-shape"></div>')}</div></div>
-      </div></li></ul></section>
-    <section class="leyra-profile-section leyra-profile-showcase"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2>${block('route-action')}</div>
-      <div class="leyra-profile-showcase-filter">${block('route-chip')}</div>
-      <div class="profile-character-strip"><div class="character-selector">${repeat(6,()=> '<span class="portrait-choice"><span class="leyra-profile-portrait-placeholder skeleton-shape"></span></span>')}</div></div></section>
+    <section class="leyra-profile-section"><div class="leyra-profile-section-heading"><h2>${block('route-card-title')}</h2></div>
+      <ul class="leyra-genshin-accounts"><li><span class="leyra-genshin-card skeleton-shape" style="min-height:132px"></span></li></ul></section>
   </section>`);
 }
 
@@ -437,7 +431,7 @@ export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest
     case 'player':
       return uidProfileSkeleton();
     case 'public-profile':
-      return publicProfileLoading();
+      return publicProfileLoading(routeBack);
     default:
       return shell('', `${back}${heading()}${story()}`);
   }
@@ -477,3 +471,4 @@ function rankingLayoutSkeleton(markup,selected) {
   }
   return back + template.innerHTML;
 }
+

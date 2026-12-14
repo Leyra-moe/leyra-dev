@@ -1,10 +1,10 @@
 import { wishItemDetails } from './wish-item-identity.mjs?v=20261208.wish-names';
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.public-skeleton-parity';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-names';
-import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { api } from './api.mjs?v=20261208.account-uid-separation';
-import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { icon } from './icons.mjs?v=20261206.release-v2';
+import { api } from './api.mjs?v=20261214.dev-owner-demo';
+import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { bannerOrder, banners, bannerSummary, fiveStarGuarantee, makeWishBackup, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-names';
@@ -13,8 +13,8 @@ import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.skeleton-parity';
-import { wishItemPortrait } from './wish-item-portraits.mjs?v=20261208.wish-local-portraits';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
+import { wishItemPortrait } from './wish-item-portraits.mjs?v=20261208.beta-main';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishJson(snapshot, filename) {
@@ -176,7 +176,7 @@ export function showWishCounter(root, active) {
       <div class="wish-account-strip" data-wish-account-host role="group" aria-label="Wish accounts" aria-busy="true">${wishAccountSkeleton()}</div>
       <div class="wish-actions wish-account-actions" role="group" aria-label="Wish file actions">
         <button class="button primary" type="button" data-import-wishes aria-label="Import wishes" title="Import wishes" disabled>${wishTransferIcon(true)}<span>Import</span></button>
-        <button class="button" type="button" data-export-wishes aria-label="Export JSON" title="Export JSON" disabled>${wishTransferIcon(false)}<span>Export</span></button>
+        <a class="button" href="#settings/data?action=export" data-export-wishes aria-label="Export JSON backup in Settings" title="Export JSON backup in Settings">${wishTransferIcon(false)}<span>Export</span></a>
         <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes aria-label="Delete history" title="Delete history" disabled>${icon('trash', 29)}<span>Delete</span></button>
         <button class="button" type="button" data-wish-help aria-label="Wish Counter help" title="Wish Counter help" aria-haspopup="dialog">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -196,7 +196,6 @@ export function showWishCounter(root, active) {
   const status = root.querySelector('[data-wish-status]');
   const fileInput = root.querySelector('[data-wish-file]');
   const importButton = root.querySelector('[data-import-wishes]');
-  const exportButton = root.querySelector('[data-export-wishes]');
   const deleteButton = root.querySelector('[data-delete-wishes]');
   const accountHost = root.querySelector('[data-wish-account-host]');
   let accountsObserver;
@@ -207,7 +206,6 @@ export function showWishCounter(root, active) {
   let chartAccount, activity;
   const rangesByUid = new Map();
   let importRequest = 0;
-  let exportInFlight = false;
   const identities = new Map(), pendingIdentities = new Map(), attemptedIdentities = new Set();
   const identityFor = uid => {
     if (!uid) return null;
@@ -334,6 +332,7 @@ export function showWishCounter(root, active) {
     pendingIdentities.set(uid, requested);
     try {
       // Only visible account cards query public profile metadata. Pulls never leave the browser.
+      // Use Leyra's active session: closed beta rejects unauthenticated profile reads.
       const profile = await resolveIndexedUid(api, uid);
       if (!active() || pendingIdentities.get(uid) !== requested) return;
       const identity = publicIdentity(profile);
@@ -368,7 +367,6 @@ export function showWishCounter(root, active) {
   function render() {
     const accounts = saved.document.accounts;
     dashboard.removeAttribute('aria-busy');
-    exportButton.disabled = exportInFlight || !accounts.length;
     deleteButton.disabled = !accounts.length;
     renderAccounts(accounts);
     dashboard.innerHTML = '<div class="wish-banners" aria-label="Banner overview"></div><div data-wish-breakdown></div><div data-wish-activity></div>';
@@ -766,7 +764,7 @@ export function showWishCounter(root, active) {
       <h3>Read your stats</h3>
       <p>Click a banner to see its pulls and filter by stars. Missing wishes can affect the pity count.</p>
       <h3>Back up or delete</h3>
-      <p>Wishes stay in this browser. <strong>Export</strong> saves a backup. <strong>Delete</strong> removes only the selected UID, after you confirm.</p>
+      <p>Wishes stay in this browser. <strong>Export</strong> opens Settings → Data so you can download a JSON backup together with your other Leyra data. <strong>Delete</strong> removes only the selected UID, after you confirm.</p>
       <div class="wish-actions"><button class="button primary" type="submit" autofocus>Close</button></div>
     </form>`;
     dialog.oncancel = null;
@@ -846,32 +844,10 @@ export function showWishCounter(root, active) {
         'This file does not contain valid JSON.' : error.message;
     }
   };
-  exportButton.onclick = async () => {
-    if (exportInFlight || dialog.open || historyDialog.open) return;
-    exportInFlight = true;
-    exportButton.disabled = true;
-    status.textContent = '';
-    try {
-      if (!await refreshStorage() || !active() || dialog.open || historyDialog.open) return;
-      if (!saved.document.accounts.length) {
-        status.textContent = 'No wish history to export.';
-        return;
-      }
-      const document = makeWishBackup(saved.document);
-      if (!active() || dialog.open || historyDialog.open) return;
-      downloadWishJson(document, 'Leyra-wish.json');
-      status.textContent = 'Backup download started.';
-    } catch {
-      if (active()) status.textContent = 'Could not create the backup. Try again.';
-    } finally {
-      exportInFlight = false;
-      if (active()) exportButton.disabled = !saved?.document.accounts.length;
-    }
-  };
-
   void refreshStorage().then(ready => {
     if (!ready) return;
     importButton.disabled = false;
     render();
   });
 }
+

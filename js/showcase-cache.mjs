@@ -1,10 +1,15 @@
-import { api } from './api.mjs?v=20261208.account-uid-separation';
+import { api } from './api.mjs?v=20261214.dev-owner-demo';
 
 const builds = new Map();
 const lifetimes = new Map();
 const freshness = 45000;
 
 export function clearShowcase(playerId) {
+  if (playerId === undefined) {
+    builds.clear();
+    lifetimes.clear();
+    return;
+  }
   lifetimes.delete(playerId);
   for (const [id, entry] of builds) {
     if (entry.playerId === playerId) builds.delete(id);
@@ -13,14 +18,14 @@ export function clearShowcase(playerId) {
 
 export function loadBuild(id, playerId) {
   if (!playerId) {
-    // Standalone links and ranking overlays must consult the server so a build
-    // retained in this tab cannot still open after its owner makes it private.
-    return api('build', { id });
+    const known = builds.get(id);
+    if (known && known.expires > Date.now()) return known.promise;
+    return api('build', { id, includePrivate: true });
   }
   const known = builds.get(id);
   if (known && known.expires > Date.now()) return known.promise;
   const entry = { playerId, expires: Date.now() + freshness };
-  entry.promise = api('build', { id }).catch(error => {
+  entry.promise = api('build', { id, includePrivate: true }).catch(error => {
     if (builds.get(id) === entry) builds.delete(id);
     throw error;
   });
@@ -37,7 +42,7 @@ export async function loadShowcase(build) {
   }
   const entry = { expires: Date.now() + freshness };
   builds.set(build.id, { playerId, expires: entry.expires, promise: Promise.resolve(build) });
-  entry.promise = api('profile', { id: playerId }).then(profile => {
+  entry.promise = api('profile', { id: playerId, includePrivate: true }).then(profile => {
     if (lifetimes.get(playerId) !== entry) return [];
     const showcase = profile.showcase ?? [];
     for (const sibling of showcase.slice(0, 6)) {
@@ -51,3 +56,5 @@ export async function loadShowcase(build) {
   lifetimes.set(playerId, entry);
   return entry.promise;
 }
+
+

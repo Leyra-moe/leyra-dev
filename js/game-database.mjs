@@ -1,10 +1,12 @@
+import { publishedGameDetail } from './game-details.mjs';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261209.local-collection';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
-import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
-import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
-import { weaponCardStatChips } from './personal-card.mjs?v=20261208.showcase-archive';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { weaponCardStatChips } from './personal-card.mjs?v=20261210.archive-privacy';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.public-skeleton-parity';
 
 const endpoint='https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra-game';
 export const categories={characters:'Characters',weapons:'Weapons',artifacts:'Artifacts'};
@@ -23,10 +25,10 @@ const image = (name,className='game-icon',loading='lazy') => {
   return src ? `<img class="${className}" width="64" height="64" src="${gameImage(src)}" loading="${loading}" decoding="async" alt="" data-fallback${fallback?` data-game-icon-fallback="${fallback}"`: ''} referrerpolicy="no-referrer">` : `<span class="${className} image-placeholder">${icon('spark')}</span>`;
 };
 let release;
-async function request(params={}){
+async function request(params={}, timeout=10000){
   const href=new URL(endpoint);
   for(const [key,value] of Object.entries(params))if(value!=null && value!=='')href.searchParams.set(key,value);
-  const response=await fetch(href,{signal:AbortSignal.timeout(10000)});
+  const response=await fetch(href,{signal:AbortSignal.timeout(timeout)});
   if(!response.ok){
     if(response.status===404)return null;
     throw new Error('Game data is temporarily unavailable. Please try again.');
@@ -35,9 +37,9 @@ async function request(params={}){
 }
 async function getRelease(){
   if(!release || release.until<Date.now()){
-    const entry={until:Date.now()+60_000,promise:request()};
+    const entry={until:Date.now()+60_000,promise:request({},2500)};
     release=entry;
-    entry.promise.catch(()=>{if(release===entry)release=null;});
+    entry.promise.catch(()=>{if(release===entry)entry.until=Date.now()+15_000;});
   }
   return release.promise;
 }
@@ -46,6 +48,35 @@ async function gameData(params){
   if(!state?.release)throw new Error('The game database is awaiting its first publication.');
   return request({...params,revision:state.release});
 }
+
+const localName=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+const localKey=value=>String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+
+async function localRows(category,{query='',sort='name'}={},groups=[]){
+  const needle=localKey(query.trim());
+  const rows=(await publishedCatalogue(category)).filter(item=>
+    (!needle||localKey(item.name).includes(needle)||String(item.id)===needle) &&
+    groups.every(([key,selected])=>!selected.length || (
+      key==='rarity' ? (item.rarities??[item.rarity]).some(value=>selected.includes(String(value)))
+        : selected.includes(item[key])
+    )));
+  const byName=(a,b)=>localName.compare(a.name,b.name)||localName.compare(a.id,b.id);
+  const elementIndex=item=>elementOrder.includes(item.element)?elementOrder.indexOf(item.element):elementOrder.length;
+  if (sort === 'release') return rows;
+  rows.sort(sort==='rarity'?(a,b)=>qualityTone(b)-qualityTone(a)||byName(a,b)
+    :sort==='element'?(a,b)=>elementIndex(a)-elementIndex(b)||byName(a,b)
+    :byName);
+  return rows;
+}
+async function localDirectory(category,base,groups,offset){
+  const rows=await localRows(category,base,groups);
+  return {rows:rows.slice(offset,offset+24),hasMore:offset+24<rows.length,local:true};
+}
+async function localItem(category,id){
+  const rows=(await publishedCatalogue(category))??[];
+  return rows.find(item=>String(item.id)===String(id));
+}
+
 const directoryCache = new Map();
 async function directoryData(params) {
   // Keep the published release and query in the key; never reuse an obsolete version.
@@ -66,27 +97,33 @@ async function directoryData(params) {
 }
 
 export async function publishedCharacterOptions() {
-  const state=await getRelease();
-  if(!state?.release)throw new Error('The character database is unavailable.');
-  const result=[];
-  for(let offset=0;offset<=10000;offset+=24){
-    const page=await request({category:'characters',sort:'name',revision:state.release,offset});
-    if(!Array.isArray(page?.rows))throw new Error('The character database is unavailable.');
-    result.push(...page.rows.map(({id,name,icon})=>({id,name,icon})));
-    if(!page.hasMore)return result;
-  }
-  throw new Error('Unable to load the complete character catalogue.');
+  try{
+    const state=await getRelease();
+    if(!state?.release)throw new Error('The character database is unavailable.');
+    const result=[];
+    for(let offset=0;offset<=10000;offset+=24){
+      const page=await request({category:'characters',sort:'name',revision:state.release,offset});
+      if(!Array.isArray(page?.rows))throw new Error('The character database is unavailable.');
+      result.push(...page.rows.map(({id,name,icon})=>({id,name,icon})));
+      if(!page.hasMore)return result;
+    }
+  }catch{ /* Return a complete local list rather than a partial published one. */ }
+  return (await localRows('characters')).map(({id,name,icon})=>({id,name,icon}));
 }
 
 export async function publishedCharacters(element){
-  return (await gameData({category:'characters',element,sort:'name'})).rows.map(x=>({
-    id:'c-'+x.id,name:x.name,portrait:gameAsset(x.icon),element:x.element,
-  }));
+  let rows;
+  try { rows=(await gameData({category:'characters',element,sort:'name'}))?.rows; }
+  catch{ /* Use the bundled catalogue. */ }
+  if(!Array.isArray(rows)){
+    rows=(await localRows('characters',{},element?[['element',[element]]]:[])).slice(0,24);
+  }
+  return rows.map(x=>({id:'c-'+x.id,name:x.name,portrait:gameAsset(x.icon),element:x.element}));
 }
 function facts(pairs){
   return `<dl class="game-facts">${pairs.filter(([,value])=>value!=null&&value!=='').map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
 }
-const rarity = item => (item.rarities??[item.rarity]).filter(Boolean).join(' / ')+'★';
+const rarity = item => { const values=(item.rarities??[item.rarity]).filter(Boolean);return values.length?values.join(' / ')+'★':''; };
 const filterAssets={element:{Pyro:'UI_Buff_Element_Fire',Hydro:'UI_Buff_Element_Water',Dendro:'UI_Buff_Element_Grass',Electro:'UI_Buff_Element_Electric',Anemo:'UI_Buff_Element_Wind',Cryo:'UI_Buff_Element_Ice',Geo:'UI_Buff_Element_Rock'},weapon:{Sword:'UI_EquipIcon_Sword',Claymore:'UI_EquipIcon_Claymore',Polearm:'UI_EquipIcon_Pole',Bow:'UI_EquipIcon_Bow',Catalyst:'UI_EquipIcon_Catalyst'}};
 function filterIcon(name,value){
  const assets=filterAssets[name];
@@ -180,7 +217,19 @@ export function gameDirectory(root,category,params,active){
     for(const group of facetGroups)group.querySelector('[data-game-facet-all]').setAttribute('aria-pressed',String(!group.querySelector('input:checked')));
   };
   syncFacetButtons();
-  let serial=0,offset=0,timer,afterLoad;
+  let serial=0,offset=0,timer,afterLoad,usingLocal=false;
+  const configureLocalControls=local=>{
+    for(const name of ['region','secondary','effect']){
+      const control=form.elements[name];
+      if(!control)continue;
+      control.disabled=local;
+      const label=control.closest('label');
+      if(label)label.hidden=local;
+    }
+    const select=form.elements.sort;
+    for(const option of select.options)option.disabled=local&&['release','release_old','attack'].includes(option.value);
+    if(local&&select.selectedOptions[0]?.disabled)select.value='name';
+  };
   const facets=(select,items)=>{
     if(!select)return;
     const value=select.value;
@@ -201,14 +250,30 @@ export function gameDirectory(root,category,params,active){
       const groups=['element','weapon','rarity'].map(key=>[key,data.getAll(key)]);
       let queries=[base];
       for(const [key,vals] of groups)if(vals.length>1)queries=queries.flatMap(q=>vals.map(value=>({...q,[key]:value})));
-      const results=await Promise.all(queries.map(q=>directoryData({category,offset,...q})));
-      const result={...results[0],rows:[...new Map(results.flatMap(r=>r.rows).map(x=>[x.id,x])).values()],hasMore:results.some(r=>r.hasMore)};
+      let result;
+      let replace=false;
+      try{
+        if(append&&usingLocal)result=await localDirectory(category,base,groups,offset);
+        else {
+          const results=await Promise.all(queries.map(q=>directoryData({category,offset,...q})));
+          if(!results.every(r=>Array.isArray(r?.rows)))throw new Error('The game database is unavailable.');
+          result={...results[0],rows:[...new Map(results.flatMap(r=>r.rows).map(x=>[x.id,x])).values()],hasMore:results.some(r=>r.hasMore)};
+        }
+      }catch(error){
+        if(append&&usingLocal)throw error;
+        // An outage between pages requires starting over to avoid mixing page boundaries.
+        if(append)replace=true;
+        result=await localDirectory(category,base,groups,replace?0:offset);
+      }
       if(!active()||attempt!==serial)return;
+      if(replace)offset=0;
+      usingLocal=Boolean(result.local);
+      configureLocalControls(usingLocal);
       if(result.facets){facets(form.elements.region,result.facets.regions);facets(form.elements.secondary,result.facets.secondary);}
       const items=result.rows.map(item=>tile(category,item)).join('');
-      if(append)grid.insertAdjacentHTML('beforeend',items);
+      if(append&&!replace)grid.insertAdjacentHTML('beforeend',items);
       else grid.innerHTML=items;
-      status.textContent=items?'':'No matching items.';
+      status.textContent=[items?'':'No matching items.',usingLocal?'Showing the bundled catalogue. Advanced data and filters are temporarily unavailable.':''].filter(Boolean).join(' ');
       more.hidden=!result.hasMore;
     }catch(error){
       if(active()&&attempt===serial){
@@ -307,10 +372,43 @@ function refine(d){
     ${d.refinements.length>1?field('refinement','Refinement',d.refinements.map(x=>[x.rank,'R'+x.rank])):''}
     <p class="game-description" aria-live="polite">${e(d.refinements[0].description)}</p></section>`;
 }
+async function resolvedGameDetail(category,id) {
+  let staticUnavailable = false;
+  try {
+    const data = await publishedGameDetail(category,id);
+    if (data) return data;
+    // These selectable appearances share the same published base progression.
+    const variant = category === 'characters' && /^(1000011[78])-\d+$/.exec(id);
+    if (variant) {
+      const [base, appearance] = await Promise.all([publishedGameDetail(category,variant[1]),localItem(category,id)]);
+      if (base && appearance) return {...base,item:{...base.item,...appearance}};
+    }
+  } catch { staticUnavailable = true; }
+  try {
+    const data = await gameData({category,id});
+    if (data?.item?.detail) return data;
+  } catch { /* Some Enka index entries have no published game details. */ }
+  const item = await localItem(category,id).catch(()=>null);
+  return item ? {item,local:true,staticUnavailable} : null;
+}
+
 export async function gameDetail(root,category,id,active){
-  const result=await gameData({category,id:id.replace(/^c-/,'')});
+  const key=id.replace(/^c-/,'');
+  const result=await resolvedGameDetail(category,key);
   if(!active())return;
-  if(!result?.item){
+  if(result?.item && !result.item.detail){
+    const item=result.item;
+    const element=elementOrder.includes(item.element)?item.element.toLowerCase():'';
+    root.innerHTML=`<div class="game-detail"><section class="game-banner" data-element="${element}" data-rarity="${qualityTone(item)}">
+      ${image(item.icon,'game-banner-art','eager')}
+      <div><p class="game-kicker">${categories[category]} <span class="game-rarity">${e(rarity(item))}</span></p>
+      <h1>${e(item.name)}</h1>${facts([['Element',item.element],['Weapon type',item.weapon]])}</div></section>
+      <p class="game-source">${result.staticUnavailable?'Detailed game data could not be loaded. Please try again.':'No detailed record is available for this entry in the bundled game data.'}</p>
+      <a class="button" href="#${category}">Browse ${categories[category]}</a></div>`;
+    return;
+  }
+  if(!active())return;
+  if(!result?.item?.detail){
     root.innerHTML=`<div class="page-heading"><h1>Item unavailable</h1><a href="#${category}">Browse ${categories[category]}</a></div>`;
     return;
   }
@@ -324,7 +422,7 @@ export async function gameDetail(root,category,id,active){
     ${category!=='artifacts'?stats(item,category):''}
     ${category==='characters'?talentSection(d.talents)+entries('Constellations',d.constellations,x=>x.key.toUpperCase())+costGroups('Ascension',d.ascension)+costGroups('Talent materials',d.talentCosts):''}
     ${category==='weapons'?refine(d)+costGroups('Ascension',d.ascension)+(d.story?`<section class="game-section"><details><summary>Weapon story</summary>${text(d.story)}</details></section>`:''):''}
-    ${category==='artifacts'?entries('Set bonuses',d.bonuses.map(x=>({...x,name:x.pieces+'-Piece Bonus'})),()=> '')+entries('Set pieces',d.pieces,x=>x.slot):''}
+    ${category==='artifacts'?entries('Set bonuses',(d.bonuses??[]).map(x=>({...x,name:x.pieces+'-Piece Bonus'})),()=> '')+entries('Set pieces',d.pieces,x=>x.slot):''}
     ${Array.isArray(d.sources)&&d.sources.length?`<section class="game-section"><h2>Sources</h2><ul>${d.sources.map(source=>`<li>${e(source)}</li>`).join('')}</ul></section>`:''}
     <p class="game-source">Game data from <a href="https://github.com/theBowja/genshin-db">Genshin-DB</a> · ${e(result.version)}</p></div>`;
   const levels=root.querySelector('#game-levels select');
@@ -408,16 +506,24 @@ export async function linkBuildDatabase(container,build,card){
   if(container&&Number.isSafeInteger(build.weapon?.itemId))items.push('weapons:'+build.weapon.itemId);
   for(const id of new Set(Object.values(build.artifacts??{}).map(x=>x?.setId).filter(Number.isSafeInteger)))items.push('artifacts:'+id);
   if(!items.length)return;
-  let matches=[];
+  let matches=[],published=false;
   try {
     const response=await request({matches:items.join(',')});
-    if(Array.isArray(response)) matches=response;
-    if(container?.isConnected&&matches.length){
-      container.innerHTML=matches.sort((a,b)=>Object.keys(categories).indexOf(a.category)-Object.keys(categories).indexOf(b.category))
-        .map(item=>`<a class="button" href="${url(item.category,item.id)}">${icon(categoryIcons[item.category])}${e(item.name)}</a>`).join('');
-      container.hidden=false;
-    }
-  }catch{ /* Builds remain available when game data cannot be reached. */ }
+    if(Array.isArray(response)){matches=response;published=true;}
+  }catch{ /* The local catalogue can still match known IDs. */ }
+  if(!published){
+    const fallback=await Promise.all(items.map(async key=>{
+      const [category,id]=key.split(':');
+      const item=await localItem(category,id);
+      return item?{...item,category}:null;
+    })).catch(()=>[]);
+    matches.push(...fallback.filter(Boolean));
+  }
+  if(container?.isConnected&&matches.length){
+    container.innerHTML=matches.sort((a,b)=>Object.keys(categories).indexOf(a.category)-Object.keys(categories).indexOf(b.category))
+      .map(item=>`<a class="button" href="${url(item.category,item.id)}">${icon(categoryIcons[item.category])}${e(item.name)}</a>`).join('');
+    container.hidden=false;
+  }
   applyArtifactSetIcons(setList,build,matches);
 }
 
@@ -428,7 +534,8 @@ export async function rankingDetail(category,id) {
   let entry=rankingDetailCache.get(key);
   if (!entry || entry.until<Date.now()) {
     if(rankingDetailCache.size>=80) rankingDetailCache.delete(rankingDetailCache.keys().next().value);
-    entry={until:Date.now()+60000,promise:gameData({category,id})};
+    const promise=resolvedGameDetail(category,String(id).replace(/^c-/,''));
+    entry={until:Date.now()+60000,promise};
     rankingDetailCache.set(key,entry);
     entry.promise.catch(()=>{if(rankingDetailCache.get(key)===entry)rankingDetailCache.delete(key);});
   }

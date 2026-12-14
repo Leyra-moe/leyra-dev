@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.public-skeleton-parity';
 const shape = cls => `<span class="skeleton-shape ${cls ?? ''}"></span>`;
 const copy = () => `${shape('calendar-skeleton-tag')}${shape('calendar-skeleton-line')}${shape('calendar-skeleton-meta')}`;
 const repeat = (size, fn) => Array.from({length:size},fn).join('');

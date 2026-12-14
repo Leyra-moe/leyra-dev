@@ -665,3 +665,20 @@
   }
   .home-hero::after { background: none; }
 }
+
+/* Keep the footer compact on mobile; use the full footer on desktop. */
+@media (min-width: 891px) {
+  .site-footer .shell.footer-layout {
+    --footer-gutter: clamp(24px, 2.5vw, 64px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    width: 100%;
+    max-width: none;
+    padding-inline-start: max(var(--footer-gutter), calc(env(safe-area-inset-left, 0px) + 12px));
+    /* Leave room for the fixed 44px Back to top control and a 12px gap. */
+    padding-inline-end: max(var(--footer-gutter), 72px, calc(env(safe-area-inset-right, 0px) + 66px));
+  }
+  .site-footer .footer-links { justify-content: flex-end; }
+  .site-footer .footer-layout > .version { justify-self: end; }
+  .site-footer .footer-discord-link { grid-column: 1 / -1; }
+}

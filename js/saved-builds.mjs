@@ -1,7 +1,7 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261208.showcase-archive';
-import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
+import { icon } from './icons.mjs?v=20261206.release-v2';
+import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261210.archive-privacy';
+import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 
 const preferenceKey = 'leyra.current-builds';
 let currentOnly = false;
@@ -145,9 +145,9 @@ export function showcaseBuilds(builds, onlyCurrent = false) {
   return onlyCurrent ? builds.filter(build => build.current === true) : builds;
 }
 
-export function paintCharacters(nav, builds, selected, status) {
+export function paintCharacters(nav, builds, selected, status, options) {
   const items = showcaseBuilds(builds, currentOnly);
-  nav.innerHTML = characterSelector(items, selected);
+  nav.innerHTML = characterSelector(items, selected, options);
   const focus = nav.querySelector('[aria-current]');
   if (matchMedia('(max-width: 890px)').matches) revealMobileSelection(nav);
   else if (focus && focus.offsetLeft + focus.offsetWidth > nav.clientWidth) nav.scrollLeft = focus.offsetLeft - nav.clientWidth / 2;
@@ -157,13 +157,6 @@ export function paintCharacters(nav, builds, selected, status) {
   return items;
 }
 
-export function savedBuildShowcaseRoute(build) {
-  const player = build?.playerId;
-  return typeof player === 'string' && /^p-[0-9a-f]{32}$/.test(player)
-    ? '#players/' + player + '?tab=characters'
-    : '#players';
-}
-
 export function paintSaved(nav, builds, selected) {
   nav.innerHTML = characterSelector(builds, selected);
   if (!builds.length) nav.textContent = 'No saved builds to display.';
@@ -171,20 +164,20 @@ export function paintSaved(nav, builds, selected) {
 }
 
 export function connectSavedActions(container, build, request, onUpdated) {
-  const isSaved = Boolean(build.savedName);
+  // Existing snapshots remain manageable, but cannot be created from a Showcase.
+  if (!build.savedName) return;
   const actionButton = (operation, label, glyph) => `<button class="button build-action-icon${operation === 'delete' ? ' danger' : ''}" type="button" data-operation="${operation}" aria-label="${label}" title="${label}">${icon(glyph)}<span class="build-action-label">${label}</span></button>`;
-  container.innerHTML = isSaved
-    ? actionButton('rename', 'Rename', 'pencil') + actionButton('visibility', 'Change visibility', 'eye') + actionButton('delete', 'Delete saved build', 'trash')
-    : actionButton('create', 'Save Build', 'bookmark');
-  const labels = { create: 'Save Build', rename: 'Rename Build', visibility: 'Change Visibility', delete: 'Delete Saved Build' };
+  container.innerHTML = actionButton('rename', 'Rename', 'pencil') + actionButton('visibility', 'Change visibility', 'eye') + actionButton('delete', 'Delete saved build', 'trash');
+  const labels = { rename: 'Rename Build', visibility: 'Change Visibility', delete: 'Delete Saved Build' };
   const nav = container.closest('.card-actions');
   container.addEventListener('click', event => {
     const trigger = event.target.closest('button[data-operation]');
     if (!trigger) return;
     const action = trigger.dataset.operation;
+    if (!Object.hasOwn(labels, action)) return;
     const dialog = document.createElement('dialog');
-    const nameField = action === 'rename' || action === 'create';
-    const visibilityField = action === 'visibility' || action === 'create';
+    const nameField = action === 'rename';
+    const visibilityField = action === 'visibility';
     const portrait = build.portrait ?? build.artwork;
     dialog.setAttribute('aria-label', labels[action]);
     dialog.className = 'saved-build-dialog';
@@ -220,3 +213,4 @@ export function connectSavedActions(container, build, request, onUpdated) {
     dialog.showModal();
   });
 }
+

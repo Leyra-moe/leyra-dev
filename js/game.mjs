@@ -1,4 +1,4 @@
-import { localGameIcons } from './local-game-icons.mjs';
+import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
 
 const root = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/';
 const elements = { Fire: 'Pyro', Water: 'Hydro', Ice: 'Cryo', Electric: 'Electro', Wind: 'Anemo', Rock: 'Geo', Grass: 'Dendro' };

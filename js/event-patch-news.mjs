@@ -1,4 +1,4 @@
-import { compareVersions } from './event-calendar-archive.mjs?v=20261208.event-archive-webp';
+import { compareVersions } from './event-calendar-archive.mjs?v=20261208.public-skeleton-parity';
 const sources = ['info','notices'].map(type => `https://api.ennead.cc/mihoyo/genshin/news/${type}?lang=en-us`);
 const newsKey = 'leyra.events.patch-news.v2';
 export const patchNewsTtl = 30 * 60 * 1000;

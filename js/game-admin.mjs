@@ -1,6 +1,6 @@
-import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 
-import { accountSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-loading';
+import { accountSkeleton } from './skeleton.mjs?v=20261208.public-skeleton-parity';
 
 const time=value=>value?new Date(value).toLocaleString('en-GB'):'—';
 const metric = ([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value??'—')}</dd></div>`;
@@ -102,3 +102,4 @@ export function connectGameAdmin(root,api,active,role){
   });
   void load();
 }
+

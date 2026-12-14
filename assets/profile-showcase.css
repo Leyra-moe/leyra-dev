@@ -41,6 +41,12 @@
 @media (min-width: 891px) {
   #content .leyra-profile { width: var(--uid-showcase-block-width, min(92%, 1176px)); box-sizing: border-box; }
 }
+@media (min-width: 1051px) {
+  #content:has(.leyra-profile) {
+    --uid-showcase-qhd-extra: clamp(0px, min(calc(15vw - 288px), calc(672px - 20vw)), 96px);
+    --uid-showcase-block-width: min(96%, calc(1260px + var(--uid-showcase-qhd-extra)));
+  }
+}
 .leyra-profile-hero { position: relative; overflow: hidden; padding: 0; }
 .leyra-profile-banner { position: relative; height: clamp(120px, 21vw, 230px); background: var(--raised); }
 .leyra-profile-banner .user-cover-art { z-index: auto; }
@@ -140,14 +146,12 @@ div.leyra-genshin-accounts { grid-template-columns: minmax(0, 600px); }
   .leyra-profile-meta { justify-content: center; }
 }
 
-/* Main account choice and overview account tabs */
+[data-element="pyro"] { --el: #f08a6c; } [data-element="hydro"] { --el: #5fb3f0; } [data-element="anemo"] { --el: #6fd6b8; }
+[data-element="electro"] { --el: #b58cf2; } [data-element="dendro"] { --el: #9cd05b; } [data-element="cryo"] { --el: #9fe0ee; } [data-element="geo"] { --el: #e6bb55; }
+
+/* Linked accounts and Showcase account tabs */
 .leyra-genshin-accounts > li { display: grid; gap: .35rem; align-content: start; }
 .leyra-main-chip { color: #f3cd6b; border-color: color-mix(in srgb, #f3cd6b 40%, transparent); }
-.leyra-main-button { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border: 1px dashed var(--line); border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: .8rem; cursor: pointer; }
-.leyra-main-button:hover:not(:disabled) { border-style: solid; border-color: #f3cd6b; color: #f3cd6b; }
-.leyra-main-button:disabled { opacity: .5; cursor: default; }
-.leyra-main-status { margin: .4rem 0 0; min-height: 1em; color: var(--muted); font-size: .85rem; }
-.leyra-main-status:empty { display: none; }
 .leyra-overview-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-left: .25rem; padding: .2rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .leyra-overview-tabs [role="tab"] { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .65rem .2rem .25rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
 .leyra-overview-tabs [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--raised)); color: var(--text, inherit); }
@@ -236,3 +240,32 @@ div.leyra-genshin-accounts { grid-template-columns: minmax(0, 600px); }
   .leyra-genshin-profile-metrics .leyra-overview-icon { width: 28px; height: 28px; }
   .leyra-genshin-profile-metrics .leyra-overview-icon img { width: 22px; height: 22px; }
 }
+/* A subtle in-row boundary between active and previously imported Showcase builds. */
+.character-selector .showcase-character-divider {
+  --showcase-divider-height: clamp(34px, 4vw, 48px);
+  flex: 0 0 1px;
+  align-self: flex-start;
+  block-size: var(--showcase-divider-height);
+  margin: 0 .15rem;
+  /* Match the center of the avatar, not the avatar-and-label row. */
+  margin-block-start: calc(4px + (var(--showcase-portrait-size, 64px) - var(--showcase-divider-height)) / 2);
+  background: rgba(224, 206, 255, .22);
+  pointer-events: none;
+}
+
+
+/* The Showcase info trigger sits before Refresh and Favorites in the same header group. */
+#content .uid-showcase-info-trigger {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: 44px; min-height: 44px; padding: 0;
+  color: #dec8ff; background: #211b35; border: 1px solid #a38bcf; border-radius: 50%;
+}
+#content .uid-showcase-info-trigger:is(:hover, :focus-visible) { background: #392b50; }
+#content .uid-showcase-info-trigger:focus-visible { outline: 2px solid #e4d2ff; outline-offset: -2px; }
+@media (min-width: 891px) {
+  #content .uid-banner-actions .uid-showcase-info-trigger {
+    width: 38px; height: 38px; min-height: 38px; border: 0; color: #eee1ff; background: transparent;
+  }
+  #content .uid-banner-actions .uid-showcase-info-trigger:is(:hover, :focus-visible) { background: #dbc1ff29; }
+}
+.uid-showcase-info-dialog { max-width: calc(100vw - 24px); }

@@ -1,7 +1,7 @@
-import { personalCard } from './personal-card.mjs?v=20261208.showcase-archive';
-import { paintLocalSplash } from './card-local-splash.mjs?v=20261208.custom-art-fades';
+import { personalCard } from './personal-card.mjs?v=20261210.archive-privacy';
+import { paintLocalSplash } from './card-local-splash.mjs?v=20261210.artist-credit';
 
-import { buildCardSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-loading';
+import { buildCardSkeleton } from './skeleton.mjs?v=20261208.public-skeleton-parity';
 
 const choiceSelector = 'a[data-profile-build-choice]';
 const previewSelector = '[data-profile-build-preview]';

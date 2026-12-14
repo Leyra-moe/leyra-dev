@@ -1,13 +1,13 @@
-import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261208.wish-names';
+import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261209.local-achievements';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-url-reload';
-import { escapeText } from './views.mjs?v=20261208.showcase-archive';
-import { connectPrivacy } from './account-privacy.mjs?v=20261208.account-uid-separation';
-import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261208.leyra-profile-loading';
+import { linkRoute, navigate } from './routes.mjs?v=20261207.profile-wish-release';
+import { escapeText } from './views.mjs?v=20261210.archive-privacy';
+import { connectPrivacy } from './account-privacy.mjs?v=20261209.inline-showcase-save';
+import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261209.discord-avatar-url';
 
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
-import { settingsCategories as categories, settingsHeader, settingsSwitch, paintSettingsSwitch } from './settings-switch.mjs?v=20261207.dev-account-parity';
+import { settingsCategories as categories, settingsHeader, settingsSwitch, paintSettingsSwitch } from './settings-switch.mjs?v=20261207.account-settings';
 
 const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
   <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
@@ -42,13 +42,7 @@ export function profileSettingsContent(profile, guest = false) {
 }
 
 function connectProfileSettings(root, profile, request, setDirty) {
-  const dirty=new Set();
-  const track=section=>value=>{
-    if(value)dirty.add(section);
-    else dirty.delete(section);
-    setDirty(dirty.size>0);
-  };
-  connectUserEditor(root, profile, request, track('profile'));
+  connectUserEditor(root, profile, request, setDirty);
 }
 
 export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn, linkedAccounts, loadCharacters, savedBuilds = true, getDriveRole} = {}) {
@@ -72,12 +66,10 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         checkbox('showUid','Show UID',cardSettings.showUid,'Include the UID on Build Cards and PNG exports.'),
       ]),
       settingsGroup('Profile visibility','Control what other players can see.','shield',[
-        checkbox('showAccounts','Show verified Genshin accounts and profile links',profile.showAccounts),
+        checkbox('showFeatured','Show Featured Builds that visitors can access',profile.showFeatured),
       ],guest),
     ],false,true),
     account: () => `<div class="settings-account-unified">
-      ${guest ? '' : `<div id="settings-profile-section" tabindex="-1">${profileSettingsContent(profile)}</div>
-        <div class="settings-card settings-account-actions" id="account-management"></div>`}
       <section class="settings-card settings-identity-card" aria-labelledby="settings-identity-title" id="settings-discord-section" tabindex="-1">
         <div class="settings-card-heading"><span class="settings-card-icon">${icon('discord',20)}</span>
           <div><h3 id="settings-identity-title">Discord connection</h3><p>Your sign-in method for Leyra.</p></div></div>
@@ -90,6 +82,8 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         </div>
         ${guest ? `<button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>` : ''}
       </section>
+      ${guest ? '' : `<div id="settings-profile-section" tabindex="-1">${profileSettingsContent(profile)}</div>
+        <div class="settings-card settings-account-actions" id="account-management"></div>`}
     </div>`,
     data: backupSettings,
   };
@@ -171,9 +165,9 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         const { showName,showUid,...privacy } = checks;
         const owner = account?.currentUser();
         const { profile: latest } = await request('me');
-        if (typeof latest?.public !== 'boolean' || account?.currentUser() !== owner)
+        if (typeof latest?.public !== 'boolean' || typeof latest.showAccounts !== 'boolean' || account?.currentUser() !== owner)
           throw new Error('Could not confirm your profile visibility. Try again.');
-        await request('patch', { category: 'privacy', ...privacy, public:latest.public, showFeatured:latest.showFeatured === true });
+        await request('patch', { category: 'privacy', ...privacy, public:latest.public, showAccounts:latest.showAccounts });
         saveCardSettings({ showName,showUid });
         if (form.isConnected) { setDirty(false); status.textContent = 'Settings saved.'; }
       } catch (error) {

@@ -1,26 +1,27 @@
-import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.mjs?v=20261208.custom-badges';
-import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.discord-short-links';
-import { connectDiscordWebhookSettings, discordWebhookSettings } from './discord-webhook-settings.mjs?v=20261208.registration-webhook';
+import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
+import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.mjs?v=20261208.beta-main';
+import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.beta-rollout2';
+import { connectDiscordWebhookSettings, discordWebhookSettings } from './discord-webhook-settings.mjs?v=20261208.beta-rollout2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-loading';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.skeleton-parity';
-export { consoleAccessTtl, consolePageSkeleton };
-import { connectGameAdmin } from './game-admin.mjs?v=20261208.build-card-beta';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261208.build-card-beta';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261208.build-card-beta';
-import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
-import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
-import { maskedUid, publicUid, release } from './data.mjs?v=20261205.alpha-031';
+import { listSkeleton } from './skeleton.mjs?v=20261208.public-skeleton-parity';
+import { connectGameAdmin } from './game-admin.mjs?v=20261208.beta-main';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261208.beta-main';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261209.admin-character-catalogue';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
+import { showcasePortrait } from './personal-card.mjs?v=20261210.archive-privacy';
+import { maskedUid, publicUid, release } from './data.mjs?v=20261206.release-v2';
 import { regions, regionLabel } from './regions.mjs';
 
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
+
+installAvatarFallback();
 
 // Display order only. This catalogue does not grant or assign permissions.
 const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);
 // Roles the Owner can hand out in User Management; Owner itself is never assignable here.
-// Supporter is not stored by the server yet; offering it would silently reset the account to Member.
-const assignableRoles = Object.freeze(['Member','Developer']);
+const assignableRoles = Object.freeze(['Member','Supporter','Developer']);
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
   data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
@@ -62,32 +63,17 @@ const options = choices => choices.map(value => {
 const picker = (name,label,choices) => `<label>${label}<select name="${name}">${options(choices)}</select></label>`;
 const textArea = (label,max=1000,required=true) => `<label>${label}<textarea name="message" rows="3" maxlength="${max}"${required?' required':''}></textarea></label>`;
 const link = (route,id,label) => id ? `<a href="#${route}/${encodeURIComponent(id)}">${e(label)}</a>` : '';
-const avatar = source => isGameAsset(source) || /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(source ?? '')
+const avatar = source => isGameAsset(source)
+  ? showcasePortrait(source, 'avatar', { lazy: true })
+  : /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(source ?? '')
   ? `<img class="avatar" src="${e(source)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '';
 const button = (operation,id,label,value) => `<button type="button" class="button" data-operation="${operation}" data-id="${e(id)}"
   ${value !== undefined ? `data-value="${e(value)}"` : ''}>${label}</button>`;
 const empty = label => `<p class="feedback">${label}</p>`;
-// Closed tickets are deleted 90 days after their last change (pg_cron job leyra-purge-closed-tickets).
-const ticketRetentionMs = 90 * 86400000;
-export function purgeCountdown(status, updatedAt, now = Date.now()) {
-  if (status !== 'Closed' || !updatedAt) return '';
-  const left = Math.max(0, Date.parse(updatedAt) + ticketRetentionMs - now);
-  const days = Math.floor(left / 86400000), hours = Math.floor(left / 3600000) % 24;
-  return left < 3600000 ? 'Deleted within the hour' : `Deleted in ${days}d ${hours}h`;
-}
-const purgeTag = (status, updatedAt) => status === 'Closed' && updatedAt
-  ? `<span class="ticket-purge" data-purge-at="${e(updatedAt)}" title="Closed tickets are deleted automatically after 90 days">${purgeCountdown(status, updatedAt)}</span>` : '';
-// Keep visible countdowns current while the page stays open.
-const ticking = new WeakSet();
-function tickPurgeCountdowns(root) {
-  if (!root || ticking.has(root)) return;
-  ticking.add(root);
-  const timer = setInterval(() => {
-    if (!root.isConnected) { clearInterval(timer); ticking.delete(root); return; }
-    for (const tag of root.querySelectorAll('[data-purge-at]')) tag.textContent = purgeCountdown('Closed', tag.dataset.purgeAt);
-  }, 60000);
-}
 const formatOutcome = value => value ? String(value).replaceAll('_',' ') : 'Unavailable';
+const consoleAccountName = account => [account.display_name,account.name,account.username,account.discord_name]
+  .find(name => typeof name === 'string' && name.trim())?.trim() ?? 'Discord account';
+const consoleAccountState = account => account.suspended ? 'Suspended' : Number(account.accounts) === 0 ? 'Unlinked' : 'Active';
 
 function panel(title,content) {
   return `<section class="panel details admin-card"><h3>${e(title)}</h3>${content}</section>`;
@@ -121,41 +107,45 @@ function metricTiles(entries) {
 
 function dashboard(data,counts) {
   const metrics = metricTiles(Object.entries(data.metrics ?? {}).filter(([label])=>!isAttentionMetric(label)));
-  const activity = panel('System health',`<p>Supabase · Connected</p>
+  const activity = panel('System health',`<p>Local demo · No backend connection</p>
     <p>Enka · ${data.enkaPause ? 'Cooldown until '+date(data.enkaPause) : data.imports.length ? 'Latest recorded attempt: '+e(formatOutcome(data.imports[0].outcome)) : 'Unavailable'}</p>
     <p>Last successful synchronization · ${date(data.lastSync)}</p>`) +
-    panel('Recent registrations',data.recentUsers.map(x=>`<p>${e(x.display_name??x.username??'Profile not set up')} · ${date(x.created_at)}</p>`).join('') || empty('No registrations.')) +
+    panel('Recent registrations',data.recentUsers.map(x=>`<p>${e(consoleAccountName(x))} · ${date(x.created_at)}</p>`).join('') || empty('No registrations.')) +
     panel('Recent administration',data.recentActivity.map(x=>`<p>${e(x.action)} · ${date(x.created_at)}</p>`).join('') || empty('No activity recorded.')) +
     panel('Recent import attempts',data.imports.map(x=>`<p>${link('players',x.profile_id,formatOutcome(x.outcome))} · ${date(x.created_at)}</p>`).join('') || empty('Import history unavailable.'));
   return overviewLayout(attentionSection(counts),metrics,activity);
 }
-function betaMembership(data) {
-  if (!data) return panel('Beta Membership', '<p>Beta membership is unavailable right now.</p>');
-  const members = Array.isArray(data.testers) ? data.testers.filter(account => typeof account === 'string') : [];
-  return panel('Beta Membership', `<p>Beta membership is independent of Member, Supporter and staff roles. It stays assigned when Closed Beta ends and can be used for future previews.</p>
-    <div class="actions"><button class="button primary" type="button" data-beta-operation="grant">Add Beta member</button></div>
-    ${members.length ? `<ul class="beta-testers">${members.map(account => `<li><span>${e(account)}</span>
-      <button class="button" type="button" data-beta-operation="revoke" data-beta-account="${e(account)}">Remove Beta</button></li>`).join('')}</ul>`
-      : '<p>No Beta members yet.</p>'}`);
-}
-
-function system(data, owner) {
+function system(data) {
   return panel('Maintenance Mode',`<p>${data.maintenance?'Enabled':'Disabled'} · ${e(data.message)}</p>
     ${button('maintenance','maintenance',data.maintenance?'Disable maintenance':'Enable maintenance',String(!data.maintenance))}`) +
-    (owner ? discordInviteSettings() + discordWebhookSettings() + customBadgeSettings() : '') + `<div class="admin-columns">${Object.entries(features).map(([key,[label,summary,locked]]) => panel(label,
+    `<div class="admin-columns">${Object.entries(features).map(([key,[label,summary,locked]]) => panel(label,
       `<p>${summary}</p><p>${key==='leaderboards' ? 'Disabled' : locked ? 'Not Implemented' : data.flags[key] ? 'Enabled' : 'Disabled'}</p>
       ${locked ? '' : button('feature',key,data.flags[key]?'Disable':'Enable',String(!data.flags[key]))}`)).join('')}</div>`;
 }
 
-const canManageAccount = (actorRole, targetRole) => targetRole !== 'Owner' && (actorRole === 'Owner' || targetRole === 'Member');
+function betaSettings(data) {
+  if (!data) return panel('Closed Beta','<p>Beta controls are unavailable. Other system settings still work.</p>');
+  const users = Array.isArray(data.testers) ? data.testers : [];
+  return panel('Closed Beta',
+    `<p><strong>${data.enabled ? 'Enabled' : 'Disabled'}</strong> · Only Owner, Developer and approved testers can access the site while beta is on.</p>
+    <div class="actions">
+      <button class="button admin-beta-switch" type="button" role="switch" aria-label="Closed Beta" aria-checked="${Boolean(data.enabled)}" data-beta-operation="configure" data-enabled="${!data.enabled}"><span class="admin-beta-track" aria-hidden="true"></span>${data.enabled ? 'Disable closed beta' : 'Enable closed beta'}</button>
+      <button class="button" type="button" data-beta-operation="grant">Grant beta access</button>
+    </div>
+    ${users.length ? '<ul class="beta-testers">' + users.map(account => `<li><span>${e(account)}</span>
+      <button type="button" class="button" data-beta-operation="revoke" data-beta-account="${e(account)}">Revoke</button></li>`).join('') + '</ul>'
+      : '<p>No tester accounts have beta access yet.</p>'}
+    <p>Owner and Developer access is automatic and cannot be revoked here.</p>`);
+}
+
+const canManageAccount = (actorRole, targetRole) => targetRole !== 'Owner' && (actorRole === 'Owner' || ['Member','Supporter'].includes(targetRole));
 
 // One slim line per account; details and actions open in the profile dialog.
 // Roles live in User Management: filter by role there and change a role in the profile dialog.
 const roleNote = `<details class="admin-role-note"><summary>How roles work</summary>
   <p><strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}</p>
-  <p>Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
-  Supporter is planned and cannot be assigned yet. Members have no administrative access.</p>
-  <p>Beta is a separate membership. Owners can manage it under System Settings → Beta Membership.</p>
+  <p>Owner manages roles and global settings. Developers moderate Member and Supporter accounts and handle reports and support.
+  Supporter has the same permissions as Member. Beta is separate and grants access during Closed Beta without changing the account’s role.</p>
   <p>Use the Role filter to list staff. As Owner, open an account and choose Change role.</p></details>`;
 
 // Audit entries as one readable line plus the fields that changed.
@@ -179,12 +169,12 @@ function auditEntry(x) {
     ${x.reason ? `<p class="admin-message">Reason · ${e(x.reason)}</p>` : ''}</article>`;
 }
 
-function personRow({id,name,tag,avatar:source,role,state,accounts,note,demo=false}) {
+function personRow({id,name,tag,avatar:source,discordAvatar,role,state,accounts,note,beta=false,demo=false}) {
   return `<button type="button" class="admin-list-row admin-profile-trigger" aria-haspopup="dialog" data-tone="${e(String(role).toLowerCase())}"
       ${demo?'data-demo-console-user':'data-console-user'}="${e(demo?tag:id)}">
-    ${profilePortrait(name,source)}
-    <span class="admin-person-name"><strong>${e(name)}</strong>${tag ? `<small>@${e(tag)}</small>` : '<small>No Leyra username yet</small>'}</span>
-    <span class="admin-person-role">${icon('shield',13)} ${e(role)}</span>
+    ${profilePortrait(name,source,discordAvatar)}
+    <span class="admin-person-name"><strong>${e(name)}</strong>${tag ? `<small>@${e(tag)}</small>` : '<small>' + (Number(accounts) === 0 ? 'No Genshin UID linked' : 'No Leyra username') + '</small>'}</span>
+    <span class="admin-person-role">${icon('shield',13)} ${e(role)}${beta?' · Beta':''}</span>
     <span class="admin-list-meta">${icon('builds',13)} ${e(accounts)} ${Number(accounts)===1?'UID':'UIDs'}</span>
     <span class="admin-list-meta admin-list-note">${e(note??'')}</span>
     <span class="admin-person-status" data-status="${e(String(state).toLowerCase())}">${e(state)}</span>
@@ -200,8 +190,8 @@ export function consoleUidLabel({uid,last_four}) {
 function row(section,x,role) {
   const canManage = canManageAccount(role, x.role);
   if (section==='users' || section==='roles') return personRow({
-    id:x.id,name:x.display_name??x.username??'Profile not set up',tag:x.username??'',avatar:x.avatar,role:x.role,
-    state:x.suspended?'Suspended':'Active',accounts:x.accounts,
+    id:x.id,name:consoleAccountName(x),tag:x.username??'',avatar:x.avatar,discordAvatar:x.discord_avatar,role:x.role,
+    state:consoleAccountState(x),accounts:x.accounts,beta:x.beta_access===true,
     note:x.suspended&&x.expires_at?'Until '+date(x.expires_at):'Joined '+date(x.created_at)});
 
   if (section==='linked' || section==='data') {
@@ -215,8 +205,9 @@ function row(section,x,role) {
       ${section==='data'?button('view-builds',x.id,'View builds')+button('manage-links',x.id,'Manage linked accounts')+
         '<button type="button" class="button" disabled title="Showcase visibility is not available yet">Hide public showcase</button>'+button('delete-uid-profile',x.id,'Delete UID profile')+button('ban-uid-profile',x.id,'Ban UID profile'):''}
       ${permitted && x.updated_at?button('manual-refresh',x.id,'Manual refresh'):''}
-      ${section==='linked'&&canManage?button('revoke',x.id,'Revoke verification')+button('unlink',x.id,'Remove linked account')+
+      ${section==='linked'&&canManage?button('revoke',x.id,'Revoke verification')+button('unlink',x.id,'Unlink UID')+
         `<a href="#admin/reports?query=${encodeURIComponent(x.user_id)}">Ownership reports</a>`:''}
+      ${section==='linked'&&x.role==='Owner'?(role==='Owner'?'<a class="button" href="#settings/linked">Manage your UID in Settings</a>':'<p>The Owner manages their own UID in Settings.</p>'):''}
       ${x.removal&&permitted?button('approve-removal',x.id,'Approve removal')+button('dismiss-removal',x.id,'Dismiss request'):''}</div>`);
   }
   if(section==='reports') return panel(x.category,`<p>${e(x.display_name??x.username)} · ${e(x.status)} · ${date(x.created_at)}</p>
@@ -226,13 +217,13 @@ function row(section,x,role) {
   if(section==='own-support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)}</p>
     ${x.latest_reply ? `<p class="admin-message">${e(x.latest_reply)}</p>` : ''}<p>Last reply · ${date(x.updated_at)}</p>
     <div class="actions">${button('view-ticket',x.id,'Open ticket')}</div>`);
-  if(section==='support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)} ${purgeTag(x.status,x.updated_at)}</p>
+  if(section==='support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)}</p>
     <p class="admin-message">${e(x.latest_reply)}</p><p>Last reply · ${date(x.updated_at)} · Assigned ${e(x.assigned??'Unassigned')}</p>
     <div class="actions">${button('view-ticket',x.id,'Open ticket')}${button('ticket-update',x.id,'Update ticket',x.status)}</div>`);
   return auditEntry(x);
 }
 const filters = {
-  users:['Member','Developer','Owner','Suspended'],roles:['Member','Developer','Owner'],
+  users:['Member','Supporter','Developer','Owner','Beta','Suspended'],roles:['Member','Supporter','Developer','Owner'],
   data:[...Object.entries(regions).filter(([id])=>id!=='global'),'Removal requests'],reports:reportStates,support:ticketStates,
 };
 
@@ -288,16 +279,42 @@ const routineReasons = {
 
 function adminForm(root,trigger,sectionData,api,refresh) {
   const { operation:change,id,value }=trigger.dataset;
+  if (change==='link-uid') {
+    openForm(root,'Link Genshin UID',`<p>Link an existing Genshin Showcase to <strong>${e(value)}</strong>. This grants ownership without requiring an in-game signature code.</p>
+      <label>Genshin UID <input name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" autocomplete="off" required></label>
+      <details><summary>Add a note (optional)</summary><label>Audit note <textarea name="reason" minlength="5" maxlength="320"></textarea></label></details>
+      <label class="account-checkbox"><input type="checkbox" required>I have verified that this Genshin account belongs to this person.</label>`,async form=>{
+      try {
+        await api('admin',{operation:'change',change,id,uid:form.uid,reason:form.reason?.trim() || 'UID linked by Owner (no note provided)',confirm:true});
+      } catch (error) {
+        const message = {
+          uid_link_account_unavailable:'This account is suspended or pending deletion and cannot receive UID links.',
+          uid_link_showcase_unavailable:'Import this Showcase first. Removed or banned Showcases and pending removal requests cannot be linked.',
+        }[error.code];
+        throw message ? new Error(message) : error;
+      }
+      await refresh();
+    }).querySelector('button[type=submit]').textContent='Link UID';
+    return;
+  }
+  if (change==='beta-grant' || change==='beta-revoke') {
+    const grant=change==='beta-grant';
+    openForm(root,grant?'Grant Beta access':'Revoke Beta access',`<p>@${e(value)} will ${grant?'be able':'no longer be able'} to use Leyra during Closed Beta. Their role will not change.</p><label>Reason<textarea name="reason" minlength="5" maxlength="320" required></textarea></label><label class="account-checkbox"><input type="checkbox" required>Confirm this action</label>`,async form=>{
+      await api('admin',{section:'beta',operation:grant?'grant':'revoke',account:value,reason:form.reason,confirm:true});
+      await refresh();
+    });
+    return;
+  }
   const assignment=picker('assigned','Assignment',[['keep','Keep assignment'],['me','Assign to me'],['none','Unassign'],...(sectionData.staff ?? [])]);
   let fields='';
-  if (change==='unlink') fields='<p>The Genshin account will be unlinked and lose its verified badge. Its public showcase and imported builds will stay available.</p>';
+  if (change==='unlink' || change==='revoke') fields='<p>This unlinks the UID, removes the verified badge and permanently deletes its Leyra achievement progress. The public showcase and imported builds stay available.</p>';
   if (change==='delete-uid-profile') fields='<p>This permanently deletes the public UID profile and its automatic and saved builds. The UID may be imported again.</p><label>Type DELETE<input name="deleteConfirmation" pattern="DELETE" required></label>';
   if (change==='ban-uid-profile') fields='<p>This deletes the UID profile and its builds and blocks future imports and restoration.</p><label>Type BAN<input name="deleteConfirmation" pattern="BAN" required></label>';
   if (change==='account-removal') fields='<p>The account holder requested deletion. Processing the request permanently deletes the Leyra account. Public UID profiles and current Showcase builds stay available.</p>';
   if (change==='delete-account') fields=`<p>This permanently deletes the Leyra account and unlinks its Genshin UIDs. Public UID profiles and current Showcase builds stay available.</p>
-    <p>For a UID takedown, use the separate Showcase Profiles action. A recent Discord sign-in is required.</p>
+    <p>For a UID takedown, use the separate Showcase Profiles action. This affects only the fictional demo account.</p>
     <label>Type the Leyra account ID <code>${e(id)}</code><input name="deleteConfirmation" pattern="${e(id)}" spellcheck="false" autocomplete="off" required></label>`;
-  if (change==='role') fields=picker('value','New role',assignableRoles)+'<p>Developer can open the Console and moderate Member accounts.</p>';
+  if (change==='role') fields=picker('value','New role',assignableRoles)+'<p>Developer can open the Console. Supporter has no extra permissions.</p>';
   if (change==='restore') fields='<p>Lift this account’s Leyra suspension? This does not change Genshin UID bans or Wish data.</p>';
   if (change==='suspend') fields='<label>Expiration (optional, local time)<input type="datetime-local" name="expiresAt"></label><p>Leave empty for a permanent suspension.</p>';
   if (change==='moderate') fields=picker('value','Field to reset',[['username','Username'],['displayName','Display name'],['picture','Profile picture'],['banner','Banner'],['bio','Biography']]);
@@ -374,7 +391,18 @@ function adminSidebar(section,{preview=false,owner=false,name,role,accountAvatar
 }
 // Keep the navigation and hero mounted while replacing a single console panel.
 
+export function consolePageSkeleton(section) {
+  const shape = (size='') => '<span class="skeleton-shape '+size+'"></span>';
+  const people = ['users','roles','linked','data'].includes(section);
+  const rows = people
+    ? '<div class="admin-list">'+Array.from({length:6},()=>'<div class="admin-list-row admin-skeleton-row">'+shape('skeleton-short')+shape()+'</div>').join('')+'</div>'
+    : listSkeleton();
+  return '<div class="console-skeleton-shell console-layout skeleton-shell" aria-hidden="true" inert>'+
+    '<div class="console-sidebar console-skeleton-nav">'+Array.from({length:8},()=>shape()).join('')+'</div>'+
+    '<div class="admin-skeleton-content"><div class="skeleton-copy">'+shape('skeleton-title')+shape('skeleton-short')+'</div>'+rows+'</div></div>';
+}
 const consoleAccess = new WeakMap();
+export const consoleAccessTtl = 12_000;
 function mountConsole(root, section, options, panel, reuse) {
   const mode = options.preview ? 'preview' : options.owner ? 'owner' : 'developer';
   const shell = root.querySelector(':scope > .console-layout > .admin-workspace-shell');
@@ -452,80 +480,15 @@ async function loadAttention(root, api, active) {
   return counts;
 }
 
-const demoAdminUsers = [
-  {
-    "name": "Mira Vale",
-    "tag": "demo-mira",
-    "role": "Member",
-    "state": "Active",
-    "accounts": 2
-  },
-  {
-    "name": "Kael Orion",
-    "tag": "demo-kael",
-    "role": "Supporter",
-    "state": "Active",
-    "accounts": 1
-  },
-  {
-    "name": "Nova Ash",
-    "tag": "demo-nova",
-    "role": "Developer",
-    "state": "Active",
-    "accounts": 0
-  },
-  {
-    "name": "Ivy Sol",
-    "tag": "demo-ivy",
-    "role": "Owner",
-    "state": "Active",
-    "accounts": 1
-  },
-  {
-    "name": "Ren Frost",
-    "tag": "demo-ren",
-    "role": "Member",
-    "state": "Suspended",
-    "accounts": 0
-  },
-  {
-    "name": "Sora Finch",
-    "tag": "demo-sora",
-    "role": "Member",
-    "state": "Active",
-    "accounts": 3
-  },
-  {
-    "name": "Eli Dawn",
-    "tag": "demo-eli",
-    "role": "Supporter",
-    "state": "Active",
-    "accounts": 2
-  },
-  {
-    "name": "Lina Voss",
-    "tag": "demo-lina",
-    "role": "Member",
-    "state": "Pending",
-    "accounts": 0
-  }
-];
-const demoPanels = {
-  reports:['Example report','Open · Profile picture · Fictional case','Review report'],
-  support:['Example ticket','Awaiting response · Import issue · Fictional case','Reply'],
-  announcements:['Example announcement','Draft · Site update · Fictional content','Publish announcement'],
-  game:['Game catalogue','Preview of character, weapon and artifact data management.','Synchronize catalogue'],
-  audit:['Example audit entry','Demo owner · Reviewed a report · No actual event',''],
-  system:['Maintenance mode','Preview of site-wide settings. Nothing can be changed here.','Toggle maintenance'],
-};
-
-function profilePortrait(name, source) {
+function profilePortrait(name, source, discordAvatar) {
   const initials=String(name??'').trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('') || 'L';
+  const fallback = discordAvatarUrl(discordAvatar);
+  const remote = avatarImageUrl(source) ?? fallback;
+  if (remote) return `<img class="avatar" data-account-avatar data-discord-fallback="${e(fallback ?? '')}" src="${e(remote)}" alt="" referrerpolicy="no-referrer" loading="lazy">`;
   return avatar(source) || `<span class="admin-person-avatar" aria-hidden="true">${e(initials)}</span>`;
 }
 
 function consoleProfileActions(section,user,role) {
-  const publicLink=user.is_public && user.username ? link('users',user.username,'Open public profile') : '';
   const review = `<a href="#admin/reports?query=${encodeURIComponent(user.id)}">View reports</a>`;
   const canManage=canManageAccount(role,user.role);
   const management=canManage
@@ -535,28 +498,79 @@ function consoleProfileActions(section,user,role) {
         (user.username ? button('moderate',user.id,'Moderate profile')+button('hide-profile',user.id,'Hide public profile') : '')+
         (role==='Owner' && user.role!=='Owner' ? button('delete-account',user.id,'Delete Leyra account') : '') : '')
     : '';
-  return {navigation:publicLink+review, management};
+  const beta=role==='Owner' && ['Member','Supporter'].includes(user.role) && user.username
+    ? button(user.beta_access===true?'beta-revoke':'beta-grant',user.id,user.beta_access===true?'Revoke Beta access':'Grant Beta access',user.username) : '';
+  return {navigation:review, management:management+beta};
+}
+
+function profileLinkSettings(id = null) {
+  return `<section class="admin-profile-link-setting"><h3>${id ? 'Linked Leyra username' : 'Default linked username visibility'}</h3>
+    <p>${id ? 'Controls whether the linked Leyra username appears on public Genshin Showcases.' : 'Applies only to new Leyra accounts. Existing settings stay as they are.'}</p>
+    <form data-admin-profile-link>
+      <label><input name="enabled" type="checkbox" disabled> ${id ? 'Show the linked username to visitors' : 'Show linked usernames on new accounts'}</label>
+      <label>Reason <input name="reason" minlength="5" maxlength="320" required></label>
+      ${id ? '<label><input name="consent" type="checkbox"> The account holder agreed to show their username (required when enabling another account).</label>' : ''}
+      <button type="submit" class="button" disabled>Save profile link setting</button>
+      <p role="status">Loading…</p>
+    </form></section>`;
+}
+async function connectProfileLinkSettings(root, api, active, id = null) {
+  const form = root.querySelector('[data-admin-profile-link]');
+  if (!form) return;
+  const status = form.querySelector('[role="status"]');
+  const button = form.querySelector('button');
+  const usable = () => active() && form.isConnected;
+  const request = (operation, rest = {}) => api('admin', { section:'profile-links',operation,id,...rest });
+  try {
+    const value = await request('read');
+    if (!usable()) return;
+    if (typeof value.enabled !== 'boolean') throw new Error('Could not read the profile link setting.');
+    form.elements.enabled.checked = value.enabled;
+    form.elements.enabled.disabled = button.disabled = false;
+    status.textContent = '';
+  } catch (error) {
+    if (usable()) status.textContent = error.message;
+    return;
+  }
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if (!usable() || button.disabled) return;
+    const enabled = form.elements.enabled.checked;
+    const reason = form.elements.reason.value.trim();
+    const consent = form.elements.consent?.checked === true;
+    button.disabled = true;
+    try {
+      const result = await request('save',{enabled,reason,consent,confirm:true});
+      if (!usable()) return;
+      form.elements.enabled.checked = result.enabled === true;
+      form.elements.reason.value = '';
+      if (form.elements.consent) form.elements.consent.checked = false;
+      status.textContent = 'Profile link setting saved.';
+    } catch (error) {
+      if (usable()) status.textContent = error.message;
+    } finally { if (usable()) button.disabled = false; }
+  });
 }
 
 function openConsoleProfile(root,user,actions,{preview=false,onAction,extra='',onOpen}={}) {
-  const name=user.display_name??user.name??user.username??'Profile not set up';
+  const name=consoleAccountName(user);
   const displayTag=user.username??user.tag??'';
-  const state=user.state??(user.suspended?'Suspended':'Active');
+  const state=preview ? (user.state ?? consoleAccountState(user)) : consoleAccountState(user);
   const presentDate=value=>value&&Number.isFinite(Date.parse(value))?date(value):'Not available';
   const dialog=document.createElement('dialog');
   dialog.className='admin-dialog admin-profile-dialog';
   dialog.setAttribute('aria-labelledby','console-user-dialog-title');
   dialog.innerHTML=`<header class="admin-profile-dialog-header">
-      ${profilePortrait(name,user.avatar)}
-      <div><h2 id="console-user-dialog-title">${e(name)}</h2><p>${displayTag && displayTag!=='unknown' ? `@${e(displayTag)}` : 'Discord sign-in recorded; no Leyra profile yet.'}</p>
-        <div class="admin-profile-badges"><span>${e(user.role)}</span><span>${e(state)}</span></div></div>
+      ${profilePortrait(name,user.avatar,user.discord_avatar)}
+      <div><h2 id="console-user-dialog-title">${e(name)}</h2><p>${displayTag && displayTag!=='unknown' ? `@${e(displayTag)}` : Number(user.accounts) === 0 ? 'No Genshin UID linked' : 'No Leyra username set.'}</p>
+        <div class="admin-profile-badges"><span>${e(user.role)}</span>${user.beta_access===true?'<span>Beta</span>':''}<span>${e(state)}</span></div></div>
       <button type="button" class="button admin-profile-close" aria-label="Close profile actions" data-console-profile-close autofocus>×</button>
     </header>
     <div class="admin-profile-dialog-body">
       ${preview?'<p class="admin-profile-preview-note">Fictional account and activity. Actions are shown for preview only.</p>':''}
       <dl class="admin-profile-facts"><div><dt>Registered</dt><dd>${e(presentDate(user.created_at))}</dd></div>
         <div><dt>Last seen</dt><dd>${e(presentDate(user.last_seen_at))}</dd></div></dl>
-      <section><h3>Profile</h3><div class="admin-profile-actions">${actions.navigation||'<p>No public profile is available.</p>'}</div></section>
+      <section><h3>Account</h3><div class="admin-profile-actions">${actions.navigation||'<p>No account actions are available.</p>'}</div></section>
       <section><h3>Manage account</h3><div class="admin-profile-actions">${actions.management||'<p>No actions available for your role.</p>'}</div></section>
       ${extra}
     </div>`;
@@ -574,12 +588,8 @@ function openConsoleProfile(root,user,actions,{preview=false,onAction,extra='',o
   onOpen?.(dialog);
 }
 
-function demoConsoleUserCard(item) {
-  return personRow({name:item.name,tag:item.tag,role:item.role,state:item.state,accounts:item.accounts,note:'Demo account',demo:true});
-}
-
 function userRoleFilter(name,roles) {
-  return `<fieldset class="admin-status-filter admin-role-filter" data-admin-role-filter><legend>Role</legend>
+  return `<fieldset class="admin-status-filter admin-role-filter" data-admin-role-filter><legend>Role or Beta access</legend>
     <div>${[['','All roles'],...roles.map(role=>[role,role])].map(([value,label])=>
       `<label><input type="radio" name="${name}" value="${e(value)}"${value?'':' checked'}><span>${e(label)}</span></label>`).join('')}</div>
   </fieldset>`;
@@ -600,110 +610,7 @@ function readUserFilter(form, roleName) {
   return {query:form.elements.query.value.trim(),filter:suspended?'Suspended':role?.value||''};
 }
 
-const demoShowcases = [
-  {name:'Mira’s showcase',tag:'demo-uid-a',region:'Europe',visibility:'Visible',builds:8},
-  {name:'Kael’s showcase',tag:'demo-uid-b',region:'America',visibility:'Hidden',builds:5},
-  {name:'Sora’s showcase',tag:'demo-uid-c',region:'Asia',visibility:'Visible',builds:11},
-  {name:'Eli’s showcase',tag:'demo-uid-d',region:'Europe',visibility:'Visible',builds:3},
-];
-
-function demoShowcaseCard(item) {
-  return `<article class="panel details admin-card admin-person-card">
-    <header class="admin-person-heading">${profilePortrait(item.name)}
-      <div><h3>${e(item.name)}</h3><span>${e(item.tag)} · ${e(item.region)}</span></div>
-      <span class="admin-person-status" data-status="${item.visibility==='Hidden'?'pending':'active'}">${e(item.visibility)}</span>
-    </header>
-    <div class="admin-person-meta"><span>${icon('builds',14)} ${item.builds} example builds</span><span class="admin-person-demo">Demo showcase</span></div>
-    <div class="actions">
-      <button type="button" class="button" disabled>Open showcase</button>
-      <button type="button" class="button" disabled>${item.visibility==='Hidden'?'Show publicly':'Hide public showcase'}</button>
-    </div>
-  </article>`;
-}
-
-function bindDemoShowcaseSearch(root) {
-  const form=root.querySelector('[data-demo-showcase-filter]');
-  const target=root.querySelector('[data-demo-showcase-results]');
-  const render=()=>{
-    const query=form.elements.query.value.trim().toLowerCase(), visibility=form.elements.visibility.value;
-    target.innerHTML=demoShowcases.filter(item=>(!visibility||item.visibility===visibility)&&
-      (!query||[item.name,item.tag,item.region].some(value=>value.toLowerCase().includes(query)))).map(demoShowcaseCard).join('') || empty('No examples match your search.');
-  };
-  form.addEventListener('input',render);
-  form.onsubmit=event=>{event.preventDefault();render();};
-  render();
-}
-
-export function showAdminPreview(root, route, {reuse=false} = {}) {
-  const requested = String(route ?? '').split('?')[0];
-  const section = requested === 'roles' ? 'users' : Object.hasOwn(sections,requested) ? requested : 'dashboard';
-  const content = section === 'users'
-    ? `<form class="filters admin-search admin-user-filter" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
-        ${userRoleFilter('role',displayRoleHierarchy)}${userStatusFilter()}
-      </form><div class="admin-list" data-demo-admin-results aria-live="polite"></div>`
-    : section === 'data'
-      ? `<form class="filters admin-search admin-user-filter" data-demo-showcase-filter>
-        <label>Search <input name="query" type="search" placeholder="Search showcase name or demo UID"></label>
-        ${picker('visibility','Visibility',[['','All showcases'],'Visible','Hidden'])}
-      </form><div class="admin-user-grid" data-demo-showcase-results aria-live="polite"></div>`
-    : section === 'leaderboards'
-      ? ''
-    : section === 'roles'
-      ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
-    : section === 'dashboard'
-      ? overviewLayout(attentionSection(previewCounts(),true),
-        metricTiles([['Example accounts',demoAdminUsers.length],['Example showcases',demoShowcases.length]]),
-        panel('Preview session','<p>Read only · No live services are queried by this dashboard.</p>')+
-        panel('Example activity','<p>Account · Example member created</p><p>Moderation · Example report opened</p><p>Support · Example import ticket received</p>')+
-        panel('Cloud Wish history','<p>Cloud storage is not enabled. The admin controls are in each account’s profile.</p>'))
-      : panel(demoPanels[section][0],`<p>${demoPanels[section][1]}</p>${demoPanels[section][2]?`<button type="button" class="button" disabled>${demoPanels[section][2]}</button>`:''}`);
-  mountConsole(root,section,{preview:true},`
-      <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
-        ${adminSectionHeader(section,{preview:true})}${section==='users'?roleNote:''}
-        <div class="admin-results">${content}</div>
-      </section>`,reuse);
-  showCounts(root,previewCounts());
-  if(section==='data'){bindDemoShowcaseSearch(root);return;}
-  if(section==='leaderboards'){connectLeaderboardAdmin(root.querySelector('.admin-results'),{preview:true});return;}
-  if(section!=='users')return;
-  const form=root.querySelector('[data-demo-admin-filter]'),target=root.querySelector('[data-demo-admin-results]');
-  const renderUsers=()=>{
-    const {query,filter}=readUserFilter(form,'role');
-    const searchTerm=query.toLowerCase();
-    target.innerHTML=demoAdminUsers.filter(item=>(!filter||(filter==='Suspended'?item.state==='Suspended':item.role===filter))&&
-      (!searchTerm||[item.name,item.tag].some(field=>field.toLowerCase().includes(searchTerm)))).map(demoConsoleUserCard).join('') || empty('No examples match your search.');
-  };
-  target.addEventListener('click',event=>{
-    const open=event.target.closest('[data-demo-console-user]');
-    if(open){
-      const index=demoAdminUsers.findIndex(row=>row.tag===open.dataset.demoConsoleUser);
-      if(index<0)return;
-      const item=demoAdminUsers[index];
-      const fakeProfile={...item,created_at:new Date(Date.UTC(2026,10,4+index,13)).toISOString(),
-        last_seen_at:item.state==='Pending'?null:new Date(Date.UTC(2026,11,5-index%4,19)).toISOString()};
-      const disabled=label=>`<button type="button" class="button" disabled>${label}</button>`;
-      openConsoleProfile(root,fakeProfile,{navigation:disabled('Open public profile')+disabled('View reports'),
-        management:disabled('Change role')+disabled(item.state==='Suspended'?'Lift suspension':'Suspend account')+disabled('Moderate profile')},{preview:true,
-        extra:`<section><h3>Linked Genshin accounts (${item.accounts})</h3><p>No real accounts are loaded in this preview.</p></section>
-          <section><h3>Cloud Wish history</h3><p>No real Wish histories are loaded in this preview.</p>
-          <div class="admin-profile-actions"><button type="button" class="button destructive" data-preview-cloud-delete="${e(item.tag)}">Preview delete dialog</button></div></section>`});
-      root.querySelector('dialog.admin-profile-dialog:last-of-type [data-preview-cloud-delete]')?.addEventListener('click',()=>{
-        root.querySelector('dialog.admin-profile-dialog')?.close();
-        confirmCloudWishDeletion(root,{name:item.name,uid:'Demo',preview:true});
-      });
-      return;
-    }
-    const trigger=event.target.closest('[data-preview-cloud-delete]');
-    const account=trigger && demoAdminUsers.find(item=>item.tag===trigger.dataset.previewCloudDelete);
-    if(account)confirmCloudWishDeletion(root,{name:account.name,uid:'Demo',preview:true});
-  });
-  form.addEventListener('input',renderUsers);
-  form.onsubmit=event=>{event.preventDefault();renderUsers();};
-  renderUsers();
-}
-
 export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}={}) {
-  tickPurgeCountdowns(root);
   const [requested,search]=String(route??'').split('?');
   const section=['linked','roles'].includes(requested) ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
   const cached = consoleAccess.get(root);
@@ -763,13 +670,10 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
       ]);
       if(!active()||version!==requestId)return;
       data=current;
-      results.innerHTML=section==='dashboard'?dashboard(data,mergeCounts(attentionCache.get(root)?.counts,attentionCounts(data))):section==='system'?((account.role==='Owner'?betaMembership(beta):'')+system(data,account.role==='Owner')):
+      results.innerHTML=section==='dashboard'?dashboard(data,mergeCounts(attentionCache.get(root)?.counts,attentionCounts(data))):section==='system'?((account.role==='Owner'?betaSettings(beta)+discordInviteSettings()+discordWebhookSettings()+customBadgeSettings()+profileLinkSettings():'')+system(data)):
         (data.rows.slice(0,20).map(item=>row(section,item,account.role)).join('')||empty('No results.'));
-      if (section==='system' && account.role==='Owner') {
-        connectDiscordInviteSettings(results,api,active);
-        connectDiscordWebhookSettings(results,api,active);
-        connectCustomBadgeSettings(results,api,active);
-      }
+      if(section==='system' && account.role==='Owner') { connectDiscordInviteSettings(results,api,active); connectDiscordWebhookSettings(results,api,active); void connectProfileLinkSettings(results,api,()=>active()&&version===requestId); }
+      if(section==='system' && account.role==='Owner')connectCustomBadgeSettings(results,api,()=>active()&&version===requestId);
       pager.innerHTML=(offset?'<button type="button" class="button" data-page="-1">Previous</button>':'')+
         (data.rows?.length>20?'<button type="button" class="button" data-page="1">Next</button>':'');
     }catch(error){
@@ -783,15 +687,39 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   main.addEventListener('click',async event=>{
     const trigger=event.target.closest('button');
     if(!trigger)return;
+    const {betaOperation, betaAccount, enabled:betaEnabled}=trigger.dataset;
+    if (betaOperation && section==='system' && account.role==='Owner') {
+      const title = betaOperation==='configure'
+        ? betaEnabled==='true' ? 'Enable closed beta' : 'Disable closed beta'
+        : betaOperation==='grant' ? 'Grant beta access' : 'Revoke beta access';
+      const fields = betaOperation==='grant'
+        ? '<label>Leyra username or demo member ID<input name="account" required maxlength="24" autocomplete="off"></label>'
+        : betaOperation==='revoke' ? `<p>Revoke beta access for ${e(betaAccount)}?</p>`
+        : betaEnabled==='true' ? '<p>Visitors without access will see Coming soon instead of the site.</p>'
+          : '<p>The site returns to public access unless maintenance mode is on.</p>';
+      const changingMode = betaOperation === 'configure';
+      const reasonField = changingMode ? '' : '<label>Administrative reason<textarea name="reason" minlength="5" maxlength="320" required></textarea></label>';
+      openForm(root, title, fields + reasonField + '<label class="account-checkbox"><input type="checkbox" required>Confirm this action</label>',
+        async data => {
+          await api('admin',{section:'beta',operation:betaOperation,account:betaAccount??data.account,
+            enabled:betaEnabled==='true',reason:changingMode ? title + ' from System Settings.' : data.reason,confirm:true});
+          await load();
+        });
+      return;
+    }
+
     if(trigger.dataset.consoleUser && ['users','roles'].includes(section)){
       const user=data?.rows?.find(item=>item.id===trigger.dataset.consoleUser);
       const cloud=section==='users' && account.role==='Owner' && canManageAccount(account.role,user?.role)
         ? `<section><h3>Cloud Wish history</h3><p>Cloud storage is not available yet. This will only affect wishes stored on Leyra.org, never local browser history.</p>
             <div class="admin-profile-actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div></section>` : '';
+      const editProfileLink = section==='users' && account.role==='Owner' && Boolean(user?.username);
       if(user)openConsoleProfile(root,user,consoleProfileActions(section,user,account.role),{
         onAction: action=>{if(active())adminForm(root,action,data,api,load);},
-        extra: section==='users' ? `<section><h3>Linked Genshin accounts (${e(user.accounts)})</h3><div class="admin-profile-linked" data-linked-results>${Number(user.accounts)===0 ? empty('No linked Genshin accounts.') : '<p>Loading linked accounts…</p>'}</div></section>${cloud}` : '',
-        onOpen: section==='users' && Number(user.accounts)!==0 ? async dialog=>{
+        extra: section==='users' ? `<section><h3>Linked Genshin accounts (${e(user.accounts)})</h3>${account.role==='Owner' && !user.suspended ? `<div class="admin-profile-actions">${button('link-uid',user.id,'Link Genshin UID',user.username ? '@'+user.username : user.id)}</div>` : ''}<div class="admin-profile-linked" data-linked-results>${Number(user.accounts)===0 ? empty('No linked Genshin accounts.') : '<p>Loading linked accounts…</p>'}</div></section>${editProfileLink ? profileLinkSettings(user.id) : ''}${cloud}` : '',
+        onOpen: section==='users' ? async dialog=>{
+          if (editProfileLink) void connectProfileLinkSettings(dialog,api,()=>active()&&dialog.isConnected,user.id);
+          if (Number(user.accounts)===0) return;
           const output=dialog.querySelector('[data-linked-results]');
           try{
             const {rows}=await api('admin',{operation:'read',section:'linked',query:user.id});
@@ -803,19 +731,6 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
       return;
     }
     if(trigger.dataset.page){offset+=20*Number(trigger.dataset.page);void load();return;}
-    const {betaOperation,betaAccount}=trigger.dataset;
-    if (section==='system' && account.role==='Owner' && ['grant','revoke'].includes(betaOperation)) {
-      const grant=betaOperation==='grant';
-      const fields=(grant
-        ? '<label>Leyra username or Discord user ID<input name="account" required maxlength="24" autocomplete="off"></label><p>The member must sign in at least once first.</p>'
-        : `<p>Remove Beta membership for ${e(betaAccount)}? Their main role stays unchanged.</p>`)
-        + '<label>Reason<textarea name="reason" minlength="5" maxlength="320" required></textarea></label><label class="account-checkbox"><input type="checkbox" required> Confirm this change</label>';
-      openForm(root,grant?'Add Beta member':'Remove Beta membership',fields,async values=>{
-        await api('admin',{section:'beta',operation:betaOperation,account:betaAccount??values.account,reason:values.reason,confirm:true});
-        await load();
-      });
-      return;
-    }
     const {operation,id}=trigger.dataset;
     if(!operation)return;
     try{
@@ -827,7 +742,8 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
         form.querySelector('[type=submit]').hidden=true;
         form.insertAdjacentHTML('afterbegin',accounts.map(entry=>panel(entry.display_name??'Genshin account',
           `<p>${e(consoleUidLabel(entry))} · ${e(regionLabel(entry.region))}${entry.is_primary?' · Primary':''}</p>
-          ${canManageAccount(account.role,entry.role) ? button('unlink',entry.id,'Remove linked account') : '<p>Protected account</p>'}`
+          <div class="actions">${entry.updated_at ? link('players',entry.id,'Open showcase') : ''}${link('users',entry.username,'View Leyra profile')}</div>
+          ${canManageAccount(account.role,entry.role) ? button('unlink',entry.id,'Unlink UID') : account.role==='Owner'&&entry.role==='Owner'?'<a class="button" href="#settings/linked">Manage your UID in Settings</a>':'<p>Protected account</p>'}`
         )).join('')||empty('No linked Genshin accounts.'));
         form.addEventListener('click',click=>{
           const remove=click.target.closest('[data-operation="unlink"]');
@@ -902,7 +818,7 @@ const ticketTone = status => ({'Open':'open','In Progress':'progress','Awaiting 
 const ticketLabel = status => status === 'Awaiting User Response' ? 'Waiting for you' : status;
 const ticketRow = t => `<li><button type="button" class="support-ticket" data-ticket="${e(t.id)}">
   <span class="support-ticket-copy"><strong>${e(t.subject)}</strong>
-    <span>${e(t.category)} · ${date(t.updated_at ?? t.created_at)} ${purgeTag(t.status,t.updated_at)}</span>
+    <span>${e(t.category)} · ${date(t.updated_at ?? t.created_at)}</span>
     ${t.latest_reply ? `<span class="support-ticket-reply">${e(t.latest_reply)}</span>` : ''}</span>
   <span class="support-status support-status--${ticketTone(t.status)}">${e(ticketLabel(t.status))}</span>
 </button></li>`;
@@ -913,7 +829,7 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
     <header class="support-hero">
       <span class="support-hero-icon" aria-hidden="true">${icon('heart',26)}</span>
       <div><p class="support-eyebrow">Leyra Support</p><h1>How can we help?</h1>
-        <p>${signedIn ? 'Pick a topic to open a ticket. Our replies show up under Your tickets.' : 'Sign in with Discord to open a ticket. Our replies show up right here.'}</p></div>
+        <p>${signedIn ? 'Pick a topic to open a ticket. Our replies show up under Your tickets.' : 'Start Demo to open a ticket. Our replies show up right here.'}</p></div>
     </header>
     <p class="support-thanks" role="status" hidden></p>
     <div class="support-layout">
@@ -927,12 +843,11 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
       <header><h2 id="support-tickets-title">Your tickets</h2></header>
       <div class="support-ticket-list" aria-live="polite"></div>
     </section>` : `<section class="support-signin"><p>You need a Leyra account to open and follow tickets.</p>
-      <button class="button primary" type="button" data-support-sign-in>${icon('discord',18)} Sign in with Discord</button></section>`}
+      <button class="button primary" type="button" data-support-sign-in>${icon('discord',18)} Start Demo</button></section>`}
     </div>
     <p class="support-more">Looking for something else? <a href="#about">About Leyra</a><a href="#settings/appearance">Browser settings</a><a href="#about?privacy">Privacy</a></p>
   </div>`;
   root.querySelector('[data-support-sign-in]')?.addEventListener('click',()=>signIn?.());
-  tickPurgeCountdowns(root.querySelector('.support-page'));
   const openBug=()=>{
     const device=deviceSummary();
     const form=openForm(root,'Report a bug',
@@ -945,7 +860,7 @@ export async function showSupport(root,api,active,canWrite=true,{signedIn=true,s
         const message=bugMessage(data, data.device==='on' ? device : '');
         await api('support',{operation:'create',category:'Bug Report',subject:data.subject,message});
         await load();
-        showThanks('Thanks! Your bug report was sent. We will reply under Your tickets.');
+        showThanks('Thanks! Your example report was saved in this browser.');
       });
     form.closest('dialog').classList.add('support-dialog');
     form.querySelector('[type=submit]').textContent='Send bug report';
@@ -1040,3 +955,4 @@ export function connectReport(root,profile,api) {
     root.querySelector('#user-share-status').textContent='Report submitted.';
   });
 }
+

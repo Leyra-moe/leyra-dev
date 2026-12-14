@@ -92,3 +92,10 @@
 .lb-admin-list .lb-admin-table tbody tr:hover { background:#221c30; }
 .lb-admin-list [data-lb-edit] { min-height:32px; padding:.3rem .75rem; font-size:.8rem; }
 .lb-admin-list .lb-admin-table td:last-child { text-align:end; }
+
+/* Header sort is a keyboard button; aria-sort on the column describes its state. */
+.lb-admin-table .lb-admin-sort { display:inline-flex; align-items:center; gap:.3rem; padding:.3rem .35rem; margin:-.3rem -.35rem; border:0; border-radius:5px; background:transparent; color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
+.lb-admin-sort span { min-inline-size:.75em; text-align:center; }
+.lb-admin-table :is(th[aria-sort="ascending"], th[aria-sort="descending"]) .lb-admin-sort span { color:var(--accent); }
+.lb-admin-table .lb-admin-sort:hover { color:var(--text); background:var(--raised); }
+.lb-admin-table .lb-admin-sort:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }

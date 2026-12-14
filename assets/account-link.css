@@ -137,3 +137,15 @@
 }
 .ownership-proof #ownership-auto-countdown { background: #263b51; color: #cde9ff; }
 @media (min-width: 960px) { .ownership-timers { margin-inline-start: auto; } }
+
+#verified-accounts .showcase-retention-setting {
+  display: grid; flex: 1 0 100%; grid-column: 1 / -1;
+  gap: .4rem; width: 100%; min-width: 0;
+}
+.showcase-retention-setting label { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.showcase-retention-setting select { color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: .4rem; font: inherit; }
+.showcase-retention-setting > small { color: var(--muted); line-height: 1.4; }
+
+.card-actions .showcase-retain-button { gap: .45rem; }
+.card-actions .showcase-retain-button svg { flex: none; }
+.card-actions .showcase-retain-limit { color: var(--muted); }

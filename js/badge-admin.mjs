@@ -1,4 +1,4 @@
-import { badgeAssignmentData, badgeCreateData, badgeIcons, badgeTones, publicProfileBadges, readBadge } from './profile-badges.mjs?v=20261208.custom-badges';
+import { badgeAssignmentData, badgeCreateData, badgeIcons, badgeTones, publicProfileBadges, readBadge } from './profile-badges.mjs?v=20261208.beta-main';
 
 const options = values => values.map(value=>`<option value="${value}">${value[0].toUpperCase()+value.slice(1)}</option>`).join('');
 

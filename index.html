@@ -1,28 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.ennead.cc https://raw.githubusercontent.com https://enka.network/ui/; form-action 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
   <meta name="referrer" content="same-origin">
   <base href="/leyra-dev/">
-  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Leyra is a Genshin Impact profile and character build browser for players worldwide.">
+  <meta name="description" content="Discover, showcase and explore your Genshin Impact builds.">
   <meta name="theme-color" content="#100e16">
-  <title>Leyra</title>
-  <meta property="og:type" content="website">
+  <title>Leyra Dev · Demo</title>
   <meta property="og:site_name" content="Leyra">
+  <meta property="og:type" content="website">
   <meta property="og:url" content="https://leyra-org.github.io/leyra-dev/">
-  <meta property="og:title" content="Leyra · Genshin Impact Showcases &amp; Tools">
-  <meta property="og:description" content="Player Showcases · Character Builds · Tier List · Events · Wish Tracker">
+  <meta property="og:description" content="Discover, showcase and explore your Genshin Impact builds.">
   <meta property="og:image" content="https://leyra-org.github.io/leyra-dev/assets/share/leyra-home-v3.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Leyra Showcases and Tools with a preview of the homepage and its Mondstadt panorama.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/leyra.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/leyra.css?v=20261208.leyra-profile-showcase">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/ranking-notes.css?v=20261207.build-card-meta">
+  <meta property="og:title" content="Leyra · Genshin Impact Showcases &amp; Tools">
+  <link rel="icon" href="/assets/leyra-favicon.png" type="image/png" sizes="96x96">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Leyra","url":"https://leyra-org.github.io/leyra-dev/"}
+  </script>
+  <link rel="stylesheet" href="assets/showcase-archive-privacy.css?v=20261210.archive-privacy">
+  <link rel="stylesheet" href="assets/leyra.css?v=20261209.ranking-card-parity">
+  <!-- Leaderboard layout is screen CSS and must not depend on lazy-CSS callback timing. -->
+  <link rel="stylesheet" href="assets/ranking-notes.css?v=20261209.ranking-card-parity">
   <link id="leyra-aurora-sky" rel="stylesheet" href="assets/leyra-aurora-sky.css?v=20261205.teyvat-night">
   <link id="leyra-quiet-sky" media="not all" rel="stylesheet" href="assets/leyra-quiet-sky.css?v=20261205.leyra-podium">
   <link data-leyra-classic-sky media="not all" rel="stylesheet" href="assets/leyra-constellations.css?v=20261203.sky1">
@@ -57,139 +64,147 @@
     })();
   </script>
   <script src="js/page-sky-style.js?v=20261205.teyvat-night"></script>
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/build-card.css?v=20261208.custom-art-fades">
-  <link rel="stylesheet" href="assets/mobile.css?v=20261207.mobile-header-stable">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/account-link.css?v=20261204.uid-guide-copy1">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/support.css?v=20261206.ticket-purge">
-  <link rel="stylesheet" href="assets/home.css?v=20261207.home-hero-fade2">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/game-database.css?v=20261208.skeleton-parity">
-  <link rel="stylesheet" href="assets/loading.css?v=20261208.skeleton-parity">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/build-card.css?v=20261210.artist-credit">
+  <link rel="stylesheet" href="assets/mobile.css?v=20261207.profile-wish-release">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/account-link.css?v=20261209.showcase-retention">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/support.css?v=20261207.main-settings">
+  <link rel="stylesheet" href="assets/home.css?v=20261209.footer-wide">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/game-database.css?v=20261208.public-skeleton-parity">
+  <link rel="stylesheet" href="assets/loading.css?v=20261208.public-skeleton-parity">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/leaderboard-favorites.css?v=20261204.leyra-dev-preview-picker">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/player-favorites.css?v=20261204.uid-favorite-toast1">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/achievements.css?v=20261204.achievement-geometry">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/profile-showcase.css?v=20261208.leyra-header-stats">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/profile-showcase.css?v=20261209.showcase-builds-info">
   <link rel="stylesheet" href="assets/tier-list.css?v=20261206.directory-card-room">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/showcase-directory.css?v=20261207.showcase-hero-v2">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/showcase-directory.css?v=20261208.public-skeleton-parity">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/collection.css?v=20261208.collection-constellation">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/material-planner.css?v=20261204.progress-routes">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/wish-counter.css?v=20261208.wish-names">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/settings.css?v=20261208.account-layout">
-  <link rel="stylesheet" href="assets/event-calendar-layout.css?v=20261208.skeleton-parity">
-  <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261207.console-settings-nav">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/progress-home.css?v=20261208.no-tile-stars">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/wish-counter.css?v=20261208.wish-import-icons">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/settings.css?v=20261208.beta-rollout2">
+  <link rel="stylesheet" href="assets/event-calendar-layout.css?v=20261208.public-skeleton-parity">
+  <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261207.main-settings">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/progress-home.css?v=20261208.public-skeleton-parity">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/reference-hero.css?v=20261205.reference-hero">
   <link rel="stylesheet" href="assets/reduced-motion.css?v=20261205.reduce-motion">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/admin-workspace.css?v=20261207.console-settings-nav">
-  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/leaderboard-admin.css?v=20261206.console-polish">
-  <link rel="stylesheet" href="assets/desktop-layout.css?v=20261208.events-archive-upcoming">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/admin-workspace.css?v=20261207.main-settings">
+  <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/leaderboard-admin.css?v=20261209.admin-build-sort">
+  <link rel="stylesheet" href="assets/coming-soon.css?v=20261205.coming-soon">
+  <link rel="stylesheet" href="assets/desktop-layout.css?v=20261208.public-skeleton-parity">
   <!-- module-preloads:start -->
-  <link rel="modulepreload" href="js/discord-invite.mjs?v=20261208.discord-short-links">
-  <link rel="modulepreload" href="js/settings-switch.mjs?v=20261207.dev-account-parity">
-  <link rel="modulepreload" href="js/icons.mjs?v=20261205.achievement-checklist">
-  <link rel="modulepreload" href="js/console-access.mjs?v=20261206.console-staff">
-  <link rel="modulepreload" href="js/dev-host.mjs">
-  <link rel="modulepreload" href="js/beta-entry.mjs?v=20261208.beta-entry">
+  <link rel="modulepreload" href="js/settings-switch.mjs?v=20261207.account-settings">
+  <link rel="modulepreload" href="js/icons.mjs?v=20261206.release-v2">
+  <link rel="modulepreload" href="js/public-page-meta.mjs?v=20261207.page-titles">
+  <link rel="modulepreload" href="js/leaderboard-public.mjs?v=20261207.page-titles">
   <link rel="modulepreload" href="js/showcase-hero.mjs?v=20261205.showcase-help">
   <link rel="modulepreload" href="js/motion-preference.mjs?v=20261205.reduce-motion">
   <link rel="modulepreload" href="js/showcase-discovery.mjs?v=20261205.showcase-discover">
   <link rel="modulepreload" href="js/showcase-shelf-drag.mjs?v=20261205.showcase-live-search">
   <link rel="modulepreload" href="js/showcase-namecard.mjs?v=20261205.showcase-namecards">
-  <link rel="modulepreload" href="js/showcase-recent.mjs?v=20261207.dev-account-parity">
+  <link rel="modulepreload" href="js/showcase-recent.mjs?v=20261207.uid-links">
   <link rel="modulepreload" href="js/regions.mjs">
-  <link rel="modulepreload" href="js/dev-showcase.mjs?v=20261206.dev-uid-import">
-  <link rel="modulepreload" href="js/dev-supabase.mjs?v=20261206.isolated-dev">
-  <link rel="modulepreload" href="js/uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path">
-  <link rel="modulepreload" href="js/leaderboard-favorites.mjs?v=20261207.rank-no-count2">
-  <link rel="modulepreload" href="js/build-score.mjs?v=20261207.leaderboard-start">
+  <link rel="modulepreload" href="js/leaderboard-favorites.mjs?v=20261208.public-skeleton-parity">
+  <link rel="modulepreload" href="js/build-score.mjs?v=20261208.leaderboard-square-portraits">
   <link rel="modulepreload" href="js/cv.mjs?v=20261204.leyra-dev-total-cv-colors">
   <link rel="modulepreload" href="js/ranking-release-order.mjs?v=20261205.yelan-leaderboard">
   <link rel="modulepreload" href="js/genshin-stat-icons.mjs?v=20261202.329">
   <link rel="modulepreload" href="js/scoring-v2.mjs?v=20261206.scoring-v2">
   <link rel="modulepreload" href="js/ranking-profiles-v2.mjs?v=20261206.reviewed">
   <link rel="modulepreload" href="js/ranking-profile-data.mjs?v=20261205.yelan-leaderboard">
-  <link rel="modulepreload" href="js/game.mjs?v=20261207.tier-icons">
-  <link rel="modulepreload" href="js/local-game-icons.mjs">
-  <link rel="modulepreload" href="js/routes.mjs?v=20261207.profile-url-reload">
+  <link rel="modulepreload" href="js/game.mjs?v=20261207.build-card-release">
+  <link rel="modulepreload" href="js/local-game-icons.mjs?v=20261207.build-card-release">
+  <link rel="modulepreload" href="js/personal-card.mjs?v=20261210.archive-privacy">
+  <link rel="modulepreload" href="js/data.mjs?v=20261206.release-v2">
+  <link rel="modulepreload" href="js/routes.mjs?v=20261207.profile-wish-release">
+  <link rel="modulepreload" href="js/leaderboard-paths.mjs">
+  <link rel="modulepreload" href="js/uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path">
   <link rel="modulepreload" href="js/page-sky.mjs?v=20261205.quiet-route-skies">
-  <link rel="modulepreload" href="js/artifact-analyzer.mjs?v=20261208.build-card-beta">
+  <link rel="modulepreload" href="js/artifact-analyzer.mjs?v=20261208.beta-main">
   <link rel="modulepreload" href="js/rv-display.mjs?v=20261204.leyra-dev-rv-cap99">
-  <link rel="modulepreload" href="js/views.mjs?v=20261208.showcase-archive">
+  <link rel="modulepreload" href="js/views.mjs?v=20261210.archive-privacy">
   <link rel="modulepreload" href="js/section-switch.mjs?v=20261205.settings-switch">
-  <link rel="modulepreload" href="js/showcase-demo.mjs?v=20261206.dev-review">
   <link rel="modulepreload" href="js/showcase-endgame.mjs?v=20261205.showcase-demo-shelves">
   <link rel="modulepreload" href="js/username.mjs">
-  <link rel="modulepreload" href="js/personal-card.mjs?v=20261208.showcase-archive">
-  <link rel="modulepreload" href="js/data.mjs?v=20261205.alpha-031">
   <link rel="modulepreload" href="js/features.mjs">
-  <link rel="modulepreload" href="js/archive-build-controls.mjs?v=20261208.archive-confirm-dialog">
-  <link rel="modulepreload" href="js/showcase-cache.mjs?v=20261208.showcase-archive">
-  <link rel="modulepreload" href="js/api.mjs?v=20261208.account-uid-separation">
-  <link rel="modulepreload" href="js/profile-refresh.mjs?v=20261206.scoring-v2">
-  <link rel="modulepreload" href="js/auth.mjs?v=20261207.profile-url-reload">
-  <link rel="modulepreload" href="js/account-menu.mjs?v=20261207.profile-url-reload">
-  <link rel="modulepreload" href="js/uid-verification.mjs?v=20261203.uid-resume1">
+  <link rel="modulepreload" href="js/showcase-builds-info.mjs?v=20261209.inline-showcase-save">
+  <link rel="modulepreload" href="js/showcase-cache.mjs?v=20261210.archive-privacy">
+  <link rel="modulepreload" href="js/api.mjs?v=20261214.dev-owner-demo">
+  <link rel="modulepreload" href="js/demo-owner.mjs?v=20261214.dev-owner-demo">
+  <link rel="modulepreload" href="js/dev-supabase.mjs?v=20261206.isolated-dev">
+  <link rel="modulepreload" href="js/profile-refresh.mjs?v=20261208.beta-main">
+  <link rel="modulepreload" href="js/auth.mjs?v=20261214.dev-owner-demo">
+  <link rel="modulepreload" href="js/account-menu.mjs?v=20261209.uid-picker-portraits">
+  <link rel="modulepreload" href="js/account-showcase-route.mjs">
   <link rel="modulepreload" href="js/showcase-directory-tools.mjs?v=20261206.directory-tools">
   <link rel="modulepreload" href="js/collection-accounts.mjs?v=20261205.uid-collections">
   <link rel="modulepreload" href="js/collection-data.mjs">
   <link rel="modulepreload" href="js/traveler-planning.mjs?v=20261204.planner-merged-traveler">
-  <link rel="modulepreload" href="js/card.mjs?v=20261208.custom-art-fades">
+  <link rel="modulepreload" href="js/card.mjs?v=20261210.artist-credit">
   <link rel="modulepreload" href="js/weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset">
-  <link rel="modulepreload" href="js/game-database.mjs?v=20261208.showcase-archive">
-  <link rel="modulepreload" href="js/database-category-hero.mjs?v=20261208.banner-bg2">
-  <link rel="modulepreload" href="js/card-local-splash.mjs?v=20261208.custom-art-fades">
-  <link rel="modulepreload" href="js/saved-builds.mjs?v=20261208.showcase-archive">
-  <link rel="modulepreload" href="js/user-profile.mjs?v=20261208.leyra-profile-loading">
-  <link rel="modulepreload" href="js/profile-badges.mjs?v=20261208.custom-badges">
-  <link rel="modulepreload" href="js/banner-image.mjs">
-  <link rel="modulepreload" href="js/leyra-profile-build-preview.mjs?v=20261208.leyra-profile-loading">
-  <link rel="modulepreload" href="js/skeleton.mjs?v=20261208.leyra-profile-loading">
-  <link rel="modulepreload" href="js/console-skeleton.mjs?v=20261208.skeleton-parity">
-  <link rel="modulepreload" href="js/mobile-navigation.mjs?v=20261208.showcase-header-link">
-  <link rel="modulepreload" href="js/desktop-navigation.mjs?v=20261208.showcase-header-link">
-  <link rel="modulepreload" href="js/profile-link.mjs?v=20261208.account-uid-separation">
-  <link rel="modulepreload" href="js/account-privacy.mjs?v=20261208.account-uid-separation">
+  <link rel="modulepreload" href="js/game-database.mjs?v=20261209.local-game-details">
+  <link rel="modulepreload" href="js/game-details.mjs">
+  <link rel="modulepreload" href="js/collection-catalogue.mjs?v=20261209.local-collection">
+  <link rel="modulepreload" href="js/database-category-hero.mjs?v=20261208.public-skeleton-parity">
+  <link rel="modulepreload" href="js/card-local-splash.mjs?v=20261210.artist-credit">
+  <link rel="modulepreload" href="js/saved-builds.mjs?v=20261210.archive-privacy">
+  <link rel="modulepreload" href="js/showcase-archive-privacy.mjs?v=20261210.archive-privacy">
+  <link rel="modulepreload" href="js/showcase-retention.mjs?v=20261209.inline-showcase-save">
+  <link rel="modulepreload" href="js/console-skeleton.mjs?v=20261208.public-skeleton-parity">
+  <link rel="modulepreload" href="js/skeleton.mjs?v=20261208.public-skeleton-parity">
+  <link rel="modulepreload" href="js/mobile-navigation.mjs?v=20261208.beta-rollout2">
+  <link rel="modulepreload" href="js/desktop-navigation.mjs?v=20261208.beta-rollout2">
+  <link rel="modulepreload" href="js/profile-link.mjs?v=20261208.square-account-portraits">
+  <link rel="modulepreload" href="js/account-privacy.mjs?v=20261209.inline-showcase-save">
   <link rel="modulepreload" href="js/signature-refresh.mjs?v=20261204.uid-auto-signature1">
-  <link rel="modulepreload" href="js/player-favorites.mjs?v=20261207.showcase-favorite-fix">
-  <link rel="modulepreload" href="js/home.mjs?v=20261208.build-card-beta">
-  <link rel="modulepreload" href="js/home-wishes.mjs?v=20261207.perf-pass-2">
+  <link rel="modulepreload" href="js/uid-verification.mjs?v=20261203.uid-resume1">
+  <link rel="modulepreload" href="js/player-favorites.mjs?v=20261208.public-skeleton-parity">
+  <link rel="modulepreload" href="js/home.mjs?v=20261209.my-showcase">
+  <link rel="modulepreload" href="js/home-wishes.mjs?v=20261207.build-card-release">
   <link rel="modulepreload" href="js/event-calendar-data.mjs?v=20261205.reward-event-art">
   <link rel="modulepreload" href="js/event-calendar-feed.mjs?v=20261205.reward-event-art">
   <link rel="modulepreload" href="js/event-calendar-server.mjs?v=20261205.events-auto-server">
-  <link rel="modulepreload" href="js/home-live.mjs?v=20261208.build-card-beta">
-  <link rel="modulepreload" href="js/home-tier.mjs?v=20261206.home-tier-mobile">
-  <link rel="modulepreload" href="js/database-home.mjs?v=20261208.events-banner">
-  <link rel="modulepreload" href="js/wish-skeleton.mjs?v=20261208.skeleton-parity">
-  <link rel="modulepreload" href="js/progress-home.mjs?v=20261208.wish-names">
+  <link rel="modulepreload" href="js/home-live.mjs?v=20261208.beta-main">
+  <link rel="modulepreload" href="js/home-tier.mjs?v=20261207.main-settings">
+  <link rel="modulepreload" href="js/database-home.mjs?v=20261208.public-skeleton-parity">
+  <link rel="modulepreload" href="js/wish-skeleton.mjs?v=20261208.public-skeleton-parity">
+  <link rel="modulepreload" href="js/progress-home.mjs?v=20261211.achievement-progress">
+  <link rel="modulepreload" href="js/achievement-storage.mjs">
   <link rel="modulepreload" href="js/wish-storage.mjs?v=20261208.wish-names">
   <link rel="modulepreload" href="js/wish-data.mjs?v=20261208.wish-names">
   <link rel="modulepreload" href="js/wish-items.mjs?v=20261205.wish-item-ids">
   <link rel="modulepreload" href="js/wish-item-identity.mjs?v=20261208.wish-names">
   <link rel="modulepreload" href="js/wish-item-locales.mjs?v=20261208.wish-names">
   <link rel="modulepreload" href="js/wish-name-key.mjs?v=20261208.wish-names">
-  <link rel="modulepreload" href="js/collection-catalogue.mjs?v=20261204.collection-loading">
-  <link rel="modulepreload" href="js/tier-list.mjs?v=20261207.profile-url-reload">
+  <link rel="modulepreload" href="js/tier-list.mjs?v=20261207.profile-wish-release">
   <link rel="modulepreload" href="js/tier-rarity.mjs?v=20261204.tier-rarity">
   <link rel="modulepreload" href="js/tier-data.mjs?v=20261205.mavuika-after-vesna">
-  <link rel="modulepreload" href="js/team-tier-list.mjs?v=20261207.profile-url-reload">
+  <link rel="modulepreload" href="js/team-tier-list.mjs?v=20261207.profile-wish-release">
   <link rel="modulepreload" href="js/team-benchmark-data.mjs?v=20261203.binfa1">
   <link rel="modulepreload" href="js/team-tier-data.mjs?v=20261203.ainoc6">
   <link rel="modulepreload" href="js/team-test-loadouts.mjs?v=20261203.signature-icons1">
-  <link rel="modulepreload" href="js/desktop-card-scale.mjs?v=20261207.uid-keep-card">
-  <link rel="modulepreload" href="js/event-calendar-skeleton.mjs?v=20261208.skeleton-parity2">
+  <link rel="modulepreload" href="js/desktop-card-scale.mjs?v=20261209.ranking-card-parity">
+  <link rel="modulepreload" href="js/event-calendar-skeleton.mjs?v=20261208.public-skeleton-parity">
+  <link rel="modulepreload" href="js/maintenance.mjs?v=20261208.beta-main">
+  <link rel="modulepreload" href="js/beta-entry.mjs?v=20261208.beta-main">
+  <link rel="modulepreload" href="js/discord-invite.mjs?v=20261208.beta-rollout2">
   <!-- module-preloads:end -->
-  <script type="module" src="js/app.mjs?v=20261208.dev-discord-beta"></script>
+  <script type="module" src="js/app.mjs?v=20261214.dev-owner-demo"></script>
 </head>
 <body data-sky="home">
+  <aside class="notice panel" style="max-width:70rem;margin:0.75rem auto;padding:0.5rem 1rem" aria-label="Leyra Dev demo">
+    <strong>Leyra Dev · Sandbox</strong> <span id="demo-state">Fictional data only.</span>
+    <button id="demo-reset" type="button" class="button" hidden>Reset demo data</button>
+    <small> · Sample UID 700000001</small>
+  </aside>
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
-    <div class="shell header-layout">
-      <a class="brand" href="#home"><img src="assets/leyra.svg" alt="" width="34" height="34">Leyra<span class="brand-dot">.</span></a>
+    <div data-nosnippet class="shell header-layout">
+      <a class="brand" href="#home"><img src="assets/leyra.svg" alt="" width="34" height="34">Leyra<span class="brand-dot">.</span><span class="brand-beta-badge" data-beta-brand hidden>Beta</span></a>
       <nav id="navigation" aria-label="Main navigation">
         <a href="#home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>Home</a>
         <a href="#events"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-12 5h.01m3.99 0h.01m3.99 0h.01"/></svg>Events</a>
         <a href="#tier-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="12" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/></svg>Tier List</a>
         <a href="#players"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.75 17a4.25 4.25 0 0 1 8.5 0"/></svg>Showcase</a>
-        <a href="#build-score"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5v-6a1 1 0 0 1 1-1h5m0 7v-9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v9m0-4h5a1 1 0 0 1 1 1v3H3z"/><path d="M12 2.3c.4 2.1 1.65 3.4 3.75 3.75C13.65 6.4 12.4 7.65 12 9.75c-.4-2.1-1.65-3.35-3.75-3.7C10.35 5.7 11.6 4.4 12 2.3z"/></svg>Leaderboards</a>
+        <a href="/leaderboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5v-6a1 1 0 0 1 1-1h5m0 7v-9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v9m0-4h5a1 1 0 0 1 1 1v3H3z"/><path d="M12 2.3c.4 2.1 1.65 3.4 3.75 3.75C13.65 6.4 12.4 7.65 12 9.75c-.4-2.1-1.65-3.35-3.75-3.7C10.35 5.7 11.6 4.4 12 2.3z"/></svg>Leaderboards</a>
         <a href="#tools"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity=".28"/><path d="M12 3a9 9 0 1 1-9 9m5 0 2.7 2.7L16 9.5"/></svg>Progress</a>
         <a href="#database"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9.5 4 6.5 3.8 3 4.8v14c3.5-1 6.5-.8 9 .7 2.5-1.5 5.5-1.7 9-.7v-14c-3.5-1-6.5-.8-9 .7Zm0 0v14M6 8.3c1-.07 2 .02 3 .3m6 0c1-.28 2-.37 3-.3"/></svg>Database</a>
       </nav>
@@ -203,7 +218,7 @@
           <svg data-settings-glyph width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.74 5.06L10.61 4.83L10.39 2.84L13.61 2.84L13.39 4.83L14.26 5.06L16.88 6.58L17.51 7.21L19.12 6.02L20.74 8.82L18.90 9.62L19.14 10.48L19.14 13.52L18.90 14.38L20.74 15.18L19.12 17.98L17.51 16.79L16.88 17.42L14.26 18.94L13.39 19.17L13.61 21.16L10.39 21.16L10.61 19.17L9.74 18.94L7.12 17.42L6.49 16.79L4.88 17.98L3.26 15.18L5.10 14.38L4.86 13.52L4.86 10.48L5.10 9.62L3.26 8.82L4.88 6.02L6.49 7.21L7.12 6.58Z"/><circle cx="12" cy="12" r="3"/></svg>
         </a>
         <div class="account-nav" id="account-nav">
-          <button id="discord-account" class="button discord" type="button" aria-label="Sign in with Discord" disabled><span class="account-art" data-icon="discord" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M19.7 5.2a18 18 0 0 0-4.1-1.3l-.5 1a15 15 0 0 0-6.2 0l-.5-1a18 18 0 0 0-4.1 1.3C1.7 9 1 12.7 1.4 16.4a17 17 0 0 0 5 2.5l1.1-1.8-1.6-.8.4-.3a14 14 0 0 0 11.4 0l.4.3-1.6.8 1.1 1.8a17 17 0 0 0 5-2.5c.5-4.2-.8-7.9-2.9-11.2ZM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg></span><span class="account-name">Sign in with Discord</span><span class="desktop-login-label">Sign in</span></button>
+          <button id="discord-account" class="button discord" type="button" aria-label="Start Demo" disabled>Start Demo</button>
           <button id="desktop-guest-menu" class="button desktop-menu-extra" type="button" aria-label="Menu" aria-controls="account-menu" aria-expanded="false"><svg class="desktop-menu-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
           <div class="account-controls" hidden>
             <button id="account-toggle" class="button account-toggle" type="button" aria-label="Account options" aria-controls="account-menu" aria-expanded="false"><span class="account-avatar" data-account-avatar aria-hidden="true"></span>
@@ -219,11 +234,11 @@
             </ul>
             <div class="account-identity" hidden>Signed in as <strong id="account-menu-name"></strong></div>
             <ul class="account-list signed-in-actions" hidden>
-              <li><button type="button" data-account-view="profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg>My Profile</button></li>
+              <li><button type="button" data-account-view="profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg>My Profile<small data-profile-username hidden></small></button></li>
               <li><button type="button" data-account-view="settings"><svg data-settings-glyph width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.74 5.06L10.61 4.83L10.39 2.84L13.61 2.84L13.39 4.83L14.26 5.06L16.88 6.58L17.51 7.21L19.12 6.02L20.74 8.82L18.90 9.62L19.14 10.48L19.14 13.52L18.90 14.38L20.74 15.18L19.12 17.98L17.51 16.79L16.88 17.42L14.26 18.94L13.39 19.17L13.61 21.16L10.39 21.16L10.61 19.17L9.74 18.94L7.12 17.42L6.49 16.79L4.88 17.98L3.26 15.18L5.10 14.38L4.86 13.52L4.86 10.48L5.10 9.62L3.26 8.82L4.88 6.02L6.49 7.21L7.12 6.58Z"/><circle cx="12" cy="12" r="3"/></svg>Settings</button></li>
               <li><button type="button" data-account-view="support"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/></svg>Support</button></li>
               <li id="admin-menu-entry" hidden><button type="button" data-account-view="admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6z"/></svg>Console</button></li>
-              <li><button type="button" id="account-sign-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Sign Out</button></li>
+              <li><button type="button" id="account-sign-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Exit Demo</button></li>
             </ul>
           </section>
         </div>
@@ -255,14 +270,14 @@
         <div class="home-hero-copy">
           <h1>Beyond your <em>build.</em></h1>
           <p class="home-hero-intro">Discover, showcase and explore your Genshin Impact builds.</p>
-          <div class="hero-search">
+          <div data-nosnippet class="hero-search">
             <span class="home-skeleton-input skeleton-shape"></span><span class="button primary skeleton-shape home-skeleton-search">Search</span>
           </div>
         </div>
       </section>
-      <section class="home-live">
+      <section data-nosnippet class="home-live">
         <header class="home-editorial-heading"><p class="home-eyebrow"><span class="home-skeleton-text">Live in Teyvat</span></p><h2><span class="home-skeleton-text">Happening now</span></h2></header>
-        <div class="home-entry-grid">
+        <div data-nosnippet class="home-entry-grid">
           <div class="home-featured-tile"><div class="home-featured-entry">
             <div class="home-wish-art home-skeleton-wish"></div><div class="home-featured-copy">
             <span class="home-eyebrow home-skeleton-text">Teyvat Calendar</span>
@@ -291,11 +306,11 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
   </button>
   <footer class="site-footer">
-    <div class="shell footer-layout">
+    <div data-nosnippet class="shell footer-layout">
       <div class="footer-brand"><a class="brand" href="#home"><img src="assets/leyra.svg" alt="" width="27" height="27">Leyra<span class="brand-dot">.</span></a><span>Beyond your build.</span></div>
       <nav class="footer-links" aria-label="Footer"><a href="#support?topic=bug">Report a bug</a><a href="#support">Support</a><a href="#about?privacy">Privacy</a></nav>
       <p class="footer-attribution">Independent, non-commercial fan project. Genshin Impact and its game content belong to <a href="https://www.hoyoverse.com/">HoYoverse</a>.</p>
-      <a href="#announcements" class="version">v0.3.1 Alpha · Build 20261205.362</a>
+      <a href="#announcements" class="version">Beta 1.0.1</a>
       <a class="footer-discord-link" data-discord-invite hidden target="_blank" rel="noopener noreferrer">Join the Leyra Discord</a>
     </div>
   </footer>
@@ -306,7 +321,7 @@
         <p id="ownership-empty">No verified accounts yet.</p>
         <ul id="verified-accounts"></ul>
         <form class="account-form" id="ownership-form">
-          <p id="ownership-instructions">Connect your Genshin account by confirming its in-game signature.</p>
+          <p id="ownership-instructions">Connect your Genshin account by confirming its in-game signature. Linking can make your Leyra profile accessible from your Showcase.</p>
           <div class="ownership-uid-row">
             <label><strong>1. Enter your Genshin UID</strong><small>Find it at the bottom right of the game screen.</small><input name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" autocomplete="off" required></label>
             <button type="submit" class="button" value="challenge">Get verification code</button>

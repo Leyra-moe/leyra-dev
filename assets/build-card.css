@@ -1062,7 +1062,7 @@
 
 /* Wide custom images carry their right edge beneath the loadout.
    The clear and soft layers share the same crop and drag position. */
- .personal-card .card-character > :is(.card-splash--bleed,.card-splash--tail) { display: none; }
+.personal-card .card-character > :is(.card-splash--bleed,.card-splash--tail) { display: none; }
 @container leyra-wide-card (min-width: 821px) {
   .personal-card .card-character:has(> .card-splash--custom) { overflow: visible; }
   .personal-card .card-character > .card-splash--custom {
@@ -1139,4 +1139,78 @@
       radial-gradient(circle 1.6px at 63% 92%, var(--stats-dust), transparent 100%),
       radial-gradient(circle 2.4px at 82% 96%, var(--stats-dust), transparent 100%);
   }
+}
+
+/* Traveler's portrait-shaped gacha art needs a tighter frame than wide splash art.
+   Keep the full face in view without changing custom artwork or other builds. */
+.personal-card .card-character > .card-splash--traveler:not(.card-portrait-fallback) {
+  inset: 0 7% 0 2%;
+  width: 91%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 53% 0%;
+  --splash-fade-start: 84%;
+  --splash-fade-end: 100%;
+  mask-image: linear-gradient(90deg, #000 var(--splash-fade-start), transparent var(--splash-fade-end));
+}
+
+/* Local artwork is part of the card background, not a floating rectangle. */
+.personal-card .card-character > .card-splash--custom.card-splash--bleed {
+  display: block;
+  width: 100%;
+  z-index: -3;
+  opacity: .66;
+  filter: blur(12px) brightness(.52);
+  --splash-fade-start: 56%;
+  --splash-fade-end: 100%;
+  --splash-floor-start: 74%;
+  --splash-floor-end: 100%;
+  --splash-vertical-mask: linear-gradient(180deg, #000 74%, transparent 100%);
+  mask-image: var(--splash-horizontal-mask), var(--splash-vertical-mask);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+#card-settings .card-art-preview .card-art-preview-backdrop {
+  position: absolute;
+  inset: 0;
+  filter: blur(7px) brightness(.5);
+  opacity: .66;
+  mask-image: linear-gradient(90deg, #000 56%, transparent);
+}
+#card-settings .card-art-preview [data-art-image] { position: relative; }
+
+/* Local artist attribution shares the player-name baseline; it never covers the UID. */
+.personal-card .card-character-meta .card-artist-credit {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: .34em;
+  min-width: 0;
+  max-width: min(45%, 15em);
+  padding: .18em .42em;
+  border-radius: .38em;
+  color: #eee8ff;
+  background: #151121b8;
+  font-weight: 640;
+}
+.card-artist-credit svg {
+  flex: none;
+  width: .94em;
+  height: .94em;
+}
+.card-artist-credit bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-art-artist {
+  display: block;
+  margin-top: .55rem;
+}
+.card-art-artist small { color: var(--muted); }
+.card-art-artist input {
+  display: block;
+  width: 100%;
+  margin-top: .3rem;
 }

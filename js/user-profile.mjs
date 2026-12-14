@@ -1,19 +1,20 @@
-import { publicProfileBadges } from './profile-badges.mjs?v=20261208.custom-badges';
-import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
+import { publicProfileBadges } from './profile-badges.mjs?v=20261208.beta-main';
+import { routeHref } from './routes.mjs?v=20261207.profile-wish-release';
 import { bannerImageUrl } from './banner-image.mjs';
-import { escapeText } from './views.mjs?v=20261208.showcase-archive';
-import { publicUid } from './data.mjs?v=20261205.alpha-031';
+import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
+installAvatarFallback();
+import { escapeText } from './views.mjs?v=20261210.archive-privacy';
+import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { regionLabel } from './regions.mjs';
-import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { characterSelector } from './personal-card.mjs?v=20261208.showcase-archive';
-import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261208.showcase-archive';
-import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261208.leyra-profile-loading';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
+import { icon } from './icons.mjs?v=20261206.release-v2';
+import { characterSelector, showcasePortrait } from './personal-card.mjs?v=20261210.archive-privacy';
+import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261210.archive-privacy';
+import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261208.beta-profile-port';
 
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 
 const imagePattern = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
-const discordAvatar = /^https:\/\/cdn\.discordapp\.com\/(?:avatars\/\d+\/[a-z0-9_]+|embed\/avatars\/\d+)\.(?:png|webp|jpe?g|gif)$/i;
 const memberMonth = value => /^\d{4}-(0[1-9]|1[0-2])$/.test(value ?? '')
   ? new Intl.DateTimeFormat('en-GB', { month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(`${value}-01T00:00:00Z`))
   : '';
@@ -36,6 +37,14 @@ export function accountBadges({role, betaTester} = {}) {
     (betaTester === true ? `<span class="leyra-profile-chip leyra-badge--beta" title="Leyra Beta member">${icon('star', 12)}Beta</span>` : '');
 }
 
+function profileAvatar(profile) {
+  const discord = discordAvatarUrl(profile.discordAvatarUrl);
+  const source = avatarImageUrl(profile.avatar) ?? discord;
+  return source
+    ? `<img class="user-profile-avatar" data-account-avatar data-discord-fallback="${escapeText(discord ?? '')}" src="${escapeText(source)}" alt="" referrerpolicy="no-referrer">`
+    : `<span class="user-profile-avatar image-placeholder">${icon('star')}</span>`;
+}
+
 export function userProfile(profile, discordName) {
   const { displayName, bio, isOwner, memberSince } = profile;
   const since = memberMonth(memberSince);
@@ -47,7 +56,7 @@ export function userProfile(profile, discordName) {
     <header class="panel leyra-profile-hero">
       <div class="leyra-profile-banner${banner ? '' : ' leyra-profile-banner--empty'}">${banner ? art(banner, 'user-cover-art') : ''}</div>
       <div class="leyra-profile-main">
-        <div class="leyra-profile-avatar"><span class="leyra-profile-ring">${art(profile.avatar, 'user-profile-avatar')}</span></div>
+        <div class="leyra-profile-avatar"><span class="leyra-profile-ring">${profileAvatar(profile)}</span></div>
         <div class="leyra-profile-name">
           <p class="leyra-profile-kicker">Leyra Profile</p>
           <h1>${escapeText(displayName)}</h1>
@@ -76,7 +85,7 @@ export function userProfile(profile, discordName) {
         <a class="leyra-genshin-card" href="#players/${encodeURIComponent(account.id)}">
           ${isGameAsset(account.namecard) ? art(account.namecard, 'leyra-genshin-namecard') : ''}
           <div class="leyra-genshin-top">
-            ${art(account.avatar, 'leyra-genshin-avatar')}
+            ${showcasePortrait(account.avatar, 'leyra-genshin-avatar')}
             <div class="leyra-genshin-name"><strong>${escapeText(account.name)}</strong>${account.primary ? '<span class="leyra-profile-chip leyra-main-chip">Main</span>' : ''}</div>
             <span class="leyra-genshin-open" aria-hidden="true">→</span>
           </div>
@@ -86,8 +95,7 @@ export function userProfile(profile, discordName) {
             ${account.rank != null ? `<div><dt><abbr title="Adventure Rank">AR</abbr></dt><dd>${escapeText(account.rank)}</dd></div>` : ''}
           </dl>
           <div class="leyra-genshin-profile-metrics" data-genshin-profile-metrics aria-busy="true">${profileStatsSkeleton()}</div>
-        </a>${isOwner && accounts.length > 1 && !account.primary ? `<button class="leyra-main-button" type="button" data-set-main="${escapeText(account.id)}">${icon('star', 13)}Set as main account</button>` : ''}</li>`).join('')}</ul>
-      ${isOwner && accounts.length > 1 ? '<p class="leyra-main-status" role="status"></p>' : ''}
+        </a></li>`).join('')}</ul>
     </section>` : ''}
     ${!accounts.length && isOwner ? `<section class="leyra-profile-section leyra-profile-accounts-panel" aria-labelledby="profile-accounts-title">
       <div class="leyra-profile-section-heading"><h2 id="profile-accounts-title">Genshin Account</h2>
@@ -257,40 +265,6 @@ export function connectProfileShowcase(root, api, active) {
   }
 }
 
-// Lets the owner choose which linked account is shown first and in the overview.
-export function connectMainAccount(root, api, active) {
-  const list = root.querySelector('.leyra-genshin-accounts');
-  const status = root.querySelector('.leyra-main-status');
-  if (!list || !status) return;
-  list.addEventListener('click', async event => {
-    const button = event.target.closest('[data-set-main]');
-    if (!button || button.disabled) return;
-    const id = button.dataset.setMain;
-    for (const other of list.querySelectorAll('[data-set-main]')) other.disabled = true;
-    status.textContent = 'Saving…';
-    try {
-      await api('account', { operation: 'primary', id, confirm: true });
-      if (!active()) return;
-      const item = button.closest('li');
-      const previous = list.querySelector('.leyra-main-chip')?.closest('li');
-      list.querySelector('.leyra-main-chip')?.remove();
-      item.querySelector('.leyra-genshin-name').insertAdjacentHTML('beforeend', '<span class="leyra-profile-chip leyra-main-chip">Main</span>');
-      if (previous) previous.append(button);
-      button.dataset.setMain = previous?.dataset.accountId ?? '';
-      if (!previous) button.remove();
-      list.prepend(item);
-      const tabs = root.querySelector('.leyra-overview-tabs');
-      const tab = tabs?.querySelector(`[data-overview-tab="${CSS.escape(id)}"]`);
-      if (tab) { tabs.prepend(tab); tab.click(); }
-      status.textContent = 'Main account updated.';
-    } catch (error) {
-      if (active()) status.textContent = error.message;
-    } finally {
-      for (const other of list.querySelectorAll('[data-set-main]')) other.disabled = false;
-    }
-  });
-}
-
 export function connectUserShare(content, username) {
   content.querySelector('#share-profile')?.addEventListener('click', async () => {
     const status = content.querySelector('#user-share-status');
@@ -309,17 +283,6 @@ export function connectUserShare(content, username) {
   });
 }
 
-function uploadRow(label, key, initial) {
-  return `<div class="user-upload">
-    <strong>${label}</strong>
-    <input hidden aria-label="${label} upload" type="file" name="${key}" accept="image/png,image/jpeg,image/webp,image/gif">
-    <button class="user-upload-target ${key}" type="button" data-replace-image="${key}" aria-label="Replace ${label.toLowerCase()}">
-      <img class="user-upload-preview ${key}" alt=""${initial ? ` src="${escapeText(initial)}"` : ' hidden'}><span>Replace</span>
-    </button>
-    <button class="button" type="button" data-clear-image="${key}">Remove ${label.toLowerCase()}</button>
-  </div>`;
-}
-
 export function userEditor(profile) {
   return `<form class="account-form user-editor" id="user-editor">
     <div class="user-upload">
@@ -330,7 +293,15 @@ export function userEditor(profile) {
       <button class="button" type="button" data-clear-banner>Remove banner</button>
       <small id="banner-link-status" role="status"></small>
     </div>
-    ${uploadRow('Profile picture','avatar', imagePattern.test(profile.avatar ?? '') ? profile.avatar : '')}
+    <div class="user-upload">
+      <label>Profile picture URL<input name="avatarLink" type="url" inputmode="url" maxlength="2048"
+        placeholder="https://i.imgur.com/…" value="${escapeText(avatarImageUrl(profile.customAvatarUrl) ?? '')}"></label>
+      <small>Leave blank to use your Discord picture. Supports Discord CDN, Imgur, Postimages and Unsplash links.</small>
+      <img class="user-upload-preview avatar" alt="Profile picture preview" referrerpolicy="no-referrer"
+        ${avatarImageUrl(profile.avatar) ? `src="${escapeText(avatarImageUrl(profile.avatar))}"` : 'hidden'}>
+      <button class="button" type="button" data-clear-avatar>Use Discord picture</button>
+      <small id="avatar-link-status" role="status"></small>
+    </div>
     <div class="user-editor-fields">
       <label>Display name<input name="displayName" required maxlength="48" value="${escapeText(profile.displayName)}"></label>
 
@@ -341,95 +312,33 @@ export function userEditor(profile) {
   </form>`;
 }
 
-export async function initialAvatar(fallback) {
-  if (!discordAvatar.test(fallback ?? '')) return undefined;
-  try {
-    const response = await fetch(fallback, { signal: AbortSignal.timeout(3000), referrerPolicy: 'no-referrer' });
-    if (response.ok) return await prepareImage(await response.blob());
-  } catch { /* Accounts with unavailable avatars use Leyra’s default. */ }
-}
-
-// Keep the opaque frame only. Browsers may attach a color profile to canvas exports.
-function stripWebpMetadata(url) {
-  if (!url.startsWith('data:image/webp;base64,')) return '';
-  const input = atob(url.slice(23));
-  const sizeAt = offset => input.charCodeAt(offset) + 256 * input.charCodeAt(offset + 1) +
-    65536 * input.charCodeAt(offset + 2) + 16777216 * input.charCodeAt(offset + 3);
-  for (let offset = 12; offset + 8 <= input.length;) {
-    const size = sizeAt(offset + 4);
-    const end = offset + 8 + size + size % 2;
-    if (end > input.length) return '';
-    if (input.slice(offset,offset + 4) === 'VP8 ') {
-      const chunk = input.slice(offset,end);
-      const length = chunk.length + 4;
-      const riffSize = String.fromCharCode(length & 255,(length >>> 8) & 255,(length >>> 16) & 255,length >>> 24);
-      return 'data:image/webp;base64,' + btoa('RIFF' + riffSize + 'WEBP' + chunk);
-    }
-    offset = end;
-  }
-  return '';
-}
-
-async function prepareImage(file) {
-  if (!file || file.size > 12000000 || !/^image\/(?:png|jpeg|webp|gif)$/.test(file.type)) {
-    throw new Error('Choose a PNG, JPEG, GIF, or WebP under 12 MB.');
-  }
-  const image = await createImageBitmap(file).catch(() => { throw new Error('This image could not be decoded.'); });
-  const canvas = document.createElement('canvas');
-  const [maxWidth,maxHeight,maxBytes] = [320,320,100000];
-  try {
-    let scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1);
-    const context = canvas.getContext('2d', { alpha: false });
-    if (!context) throw new Error('Image processing is unavailable in this browser.');
-    for (const quality of [.84,.65,.49,.35]) {
-      canvas.width = Math.max(1, Math.floor(image.width * scale));
-      canvas.height = Math.max(1, Math.floor(image.height * scale));
-      context.fillStyle = '#211b30';
-      context.fillRect(0,0,canvas.width,canvas.height);
-      context.drawImage(image,0,0,canvas.width,canvas.height);
-      const data = stripWebpMetadata(canvas.toDataURL('image/webp',quality));
-      if (data && data.length <= Math.floor(maxBytes / 3) * 4 + 23) return data;
-      scale *= .8;
-    }
-  } finally { image.close(); }
-  throw new Error('The image could not be compressed to WebP. Try a smaller image.');
-}
-
 export function connectUserEditor(root, profile, request, setDirty) {
   const form = root.querySelector('#user-editor');
   const message = form.querySelector('#user-editor-status');
   const uploads = {};
   const submit = form.querySelector('[type=submit]');
-  let processing = 0;
   form.addEventListener('input', () => setDirty(true));
-  {
-    const field = 'avatar';
-    const input = form.elements[field];
-    const preview = form.querySelector(`.user-upload-preview.${field}`);
-    const clear = form.querySelector(`[data-clear-image="${field}"]`);
-    const replace = form.querySelector(`[data-replace-image="${field}"]`);
-    const show = value => {
-      uploads[field] = value;
-      preview.hidden = !value;
-      if (value) preview.src = value;
-      else preview.removeAttribute('src');
-      setDirty(true);
-    };
-    replace.onclick = () => input.click();
-    clear.onclick = () => show('');
-    input.onchange = async () => {
-      if (!input.files.length) return;
-      processing++;
-      replace.disabled = clear.disabled = submit.disabled = true;
-      try { show(await prepareImage(input.files[0])); message.textContent = ''; }
-      catch (error) { message.textContent = error.message; }
-      finally {
-        input.value = '';
-        replace.disabled = clear.disabled = false;
-        submit.disabled = --processing > 0;
-      }
-    };
-  }
+  const avatarInput = form.elements.avatarLink;
+  const avatarPreview = form.querySelector('.user-upload-preview.avatar');
+  const avatarNote = form.querySelector('#avatar-link-status');
+  const discord = discordAvatarUrl(profile.discordAvatarUrl);
+  const updateAvatar = () => {
+    const value = avatarInput.value.trim();
+    const url = avatarImageUrl(value);
+    avatarInput.setCustomValidity(value && !url ? 'Enter a direct HTTPS image URL from a supported host.' : '');
+    avatarNote.textContent = avatarInput.validationMessage;
+    if (url || discord) { avatarPreview.hidden = false; avatarPreview.src = url ?? discord; }
+    else { avatarPreview.hidden = true; avatarPreview.removeAttribute('src'); }
+    uploads.avatarUrl = url ?? '';
+    setDirty(true);
+  };
+  avatarInput.addEventListener('input', updateAvatar);
+  avatarPreview.addEventListener('error', () => {
+    avatarNote.textContent = 'This image could not be loaded.';
+    if (discord && avatarPreview.src !== discord) avatarPreview.src = discord;
+    else avatarPreview.hidden = true;
+  });
+  form.querySelector('[data-clear-avatar]').onclick = () => { avatarInput.value = ''; updateAvatar(); };
   const banner = form.elements.bannerLink;
   const bannerPreview = form.querySelector('.user-banner-link-preview');
   const bannerNote = form.querySelector('#banner-link-status');

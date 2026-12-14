@@ -1,5 +1,5 @@
-import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261207.profile-url-reload';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261207.profile-wish-release';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
 export const navigationGroups = {
   database: [
@@ -132,3 +132,4 @@ export function connectDesktopNavigation(nav) {
   breakpoint.addEventListener('change', mount);
   mount();
 }
+

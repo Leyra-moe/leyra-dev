@@ -1,16 +1,17 @@
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector } from './personal-card.mjs?v=20261208.showcase-archive';
+import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261210.archive-privacy';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261207.leaderboard-start';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261208.leaderboard-square-portraits';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
-import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
-import { gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { isPublicId, publicUid } from './data.mjs?v=20261206.release-v2';
+import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
+import { icon } from './icons.mjs?v=20261206.release-v2';
+
+import { showcaseBuildsInfoButton, showcaseBuildsInfoDialog } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeText = value => String(value ?? '—').replace(/[&<>"']/g, char => entities[char]);
@@ -23,7 +24,10 @@ const search = (label, placeholder) => `<label class="input-wrap">${icon('search
 const select = (name, label, options) => `<label class="select-label"><span>${label}</span><select name="${name}">${Object.entries(options).sort(([a], [b]) => Number(Boolean(a)) - Number(Boolean(b))).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}</select></label>`;
 
 function image(source, className) {
-  if (className === 'avatar' && typeof source === 'string' && source.endsWith('/UI_AvatarIcon_Side_Xiao.png')) source = source.replace('UI_AvatarIcon_Side_Xiao.png', 'UI_AvatarIcon_Xiao.png');
+  if (className === 'avatar' && isGameAsset(source)) {
+    // Older fallback PFPs use profile-side art; only these three need the square portrait.
+    source = source.replace(/\/UI_AvatarIcon_Side_(Xiao|PlayerGirl|PlayerBoy)\.png$/,'/UI_AvatarIcon_$1.png');
+  }
   return isGameAsset(source)
     ? `<img class="${className}" data-fallback src="${escapeText(gameImage(source))}" alt="" loading="lazy" referrerpolicy="no-referrer">`
     : `<span class="${className} image-placeholder">${icon('star')}</span>`;
@@ -60,7 +64,7 @@ export function showcaseCards(players, demo = false, { recent = false } = {}) {
       const profile = uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id);
       const avatar = demo
         ? `<img class="avatar" width="78" height="78" src="assets/database-rotation/${escapeText(player.demoAvatar)}-icon.webp" alt="" loading="lazy">`
-        : image(player.avatar, 'avatar');
+        : showcasePortrait(player.avatar, 'avatar', { lazy: true });
       const heading = `<div class="showcase-card-heading">
         ${avatar}
         <div class="showcase-card-profile"><strong>${escapeText(player.name)}</strong>${demo ? '' : verifiedBadge(player.verified)}
@@ -113,15 +117,12 @@ export function errorPage(message, { retry = false } = {}) {
 }
 
 function showcaseShelves(demo, { loading, favoriteCount, recentCount }) {
-  const samples = demo ? showcaseDemoShelves() : null;
-  const recentLoadingCount = loading ? (samples?.recent.length ?? recentCount) : 0;
+  const recentLoadingCount = loading ? recentCount : 0;
   return {
-    favorites: `<section class="showcase-favorites-header" ${demo || loading ? '' : 'data-player-favorites'} aria-labelledby="showcase-favorites-title">
+    favorites: `<section class="showcase-favorites-header" ${loading ? '' : 'data-player-favorites'} aria-labelledby="showcase-favorites-title">
       <h2 id="showcase-favorites-title" data-favorites-heading tabindex="-1">Favorites<span data-favorites-count hidden></span></h2>
-      ${loading && (samples?.favorites.length ?? favoriteCount)
-        ? `<ul class="showcase-directory-grid showcase-favorite-cards" aria-hidden="true">${showcaseSkeletonCards(samples?.favorites.length ?? favoriteCount, { demo })}</ul>`
-        : demo
-        ? `<ul class="showcase-directory-grid showcase-favorite-cards" role="list" aria-label="Favorite profiles">${showcaseCards(samples.favorites, true)}</ul>`
+      ${loading && favoriteCount
+        ? `<ul class="showcase-directory-grid showcase-favorite-cards" aria-hidden="true">${showcaseSkeletonCards(favoriteCount, { demo })}</ul>`
         : `<p data-favorites-empty>Favorite a player profile to see it here.</p>
           <ul class="showcase-directory-grid showcase-favorite-cards" data-favorites-list role="list" aria-label="Favorite profiles" hidden></ul>`}
     </section>`,
@@ -294,8 +295,8 @@ function profileOwnership(player, canLinkAccount) {
     if (!isLeyraUsername(player.username)) {
       return '<span class="uid-owner-link">Linked Account</span>';
     }
-    const label = escapeText(player.ownerDisplayName || player.username);
-    return `<a class="uid-owner-link" href="#users/${encodeURIComponent(player.username)}" aria-label="View Leyra profile: ${label}">${accountIcon}<span class="uid-owner-name">${label}</span><span aria-hidden="true">↗</span></a>`;
+    const label = '@' + escapeText(player.username);
+    return `<span class="uid-owner-link">${accountIcon}<span class="uid-owner-name">${label}</span></span>`;
   }
   if (!canLinkAccount) return '';
   const query = uidRegion(player.uid) ? `?uid=${encodeURIComponent(player.uid)}` : '';
@@ -311,6 +312,7 @@ export function profile(player, { canLinkAccount = false } = {}) {
           <input name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" autocomplete="off" placeholder="Genshin UID">
         </label>
         ${Number.isFinite(Date.parse(player.updatedAt)) ? `<time class="uid-last-updated" data-updated-age datetime="${new Date(player.updatedAt).toISOString()}" title="Last updated: ${escapeText(timestamp(player.updatedAt))}">Updated</time>` : ''}
+        ${showcaseBuildsInfoButton()}
         <span class="uid-refresh-control"><button type="submit" form="profile-refresh" class="button primary" id="refresh-profile"><svg class="uid-refresh-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-3L20 10M4 14l2.9 4a7 7 0 0 0 11.6-3"/></svg><span class="sr-only" data-refresh-label>Refresh</span></button><span class="uid-refresh-tooltip" aria-hidden="true">Refresh</span></span>
         <span class="uid-refresh-cooldown" data-refresh-cooldown hidden></span>
         <p class="uid-refresh-status" data-refresh-status role="status" aria-atomic="true"><span class="uid-refresh-pill"><span data-refresh-indicator aria-hidden="true"></span><span data-refresh-message></span></span></p>
@@ -322,20 +324,21 @@ export function profile(player, { canLinkAccount = false } = {}) {
       <div class="uid-banner ${player?.namecard ? 'has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'uid-namecard-backdrop') + image(player.namecard, 'namecard') : ''}
       ${player ? '<div class="uid-banner-actions" data-profile-banner-actions></div>' : ''}
       <div class="uid-profile-header">
-      <div class="uid-profile-identity">${image(player?.avatar, 'avatar')}<div><h1>${title}</h1><p class="uid-profile-meta"><span class="uid-chip" title="Genshin UID">UID <b>${publicUid(player?.uid)}</b></span>${serverTag(player?.region)}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>
+      <div class="uid-profile-identity">${showcasePortrait(player?.avatar, 'avatar')}<div><h1>${title}</h1><p class="uid-profile-meta"><span class="uid-chip" title="Genshin UID">UID <b>${publicUid(player?.uid)}</b></span>${serverTag(player?.region)}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>
       ${profileOwnership(player, canLinkAccount)}
       </div>
       <div class="uid-profile-stats">${[['Adventure Rank',player?.rank,'AR'],['World Level',player?.stats?.worldLevel,'WL'],['Achievements',player?.stats?.achievements,'Achievement'],['Max Friendship',player?.stats?.maxFriendship,'Friendship_Level']].map(([label,value,symbol])=>`<div><span class="uid-stat-icon" aria-hidden="true">${symbol === 'AR' || symbol === 'WL' ? symbol : `<img src="assets/icons/profile/Icon_Profile_${symbol}.webp" alt="" width="24" height="24" data-fallback>`}</span><strong>${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</strong><span>${label}</span></div>`).join('')}</div>
       </div>
       ${player ? endgame(player.stats) : ''}
       ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>
-        <label class="current-builds-toggle"${player.showcase?.length ? '' : ' hidden'}><input type="checkbox" data-current-builds> In-game Showcase Only</label></div>
+        ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label>' : ''}</div>
         <div id="profile-builds"><div class="profile-character-strip">
           <nav class="character-selector" aria-label="Showcase characters">${characterSelector(player.showcase ?? [])}</nav>
         </div><p id="profile-characters-status" role="status"></p>
           <div id="profile-build-content"></div></div>
         </section>` : ''}
     </section>
+    ${player ? showcaseBuildsInfoDialog() : ''}
     ${player ? `<section class="panel directory">
       <div class="details"><button id="request-removal" class="button">Request removal</button><p id="removal-status" role="status"></p></div>
     </section>` : ''}`;
@@ -358,6 +361,7 @@ export function characterDetail(character) {
 export function build(build, settings, embedded = false) {
   if (!build) return errorPage('This character build is unavailable.');
   const leaderboard = characterBuildScoreLink(build.name, build.element, build.characterId ?? build.id);
+  const leaderboardLink = `<a class="button build-action-icon"${leaderboard ? ` href="${escapeText(leaderboard)}"` : ''} aria-label="${escapeText(build.name)} Leaderboard" title="Leaderboard" data-build-placement>${icon('ranking')}<span class="build-action-label">Leaderboard</span></a>`;
   return `${embedded ? '' : `<h1 class="${build.savedName ? 'saved-title' : 'sr-only'}">${escapeText(build.savedName ?? build.name)}</h1>`}
     ${build.savedName ? `<p class="saved-build-caption">Saved ${date(build.savedAt)} · ${build.public ? 'Public' : 'Private'}</p>` : ''}
     ${!embedded ? `<div class="build-section-heading"><h2>${build.savedName ? 'Saved Builds' : 'Character Builds'}</h2>
@@ -373,8 +377,7 @@ export function build(build, settings, embedded = false) {
       <button id="display-card" class="button build-action-icon" type="button" aria-haspopup="dialog" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
       <button id="export-card" class="button primary build-action-icon" type="button" aria-label="Download" title="Download">${icon('download')}<span class="build-action-label">Download</span></button>
       ${!build.archivePrivate && (!build.savedName || build.public) ? `<button id="share-build" class="button build-action-icon" type="button" aria-label="Share" title="Share">${icon('share')}<span class="build-action-label">Share</span></button>` : ''}
-      ${!build.archivePrivate && leaderboard ? `<a class="button build-action-icon" href="${escapeText(leaderboard)}" aria-label="${escapeText(build.name)} Leaderboard" title="Leaderboard" data-build-placement="${escapeText(build.name)}">${icon('ranking')}<span class="build-action-label">Leaderboard</span></a>` : ''}
-      ${embedded && build.current === false && !build.savedName ? '<span class="actions archive-build-actions" data-archive-build-actions hidden></span>' : ''}
+      ${build.archivePrivate ? '' : leaderboard ? leaderboardLink : `<template data-build-placement>${leaderboardLink}</template>`}
       <span id="saved-build-actions" class="actions"></span>
       <span id="build-status" role="status"></span>
     </div>
@@ -438,3 +441,4 @@ export function personalRankRow(row, rank) {
  const b = row.build;
  return `<a class="personal-rank-row" href="#${row.saved?'saved':'builds'}/${encodeURIComponent(b.id)}"><span class="cv-rank-number">#${rank}</span>${image(b.portrait ?? b.artwork,'avatar')}<span class="cv-rank-name"><strong>${escapeText(b.name)}</strong><small>${escapeText(row.saved ? b.savedName : row.current ? 'Current Build' : 'Character Build')}</small></span><strong class="cv-rank-value">${row.cv.toFixed(1)} CV</strong></a>`;
 }
+

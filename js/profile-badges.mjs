@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
 export const badgeTones = Object.freeze(['purple','blue','gold','green']);
 export const badgeIcons = Object.freeze(['star','heart','trophy','spark']);

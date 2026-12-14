@@ -1,202 +1,53 @@
-import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261207.profile-url-reload';
-import { api } from './api.mjs?v=20261208.account-uid-separation';
-import { connectAccountMenu } from './account-menu.mjs?v=20261207.profile-url-reload';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { devProject, devPublishableKey, devSite, isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
-import { forgetVerification, readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
+import { api, demoActive, startDemo, endDemo, resetDemo } from './api.mjs?v=20261214.dev-owner-demo';
+import { demoOwner } from './demo-owner.mjs?v=20261214.dev-owner-demo';
+import { connectAccountMenu } from './account-menu.mjs?v=20261209.uid-picker-portraits';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
-const project = devProject;
-const publishableKey = devPublishableKey;
-const redirectTo = devSite;
-const returnKey = 'leyra-dev.discord.return';
-const callbackFields = ['code', 'error', 'error_code', 'error_description', 'error_uri'];
-
-function returnRoute() {
-  try {
-    const route = sessionStorage.getItem(returnKey);
-    sessionStorage.removeItem(returnKey);
-    return isReturnRoute(route) ? route : '';
-  } catch {
-    return '';
-  }
-}
-
-function takeCallback() {
-  const url = new URL(location.href);
-  const fragment = new URLSearchParams(url.hash.slice(1));
-  const code = url.searchParams.get('code');
-  const error = callbackFields.slice(1).some(field => url.searchParams.has(field) || fragment.has(field));
-  if (!code && !error) return null;
-  for (const field of callbackFields) url.searchParams.delete(field);
-  if (error && fragment.has('error')) url.hash = '';
-  url.hash = returnRoute() || url.hash;
-  history.replaceState(history.state, '', url);
-  normalizeLegacyRoute();
-  return { code, error };
-}
-
-function accountIdentity(user) {
-  const identity = user?.identities?.find(item => item.provider === 'discord')?.identity_data;
-  const profile = identity ?? user?.user_metadata;
-  const name = [profile?.preferred_username, profile?.user_name, profile?.name, profile?.full_name]
-    .find(value => typeof value === 'string' && value.trim())?.trim().slice(0, 80) ?? 'Discord account';
-  let avatar;
-  try {
-    const url = new URL(profile?.avatar_url ?? profile?.picture);
-    if (url.protocol === 'https:' && url.hostname === 'cdn.discordapp.com' && !url.port &&
-        /^\/(?:avatars\/\d+\/[a-z0-9_]+|embed\/avatars\/\d+)\.(?:png|webp|jpe?g|gif)$/i.test(url.pathname)) {
-      avatar = url.href;
-    }
-  } catch {
-    // The local fallback covers Discord accounts without a usable avatar.
-  }
-  return { name, avatar };
-}
-
-let authClient;
 export let suggestedProfileAvatar;
 export let accountSettings;
-export async function accessToken() {
-  const { data } = await authClient?.getSession() ?? {};
-  return data?.session?.access_token;
-}
-
+export async function accessToken() { return undefined; }
 export async function connectAccount(mobile) {
-  const button = document.querySelector('#discord-account');
-  if (!button) return;
-  const notice = document.querySelector('#auth-status');
-  let user = null;
-  let auth;
-  let initializing = true;
-  const showError = message => { notice.textContent = message; };
-
-  let headerProfile;
-  function render() {
-    const identity = user ? accountIdentity(user) : null;
-    suggestedProfileAvatar = identity?.avatar;
-    renderMenu(user, identity, headerProfile?.owner === user?.id ? headerProfile?.name : undefined);
-  }
-
-  accountSettings = {
-    currentUser: () => user?.id,
-    identity: () => user ? { ...accountIdentity(user), joinedAt: user.created_at } : null,
-    leaderboardSyncEnabled: isDevWriteLocation(location),
-    async fetchLeaderboardFavorites(owner) {
-      if (!user || owner !== user.id) throw new Error('Sign in again to sync favorites.');
-      const { data, error } = await auth.getUser();
-      if (error || data?.user?.id !== owner || user?.id !== owner) throw new Error('Could not load account favorites.');
-      return Object.fromEntries(Object.entries(data.user.user_metadata ?? {}).filter(([key, value]) =>
-        key.startsWith('leyra_board_') && value === true));
-    },
-    setHeaderName(name, owner) {
-      if (!user || owner !== user.id) return;
-      headerProfile = { owner, name };
-      render();
-    },
-    async update(data, owner) {
-      if (!user || user.id !== owner) throw new Error('Sign in again to update your account.');
-      const result = await auth.updateUser({ data });
-      if (result.error) throw new Error('Leyra could not save your account changes. Please try again.');
-      if (user?.id === owner && result.data.user?.id === owner) {
-        user = result.data.user;
-        render();
-      }
-    },
-    async privacyRequest(operation, options, owner) {
-      if (!user || user.id !== owner) throw new Error('Sign in with Discord to continue.');
-      const { data } = await auth.getSession();
-      if (!data.session || data.session.user.id !== owner) throw new Error('Sign in again with Discord.');
-      const response = await api('account', { operation, ...options }, data.session.access_token);
-      if (['verify', 'unlink', 'remove', 'restore'].includes(operation)) window.dispatchEvent(new Event('leyra:ownership'));
-      return response;
-    },
-    reauthenticate: beginSignIn,
-    async accountDeleted() {
-      try {
-        await auth.signOut({ scope: 'local' });
-      } finally {
-        forgetVerification();
-        user = null;
-        render();
-        location.replace(redirectTo);
-      }
-    },
+  const button=document.querySelector('#discord-account');
+  const notice=document.querySelector('#auth-status');
+  const reset=document.querySelector('#demo-reset');
+  const user=demoActive()?demoOwner:null;
+  const identity=user?{ name:demoOwner.name, joinedAt:'2026-12-01T12:00:00Z' }:null;
+  const report=message=>{if(notice)notice.textContent=message;};
+  const begin=()=>{
+    if(user)return;
+    if(startDemo())location.reload();
+    else report('The demo needs session storage on the Leyra Dev site.');
   };
-  const renderMenu = connectAccountMenu({
-    mobile,
-    async signOut(control) {
-      control.disabled = true;
-      showError('');
-      try {
-        const { error } = await auth.signOut({ scope: 'local' });
-        if (error) throw error;
-        forgetVerification();
-        user = null;
-        render();
-        (mobile.isMobile() ? button : document.querySelector('#desktop-guest-menu') ?? button).focus();
-      } catch {
-        showError('Could not sign out. Please try again.');
-      } finally {
-        control.disabled = false;
-      }
+  accountSettings={
+    currentUser:()=>user?.id, identity:()=>identity,
+    leaderboardSyncEnabled:false,
+    fetchLeaderboardFavorites:async()=>({}),
+    setHeaderName(name,owner,username){ if(user&&owner===user.id)renderMenu(user,identity,name||demoOwner.name,username||demoOwner.username); },
+    async update(){ throw new Error('External account settings are disabled in this demo.'); },
+    async privacyRequest(operation, options, owner){
+      if(!user||owner!==user.id)throw new Error('Start the local demo first.');
+      const result=await api('account',{operation,...options});
+      if(['verify','unlink','remove','restore'].includes(operation))window.dispatchEvent(new Event('leyra:ownership'));
+      return result;
     },
-  });
-  button.querySelector('.account-art').innerHTML = icon('discord');
-  render();
-  const callback = takeCallback();
-  async function beginSignIn() {
-    if (initializing) return;
-    if (!auth) {
-      showError('Discord sign-in could not load. Reload Leyra and try again.');
-      return;
-    }
-    button.disabled = true;
-    showError('');
-    try {
-      sessionStorage.setItem(returnKey, currentRoute());
-      const { error } = await auth.signInWithOAuth({ provider: 'discord', options: { redirectTo } });
-      if (error) throw error;
-    } catch {
-      returnRoute();
-      showError('Could not start Discord sign-in. Please try again.');
-    } finally {
-      button.disabled = false;
-    }
+    reauthenticate:begin,
+    async accountDeleted(){resetDemo();endDemo();location.reload();},
+  };
+  const renderMenu=connectAccountMenu({mobile,loadProfiles:async()=> (await api('account',{operation:'state'})).owned,loadProfileAvatar:id=>api('profile',{id}),async signOut(){ endDemo();location.reload(); }});
+  if(button){
+    button.textContent='Start Demo';
+    button.setAttribute('aria-label','Start Demo');
+    button.disabled=false;
+    button.addEventListener('click',begin);
   }
-  button.addEventListener('click', () => { if (!user) void beginSignIn(); });
-  button.disabled = true;
-  try {
-    const { default: sdk } = await import('./vendor/supabase.mjs');
-    ({ auth } = sdk.createClient(project, publishableKey, {
-      auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'leyra-dev-isolated-discord-session' },
-    }));
-    if (callback?.error) showError('Discord sign-in was cancelled or failed. Please try again.');
-    else if (callback?.code) {
-      const { error } = await auth.exchangeCodeForSession(callback.code);
-      if (error) showError('Discord sign-in could not be completed. Start sign-in again in this browser.');
-    }
-    authClient = auth;
-    auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT') forgetVerification();
-      const previous = user?.id;
-      user = session?.user ?? null;
-      if (previous !== user?.id) {
-        headerProfile = undefined;
-        if (user) readVerification(user.id);
-      }
-      render();
-      if (!initializing && previous !== user?.id) window.dispatchEvent(new Event('leyra:ownership'));
-    });
-    const { data, error } = await auth.getSession();
-    if (error) throw error;
-    user = data.session?.user ?? null;
-    if (user) readVerification(user.id);
-    else forgetVerification();
-    render();
-  } catch {
-    showError('Leyra could not restore your sign-in. Public browsing is available.');
-  } finally {
-    initializing = false;
-    button.disabled = false;
+  const status=document.querySelector('#demo-state');
+  if(status)status.textContent=user?'Demo Owner · changes stay in this browser.':'No login required. Start the demo to try the Owner controls.';
+  if(reset){reset.hidden=!user;reset.addEventListener('click',()=>{
+    if(!confirm('Reset the fictional demo data in this browser?'))return;
+    resetDemo();location.reload();
+  });}
+  renderMenu(user,identity);
+  if(user){
+    for(const avatar of document.querySelectorAll('#account-nav [data-account-avatar]'))avatar.innerHTML=icon('users');
   }
 }

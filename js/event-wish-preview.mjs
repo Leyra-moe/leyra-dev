@@ -1,5 +1,5 @@
-import { rankingDetail } from './game-database.mjs?v=20261208.showcase-archive';
-import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
+import { rankingDetail } from './game-database.mjs?v=20261209.local-game-details';
+import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 
 export function connectEventWishPreview(page) {
   const panel = document.createElement('aside');

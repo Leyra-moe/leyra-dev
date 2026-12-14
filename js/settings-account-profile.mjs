@@ -1,5 +1,5 @@
-import { escapeText } from './views.mjs?v=20261208.showcase-archive';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { escapeText } from './views.mjs?v=20261210.archive-privacy';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
 export function leyraAccountProfile(profile, {guest = false, loading = false, placeholder = text => text} = {}) {
   const available = !guest && (loading || Boolean(profile?.username));
@@ -15,7 +15,7 @@ export function leyraAccountProfile(profile, {guest = false, loading = false, pl
       <div class="settings-profile-actions">
         <button type="submit" class="button primary${loading ? ' settings-sk-button' : ''}" disabled>Save profile</button>
         ${loading ? '<span class="button settings-sk-button">Profile Settings</span>' :
-          '<a class="button" href="#settings/account?section=profile">Profile Settings</a>'}
+          '<a class="button" href="#settings/profile">Profile Settings</a>'}
       </div>
       <p role="status" data-settings-profile-status></p>
     </form>` : `<p class="settings-profile-note">${label(guest ? 'Sign in to edit your Leyra profile.' : 'Your Leyra profile is unavailable right now.')}</p>`}

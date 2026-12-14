@@ -3,8 +3,9 @@ import { compareRankingRelease } from './ranking-release-order.mjs?v=20261205.ye
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v=20261206.scoring-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.tier-icons';
+import { icon } from './icons.mjs?v=20261206.release-v2';
+import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
+import { showcasePortrait } from './personal-card.mjs?v=20261210.archive-privacy';
 // Scores are calculated by the server with scoring v2 (js/scoring-v2.mjs).
 const builtInPreviews = [
   ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],
@@ -112,9 +113,8 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 function rankingAvatar(source) {
-  if (typeof source === 'string' && source.endsWith('/UI_AvatarIcon_Side_Xiao.png')) source = source.replace('UI_AvatarIcon_Side_Xiao.png', 'UI_AvatarIcon_Xiao.png');
   return isGameAsset(source)
-    ? `<img class="avatar" data-fallback src="${escapeHtml(gameImage(source))}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    ? showcasePortrait(source, 'avatar', { lazy: true })
     : `<span class="avatar image-placeholder">${icon('star')}</span>`;
 }
 const pointFormat = new Intl.NumberFormat('en-GB', {maximumFractionDigits: 2});
@@ -258,7 +258,7 @@ export function buildScoreRows(rows = [], columns = []) {
 }
 const pickerElements = { Pyro:'Fire', Hydro:'Water', Anemo:'Wind', Electro:'Electric', Dendro:'Grass', Cryo:'Ice', Geo:'Rock' };
 function pickerElementButtons() {
-  return '<button type="button" class="picker-element" data-picker-element="" aria-pressed="true">'+icon('globe')+'<span>All</span></button>'+Object.entries(pickerElements).map(([element,asset])=>`<button type="button" class="picker-element ranking-element--${element.toLowerCase()}" data-picker-element="${element.toLowerCase()}" aria-pressed="false" aria-label="${element}" title="${element}"><img src="${element==='Cryo'?'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':gameImage(gameAsset('UI_Buff_Element_'+asset))}" alt="" width="24" height="24" data-fallback ${element==='Cryo'?'data-game-icon-fallback="assets/icons/cryo-fallback.svg"':''} referrerpolicy="no-referrer"><span>${element}</span></button>`).join('');
+  return '<button type="button" class="picker-element" data-picker-element="" aria-pressed="true">'+icon('globe')+'<span>All</span></button>'+Object.entries(pickerElements).map(([element,asset])=>`<button type="button" class="picker-element ranking-element--${element.toLowerCase()}" data-picker-element="${element.toLowerCase()}" aria-pressed="false" aria-label="${element}" title="${element}"><img src="${element==='Cryo'?'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':gameAsset('UI_Buff_Element_'+asset)}" alt="" width="24" height="24" data-fallback ${element==='Cryo'?'data-game-icon-fallback="assets/icons/cryo-fallback.svg"':''} referrerpolicy="no-referrer"><span>${element}</span></button>`).join('');
 }
 export function matchesPickerCharacter(name, element, query = '', selectedElement = '') {
   query = query.trim().toLowerCase();
@@ -475,36 +475,13 @@ export function replaceRankingResults(root, markup) {
   nextPanel.classList.add('ranking-swap-in');
   panel.replaceWith(nextPanel);
   mobile.replaceWith(nextMobile);
-  syncStatsToggle(root);
   if (restoreChangeButton) nextPanel.querySelector('.character-filter-trigger')?.focus({preventScroll:true});
   if (window.scrollY !== scrollY) window.scrollTo({top:scrollY, behavior:'instant'});
   return true;
 }
 
-// Character stat columns are opt-in; the choice is remembered in this browser.
-const statsKey = 'leyra.rankings.stats';
-function syncStatsToggle(root) {
-  let on = false;
-  try { on = localStorage.getItem(statsKey) === 'on'; } catch { /* Optional. */ }
-  document.documentElement.toggleAttribute('data-ranking-stats', on);
-  for (const box of root.querySelectorAll('[data-ranking-stats-toggle]')) box.checked = on;
-}
-const statsToggleRoots = new WeakSet();
-function connectStatsToggle(root) {
-  syncStatsToggle(root);
-  if (statsToggleRoots.has(root)) return;
-  statsToggleRoots.add(root);
-  root.addEventListener('change', event => {
-    const box = event.target.closest?.('[data-ranking-stats-toggle]');
-    if (!box) return;
-    try { localStorage.setItem(statsKey, box.checked ? 'on' : 'off'); } catch { /* Optional. */ }
-    syncStatsToggle(root);
-  });
-}
-
 export function connectCharacterFilter(root) {
   connectRankingStatTips(root);
-  connectStatsToggle(root);
   const scoringDialog = root.querySelector('#ranking-scoring-dialog');
   const scoringTrigger = root.querySelector('[data-open-scoring-notes]');
   if (scoringDialog && scoringTrigger) {

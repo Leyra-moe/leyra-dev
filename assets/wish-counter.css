@@ -602,7 +602,7 @@
 .wish-help-link-marker { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .65rem; }
 .wish-help-link-marker small { color: var(--muted); }
 /* The full PowerShell command wraps inside its box; it can be selected or copied with Copy. */
-.wish-help-link-marker > span { min-width: 0; }
+.wish-help-link-marker > span { flex: 1 1 14rem; min-width: 0; }
 .wish-help-link-marker code { display: block; max-width: 100%; margin-top: .25rem; padding: .4rem .55rem; border-radius: .35rem; background: rgb(0 0 0 / .28); font-size: .78rem; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; word-break: break-all; user-select: all; }
 .wish-help-link-marker > .button { align-self: end; min-width: 6.5rem; justify-content: center; }
 .wish-help-link-marker > .button.is-copied { border-color: #7fd8a5; color: #b9f0cf; background: rgb(127 216 165 / .12); }

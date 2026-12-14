@@ -1,0 +1,14 @@
+.portrait-choice .portrait-private-badge {
+  position: absolute;
+  inset: auto 4px 4px auto;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 19px;
+  block-size: 19px;
+  border: 1px solid #fff4;
+  border-radius: 6px;
+  color: #fff;
+  background: #171220ed;
+  pointer-events: none;
+}

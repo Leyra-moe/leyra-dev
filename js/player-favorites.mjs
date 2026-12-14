@@ -1,4 +1,4 @@
-import { isPublicId } from './data.mjs?v=20261205.alpha-031';
+import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { regions, uidRegion } from './regions.mjs';
 

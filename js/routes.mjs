@@ -1,4 +1,5 @@
-import { isDevPreviewHost } from './dev-host.mjs';
+// Preserve production ranking routes and add the Favorites deep link.
+import { leaderboardRouteKey, leaderboardPublicPath } from './leaderboard-paths.mjs';
 // Route keys stay hash-shaped for compatibility with existing navigation.
 import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 const sections = new Set([
@@ -9,14 +10,14 @@ const sections = new Set([
 ]);
 
 const pagesRoot = '/leyra-dev';
-const pagesHost = url => isDevPreviewHost(url.hostname);
-export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || isDevPreviewHost(hostname);
+const pagesHost = url => ['leyraindex.github.io','leyra-org.github.io'].includes(url.hostname);
+export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || ['leyraindex.github.io','leyra-org.github.io','leyra.org'].includes(hostname);
 const pathMode = () => usesPathRoutes(location.hostname);
 const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');
 const favoritesPath = 'showcase/favourites';
 function routeKey(value) {
-  const part = cleanRoute(value)
+  const part = leaderboardRouteKey(cleanRoute(value))
   .replace(/^showcase(?=\/|\?|$)/, 'players')
   .replace(/^profile(?=\/|\?|$)/, 'users')
   .replace(/^progress\/collection(?=\?|$)/, 'my-collection')
@@ -48,6 +49,8 @@ const publicRoute = part => {
   if (/^(characters|weapons|artifacts)(?=\/|\?|$)/.test(part))
     return 'database/' + part;
   if (/^achievements(?=\/|\?|$)/.test(part)) return 'progress/' + part;
+  const leaderboard = leaderboardPublicPath(part);
+  if (leaderboard !== null) return leaderboard;
   return part.replace(/^my-collection(?=\?|$)/, 'progress/collection')
     .replace(/^tools(?=\/|\?|$)/, 'progress');
 };
@@ -92,6 +95,8 @@ export function normalizeLegacyRoute() {
   const url = new URL(routeHref(route), location.origin);
   // Preserve the host query unless the legacy route already supplies the same filter.
   for (const [key, value] of new URLSearchParams(location.search)) {
+    if (url.pathname.startsWith('/leaderboard/') && ['character','mode','demo'].includes(key) ||
+        url.pathname.startsWith('/leaderboard/') && key === 'offset' && value === '0') continue;
     if (key === 'tab' && url.pathname === siteRoot(location) + '/' + favoritesPath) continue;
     if (!url.searchParams.has(key)) url.searchParams.append(key, value);
   }
@@ -156,3 +161,4 @@ export function connectRoutes({ canNavigate }) {
     navigate(route);
   });
 }
+

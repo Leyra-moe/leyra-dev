@@ -1,10 +1,11 @@
+import { achievementStorageKey, initializeLinkedAchievements, readAchievementProgress } from './achievement-storage.mjs';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { publicUid } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
-import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
-import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261208.leyra-profile-loading';
+import { publicUid } from './data.mjs?v=20261206.release-v2';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
+import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261208.public-skeleton-parity';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
-import { routeHref } from './routes.mjs?v=20261207.profile-url-reload';
+import { routeHref } from './routes.mjs?v=20261207.profile-wish-release';
 
 function img(file) {
   const local = /^(?:UI_AchievementIcon_[A-Za-z0-9_]+|UI_ItemIcon_201)$/.test(file ?? '');
@@ -36,19 +37,17 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   root.innerHTML=achievementPageSkeleton(categoryId!==undefined, {guest:!userId, preview});
   const main=root.querySelector('.achievement-content');
   const localProfile='local';
-  const guestKey='leyra-achievement-progress:guest';
-  const storageKey=userId ? `leyra-achievement-progress:${userId}` : guestKey;
-  function readLocal(key=storageKey){
-    const saved=JSON.parse(localStorage.getItem(key)??'null');
-    return { completed:Array.isArray(saved?.completed)?saved.completed:[], revision:saved?.revision??0 };
-  }
+  const guestKey=achievementStorageKey();
+  const storageKey=(profile=localProfile)=>achievementStorageKey(userId,profile);
+  const readLocal=(key=storageKey())=>readAchievementProgress(localStorage,key);
   async function request(operation,data={}){
-    if(data.profile!==localProfile)return api('achievements',{operation,...data});
-    const saved=readLocal();
+    if(operation==='catalogue')return api('achievements',{operation});
+    const key=storageKey(data.profile);
+    const saved=readLocal(key);
     if(operation==='read')return saved;
     if(saved.revision!==data.revision)throw new Error('Progress changed in another tab. Please try again.');
     const next={completed:[...new Set([...saved.completed,...data.add])].filter(id=>!data.remove.includes(id)),revision:saved.revision+1};
-    localStorage.setItem(storageKey,JSON.stringify(next));
+    localStorage.setItem(key,JSON.stringify(next));
     return next;
   }
   let accounts=[],groups,achievements,accountError;
@@ -58,14 +57,12 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       userId ? api('account',{operation:'state'}).catch(error=>{accountError=error.message;}) : null,
     ]);
     if(!active())return;
-    accounts=account?.owned??[];
+    accounts=(account?.owned??[]).filter(item=>!item.banned&&!item.removed);
     groups=data.groups;
     achievements=data.achievements;
   }catch(error){if(active()){main.classList.remove('skeleton-shell');main.removeAttribute('aria-hidden');main.innerHTML=`<p class="feedback" role="status">${e(error.message)} <button class="button" type="button" data-retry-route>Try again</button></p>`;};return;}
   const linkedDefault=(accounts.find(item=>item.primary)??accounts[0])?.id;
-  let hasSavedLocal=false;
-  try{hasSavedLocal=Boolean(userId&&localStorage.getItem(storageKey));}catch{}
-  if(!linkedDefault||hasSavedLocal||preview)accounts=[...accounts,{id:localProfile,name:'Local progress'}];
+  accounts=[...accounts,{id:localProfile,name:'Local progress'}];
   const indexed = new Map(achievements.map(item=>[item.id,item]));
   const byGroup = new Map(groups.map(group=>[group.id,[]]));
   for(const item of achievements) byGroup.get(item.group)?.push(item);
@@ -105,12 +102,12 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       <div class="achievement-transfers" role="group" aria-label="Achievement data">
         <a class="button" href="#settings/data?action=import">${transferIcon('import')} Import JSON</a>
         <a class="button" href="#settings/data?action=export">${transferIcon('export')} Export JSON</a>
-        ${linkedDefault?'<label class="button achievement-file">Import to selected UID<input type="file" accept=".json,application/json" id="achievement-import" disabled></label>':''}
+        <label class="button achievement-file">Import achievement JSON<input type="file" accept=".json,application/json" id="achievement-import" disabled></label>
       </div>
     </div>`:''}
     <div class="achievement-storage-note" data-achievement-storage-note hidden>
       <span data-achievement-storage-copy></span>
-      ${userId?'<button type="button" class="button" data-ach-action="merge-browser" hidden>Copy browser progress</button>':'<button type="button" class="button" data-achievement-sign-in>Sign in</button>'}
+      ${userId?'<button type="button" class="button" data-ach-action="merge-browser" hidden>Copy browser progress</button>':''}
     </div>
     <div id="achievement-summary"></div>
     ${!group?`<section class="panel achievement-almost-done" aria-labelledby="achievement-almost-heading" hidden><h2 id="achievement-almost-heading">Almost done</h2><ul data-almost-list role="list"></ul></section>`:''}
@@ -131,11 +128,11 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       <label data-import-choice hidden>Import source <select></select></label>
       <form method="dialog" class="actions"><button class="button" value="cancel">Cancel</button><button class="button primary" value="apply">Apply</button></form>
     </dialog>
-    ${!userId?`<dialog id="achievement-guest-dialog" aria-labelledby="achievement-guest-title" aria-describedby="achievement-guest-copy">
+    <dialog id="achievement-guest-dialog" aria-labelledby="achievement-guest-title" aria-describedby="achievement-guest-copy">
       <h2 id="achievement-guest-title">Saved in this browser</h2>
-      <p id="achievement-guest-copy">You can keep checking off achievements without signing in. Clearing this site’s browser data removes your progress. ${preview?'Account sync is available on the main site.':'Sign in and link a Genshin UID to sync across devices.'}</p>
+      <p id="achievement-guest-copy">Achievements are saved only in this browser, even when you’re signed in. Clearing this site’s data removes your progress. Make a manual JSON backup regularly in Settings → Data so you can restore it later.</p>
       <form method="dialog" class="actions"><button type="submit" class="button primary" autofocus>Got it</button></form>
-    </dialog>`:''}`;
+    </dialog>`;
   const pick=main.querySelector('#achievement-account'), results=main.querySelector('#achievement-results');
   const notice=main.querySelector('#achievement-notice'), header=main.querySelector('#achievement-summary');
   const bulk=main.querySelector('#achievement-bulk'), filters=main.querySelector('.achievement-filters');
@@ -145,9 +142,9 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   const file=main.querySelector('#achievement-import');
   const toast=main.querySelector('.achievement-save-toast');
   const guestDialog=main.querySelector('#achievement-guest-dialog');
-  const guestNoticeKey='leyra-achievement-guest-notice-v1';
+  const guestNoticeKey='leyra-achievement-local-notice-v2';
   let guestNoticeShown=false;
-  function showGuestNoticeOnce(){
+  function showLocalNoticeOnce(){
     if(!guestDialog?.isConnected||guestDialog.open||guestNoticeShown)return;
     try{if(localStorage.getItem(guestNoticeKey)==='1')return;}catch{}
     guestDialog.showModal();
@@ -188,31 +185,21 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   function paintStorageNote(){
     const local=activeProfile()===localProfile;
     const canMerge=Boolean(userId && loaded && (!preview||local) && newBrowserAchievements().length);
-    storageNote.hidden=!local&&!canMerge;
+    storageNote.hidden=false;
     if(mergeButton){
       mergeButton.hidden=!canMerge;
       mergeButton.disabled=busy;
-      mergeButton.textContent=local?'Copy guest progress':'Sync browser progress';
+      mergeButton.textContent=local?'Copy guest progress':'Copy browser progress';
     }
-    storageNote.querySelector('[data-achievement-storage-copy]').textContent=!userId
-      ? 'Progress is saved in this browser only. Sign in and link a Genshin UID to sync it across devices.'
-      : local
-        ? (preview?'Progress is saved in this browser only. Account sync is unavailable on this preview.'
-          : accountError?'Linked accounts are unavailable. Progress is saved in this browser only.'
-          : linkedDefault?'Progress is saved in this browser only. Select a linked Genshin UID to sync across devices.'
-          : 'Progress is saved in this browser only. Link a Genshin UID to sync across devices.')
-        : 'Sync progress from this browser to this Genshin UID. Existing checkmarks stay checked.';
+    storageNote.querySelector('[data-achievement-storage-copy]').textContent=
+      'Saved only in this browser. Export a manual JSON backup in Settings → Data.';
   }
-  storageNote.querySelector('[data-achievement-sign-in]')?.addEventListener('click',()=>{
-    document.querySelector('#discord-account')?.click();
-  });
 
   async function renderAccountIdentity(){
     if(!pick)return;
     const entry=accounts.find(item=>item.id===pick.value);
     const avatar=main.querySelector('.achievement-account-avatar');
     const isLocal=entry.id===localProfile;
-    if(file)file.closest('label').hidden=isLocal;
     const uid=publicUid(entry.uid);
     avatar.textContent=(entry.name||'G').slice(0,1).toUpperCase();
     main.querySelector('.achievement-account-uid').textContent=isLocal?(accountError?'Linked accounts unavailable. Progress stays in this browser.':'Saved in this browser only.'):uid==='—'&&entry.uidLastFour
@@ -368,7 +355,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     paintStorageNote();
     main.toggleAttribute('data-saving',value);
     if(pick)pick.disabled=value;
-    if(file)file.disabled=value||!loaded||activeProfile()===localProfile;
+    if(file)file.disabled=value||!loaded;
     results.setAttribute('aria-busy',String(value));
     for (const control of main.querySelectorAll('#achievement-results input, #achievement-results button, #achievement-bulk button')) control.disabled=value;
   }
@@ -385,12 +372,25 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       message('');setBusy(false);results.setAttribute('aria-busy','true');
     }
     try{
+      let legacyUnavailable=false;
+      if(!background && !preview && profile!==localProfile) {
+        try {
+          await initializeLinkedAchievements(localStorage,userId,profile,
+            id=>api('achievements',{operation:'read',profile:id}),
+            ()=>active()&&token===generation&&profile===activeProfile()&&!busy);
+        } catch { legacyUnavailable=true; }
+      }
       const data=await request('read',{profile});
       if(!active()||token!==generation||profile!==activeProfile()||busy)return;
       if(background && data.revision===revision)return;
       completed=new Set(data.completed);revision=data.revision;
-      if(background){undo=undefined;message(profile===localProfile?'Progress updated from this browser.':'Progress updated from your account.');}
+      if(background){undo=undefined;message('Progress updated from this browser.');}
       loaded=true;setBusy(false);paint();
+      if(legacyUnavailable){
+        loaded=false;setBusy(false);
+        for(const control of main.querySelectorAll('#achievement-results input, #achievement-results button, #achievement-bulk button')) control.disabled=true;
+        message('Older account progress could not be copied. Reload this page to retry, or select Local progress.');
+      }
     }catch(error){if(active()&&token===generation&&!background){header.replaceChildren();results.replaceChildren();if(bulkToggle)bulkToggle.hidden=true;message(error.message);}}
     finally{if(active()&&token===generation&&!busy)results.setAttribute('aria-busy','false');}
   }
@@ -399,7 +399,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     generation++;
     hideSaveToast();
     const prior=completed;
-    let savedFirstGuestCheck=false;
+    let savedFirstCheck=false;
     completed=new Set(prior);
     for(const id of change.add)completed.add(id);
     for(const id of change.remove)completed.delete(id);
@@ -411,8 +411,8 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       undo=remember?{profile:change.profile,add:change.remove,remove:change.add}:undefined;
       const count=change.add.length+change.remove.length;
       const label=count===1 ? (change.add.length ? 'Achievement completed' : 'Marked incomplete') : `${count} achievements updated`;
-      message(label + (change.profile===localProfile?'. Saved in this browser.':'.'),Boolean(undo));
-      savedFirstGuestCheck=!userId&&change.profile===localProfile&&change.add.some(id=>!prior.has(id)&&completed.has(id));
+      message(label + '. Saved in this browser.',Boolean(undo));
+      savedFirstCheck=change.add.some(id=>!prior.has(id)&&completed.has(id));
       showSaveToast(label);
     }catch(error){
       if(!active())return;
@@ -426,7 +426,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       message(`Progress could not be saved. ${error.message}`);
       showSaveToast('Could not save progress',true);
     }finally{
-      if(active()){setBusy(false);paint(focus);if(savedFirstGuestCheck)showGuestNoticeOnce();}
+      if(active()){setBusy(false);paint(focus);if(savedFirstCheck)showLocalNoticeOnce();}
     }
   }
   function changes(items,checked){
@@ -465,7 +465,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     const key=button.dataset.achAction;
     if(key==='merge-browser'){
       if(!userId||(preview&&activeProfile()!==localProfile))return;
-      previewChange(changes(newBrowserAchievements(),true),activeProfile()===localProfile?'Copy guest progress':'Sync browser progress');
+      previewChange(changes(newBrowserAchievements(),true),activeProfile()===localProfile?'Copy guest progress':'Copy browser progress');
       return;
     }
     if(key==='undo'){if(undo)void save(undo);return;}
@@ -492,7 +492,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   file?.addEventListener('change',async()=>{
     const source=file.files[0], profile=activeProfile();
     file.value='';
-    if(!source||busy||!loaded||profile===localProfile)return;
+    if(!source||busy||!loaded)return;
     try{
       if(source.size>12_000_000)throw new Error('The JSON export exceeds 12 MB.');
       const imports=achievementImportSources(JSON.parse(await source.text()));
@@ -518,7 +518,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   });
   const refresh=()=>{if(active()&&loaded&&!busy&&!confirm.open&&!guestDialog?.open)void load(true);};
   const onStorage=event=>{
-    if(event.key===storageKey&&activeProfile()===localProfile)refresh();
+    if(event.key===storageKey(activeProfile()))refresh();
     else if(event.key===guestKey&&active())paintStorageNote();
   };
   window.addEventListener('focus',refresh);
@@ -526,3 +526,4 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   void load();
   return ()=>{window.removeEventListener('focus',refresh);window.removeEventListener('storage',onStorage);hideSaveToast();};
 }
+

@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
 const roleDescriptions = {'Main DPS':'On-field damage','Sub-DPS':'Off-field damage',Amplifier:'Buffs & debuffs',Sustain:'Healing & shields'};
 const roleIcons = {'Main DPS':'sword','Sub-DPS':'energy',Amplifier:'amplifier',Sustain:'shield'};

@@ -1,0 +1,13 @@
+body[data-service-screen] :is(.site-header,.site-footer,#back-to-top,.skip) { display:none !important; }
+body[data-service-screen] #content { flex:1; display:grid; place-items:center; min-height:100svh; width:min(100% - 32px, 42rem); margin-inline:auto; }
+.service-screen { box-sizing:border-box; width:100%; text-align:center; padding:clamp(2rem,7vw,5rem) clamp(1.15rem,5vw,4rem); border:1px solid #55436d; border-radius:24px;
+  background:radial-gradient(ellipse at 50% 0%,#3e2d59,transparent 71%),linear-gradient(140deg,#21192e,#171221); box-shadow:0 24px 80px #08060d88; }
+.service-screen img { display:block; margin:0 auto 1.15rem; }
+.service-kicker { color:#c8a9f6; font-weight:750; font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; }
+.service-screen h1 { font-size:clamp(2.4rem,8vw,4.6rem); line-height:1.04; letter-spacing:-.055em; margin:.4rem 0 1rem; }
+.service-message,.service-status { color:#d5c7e4; max-width:32rem; margin:.7rem auto; }
+.service-status { color:#e7c9f9; font-size:.88rem; }
+.service-status:empty,.service-actions:empty { display:none; }
+.service-actions { display:flex; justify-content:center; gap:.5rem; margin-top:1.35rem; }
+
+.beta-testers { padding-inline-start:1.2rem; } .beta-testers li { margin-block:.45rem; } .beta-testers li button { margin-inline-start:.55rem; }

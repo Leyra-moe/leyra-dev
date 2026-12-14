@@ -1,16 +1,12 @@
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
-import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup, planBackup, planLinkedAchievements, restoreLinkedAchievements } from './settings-backup-data.mjs?v=20261208.wish-names';
-import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.dev-account-parity';
-import { createDriveSync, driveFingerprint, driveSyncDecision, manualSyncCooldown, usesDriveAutoSync } from './settings-drive-sync.mjs?v=20261207.dev-account-parity';
+import { icon } from './icons.mjs?v=20261206.release-v2';
+import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup, planBackup } from './settings-backup-data.mjs?v=20261209.local-achievements';
+import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261207.wish-profile-gmail';
+import { createDriveSync, driveFingerprint, driveSyncDecision, manualSyncCooldown, usesDriveAutoSync } from './settings-drive-sync.mjs?v=20261207.drive-conflict';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-names';
-import { api } from './api.mjs?v=20261208.account-uid-separation';
-import { currentRoute } from './routes.mjs?v=20261207.profile-url-reload';
+import { currentRoute } from './routes.mjs?v=20261207.profile-wish-release';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-names';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
-
-const requestAchievements = (operation, data) => api('achievements',{operation,...data});
-
 
 export function backupSettings() {
   return `<div class="settings-data-grid"><section class="settings-card settings-backup-card" data-leyra-backup aria-labelledby="leyra-backup-heading">
@@ -24,7 +20,7 @@ export function backupSettings() {
       <input type="file" accept=".json,application/json" hidden data-leyra-file>
     </div>
     ${driveClientId ? `<details data-drive-backup><summary>Google Drive backup</summary>
-      <p data-drive-intro>Connect your Google account to save backups to your own Drive. Available to approved Google test accounts.</p>
+      <p data-drive-intro>Connect your Google account to save backups to your own Drive. Achievements are excluded; download a manual JSON backup for them. Available to approved Google test accounts.</p>
       <section class="drive-sync-overview" aria-label="Google Drive backup status">
         <p><strong class="drive-sync-badge" data-drive-state="disconnected" data-drive-status-label role="status">Not connected</strong><strong hidden data-drive-account-row data-drive-account></strong></p>
         <p data-drive-last-row hidden><span>Last sync</span><time data-drive-last-sync>Not yet</time></p>
@@ -62,7 +58,7 @@ export function backupSettings() {
       </div>
       <p role="status" data-drive-choice-status></p>
       <button type="button" class="button" data-drive-choice-cancel>Decide later</button>
-    </dialog>` : '<p class="muted" data-drive-unconfigured>Google Drive is not configured for this Dev site. JSON backup is available here.</p>'}
+    </dialog>` : ''}
     <p role="status" data-leyra-backup-status></p>
     <dialog class="collection-dialog" aria-labelledby="leyra-restore-heading" data-leyra-restore>
       <h2 id="leyra-restore-heading">Review backup</h2>
@@ -83,7 +79,7 @@ export function backupSettings() {
       <li>${icon('star',16)} Wish Counter</li><li>${icon('builds',16)} My Collection</li>
       <li>${icon('nav-medal',16)} Achievements</li><li>${icon('bookmark',16)} Showcase and Calculator favorites</li>
     </ul>
-    <p>Keep this file private: it may contain Genshin UIDs. It never includes logins. A JSON export also includes achievement progress for your linked Genshin profiles when you’re signed in. To restore linked progress, sign in with the Leyra account that owns those links. Google Drive backs up browser data.</p>
+    <p>Keep this file private: it may contain Genshin UIDs. It never includes logins. Manual JSON backups include achievement progress saved in this browser. Sign in with the account that owns the UID links to restore linked progress. New Google Drive backups do not include achievements.</p>
   </section></div>`;
 }
 const filename = backup => 'Leyra-Backup-' + backup.createdAt.replace(/[:.]/g,'-') + '.json';
@@ -145,7 +141,7 @@ function startDriveConnection(session, oauth, getOwner, autoAllowed) {
     readLocal:async ()=>{
       const {document} = await loadWishes();
       if (!valid()) throw Object.assign(new Error('Reconnect Google Drive for this session.'),{code:'drive-expired'});
-      const backup = makeBackup(localStorage,document,owner);
+      const backup = makeBackup(localStorage,document,owner,{includeAchievements:false});
       if (new Blob([JSON.stringify(backup)]).size > backupMaxBytes) throw new Error('This backup exceeds 48 MiB.');
       return {backup,fingerprint:await driveFingerprint(backup)};
     },
@@ -214,23 +210,11 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
     catch (error) { message(status,error); }
     finally { busy = button.disabled = false; if (driveConnection) window.dispatchEvent(new Event('leyra:drive-status')); }
   }
-  async function snapshot(includeLinkedAchievements = false) {
+  async function snapshot(includeAchievements = true) {
     const owner = getOwner();
     const {document} = await loadWishes();
     if (!active() || getOwner() !== owner) throw new Error('The active settings page or account changed. Try again.');
-    const current = () => active() && getOwner() === owner;
-    let linked = [];
-    if (owner && includeLinkedAchievements) {
-      const links = await linkedAccounts(current) ?? [];
-      if (!current()) throw new Error('The active settings page or account changed. Try again.');
-      linked = await Promise.all(links.filter(link => !link.banned && !link.removed).map(async ({id:profile}) => {
-        const {completed} = await requestAchievements('read',{profile});
-        if (!Array.isArray(completed)) throw new Error('Could not read linked achievement progress. Try again.');
-        return {profile,completed};
-      }));
-    }
-    if (!current()) throw new Error('The active settings page or account changed. Try again.');
-    return makeBackup(localStorage,document,owner,linked);
+    return makeBackup(localStorage,document,owner,{includeAchievements});
   }
   async function preview(value, reviewed, sourceDialog) {
     const backup = parseBackup(value);
@@ -242,19 +226,14 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
       links = await linkedAccounts(active) ?? [];
     }
     if (!active() || getOwner() !== owner) return;
-    const current = () => active() && getOwner() === owner;
-    const remote = await planLinkedAchievements(achievementRows,links.filter(link => !link.banned && !link.removed).map(link => link.id),requestAchievements,current);
-    if (!current()) return;
-    plan = planBackup(backup,localStorage,wishes,{owner,linkedProfiles:links.map(link => link.id)});
-    plan.remote = remote;
+    const owned=links.filter(link=>!link.banned&&!link.removed).map(link=>link.id);
+    plan = planBackup(backup,localStorage,wishes,{owner,linkedProfiles:links.map(link=>link.id),achievementProfiles:owned});
     planOwner = owner;
     reviewedDrive = reviewed;
     const labels = getPlanLines(plan.summary);
     for (const row of plan.wishPreview) labels.push(`UID ${row.uid}: ${row.added} new wishes, ${row.duplicates} already saved`);
     if (plan.wishPreview.some(row => row.unmatchedOverlap))
       labels.push('Some overlapping Paimon.moe wishes were kept because they could not be matched reliably. Totals may include duplicates.');
-    if (remote.count) labels.push(`${remote.count} new achievement completions for linked Genshin profiles`);
-    if (remote.skipped) labels.push(`${remote.skipped} linked achievement profiles skipped. Sign in to the account that owns those links.`);
     const rows = labels.map(label => {
       const row = document.createElement('li');
       row.textContent = label;
@@ -262,7 +241,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
     });
     get('[data-leyra-backup-preview]').replaceChildren(...rows);
     restoreStatus.textContent = '';
-    const noChanges = !plan.writes.size && !plan.wishesChanged && !remote.count;
+    const noChanges = !plan.writes.size && !plan.wishesChanged ;
     apply.disabled = noChanges && !reviewed;
     apply.textContent = noChanges && reviewed ? 'Keep this browser’s data' : 'Add to this browser';
     if (noChanges) restoreStatus.textContent = 'There is nothing new to restore.';
@@ -272,7 +251,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
   }
   const exportButton = get('[data-leyra-export]');
   exportButton.onclick = () => void run(exportButton,async () => {
-    download(await snapshot(true));
+    download(await snapshot());
     status.textContent = 'Backup download started.';
   });
   const importButton = get('[data-leyra-import]');
@@ -312,13 +291,6 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
     restoreStatus.textContent = 'Restoring…';
     try {
       await applyBackup(plan,localStorage,saveWishes);
-      try {
-        await restoreLinkedAchievements(plan.remote.changes,requestAchievements,() => active() && getOwner() === planOwner);
-      } catch {
-        dialog.close();
-        status.textContent = 'Browser data was restored. Some linked achievements could not be saved. Reopen the same backup to retry.';
-        return;
-      }
       if (reviewedDrive && driveConnection === reviewedDrive.connection && driveConnection.valid()) {
         const current = driveConnection;
         if (current.manualChoice?.id === reviewedDrive.id) {
@@ -488,7 +460,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
     choiceStatus.textContent = '';
     const localSummary = get('[data-drive-choice-local]');
     localSummary.textContent = 'Current data on this device';
-    void snapshot().then(data=>{
+    void snapshot(false).then(data=>{
       if (!choice.open || !active() || connection() !== current || candidate(current)?.id !== remote.id) return;
       const wishes = data.data.wishes.accounts.reduce((count,account)=>count+account.pulls.length,0);
       const plain = new Intl.NumberFormat();
@@ -506,7 +478,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
     try { await refreshList(current); } catch { /* The upload still succeeded. */ }
   }
   async function localData() {
-    const data = await snapshot();
+    const data = await snapshot(false);
     if (new Blob([JSON.stringify(data)]).size > backupMaxBytes) throw new Error('This backup exceeds 48 MiB.');
     return {data,fingerprint:await driveFingerprint(data)};
   }

@@ -304,6 +304,29 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
 .ranking-empty-slot td > span:not(.ranking-empty-player), .ranking-empty-player > [aria-hidden] { opacity: .48; }
 .ranking-empty-player { display: flex; align-items: center; padding-inline-start: 4px; }
 
+/* The leaderboard overlay has a narrower card frame than Showcases.
+   Keep the total CV above the artifact row, independently of the stats and set count. */
+@container leyra-wide-card (min-width: 821px) {
+  #content #ranking-card-dialog .ranking-card-body:not([data-desktop-card-scale]) .personal-card .card-loadout-summary {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: calc(.6cqw + 1px);
+    border-top: 0;
+    background: linear-gradient(#ffffff37,#ffffff37) right top / calc(100% - var(--card-stat-inset)) 1px no-repeat;
+  }
+  #content #ranking-card-dialog .ranking-card-body:not([data-desktop-card-scale]) .personal-card .card-loadout-summary::before { content: none; }
+  #content #ranking-card-dialog .ranking-card-body:not([data-desktop-card-scale]) .personal-card .card-loadout-summary:has(> .card-loadout-cv) {
+    padding-inline-end: clamp(64px, 8cqw, 116px);
+  }
+  #content #ranking-card-dialog .ranking-card-body:not([data-desktop-card-scale]) .personal-card .card-loadout-cv {
+    position: absolute;
+    top: auto;
+    inset-inline-end: var(--card-weapon-inset);
+    inset-block-end: calc(var(--card-loadout-nudge) + var(--artifact-lift) + 6px);
+    translate: none;
+  }
+}
+
 /* Scored set names and two-piece families inside the scoring guide. */
 .ranking-notes .ranking-scored-sets { display:grid; gap:.45rem; }
 .ranking-scored-sets > div, .ranking-set-badges { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .55rem; }

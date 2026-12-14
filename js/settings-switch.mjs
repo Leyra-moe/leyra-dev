@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
 export const settingsCategories = Object.freeze({
   account: {label:'Account',glyph:'nav-portrait',description:'Edit your Leyra profile, view your Discord connection and manage your account.'},

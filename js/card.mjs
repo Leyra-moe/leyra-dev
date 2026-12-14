@@ -1,13 +1,13 @@
-import { isGameAsset } from './game.mjs?v=20261207.tier-icons';
+import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261208.showcase-archive';
-import { fillBuildCardWeapons } from './game-database.mjs?v=20261208.showcase-archive';
+import { personalCard } from './personal-card.mjs?v=20261210.archive-privacy';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261209.local-game-details';
 
-import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261208.custom-art-fades';
+import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261210.artist-credit';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261208.custom-art-fades', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261210.artist-credit', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -176,8 +176,14 @@ export function updateBuildCardDisplay(root, build, settings, field) {
   if (!oldArt || !newArt) return;
   const oldMeta = oldArt.querySelector(':scope > .card-character-meta');
   const newMeta = newArt.querySelector(':scope > .card-character-meta');
-  if (oldMeta && newMeta) oldMeta.replaceWith(newMeta);
-  else if (oldMeta) oldMeta.remove();
+  const credit = oldMeta?.querySelector(':scope > .card-artist-credit');
+  if (oldMeta && newMeta) {
+    if (credit) newMeta.prepend(credit);
+    oldMeta.replaceWith(newMeta);
+  } else if (oldMeta && credit) {
+    oldMeta.replaceChildren(credit);
+    oldMeta.setAttribute('data-art-credit-only','');
+  } else if (oldMeta) oldMeta.remove();
   else if (newMeta) oldArt.append(newMeta);
   if (field !== 'showCv') return;
 
@@ -252,11 +258,14 @@ async function rasterizeSplash(image) {
   if (!image) return;
   await image.decode();
   const style = getComputedStyle(image);
-  const { width: boxWidth, height: boxHeight } = image.getBoundingClientRect();
+  const rect = image.getBoundingClientRect();
+  const zoom = Number(style.getPropertyValue('--splash-zoom')) || 1;
+  const boxWidth = rect.width / zoom, boxHeight = rect.height / zoom;
   if (boxWidth <= 0 || boxHeight <= 0) return;
   const [positionX, positionY] = style.objectPosition.split(' ').map(value => parseFloat(value) / 100);
   const get = name => parseFloat(style.getPropertyValue('--splash-' + name));
   const custom = image.classList.contains('card-splash--custom');
+  const feather = image.dataset.artFeather ? JSON.parse(image.dataset.artFeather) : null;
   const horizontal = splashMaskStops({start:get('fade-start'),end:get('fade-end'),
     riseStart:get('fade-in-start'),riseEnd:get('fade-in-end'),
     pan:custom ? get('pan-x') || 0 : 0,caps:custom ? [90,100] : undefined});
@@ -268,17 +277,24 @@ async function rasterizeSplash(image) {
   canvas.height = Math.ceil(boxHeight * 2);
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas unavailable');
-  const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+  const fit = style.objectFit === 'contain' ? Math.min : Math.max;
+  const scale = fit(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
   const artWidth = image.naturalWidth * scale;
   const artHeight = image.naturalHeight * scale;
   if (image.classList.contains('card-splash--bleed')) {
-    if ('filter' in context) context.filter = 'blur(14px) brightness(.60)';
-    else context.globalAlpha = .6;
+    if ('filter' in context) context.filter = 'blur(24px) brightness(.52)';
+    else context.globalAlpha = .52;
   } else if (image.classList.contains('card-splash--tail')) {
     if ('filter' in context) context.filter = 'blur(14px) brightness(.66)';
     else context.globalAlpha = .66;
   }
+  context.save();
+  if (feather) context.translate(canvas.width * (get('pan-x') || 0) / 100, canvas.height * (get('pan-y') || 0) / 100);
+  context.translate(canvas.width / 2, canvas.height / 2);
+  context.scale(zoom, zoom);
+  context.translate(-canvas.width / 2, -canvas.height / 2);
   context.drawImage(image, (canvas.width - artWidth) * positionX, (canvas.height - artHeight) * positionY, artWidth, artHeight);
+  context.restore();
   if ('filter' in context) context.filter = 'none';
   context.globalAlpha = 1;
   context.globalCompositeOperation = 'destination-in';
@@ -288,8 +304,23 @@ async function rasterizeSplash(image) {
     context.fillStyle = mask;
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
-  applyMask(horizontal,canvas.width,0);
-  applyMask(vertical,0,canvas.height);
+  if (feather) {
+    applyMask(feather[0],canvas.width,0);
+    applyMask(feather[1],0,canvas.height);
+  } else if (!(custom && style.objectFit === 'contain')) {
+    if (zoom !== 1) {
+      // Draw the same scaled gradient as the CSS image, over the cropped bitmap.
+      context.translate(canvas.width / 2, canvas.height / 2);
+      context.scale(zoom, zoom);
+      context.translate(-canvas.width / 2, -canvas.height / 2);
+    }
+    applyMask(horizontal,canvas.width,0);
+    applyMask(vertical,0,canvas.height);
+  }
+  if (zoom !== 1) {
+    image.style.clipPath = 'none';
+    image.style.transform = feather ? 'none' : `translate(${get('pan-x') || 0}%, ${get('pan-y') || 0}%)`;
+  }
   image.style.objectFit = 'fill';
   image.style.filter = 'none';
   image.style.maskImage = 'none';

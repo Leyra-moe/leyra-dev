@@ -1,4 +1,5 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.banner-bg2';
+import { achievementStorageKey, initializeLinkedAchievements, readAchievementProgress } from './achievement-storage.mjs';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.public-skeleton-parity';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const cards = [
@@ -49,30 +50,29 @@ const bar = (value, max, tone = '') => {
 };
 const empty = (text, cta) => `<p class="progress-live-empty">${esc(text)}</p><span class="progress-live-cta">${esc(cta)}</span>`;
 
-async function achievementsLive({ api, userId }) {
-  const catalogue = await api('achievements', { operation:'catalogue' });
+export async function achievementsLive({ api, userId, active = () => true,
+  storage = globalThis.localStorage, selectionStorage = globalThis.sessionStorage }) {
+  const [catalogue, state] = await Promise.all([
+    api('achievements', { operation:'catalogue' }),
+    userId ? api('account', { operation:'state' }).catch(() => null) : null,
+  ]);
   const rows = Array.isArray(catalogue?.achievements) ? catalogue.achievements : [];
   if (!rows.length) throw new Error('No achievements');
-  let completed = [];
-  let source = 'This browser';
-  const local = () => {
-    const saved = JSON.parse(localStorage.getItem(`leyra-achievement-progress:${userId || 'guest'}`) ?? 'null');
-    return Array.isArray(saved?.completed) ? saved.completed : [];
-  };
-  if (userId) {
-    try {
-      const state = await api('account', { operation:'state' });
-      const owned = Array.isArray(state?.owned) ? state.owned : [];
-      let remembered = null;
-      try { remembered = sessionStorage.getItem('leyra-achievement-account'); } catch {}
-      const account = owned.find(entry => entry.id === remembered) ?? owned.find(entry => entry.primary) ?? owned[0];
-      if (account && remembered !== 'local') {
-        const read = await api('achievements', { operation:'read', profile:account.id });
-        completed = Array.isArray(read?.completed) ? read.completed : [];
-        source = account.name || 'Linked account';
-      } else completed = local();
-    } catch { completed = local(); }
-  } else completed = local();
+  const owned = (Array.isArray(state?.owned) ? state.owned : [])
+    .filter(entry => !entry.banned && !entry.removed);
+  let remembered = null;
+  try { remembered = selectionStorage?.getItem('leyra-achievement-account'); } catch {}
+  const account = remembered === 'local' ? null :
+    (owned.find(entry => entry.id === remembered) ?? owned.find(entry => entry.primary) ?? owned[0]);
+  const profile = account?.id ?? 'local';
+  // Same browser-scoped progress and one-time legacy migration as the tracker.
+  // Never fall back to stale server progress after a local save (even an empty one).
+  if (account) {
+    await initializeLinkedAchievements(storage, userId, profile,
+      id => api('achievements', { operation:'read', profile:id }), active);
+  }
+  const { completed } = readAchievementProgress(storage, achievementStorageKey(userId, profile));
+  const source = account ? (account.name || 'Linked account') : 'This browser';
   const done = new Set(completed);
   const total = rows.length;
   const count = rows.filter(item => done.has(item.id)).length;
@@ -128,7 +128,7 @@ async function calculatorLive() {
   let faces = '';
   try {
     const [{ publishedCatalogue }, { gameAsset }] = await Promise.all([
-      import('./collection-catalogue.mjs?v=20261204.collection-loading'), import('./game.mjs?v=20261207.tier-icons')]);
+      import('./collection-catalogue.mjs?v=20261209.local-collection'), import('./game.mjs?v=20261207.build-card-release')]);
     const byId = new Map((await publishedCatalogue('characters')).map(item => ['c-' + item.id, item]));
     faces = [...state.plans.keys()].map(id => byId.get(id)).filter(Boolean).slice(0, 7)
       .map(item => `<img src="${esc(gameAsset(item.icon))}" alt="${esc(item.name)}" title="${esc(item.name)}" width="44" height="44" loading="lazy" referrerpolicy="no-referrer">`).join('');
@@ -143,7 +143,7 @@ async function calculatorLive() {
 
 async function collectionLive({ userId }) {
   const [{ loadScopedCollection, collectionScope }, { publishedCatalogue }] = await Promise.all([
-    import('./collection-accounts.mjs?v=20261205.uid-collections'), import('./collection-catalogue.mjs?v=20261204.collection-loading')]);
+    import('./collection-accounts.mjs?v=20261205.uid-collections'), import('./collection-catalogue.mjs?v=20261209.local-collection')]);
   let scope = '';
   if (userId) {
     try {
@@ -179,7 +179,7 @@ export function connectProgressHub(root, { api, userId, active }) {
     const slot = root.querySelector(`[data-live="${key}"]`);
     const badge = root.querySelector(`[data-live-badge="${key}"]`);
     if (!slot) continue;
-    Promise.resolve().then(() => load({ api, userId })).then(result => {
+    Promise.resolve().then(() => load({ api, userId, active })).then(result => {
       if (!active() || !slot.isConnected) return;
       slot.innerHTML = result.html;
       if (badge && result.badge) { badge.textContent = result.badge; badge.hidden = false; }

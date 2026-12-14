@@ -1,11 +1,11 @@
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261208.leyra-profile-loading';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261208.public-skeleton-parity';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
-import { createTravelerDraft, travelerDraftChanges } from './collection-editor.mjs?v=20261208.collection-edit';
+import { createTravelerDraft, travelerDraftChanges } from './collection-editor.mjs?v=20261208.public-skeleton-parity';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
-import { gameAsset, gameImage } from './game.mjs?v=20261207.tier-icons';
-import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
+import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261209.local-collection';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries,
   previewCollection } from './collection-data.mjs';
 
@@ -924,3 +924,4 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
   updateActions();
   await loadSyncAccounts();
 }
+

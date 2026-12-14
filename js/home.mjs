@@ -1,11 +1,11 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { release } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261208.showcase-archive';
-import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { release } from './data.mjs?v=20261206.release-v2';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { icon } from './icons.mjs?v=20261206.release-v2';
 
-import { connectHomeWishes } from './home-wishes.mjs?v=20261207.perf-pass-2';
-import { connectHomeLive } from './home-live.mjs?v=20261208.build-card-beta';
-import { tierTeaser } from './home-tier.mjs?v=20261206.home-tier-mobile';
+import { connectHomeWishes } from './home-wishes.mjs?v=20261207.build-card-release';
+import { connectHomeLive } from './home-live.mjs?v=20261208.beta-main';
+import { tierTeaser } from './home-tier.mjs?v=20261207.main-settings';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
@@ -55,9 +55,9 @@ const homeOrbit = `<svg class="home-orbit" width="420" height="300" viewBox="0 0
   <g fill="currentColor" opacity=".71"><circle cx="181" cy="71" r="2"/><circle cx="314" cy="192" r="3"/><circle cx="139" cy="193" r="2"/><circle cx="264" cy="224" r="2"/><circle cx="365" cy="108" r="2"/></g>
 </svg>`;
 const accountFeatures = [
-  ['assets/achievement-icons/UI_AchievementIcon_O001.webp', 'Track Achievements', 'Mark achievements as complete and keep track of your progress.', null],
+  ['assets/achievement-icons/UI_AchievementIcon_O001.webp', 'Manage linked accounts', 'Choose a primary UID in Settings and open it directly from the account menu.', 'verification'],
   ['assets/currency-icons/core/primogem.webp', 'Link your UID', 'Connect your Genshin UID and get a verified badge.', 'verification'],
-  ['assets/database-rotation/nahida-icon.webp', 'Customize your profile', 'Pick the builds you want to show on your profile.', 'profiles'],
+  ['assets/database-rotation/nahida-icon.webp', 'Manage your Showcase', 'Manage the Genshin Showcase that belongs to you.', 'verification'],
 ];
 
 export function home({ enabled, signedIn = false }) {
@@ -80,16 +80,16 @@ export function home({ enabled, signedIn = false }) {
         <p class="home-hero-intro">Discover, showcase and explore your Genshin Impact builds.</p>
         <form class="hero-search" id="home-search">
           <label class="input-wrap">${icon('search')}<span class="sr-only">Genshin UID</span><input name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" autocomplete="off" placeholder="Enter your Genshin UID…" title="A Genshin UID has 9 or 10 digits" required></label>
-          <button class="button primary" type="submit">Search</button>
+          <button class="button primary" type="submit"><span data-nosnippet>Search</span></button>
         </form>
         <p class="home-import-status" role="status"></p>
-        ${signedIn ? `<p class="home-hero-hint"><a href="#myprofile">Open my profile <span aria-hidden="true">→</span></a></p>`
+        ${signedIn ? `<p class="home-hero-hint"><a href="#myprofile">Open my Showcase <span aria-hidden="true">→</span></a></p>`
           : `<p class="home-hero-hint" data-home-example hidden>No UID at hand? <a href="#players">View an example profile <span aria-hidden="true">→</span></a></p>`}
       </div>
     </section>
-    <section class="home-live" aria-labelledby="home-live-title">
+    <section data-nosnippet class="home-live" aria-labelledby="home-live-title">
       <header class="home-editorial-heading">${eyebrow('assets/currency-icons/core/primogem.webp','Live in Teyvat')}<h2 id="home-live-title">Happening now</h2></header>
-      <div class="home-entry-grid">
+      <div data-nosnippet class="home-entry-grid">
         <div class="home-featured-tile">
         <a class="home-featured-entry" href="#events" draggable="false">
           ${homeOrbit}<div class="home-wish-art" aria-hidden="true" hidden>
@@ -114,7 +114,7 @@ export function home({ enabled, signedIn = false }) {
       <nav class="home-menu" aria-labelledby="home-toolkit-title"><ul role="list">${toolkit.map(toolLink).join('')}</ul></nav>
     </section>
     ${account.length ? `<section class="home-account-band" aria-labelledby="home-account-title">
-        <div class="home-account-lead">${eyebrow('assets/leyra.svg','Leyra Accounts')}<h2 id="home-account-title">Make Leyra yours</h2>
+        <div class="home-account-lead">${eyebrow('assets/leyra.svg','Leyra Accounts')}<h2 id="home-account-title">Claim your Showcase</h2><p>Browse and use the tools without an account. Sign in to link your Genshin UID.</p>
           <button class="button primary home-sign-in" type="button" data-home-sign-in>Sign in with Discord</button></div>
         <ul role="list">${account.map(([art,title,description])=>
           `<li><span class="home-account-icon" aria-hidden="true"><img src="${art}" alt="" width="30" height="30"></span><div><h3>${title}</h3><p>${description}</p></div></li>`).join('')}</ul>

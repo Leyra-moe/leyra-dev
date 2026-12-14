@@ -1,4 +1,4 @@
-import { connectPrivacy, pendingVerificationFor } from './account-privacy.mjs?v=20261208.account-uid-separation';
+import { connectPrivacy, pendingVerificationFor } from './account-privacy.mjs?v=20261209.inline-showcase-save';
 
 import { readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 
@@ -84,7 +84,7 @@ export function connectProfileLink(root, uid, authReady, getAccount, onLinked, p
     const title = modal.querySelector('#uid-link-dialog-title');
     const prompt = document.createElement('section');
     prompt.className = 'uid-link-confirm-stage';
-    prompt.innerHTML = '<p data-profile-question></p><p data-replace-note hidden></p><div class="privacy-actions"><button type="button" class="button" data-not-now>Not now</button><button type="button" class="button primary" data-start-link disabled>Link profile</button></div>';
+    prompt.innerHTML = '<p data-profile-question></p><p>Linking can make your Leyra profile accessible from this Showcase.</p><p data-replace-note hidden></p><div class="privacy-actions"><button type="button" class="button" data-not-now>Not now</button><button type="button" class="button primary" data-start-link disabled>Link profile</button></div>';
     const name = typeof profileName === 'string' ? profileName.trim() : '';
     prompt.querySelector('[data-profile-question]').textContent = name
       ? 'Link ' + name + ' to your Leyra account?'
@@ -121,3 +121,4 @@ export function connectProfileLink(root, uid, authReady, getAccount, onLinked, p
     else yes.disabled = false;
   });
 }
+
