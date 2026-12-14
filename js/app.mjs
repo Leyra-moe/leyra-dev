@@ -37,7 +37,7 @@ import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=
 const consoleModule = () => import('./administration.mjs?v=20261214.dev-owner-demo');
 const settingsModule = () => import('./settings.mjs?v=20261209.inline-showcase-save');
 const achievementsModule = () => import('./achievements.mjs?v=20261209.local-achievements');
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261214.burger-smooth';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261214.burger-fixed-right';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261208.beta-rollout2';
 import * as views from './views.mjs?v=20261210.archive-privacy';
 import { isLeyraUsername } from './username.mjs';

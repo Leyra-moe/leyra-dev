@@ -1,4 +1,3 @@
-import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261207.profile-wish-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
@@ -7,19 +6,13 @@ import { navigationGroups } from './desktop-navigation.mjs?v=20261208.beta-rollo
 export function connectMobileNavigation({ nav }) {
   const breakpoint = matchMedia('(max-width: 890px)');
   const drawer = document.querySelector('#mobile-drawer');
-  const title = drawer.querySelector('h2');
   const body = drawer.querySelector('.mobile-drawer-content');
   const menuButton = document.querySelector('.mobile-toggle');
   const closeButton = drawer.querySelector('[data-close-drawer]');
   const panel = drawer.querySelector('.mobile-drawer-panel');
   let trigger, accountMenu, accountParent, accountPosition, scroll, afterBack;
-  const reducedMotion = motionPreference;
-  let closeTimer, completeClose;
 
   function finish() {
-    clearTimeout(closeTimer);
-    completeClose = undefined;
-    drawer.classList.remove('closing', 'shown');
     if (!drawer.open) return;
     if (accountMenu) {
       accountMenu.hidden = true;
@@ -29,8 +22,7 @@ export function connectMobileNavigation({ nav }) {
     drawer.close();
     body.replaceChildren();
     document.documentElement.removeAttribute('data-mobile-drawer');
-    document.documentElement.style.removeProperty('--mobile-scroll-offset');
-    window.scrollTo(0,scroll);
+    if (window.scrollY !== scroll) window.scrollTo(0, scroll);
     trigger?.removeAttribute('data-mobile-close-aligned');
     delete drawer.dataset.closeAligned;
     drawer.style.removeProperty('--mobile-close-x');
@@ -42,23 +34,11 @@ export function connectMobileNavigation({ nav }) {
 
   function dismiss(next) {
     if (!drawer.open) { next?.(); return; }
-    if (drawer.classList.contains('closing')) return;
-    const complete = () => {
-      finish();
-      if (history.state?.leyraMobileDrawer) {
-        afterBack = next;
-        history.back();
-      } else next?.();
-    };
-    drawer.classList.add('closing');
-    drawer.classList.remove('shown');
-    if (reducedMotion.matches || !breakpoint.matches) {
-      complete();
-      return;
-    }
-    completeClose = complete;
-    // The timer is only a fallback if the browser suppresses transitionend.
-    closeTimer = setTimeout(complete, 320);
+    finish();
+    if (history.state?.leyraMobileDrawer) {
+      afterBack = next;
+      history.back();
+    } else next?.();
   }
 
   function alignCloseButton() {
@@ -75,21 +55,15 @@ export function connectMobileNavigation({ nav }) {
 
   function open(control) {
     if (!breakpoint.matches || drawer.open || history.state?.leyraMobileDrawer) return false;
-    title.textContent = 'Menu';
     panel.scrollTop = 0;
     scroll=window.scrollY;
     history.pushState({ ...history.state, leyraMobileDrawer:true },'');
+    document.documentElement.setAttribute('data-mobile-drawer','');
     drawer.showModal();
     trigger=control;
     trigger.setAttribute('aria-expanded','true');
-    document.documentElement.style.setProperty('--mobile-scroll-offset',`-${scroll}px`);
-    document.documentElement.setAttribute('data-mobile-drawer','');
-    title.focus({ preventScroll:true });
     alignCloseButton();
-    // Commit the offscreen position before starting the transition, also on iOS.
-    panel.getBoundingClientRect();
-    drawer.classList.add('shown');
-    requestAnimationFrame(alignCloseButton);
+    closeButton.focus({ preventScroll:true });
     return true;
   }
 
@@ -159,16 +133,12 @@ export function connectMobileNavigation({ nav }) {
     if (open(menuButton)) buildMenu();
   });
 
-  panel.addEventListener('transitionend', event => {
-    if (event.target === panel && event.propertyName === 'transform') completeClose?.();
-  });
   closeButton.addEventListener('click',()=>dismiss());
   drawer.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   drawer.addEventListener('click',event=>{ if(event.target===drawer)dismiss(); });
   breakpoint.addEventListener('change',event=>{if(!event.matches)dismiss();});
   window.addEventListener('resize', alignCloseButton);
   window.visualViewport?.addEventListener('resize', alignCloseButton);
-  window.visualViewport?.addEventListener('scroll', alignCloseButton);
   window.addEventListener('popstate',()=>{
     if(history.state?.leyraMobileDrawer){
       history.replaceState({ leyraRoute:currentRoute(), leyraPrevious:history.state.leyraPrevious },'');
