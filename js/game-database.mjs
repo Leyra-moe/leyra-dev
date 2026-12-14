@@ -1,6 +1,7 @@
+import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.official-character-art';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { publishedGameDetail } from './game-details.mjs';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261214.character-artwork-header';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261214.official-character-art';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
@@ -31,8 +32,8 @@ function followGuideDatabaseLink(event, link) {
 const values = list => list.map(x=>[x,x]);
 const field = (name,label,options,first) => `<label class="game-filter"><span>${label}</span><select name="${name}">${first?`<option value="">${first}</option>`:''}${options.map(([value,text])=>`<option value="${e(value)}">${e(text)}</option>`).join('')}</select></label>`;
 const text = value => value ? `<p class="game-description">${e(value)}</p>` : '';
-const image = (name,className='game-icon',loading='lazy') => {
-  const src=gameAsset(name);
+const image = (name,className='game-icon',loading='lazy',localSrc='') => {
+  const src=localSrc||gameAsset(name);
   const fallback=typeof name==='string' && name.endsWith('_HD') ? gameAsset(name.slice(0,-3)) : null;
   return src ? `<img class="${className}" width="64" height="64" src="${gameImage(src)}" loading="${loading}" decoding="async" alt="" data-fallback${fallback?` data-game-icon-fallback="${fallback}"`: ''} referrerpolicy="no-referrer">` : `<span class="${className} image-placeholder">${icon('spark')}</span>`;
 };
@@ -195,7 +196,7 @@ function tile(category,item){
   const sub=category==='characters'?[item.weapon,item.region].filter(Boolean).join(' · '):[item.secondary,item.baseAtk!=null?n(item.baseAtk)+' ATK':null].filter(Boolean).join(' · ');
   const badge=category==='characters'?filterIcon('element',item.element):filterIcon('weapon',item.weapon);
   return `<a class="db-card" data-rarity="${tone}" href="${url(category,item.id)}" title="${e(item.name)}">
-    <span class="db-card-art">${image(item.icon)}${badge?`<span class="db-card-badge" title="${e(category==='characters'?item.element:item.weapon)}">${badge}</span>`:''}<span class="db-card-stars" aria-label="${tone} stars">${'★'.repeat(tone)}</span></span>
+    <span class="db-card-art">${image(item.icon,'game-icon','lazy',category==='characters' ? officialCharacterVisuals(item.id).portrait : '')}${badge?`<span class="db-card-badge" title="${e(category==='characters'?item.element:item.weapon)}">${badge}</span>`:''}<span class="db-card-stars" aria-label="${tone} stars">${'★'.repeat(tone)}</span></span>
     <span class="db-card-name">${e(item.name)}</span>${sub?`<small class="db-card-sub">${e(sub)}</small>`:''}</a>`;
 }
 function directoryTiles(category) {
@@ -404,18 +405,15 @@ async function resolvedGameDetail(category,id) {
   return item ? {item,local:true,staticUnavailable} : null;
 }
 
-// These published splash images are already available from Leyra's game asset provider.
-const characterArtworkFallback = Object.freeze({ '10000136': 'UI_Gacha_AvatarImg_Mitya', '10000137': 'UI_Gacha_AvatarImg_Valeriy' });
 export function gameArchiveHeader(item, category, { kicker = categories[category], heading = item.name, extra = '', compactFallback = category === 'characters' } = {}) {
-  const d = item.detail ?? {};
+  const official = category === 'characters' ? officialCharacterVisuals(item.id) : {};
+  const d = { ...official.profile, ...item.detail };
   const element = elementOrder.includes(item.element) ? item.element.toLowerCase() : '';
-  const knownArtwork = d.artwork && d.artwork !== item.icon && gameAsset(d.artwork) ? d.artwork : '';
-  const fallbackArtwork = category === 'characters' ? characterArtworkFallback[item.id] : '';
-  const artwork = knownArtwork || fallbackArtwork;
-  const compact = compactFallback && !artwork;
+  const artwork = d.artwork && d.artwork !== item.icon && gameAsset(d.artwork) ? d.artwork : '';
+  const compact = compactFallback && !official.art && !artwork;
   const characterClass = category === 'characters' ? ' game-banner-character' : '';
   return `<header class="game-banner${characterClass}${compact ? ' game-banner-compact' : ''}" data-element="${element}" data-rarity="${Number(item.rarity)||0}">
-    ${image(artwork || item.icon, 'game-banner-art', 'eager')}
+    ${image(artwork || item.icon, 'game-banner-art', 'eager', official.art || (compact ? official.portrait : ''))}
     <div><p class="game-kicker">${e(kicker)}${rarity(item) ? ` <span class="game-rarity">${e(rarity(item))}</span>` : ''}</p>
     <h1>${e(heading)}</h1>${d.title ? `<h2>${e(d.title)}</h2>` : ''}${text(d.description)}
     ${facts([['Element',item.element],['Weapon type',item.weapon],['Region',item.region],['Birthday',d.birthday],['Affiliation',d.affiliation],
