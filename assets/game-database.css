@@ -434,7 +434,7 @@
 .game-banner.game-banner-character {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   column-gap: clamp(20px, 3.2vw, 58px);
-  padding: clamp(16px, 2.4vw, 40px);
+  padding: clamp(14px, 1.8vw, 27px);
   border: 1px solid color-mix(in srgb, var(--element,var(--accent)) 27%, transparent);
   border-radius: 20px;
   background:
@@ -443,8 +443,20 @@
 }
 .game-banner-character > div { min-width: 0; }
 .game-banner-character .game-banner-art {
-  width: 100%; height: clamp(260px, 32vw, 490px); object-fit: contain; object-position: center;
+  width: 100%; height: clamp(235px, 28vw, 410px); object-fit: contain; object-position: center;
   filter: drop-shadow(0 10px 24px #08071065);
+}
+.game-banner-character:not(.game-banner-compact) .game-banner-art {
+  object-position: center bottom;
+  -webkit-mask-image: linear-gradient(to bottom, #000 81%, #000b 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 81%, #000b 91%, transparent 100%);
+}
+@supports (mask-composite: intersect) {
+  .game-banner-character:not(.game-banner-compact) .game-banner-art {
+    mask-image: linear-gradient(to bottom, #000 81%, #000b 91%, transparent 100%),
+      linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+    mask-composite: intersect;
+  }
 }
 .game-banner-character h1 { font-size: clamp(2rem,4.1vw,4.45rem); }
 .game-banner-character .game-kicker { font-size: .79rem; letter-spacing: .07em; text-transform: uppercase; }
@@ -455,6 +467,6 @@
 .game-banner-character.game-banner-compact .game-banner-art { width: clamp(64px,12vw,112px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 12px; background: #ffffff10; filter: none; }
 @media (max-width: 700px) {
   .game-banner.game-banner-character:not(.game-banner-compact) { grid-template-columns: minmax(0,1fr); row-gap: 8px; }
-  .game-banner-character:not(.game-banner-compact) .game-banner-art { height: clamp(220px,67vw,355px); }
+  .game-banner-character:not(.game-banner-compact) .game-banner-art { height: clamp(190px, 60vw, 310px); }
   .game-banner-character .game-facts { grid-template-columns: repeat(auto-fit,minmax(min(105px,100%),1fr)); }
 }
