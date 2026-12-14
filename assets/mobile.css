@@ -339,8 +339,8 @@
     box-sizing: border-box;
     position: absolute;
     inset: var(--mobile-menu-top) 0 0 auto;
-    width: min(78vw, 360px);
-    max-width: calc(100% - 44px);
+    width: min(89vw, 430px);
+    max-width: calc(100% - 34px);
     height: auto;
     max-height: none;
     margin: 0;
@@ -348,7 +348,7 @@
     animation: none;
     transform: none;
     padding: 8px max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 8px;
-    background: #1c1824e8;
+    background: #1c1824f2;
     color: #f5effa;
     border: 0;
     border-inline-start: 1px solid #e6d5ff21;
@@ -384,7 +384,7 @@
     border-radius: 10px; color: #eee3fb;
   }
   #mobile-drawer .mobile-menu-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
-  #mobile-drawer .mobile-menu-secondary { border-top: 1px solid #e6d5ff1c; margin: 4px 5px 0; padding-top: 4px; }
+  #mobile-drawer .mobile-menu-secondary { border-top: 1px solid #e6d5ff1c; margin: 5px 0 0; padding-top: 5px; }
   #mobile-drawer #account-menu {
     position: static; width: 100%; max-width: none; padding: 0; margin: 0;
     background: transparent; border: 0; box-shadow: none;
@@ -396,14 +396,14 @@
   #mobile-drawer #account-menu .account-identity,
   #mobile-drawer #account-menu [data-profile-username],
   #mobile-drawer [hidden] { display: none !important; }
-  #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button) {
+  #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button, .mobile-menu-upcoming) {
     display: flex; width: 100%; min-height: 47px; align-items: center; justify-content: flex-start;
-    gap: 11px; padding: 6px 11px; border: 0; border-radius: 8px; box-shadow: none;
+    gap: 12px; padding: 6px 12px; border: 0; border-radius: 8px; box-shadow: none;
     background: transparent; color: #f5effa; text-align: start; text-decoration: none;
-    font: inherit; font-size: .9rem; font-weight: 540;
+    font: inherit; font-size: 1.05rem; font-weight: 570;
   }
-  #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button) svg {
-    display: block; flex: none; width: 17px; height: 17px; color: #b3a5bf;
+  #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button, .mobile-menu-upcoming) svg {
+    display: block; flex: none; width: 19px; height: 19px; color: #b3a5bf;
   }
   #mobile-drawer :is(a, button):focus-visible { outline: 2px solid #c7a6fa; outline-offset: -2px; }
   #mobile-drawer :is(.mobile-menu-list, #account-menu) :is([aria-current], [data-current]) {
@@ -412,6 +412,10 @@
   #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button):active { background: #bFA1f224; }
   #mobile-drawer #demo-reset,
   #mobile-drawer .mobile-community-link { color: #bdb1c8; font-size: .82rem; }
+  #mobile-drawer .mobile-menu-list > .mobile-menu-upcoming { color: #bdb1c8; }
+  #mobile-drawer .mobile-menu-upcoming small {
+    margin-inline-start: auto; font-size: .72rem; color: #c5b5d3; font-weight: 520;
+  }
   #mobile-drawer :disabled { opacity: .55; }
 }
 

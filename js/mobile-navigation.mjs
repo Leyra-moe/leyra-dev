@@ -83,6 +83,7 @@ export function connectMobileNavigation({ nav }) {
     links.setAttribute('aria-label', 'Main navigation');
     const active = currentRoute().split('?')[0];
     const isActive = path => active === path || active.startsWith(path + '/');
+    const guideIsPublished = [...nav.children].some(link => linkRoute(link) === '#guides');
     for (const original of nav.children) {
       if (original.tagName !== 'A' || original.hidden) continue;
       const path = original.getAttribute('href') === '/leaderboard' ? '#leaderboards' : linkRoute(original);
@@ -93,6 +94,12 @@ export function connectMobileNavigation({ nav }) {
       else if (group?.some(([key]) => isActive(key))) clone.setAttribute('aria-current', 'location');
       decorate(clone, path);
       links.append(clone);
+      if (path === '#events' && !guideIsPublished) {
+        const upcoming = document.createElement('span');
+        upcoming.className = 'mobile-menu-upcoming';
+        upcoming.innerHTML = icon('bookmark', 19) + '<span>Guides</span><small>Coming soon</small>';
+        links.append(upcoming);
+      }
     }
 
     const accountSection = document.createElement('section');
