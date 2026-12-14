@@ -137,7 +137,8 @@ export function connectMobileNavigation({ nav }) {
       }
       const section = document.createElement('details');
       section.className = 'mobile-nav-category';
-      section.open = route === key || group.some(([path]) => route === path || route.startsWith(path + '/'));
+      section.setAttribute('name', 'leyra-mobile-section');
+      if (route === key || group.some(([path]) => route === path || route.startsWith(path + '/'))) section.dataset.current = '';
       const summary = document.createElement('summary');
       summary.className = 'mobile-nav-category-heading';
       summary.append(...clone.childNodes);
@@ -174,7 +175,7 @@ export function connectMobileNavigation({ nav }) {
   }
 
   menuButton.addEventListener('click',() => {
-    if (open('Explore Leyra',menuButton,'header')) buildMenu();
+    if (open('Menu',menuButton,'header')) buildMenu();
   });
 
   closeButton.addEventListener('click',()=>dismiss());
@@ -203,7 +204,7 @@ export function connectMobileNavigation({ nav }) {
     hasAccount:()=>Boolean(accountMenu),
     dismiss,
     openAccount(menu,control) {
-      if (open('Explore Leyra',control,'header')) buildMenu(menu);
+      if (open('Menu',control,'header')) buildMenu(menu);
     },
   };
 }

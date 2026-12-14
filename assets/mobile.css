@@ -473,3 +473,46 @@
   to { opacity:1; transform:none; }
 }
 
+
+/* Compact Dev navigation: preserve 44px touch targets without boxed tiles. */
+@media (max-width:890px) {
+  #mobile-drawer[data-placement="header"] .mobile-drawer-panel {
+    padding-block: 4px 10px;
+  }
+  #mobile-drawer .mobile-drawer-heading { min-height: 23px; margin-block-end: 4px; }
+  #mobile-drawer .mobile-drawer-heading h2 { color: #b7a3d0; letter-spacing: .09em; }
+  #mobile-drawer .mobile-drawer-content { gap: 7px; }
+  #mobile-drawer .mobile-page-links { gap: 2px 6px; }
+  #mobile-drawer .mobile-page-links > .mobile-nav-category { grid-column: auto; }
+  #mobile-drawer .mobile-page-links > .mobile-nav-category[open] { grid-column: 1 / -1; }
+  #mobile-drawer .mobile-page-links > .mobile-community-link { grid-column: 1 / -1; }
+  #mobile-drawer .mobile-menu-account { padding-block-start: 7px; border-block-start-color: #3a2c46; }
+  #mobile-drawer .mobile-menu-account h3 { margin: 0 3px 2px; }
+  #mobile-drawer #account-menu .account-identity,
+  #mobile-drawer #account-menu [data-profile-username] { display: none; }
+  #mobile-drawer #account-menu .account-list { gap: 2px 6px; }
+  #mobile-drawer :is(.mobile-page-links > a, .mobile-nav-category-heading,
+    .mobile-nav-entries a, .mobile-guest-actions > a, .signed-in-actions [data-account-view]) {
+    justify-content: flex-start; text-align: start; min-height: 44px;
+    padding: 6px 9px; gap: 7px; border: 1px solid transparent;
+    border-radius: 7px; background: transparent; color: #eee5fa;
+  }
+  #mobile-drawer :is(.mobile-page-links > a, .mobile-nav-category-heading,
+    .mobile-nav-entries a, .signed-in-actions [data-account-view]):is(:hover,:active) {
+    background: #2a2037; border-color: transparent;
+  }
+  #mobile-drawer :is(.mobile-page-links a[aria-current], .mobile-nav-category[data-current] > summary,
+    .mobile-nav-category[open] > summary) {
+    background: #30243f; border-color: #6a5386; color: #fff1ff;
+  }
+  #mobile-drawer .mobile-nav-category-heading::after {
+    content: ''; width: 6px; height: 6px; flex: none; margin-inline-start: auto;
+    border: solid #bba8cd; border-width: 0 1px 1px 0; transform: rotate(45deg);
+  }
+  #mobile-drawer .mobile-nav-category[open] .mobile-nav-category-heading::after { transform: rotate(225deg); }
+  #mobile-drawer .mobile-nav-entries { padding: 2px 0 2px 8px; gap: 0; }
+  #mobile-drawer #demo-reset {
+    color: #bdaacf; font-size: .73rem; font-weight: 500; justify-content: flex-start;
+  }
+  #mobile-drawer #demo-reset:focus-visible { color: #fff; }
+}
