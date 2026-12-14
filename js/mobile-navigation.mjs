@@ -67,7 +67,8 @@ export function connectMobileNavigation({ nav }) {
     trigger=control;
     trigger.setAttribute('aria-expanded','true');
     alignCloseButton();
-    closeButton.focus({ preventScroll:true });
+    // Focus moves for keyboard and screen reader users without a ring on touch.
+    closeButton.focus({ preventScroll:true, focusVisible:false });
     return true;
   }
 
@@ -81,10 +82,19 @@ export function connectMobileNavigation({ nav }) {
     });
   }
 
+  function sectionLabel(text) {
+    const label = document.createElement('p');
+    label.className = 'mobile-menu-label';
+    label.setAttribute('aria-hidden', 'true');
+    label.textContent = text;
+    return label;
+  }
+
   function buildMenu(menu) {
     const links = document.createElement('nav');
     links.className = 'mobile-menu-list';
     links.setAttribute('aria-label', 'Main navigation');
+    links.append(sectionLabel('Explore'));
     const active = currentRoute().split('?')[0];
     const isActive = path => active === path || active.startsWith(path + '/');
     const guideIsPublished = [...nav.children].some(link => linkRoute(link) === '#guides');
@@ -109,6 +119,7 @@ export function connectMobileNavigation({ nav }) {
     const accountSection = document.createElement('section');
     accountSection.className = 'mobile-menu-list mobile-menu-secondary';
     accountSection.setAttribute('aria-label', 'Account options');
+    accountSection.append(sectionLabel('Account'));
     if (menu) {
       accountMenu = menu;
       accountParent = menu.parentNode;
