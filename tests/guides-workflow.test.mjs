@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGuideStore, GuidePermissionError, guideProblems, can } from '../js/guide-store.mjs';
+import { createGuideStore, GuidePermissionError, guideProblems, safeUrl, can } from '../js/guide-store.mjs';
 import { publishedGuides } from '../js/guide-data.mjs';
 
 const memory = () => { const data = new Map(); return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) }; };
@@ -34,7 +34,7 @@ test('only Guide Creators and the Owner can create drafts', () => {
 test('draft → review → changes requested → resubmit → published', () => {
   const store = createGuideStore({ storage: memory(), seed: publishedGuides });
   const draft = store.createDraft(creator, { character: 'Linnea' });
-  assert.throws(() => store.submit(creator, draft.id), /source/);
+  assert.throws(() => store.submit(creator, draft.id), /one-line summary/);
   store.updateDraft(creator, draft.id, validContent('Linnea'));
   assert.equal(store.submit(creator, draft.id).status, 'in_review');
   assert.throws(() => store.updateDraft(creator, draft.id, validContent('Linnea')), GuidePermissionError);
@@ -75,12 +75,15 @@ test('reviewers cannot see or decide on private drafts or approve their own work
   assert.equal(can.decide(owner, { status: 'in_review', authorId: owner.id }), true);
 });
 
-test('submission requires versioned http sources', () => {
+test('guides can be submitted without sources; unsafe legacy links remain non-clickable', () => {
+  const store = createGuideStore();
+  const draft = store.createDraft(owner, { character: 'Linnea' });
   const content = validContent('Linnea');
-  content.sources = [{ id: 's1', label: 'Bad', url: 'javascript:alert(1)', version: '7.2' }];
-  assert.match(guideProblems(content).join(' '), /link and the game version/);
-  content.sources = [{ id: 's1', label: 'No version', url: 'https://example.com', version: '' }];
-  assert.match(guideProblems(content).join(' '), /game version/);
+  delete content.sources;
+  assert.deepEqual(guideProblems(content), []);
+  store.updateDraft(owner, draft.id, content);
+  assert.equal(store.submit(owner, draft.id).status, 'in_review');
+  assert.equal(safeUrl('javascript:alert(1)'), '');
 });
 
 test('the shipped Zibai guide cites a versioned source for every recommendation', () => {

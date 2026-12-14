@@ -1,4 +1,4 @@
-import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-pickers';
+import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-no-sources';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
@@ -12,7 +12,7 @@ import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.ev
 import { demoActive, demoAvailable } from './api.mjs?v=20261214.dev-signout';
 import { demoOwner } from './demo-owner.mjs?v=20261214.dev-owner-auto';
 import { publishedGuides } from './guide-data.mjs?v=20261214.guides';
-import { can, createGuideStore, guideProblems, roleLabels, roles, safeUrl, slugify } from './guide-store.mjs?v=20261214.guides';
+import { can, createGuideStore, guideProblems, roleLabels, roles, safeUrl, slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
 const localArt = { Zibai: 'zibai', Linnea: 'linnea' };
@@ -483,35 +483,21 @@ function readEditor(form, draft, ctx) {
     return clean({
       ...base, id: base.id || slugify(value('name')) || value('id'), name: value('name').trim(), summary: value('summary').trim(),
       teams: readList(set,'teams',ctx),
-      artifacts: {...base.artifacts, sets:readList(set,'sets',ctx), main, subs},
-      talents: {...base.talents, order, targets:readList(set,'targets',ctx)},
+      artifacts: {...base.artifacts, sets:readList(set,'sets',ctx), main:clean({src:base.artifacts?.main?.src, ...main}), subs:{...base.artifacts?.subs,...subs}},
+      talents: {...base.talents, order:{...base.talents?.order,...order}, targets:readList(set,'targets',ctx)},
       er: readList(set,'er',ctx),
       rotation: readList(set,'rotation',ctx),
       why: readList(set,'why',ctx),
     });
   });
-  const sourceIds = new Map();
-  const sources = readList(form,'sources',ctx).map(source => {
-    const id=slugify(source.id || source.label) || 's';
-    sourceIds.set(source.id,id);
-    return {...source,id};
-  });
-  const normalizeSources = value => {
-    if(Array.isArray(value))return value.map(normalizeSources);
-    if(!value || typeof value!=='object')return value;
-    return Object.fromEntries(Object.entries(value).map(([key,item])=>[
-      key,key==='src' ? sourceIds.get(item) || item : normalizeSources(item)
-    ]));
-  };
   return {
     ...draft.content,
     character: draft.content.character,
     tagline: form.elements.namedItem('tagline').value.trim(),
     patch: form.elements.namedItem('patch').value.trim(),
-    weapons: normalizeSources(readList(form,'weapons',ctx)),
-    constellations: normalizeSources(readList(form,'constellations',ctx)),
-    sources,
-    playstyles: normalizeSources(playstyles),
+    weapons: readList(form,'weapons',ctx),
+    constellations: readList(form,'constellations',ctx),
+    playstyles,
   };
 }
 
@@ -522,12 +508,11 @@ function editorView(draft, ctx) {
     <header class="guide-editor-head">
       <div><p class="guide-eyebrow">${e(statusText(draft.status))}${draft.baseRevision ? ` · revising published revision ${e(draft.baseRevision)}` : ''}</p>
       <h1>${e(c.character)} Guide</h1>
-      <p>Pick items from the game catalogue. Add a source for recommendations and write the reasoning in the notes.</p></div>
+      <p>Pick items from the game catalogue and add your reasoning in the notes.</p></div>
     </header>
     ${draft.status === 'changes_requested' && draft.feedback ? `<aside class="guide-feedback" role="note"><strong>Feedback from ${e(draft.reviewerName ?? 'a reviewer')}</strong><p>${e(draft.feedback)}</p></aside>` : ''}
     <label class="guide-field"><span>Summary</span><input name="tagline" value="${e(c.tagline ?? '').replace(/^—$/, '')}" maxlength="160"></label>
     <label class="guide-field"><span>Game version</span><small>The patch this guide is written for.</small><input name="patch" value="${e(c.patch ?? '').replace(/^—$/, '')}" maxlength="12"></label>
-    ${listView('sources', c.sources, ctx)}
     ${listView('weapons', c.weapons, ctx)}
     ${listView('constellations', c.constellations, ctx)}
     <div data-styles>${(c.playstyles ?? []).map((style,index)=>styleEditor(style,index,ctx)).join('')}</div>
@@ -608,7 +593,7 @@ export async function showStudio(content, { params, isCurrent, rerender }) {
     }
     const [characters,weapons,artifacts] = await Promise.all(['characters','weapons','artifacts'].map(category=>publishedCatalogue(category).catch(()=>[])));
     if (!isCurrent()) return;
-    const ctx = buildEditorContext({characters,weapons,artifacts}, draft.content.sources);
+    const ctx = buildEditorContext({characters,weapons,artifacts});
     content.innerHTML = `<div class="guide-page">${back}${editorView(draft,ctx)}</div>`;
     const form = content.querySelector('[data-editor]');
     const error = form.querySelector('.guide-form-error');

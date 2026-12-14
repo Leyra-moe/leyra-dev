@@ -9,8 +9,8 @@ const levels = Array.from({length:15}, (_, i) => String(i + 1));
 const cons = Array.from({length:6}, (_, i) => 'C' + (i + 1));
 const imageKinds = ['characters', 'weapons', 'artifacts'];
 const cap = {members:4, alternatives:12, substats:12, order:10};
-const titles = {weapons:'Weapons', constellations:'Constellations', sets:'Artifact sets', teams:'Teams', members:'Team members', alternatives:'Alternative characters', substats:'Substat priority', order:'Talent priority', targets:'Talent targets', sources:'Sources', er:'Energy Recharge', rotation:'Rotation', why:'Why it works'};
-const itemLabel = {weapons:'weapon', constellations:'constellation', sets:'artifact set', teams:'team', members:'character', alternatives:'alternative', substats:'substat', order:'priority', targets:'talent target', sources:'source', er:'ER target', rotation:'step', why:'note'};
+const titles = {weapons:'Weapons', constellations:'Constellations', sets:'Artifact sets', teams:'Teams', members:'Team members', alternatives:'Alternative characters', substats:'Substat priority', order:'Talent priority', targets:'Talent targets', er:'Energy Recharge', rotation:'Rotation', why:'Why it works'};
+const itemLabel = {weapons:'weapon', constellations:'constellation', sets:'artifact set', teams:'team', members:'character', alternatives:'alternative', substats:'substat', order:'priority', targets:'talent target', er:'ER target', rotation:'step', why:'note'};
 
 export function catalogueImage(row) {
   return row?.image || (row?.icon ? gameImage(gameAsset(row.icon)) : '') || '';
@@ -30,31 +30,29 @@ export function catalogPicker(kind, field, label, value='', catalog={}) {
 }
 const field = (key, label, value='', type='text') => '<label class="guide-field"><span>'+e(label)+'</span>'
   +(type === 'textarea' ? '<textarea rows="2" data-val="'+key+'">'+e(value)+'</textarea>' : '<input type="'+type+'" data-val="'+key+'" value="'+e(value)+'">')+'</label>';
-function select(key,label,values,value='',source=false,styleClass='') {
+function select(key,label,values,value='') {
   const current=String(value ?? '');
   const options = [...new Set([...(values ?? []).map(String), ...(current ? [current] : [])])];
-  return '<label class="guide-field '+styleClass+'"><span>'+e(label)+'</span><select data-val="'+key+'"'+(source?' data-source-picker':'')+'>'
-    +'<option value="">'+(source?'No source selected':'Select '+e(label.toLowerCase()))+'</option>'
+  return '<label class="guide-field"><span>'+e(label)+'</span><select data-val="'+key+'">'
+    +'<option value="">'+('Select '+e(label.toLowerCase()))+'</option>'
     +options.map(x=>'<option value="'+e(x)+'"'+(x===current?' selected':'')+'>'+e(x)+'</option>').join('')
     +'</select></label>';
 }
-const src = (o,ctx) => select('src','Source',ctx.sources,o?.src,true);
 const note = o => field('note','Note',o?.note,'textarea');
 
 function fields(list,o,ctx) {
   const pick = (kind,key,label,value) => catalogPicker(kind,key,label,value,ctx.catalog);
   switch(list) {
-    case 'weapons': return pick('weapons','name','Weapon',o.name)+select('rank','Recommendation',ranks,o.rank)+note(o)+src(o,ctx);
-    case 'sets': return pick('artifacts','name','Artifact set',o.name)+select('pieces','Pieces',['2','4'],o.pieces)+select('rank','Recommendation',ranks,o.rank)+note(o)+src(o,ctx);
-    case 'constellations': return select('level','Constellation',cons,o.level)+select('rank','Recommendation',ranks,o.rank)+note(o)+src(o,ctx);
-    case 'teams': return field('name','Team name',o.name)+listView('members',o.members,ctx)+listView('alternatives',o.alternatives,ctx)+field('alt','Swap instructions',o.alt,'textarea')+note(o)+src(o,ctx);
+    case 'weapons': return pick('weapons','name','Weapon',o.name)+select('rank','Recommendation',ranks,o.rank)+note(o);
+    case 'sets': return pick('artifacts','name','Artifact set',o.name)+select('pieces','Pieces',['2','4'],o.pieces)+select('rank','Recommendation',ranks,o.rank)+note(o);
+    case 'constellations': return select('level','Constellation',cons,o.level)+select('rank','Recommendation',ranks,o.rank)+note(o);
+    case 'teams': return field('name','Team name',o.name)+listView('members',o.members,ctx)+listView('alternatives',o.alternatives,ctx)+field('alt','Swap instructions',o.alt,'textarea')+note(o);
     case 'members': case 'alternatives': return pick('characters','item','Character',o.item);
     case 'substats': return select('item','Substat',[...stats,'HP','ATK','DEF'],o.item);
     case 'order': return select('item','Priority',prior,o.item);
-    case 'targets': return select('talent','Talent',talents,o.talent)+select('level','Target level',levels,o.level)+note(o)+src(o,ctx);
-    case 'sources': return field('id','Source key',o.id)+field('label','Title',o.label)+field('url','Link',o.url,'url')+field('version','Game version',o.version)+field('checked','Date checked',o.checked,'date');
-    case 'er': return field('label','Situation',o.label)+field('value','ER target or range',o.value)+src(o,ctx);
-    case 'rotation': case 'why': return field('text',list==='rotation'?'Step':'Note',o.text,'textarea')+src(o,ctx);
+    case 'targets': return select('talent','Talent',talents,o.talent)+select('level','Target level',levels,o.level)+note(o);
+    case 'er': return field('label','Situation',o.label)+field('value','ER target or range',o.value);
+    case 'rotation': case 'why': return field('text',list==='rotation'?'Step':'Note',o.text,'textarea');
     default: return '';
   }
 }
@@ -63,7 +61,7 @@ function rowView(list, value, ctx) {
   return '<div class="guide-edit-row" data-edit-row data-base="'+e(JSON.stringify(o))+'">'+fields(list,o,ctx)
     +'<div class="guide-edit-row-actions"><button type="button" class="button" data-row-up>↑ <span>Move up</span></button><button type="button" class="button" data-row-remove>Remove</button></div></div>';
 }
-export function listView(list, rows=[], ctx={catalog:{},sources:[]}) {
+export function listView(list, rows=[], ctx={catalog:{}}) {
   return '<fieldset class="guide-edit-list" data-edit-list="'+list+'"><legend>'+titles[list]+'</legend>'
     +'<div data-edit-rows>'+(rows ?? []).map(x=>rowView(list,x,ctx)).join('')+'</div>'
     +'<button type="button" class="button" data-row-add>Add '+itemLabel[list]+'</button></fieldset>';
@@ -74,9 +72,9 @@ export function statsView(artifacts={},talent={},ctx) {
     +select('sands','Sands',stats.slice(0,5),main.sands)
     +select('goblet','Goblet',[...stats.slice(0,4),'Physical DMG%','Pyro DMG%','Hydro DMG%','Electro DMG%','Cryo DMG%','Dendro DMG%','Anemo DMG%','Geo DMG%'],main.goblet)
     +select('circlet','Circlet',[...stats.filter(x=>x!=='Energy Recharge'),'Healing Bonus','CRIT Rate or CRIT DMG'],main.circlet)
-    +src(main,ctx)+'</fieldset>'
-    +'<fieldset class="guide-edit-list" data-sub-fields><legend>Substats</legend>'+listView('substats',artifacts.subs?.list,ctx)+src(artifacts.subs,ctx)+'</fieldset>'
-    +'<fieldset class="guide-edit-list" data-priority-fields><legend>Talent build</legend>'+listView('order',talent.order?.list,ctx)+src(talent.order,ctx)+listView('targets',talent.targets,ctx)+'</fieldset>';
+    +'</fieldset>'
+    +'<fieldset class="guide-edit-list" data-sub-fields><legend>Substats</legend>'+listView('substats',artifacts.subs?.list,ctx)+'</fieldset>'
+    +'<fieldset class="guide-edit-list" data-priority-fields><legend>Talent build</legend>'+listView('order',talent.order?.list,ctx)+listView('targets',talent.targets,ctx)+'</fieldset>';
 }
 function values(root) {
   const result={};
@@ -107,7 +105,7 @@ export function readList(root,kind,ctx) {
       const match=ctx.catalog.weapons?.find(row=>row.name===v.name);
       if(Number.isInteger(match?.rarity)) v.rarity=match.rarity;
     }
-    const result={...Object.fromEntries(Object.entries(base).filter(([k])=>!['name','rank','pieces','level','note','src','item','talent','alt','members','alternatives','id','label','url','version','checked','value','text'].includes(k))),...v};
+    const result={...Object.fromEntries(Object.entries(base).filter(([k])=>!['name','rank','pieces','level','note','item','talent','alt','members','alternatives','id','label','url','version','checked','value','text'].includes(k))),...v};
     if(kind==='teams') {
       result.members=readList(el,'members',ctx);
       const alternatives=readList(el,'alternatives',ctx);
@@ -122,7 +120,6 @@ export function readList(root,kind,ctx) {
   if(kind==='targets')return rows.filter(r=>r.talent && r.level);
   if(kind==='teams')return rows.filter(r=>r.name && r.members.length);
   if(kind==='rotation'||kind==='why')return rows.filter(r=>r.text);
-  if(kind==='sources')return rows.filter(r=>r.label || r.url || r.id);
   return rows.filter(r=>r.label && r.value);
 }
 export function readBuildFields(root,ctx) {
@@ -136,8 +133,8 @@ export function readBuildFields(root,ctx) {
 export function readCatalogField(root, field) {
   return root.querySelector('[data-val="'+field+'"]')?.value || '';
 }
-export function buildEditorContext(catalog, sources=[]) {
-  return {catalog:Object.fromEntries(imageKinds.map(k=>[k,[...(catalog[k]??[])].sort((a,b)=>a.name.localeCompare(b.name))])),sources:sources.map(s=>s.id).filter(Boolean)};
+export function buildEditorContext(catalog) {
+  return {catalog:Object.fromEntries(imageKinds.map(k=>[k,[...(catalog[k]??[])].sort((a,b)=>a.name.localeCompare(b.name))]))};
 }
 export function connectGuideFields(form, ctx) {
   function renderResults(picker) {
@@ -152,17 +149,6 @@ export function connectGuideFields(form, ctx) {
       +(matches.length ? (matches.length>20?'<small>Type to narrow the results.</small>':'')
         : '<p>'+(!all.length?'Catalogue unavailable. Existing selections are kept.':'No matches.')+'</p>');
   }
-  const sourcesList=()=>form.querySelector('[data-edit-list="sources"]');
-  function refreshSources() {
-    const list=sourcesList();
-    if(!list) return;
-    ctx.sources=[...new Set([...list.querySelectorAll('[data-val="id"]')].map(el=>el.value.trim()).filter(Boolean))];
-    for(const input of form.querySelectorAll('[data-source-picker]')) {
-      const current=input.value;
-      input.replaceChildren(new Option('No source selected',''),...[...new Set([...ctx.sources,...(current?[current]:[])])].map(id=>new Option(id,id)));
-      input.value=current;
-    }
-  }
   form.addEventListener('toggle',event=>{
     const picker=event.target.closest?.('[data-catalog-picker]');
     if(picker && event.target.open)renderResults(picker);
@@ -170,7 +156,6 @@ export function connectGuideFields(form, ctx) {
   form.addEventListener('input',event=>{
     const field=event.target;
     if(field.matches('[data-catalog-search]'))renderResults(field.closest('[data-catalog-picker]'));
-    if(field.matches('[data-val="id"]') && field.closest('[data-edit-list="sources"]'))refreshSources();
   });
   form.addEventListener('keydown',event=>{
     if(event.key==='Enter' && event.target.matches('[data-catalog-search]'))event.preventDefault();
@@ -207,7 +192,6 @@ export function connectGuideFields(form, ctx) {
       if(button.hasAttribute('data-row-remove')) {
         row.remove();
         list.querySelector(':scope > [data-row-add]')?.focus();
-        if(list===sourcesList())refreshSources();
       } else if(row.previousElementSibling) {
         row.parentNode.insertBefore(row,row.previousElementSibling);
         button.focus();

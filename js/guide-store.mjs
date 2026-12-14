@@ -52,10 +52,6 @@ export function guideProblems(content) {
   if (!playstyles.length || playstyles.some(style => !text(style?.name))) problems.push('Every playstyle needs a name.');
   if (!playstyles.some(style => style?.teams?.length)) problems.push('Add at least one team.');
   if (!content?.weapons?.length) problems.push('Add at least one weapon.');
-  const sources = Array.isArray(content?.sources) ? content.sources : [];
-  if (!sources.length) problems.push('Add at least one source.');
-  if (sources.some(source => !safeUrl(source?.url) || !text(source?.version)))
-    problems.push('Every source needs a link and the game version it was checked against.');
   return problems;
 }
 
