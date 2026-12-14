@@ -685,10 +685,10 @@ html[data-leyra-reduce-motion] #mobile-drawer .mobile-menu-footer { animation: n
   #mobile-drawer .mobile-menu-footer #mobile-sign-up:disabled svg { color: currentColor; }
 }
 
-/* Dev: wider sheet; a strip of page stays visible to tap and close. */
+/* Dev: medium-width sheet; a strip of page stays visible to tap and close. */
 @media (max-width: 890px) {
   #mobile-drawer .mobile-drawer-panel {
-    width: min(calc(100vw - 56px), 360px);
-    max-width: calc(100% - 56px);
+    width: min(calc(100vw - 90px), 320px);
+    max-width: calc(100% - 90px);
   }
 }
