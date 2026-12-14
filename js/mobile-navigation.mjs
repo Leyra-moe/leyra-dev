@@ -14,11 +14,12 @@ export function connectMobileNavigation({ nav }) {
   const panel = drawer.querySelector('.mobile-drawer-panel');
   let trigger, accountMenu, accountParent, accountPosition, scroll, afterBack;
   const reducedMotion = motionPreference;
-  let closeTimer;
+  let closeTimer, completeClose;
 
   function finish() {
     clearTimeout(closeTimer);
-    drawer.classList.remove('closing');
+    completeClose = undefined;
+    drawer.classList.remove('closing', 'shown');
     if (!drawer.open) return;
     if (accountMenu) {
       accountMenu.hidden = true;
@@ -50,7 +51,14 @@ export function connectMobileNavigation({ nav }) {
       } else next?.();
     };
     drawer.classList.add('closing');
-    closeTimer = setTimeout(complete,reducedMotion.matches ? 0 : 160);
+    drawer.classList.remove('shown');
+    if (reducedMotion.matches || !breakpoint.matches) {
+      complete();
+      return;
+    }
+    completeClose = complete;
+    // The timer is only a fallback if the browser suppresses transitionend.
+    closeTimer = setTimeout(complete, 320);
   }
 
   function alignCloseButton() {
@@ -78,6 +86,9 @@ export function connectMobileNavigation({ nav }) {
     document.documentElement.setAttribute('data-mobile-drawer','');
     title.focus({ preventScroll:true });
     alignCloseButton();
+    // Commit the offscreen position before starting the transition, also on iOS.
+    panel.getBoundingClientRect();
+    drawer.classList.add('shown');
     requestAnimationFrame(alignCloseButton);
     return true;
   }
@@ -148,6 +159,9 @@ export function connectMobileNavigation({ nav }) {
     if (open(menuButton)) buildMenu();
   });
 
+  panel.addEventListener('transitionend', event => {
+    if (event.target === panel && event.propertyName === 'transform') completeClose?.();
+  });
   closeButton.addEventListener('click',()=>dismiss());
   drawer.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   drawer.addEventListener('click',event=>{ if(event.target===drawer)dismiss(); });
