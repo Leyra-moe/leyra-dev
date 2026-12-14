@@ -65,7 +65,7 @@
   </script>
   <script src="js/page-sky-style.js?v=20261205.teyvat-night"></script>
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/build-card.css?v=20261210.artist-credit">
-  <link rel="stylesheet" href="assets/mobile.css?v=20261214.mobile-tabs">
+  <link rel="stylesheet" href="assets/mobile.css?v=20261214.burger-progress">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/account-link.css?v=20261209.showcase-retention">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/support.css?v=20261207.main-settings">
   <link rel="stylesheet" href="assets/home.css?v=20261209.footer-wide">
@@ -150,7 +150,7 @@
   <link rel="modulepreload" href="js/showcase-retention.mjs?v=20261209.inline-showcase-save">
   <link rel="modulepreload" href="js/console-skeleton.mjs?v=20261208.public-skeleton-parity">
   <link rel="modulepreload" href="js/skeleton.mjs?v=20261208.public-skeleton-parity">
-  <link rel="modulepreload" href="js/mobile-navigation.mjs?v=20261214.mobile-tabs">
+  <link rel="modulepreload" href="js/mobile-navigation.mjs?v=20261214.burger-progress">
   <link rel="modulepreload" href="js/desktop-navigation.mjs?v=20261208.beta-rollout2">
   <link rel="modulepreload" href="js/profile-link.mjs?v=20261208.square-account-portraits">
   <link rel="modulepreload" href="js/account-privacy.mjs?v=20261209.inline-showcase-save">
@@ -187,7 +187,7 @@
   <link rel="modulepreload" href="js/beta-entry.mjs?v=20261208.beta-main">
   <link rel="modulepreload" href="js/discord-invite.mjs?v=20261208.beta-rollout2">
   <!-- module-preloads:end -->
-  <script type="module" src="js/app.mjs?v=20261214.mobile-tabs"></script>
+  <script type="module" src="js/app.mjs?v=20261214.burger-progress"></script>
 </head>
 <body data-sky="home">
   <a class="skip" href="#content">Skip to content</a>
@@ -238,16 +238,13 @@
             </ul>
           </section>
         </div>
+        <button class="mobile-toggle button" type="button" aria-label="Menu" aria-controls="mobile-drawer" aria-expanded="false">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
       </div>
     </div>
     <p id="auth-status" class="shell auth-status" role="status"></p>
   </header>
-  <nav class="mobile-tab-bar" aria-label="Mobile navigation">
-    <a href="#home" data-mobile-tab="#home"><span class="mobile-tab-glyph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 10v10h4v-5h5v5h4V10"/></svg></span>Home</a>
-    <a href="#players" data-mobile-tab="#players"><span class="mobile-tab-glyph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.75 17a4.25 4.25 0 0 1 8.5 0"/></svg></span>Showcase</a>
-    <a href="#leaderboards" data-mobile-tab="#leaderboards"><span class="mobile-tab-glyph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20v-6h6v6m0 0V5h6v15m0 0v-9h6v9H3"/></svg></span>Leaderboards</a>
-    <button type="button" data-mobile-more aria-controls="mobile-drawer" aria-expanded="false"><span class="mobile-tab-glyph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span>More</button>
-  </nav>
   <dialog id="mobile-drawer" class="mobile-drawer" aria-labelledby="mobile-drawer-title">
     <div class="mobile-drawer-panel">
       <div class="mobile-drawer-heading">
