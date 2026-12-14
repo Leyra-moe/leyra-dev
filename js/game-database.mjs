@@ -1,7 +1,7 @@
-import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.official-character-art';
+import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { publishedGameDetail } from './game-details.mjs';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261214.official-character-art';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261214.website-artwork-guides';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
@@ -409,7 +409,7 @@ export function gameArchiveHeader(item, category, { kicker = categories[category
   const official = category === 'characters' ? officialCharacterVisuals(item.id) : {};
   const d = { ...official.profile, ...item.detail };
   const element = elementOrder.includes(item.element) ? item.element.toLowerCase() : '';
-  const artwork = d.artwork && d.artwork !== item.icon && gameAsset(d.artwork) ? d.artwork : '';
+  const artwork = category !== 'characters' && d.artwork && d.artwork !== item.icon && gameAsset(d.artwork) ? d.artwork : '';
   const compact = compactFallback && !official.art && !artwork;
   const characterClass = category === 'characters' ? ' game-banner-character' : '';
   return `<header class="game-banner${characterClass}${compact ? ' game-banner-compact' : ''}" data-element="${element}" data-rarity="${Number(item.rarity)||0}">

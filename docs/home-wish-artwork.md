@@ -17,3 +17,5 @@ The shared character header uses locally optimized renders from [Genshin's offic
 - [Danica character artwork](https://fastcdn.hoyoverse.com/content-v2/hk4e/167565/ea1e90d411d6433fbc65f232e8c6b9f3_5895308278535479249.png)
 - [Valeriy character artwork](https://fastcdn.hoyoverse.com/content-v2/hk4e/167099/87a8d9958b80dfef89fca6e12ab81df6_2648012874711039942.png)
 - [Mitya character artwork](https://fastcdn.hoyoverse.com/content-v2/hk4e/167060/a8aa47e5efa1f7c55826a739e18ddf09_5341700050775902449.png)
+
+Character headers in Guides and LeyraDatabase use the English PC artwork from the official site's seven regional rosters, matched to game IDs. `js/official-character-website-sources.mjs` keeps the original CDN URL for each image. The compact header is used when the official roster has no verified artwork. The 256px Anastasya and Danica portraits are the standard in-game images, not the closer-cropped website icons. [Anastasya game asset](https://ghost.mwb.moe/en/genshin/first_meeting/1048) · [Danica game asset](https://ghost.mwb.moe/en/genshin/first_meeting/1049).
