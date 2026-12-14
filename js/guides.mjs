@@ -1,3 +1,4 @@
+import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-pickers';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
@@ -86,6 +87,10 @@ const stateLabel = { published: 'Guide', missing: 'Guide coming soon', draft: 'Y
 const portrait = (character, size = 56) => character?.image
   ? `<img src="${e(character.image)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
   : `<span class="guide-portrait-fallback" aria-hidden="true">${e((character?.name ?? '?').slice(0, 1))}</span>`;
+const guideItemImage = row => {
+  const src=catalogueImage(row);
+  return src ? `<img class="guide-item-icon" src="${e(src)}" alt="" width="25" height="25" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '';
+};
 const elementBadge = element => element ? `<span class="guide-element" data-element="${e(element.toLowerCase())}">${e(element)}</span>` : '';
 
 function roleBar(actor) {
@@ -292,16 +297,17 @@ function guideSections(guide, style, catalogue) {
   const section = (id, title, body) => body ? `<section class="guide-block" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${e(title)}</h2>${body}</section>` : '';
   const teams = (style.teams ?? []).map(team => `<article class="guide-team"><h3>${e(team.name)}${s(team.src)}</h3>
     <ul class="guide-team-members">${(team.members ?? []).map(member).join('')}</ul>
+    ${team.alternatives?.length ? `<ul class="guide-team-members guide-team-alternatives" aria-label="Alternative characters">${team.alternatives.map(member).join('')}</ul>` : ''}
     ${team.alt ? `<p><strong>Alternative:</strong> ${e(team.alt)}</p>` : ''}${team.note ? `<p>${e(team.note)}</p>` : ''}</article>`).join('');
   const weapons = guide.weapons.map(weapon => {
     const rarity = weapon.rarity ?? catalogue.weaponRarity(weapon.name);
     return `<li><span class="guide-rank" data-rank="${e(String(weapon.rank ?? '').toLowerCase())}">${e(weapon.rank ?? '')}</span>
-      <div><strong>${e(weapon.name)}</strong>${rarity ? ` <span class="guide-stars" aria-label="${rarity} star">${'★'.repeat(rarity)}</span>` : ''}<p>${e(weapon.note ?? '')}${s(weapon.src)}</p></div></li>`;
+      <div>${guideItemImage(catalogue.weapons?.get(weapon.name))}<strong>${e(weapon.name)}</strong>${rarity ? ` <span class="guide-stars" aria-label="${rarity} star">${'★'.repeat(rarity)}</span>` : ''}<p>${e(weapon.note ?? '')}${s(weapon.src)}</p></div></li>`;
   }).join('');
   const artifacts = style.artifacts ?? {};
   const main = artifacts.main ?? {};
   const artifactBody = `${(artifacts.sets ?? []).map(set => `<p class="guide-set"><span class="guide-rank" data-rank="${e(String(set.rank ?? '').toLowerCase())}">${e(set.rank ?? '')}</span>
-      <span><strong>${set.pieces ? e(set.pieces) + 'pc ' : ''}${e(set.name)}</strong> ${e(set.note ?? '')}${s(set.src)}</span></p>`).join('')}
+      <span>${guideItemImage(catalogue.artifacts?.get(set.name))}<strong>${set.pieces ? e(set.pieces) + 'pc ' : ''}${e(set.name)}</strong> ${e(set.note ?? '')}${s(set.src)}</span></p>`).join('')}
     ${[main.sands, main.goblet, main.circlet].some(Boolean) ? `<dl class="guide-mainstats">
       <div><dt>Sands</dt><dd>${e(main.sands ?? '—')}</dd></div><div><dt>Goblet</dt><dd>${e(main.goblet ?? '—')}</dd></div><div><dt>Circlet</dt><dd>${e(main.circlet ?? '—')}</dd></div>
     </dl><p class="guide-note">${artifacts.mainNote ? e(artifacts.mainNote.text) + s(artifacts.mainNote.src) : ''}${s(main.src)}</p>` : ''}
@@ -311,7 +317,7 @@ function guideSections(guide, style, catalogue) {
     ${talents.targets?.length ? `<table class="guide-table"><thead><tr><th scope="col">Talent</th><th scope="col">Target</th><th scope="col">Why</th></tr></thead><tbody>
       ${talents.targets.map(row => `<tr><th scope="row">${e(row.talent)}</th><td>${e(row.level)}</td><td>${e(row.note ?? '')}${s(row.src)}</td></tr>`).join('')}</tbody></table>` : ''}`;
   const er = (style.er ?? []).length ? `<table class="guide-table"><tbody>${style.er.map(row => `<tr><th scope="row">${e(row.label)}</th><td>${e(row.value)}${s(row.src)}</td></tr>`).join('')}</tbody></table>` : '';
-  const cons = (guide.constellations ?? []).map(row => `<li><strong>${e(row.level)}</strong><span>${e(row.note)}${s(row.src)}</span></li>`).join('');
+  const cons = (guide.constellations ?? []).map(row => `<li><strong>${e(row.level)}</strong><span>${row.rank ? `<span class="guide-rank" data-rank="${e(row.rank.toLowerCase())}">${e(row.rank)}</span> ` : ''}${e(row.note ?? '')}${s(row.src)}</span></li>`).join('');
   const rotation = (style.rotation ?? []).map(step => `<li>${e(step.text)}${s(step.src)}</li>`).join('');
   const why = (style.why ?? []).map(step => `<li>${e(step.text)}${s(step.src)}</li>`).join('');
   const sources = guide.sources.map(source => {
@@ -333,9 +339,9 @@ function guideSections(guide, style, catalogue) {
 }
 
 async function catalogueHelpers() {
-  const [characters, weapons] = await Promise.all([roster(), publishedCatalogue('weapons').catch(() => [])]);
-  const weaponMap = new Map(weapons.map(row => [row.name, row.rarity]));
-  return { byName: new Map(characters.map(row => [row.name, row])), weaponRarity: name => weaponMap.get(name) ?? 0 };
+  const [characters, weapons, artifacts] = await Promise.all([roster(), publishedCatalogue('weapons').catch(() => []), publishedCatalogue('artifacts').catch(() => [])]);
+  const weaponMap = new Map(weapons.map(row => [row.name,row]));
+  return { byName: new Map(characters.map(row => [row.name,row])), weapons:weaponMap, artifacts:new Map(artifacts.map(row=>[row.name,row])), weaponRarity: name => weaponMap.get(name)?.rarity ?? 0 };
 }
 
 function renderGuide(content, guide, { params, catalogue, banner = '', actions = '' }) {
@@ -450,101 +456,81 @@ function connectReviewActions(root, actor) {
 }
 
 // Line formats used by the editor. Each item may end with [sourceId].
-const splitSrc = line => {
-  const match = /\s*\[([a-z0-9-]{1,24})\]\s*$/i.exec(line);
-  return match ? [line.slice(0, match.index), match[1]] : [line, undefined];
-};
-const withSrc = (body, src) => src ? `${body} [${src}]` : body;
-const lines = value => String(value ?? '').split('\n').map(line => line.trim()).filter(Boolean).slice(0, 40);
-const parts = line => line.split('|').map(part => part.trim());
 const clean = object => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== ''));
-const toLines = (items, fields) => (items ?? []).map(item => withSrc(fields.map(field => item[field] ?? '').join(' | ').replace(/(?: \| )+$/, ''), item.src)).join('\n');
-const fromLines = (value, fields) => lines(value).map(line => {
-  const [body, src] = splitSrc(line);
-  const values = parts(body);
-  return clean({ ...Object.fromEntries(fields.map((field, index) => [field, values[index] ?? ''])), src });
-});
-const textLines = items => (items ?? []).map(item => withSrc(item.text, item.src)).join('\n');
-const textFrom = value => lines(value).map(line => { const [text, src] = splitSrc(line); return clean({ text, src }); });
-
-function styleEditor(style, index) {
+function styleEditor(style, index, ctx) {
   const a = style.artifacts ?? {};
   const t = style.talents ?? {};
-  const field = (name, label, value, hint, rows = 3) => `<label class="guide-field"><span>${e(label)}</span>${hint ? `<small>${e(hint)}</small>` : ''}
-    <textarea name="${name}" rows="${rows}">${e(value ?? '').replace(/^—$/, '')}</textarea></label>`;
-  return `<fieldset class="guide-style-editor" data-style-index="${index}">
+  return `<fieldset class="guide-style-editor" data-style-index="${index}" data-style-base="${e(JSON.stringify(style))}">
     <legend>Playstyle ${index + 1}</legend>
     <input type="hidden" name="id" value="${e(style.id ?? 'style-' + (index + 1))}">
-    <label class="guide-field"><span>Name</span><input name="name" value="${e(style.name ?? '').replace(/^—$/, '')}" maxlength="60"></label>
-    ${field('summary', 'Summary', style.summary, '', 2)}
-    ${field('teams', 'Teams', toLines((style.teams ?? []).map(team => ({ ...team, members: (team.members ?? []).join(', ') })), ['name', 'members', 'alt', 'note']), 'Name | Members, comma separated | Alternative | Note [source]', 4)}
-    ${field('sets', 'Artifact sets', toLines(a.sets, ['name', 'pieces', 'rank', 'note']), 'Set | Pieces | Rank | Note [source]')}
-    ${field('main', 'Main stats', a.main && Object.keys(a.main).length ? withSrc([a.main.sands, a.main.goblet, a.main.circlet].join(' | '), a.main.src) : '', 'Sands | Goblet | Circlet [source]', 1)}
-    ${field('subs', 'Substats', a.subs?.list?.length ? withSrc(a.subs.list.join(', '), a.subs.src) : '', 'In priority order, comma separated [source]', 1)}
-    ${field('order', 'Talent priority', t.order?.list?.length ? withSrc(t.order.list.join(' > '), t.order.src) : '', 'Highest first, separated by > [source]', 1)}
-    ${field('targets', 'Talent targets', toLines(t.targets, ['talent', 'level', 'note']), 'Talent | Target level | Note [source]')}
-    ${field('er', 'Energy Recharge', toLines(style.er, ['label', 'value']), 'Situation | Value [source]')}
-    ${field('rotation', 'Rotation', textLines(style.rotation), 'One step per line [source]')}
-    ${field('why', 'Why it works', textLines(style.why), 'One point per line [source]')}
+    <label class="guide-field"><span>Name</span><input name="name" value="${e(style.name ?? '')}" maxlength="60"></label>
+    <label class="guide-field"><span>Summary</span><textarea name="summary" rows="2">${e(style.summary ?? '')}</textarea></label>
+    ${listView('teams', style.teams, ctx)}
+    ${listView('sets', a.sets, ctx)}
+    ${statsView(a,t,ctx)}
+    ${listView('er', style.er, ctx)}
+    ${listView('rotation', style.rotation, ctx)}
+    ${listView('why', style.why, ctx)}
     <button type="button" class="button guide-remove-style" data-remove-style>Remove this playstyle</button>
   </fieldset>`;
 }
 
-function readEditor(form, draft) {
+function readEditor(form, draft, ctx) {
   const playstyles = [...form.querySelectorAll('[data-style-index]')].map(set => {
-    const value = name => set.querySelector(`[name="${name}"]`).value;
-    const [mainBody, mainSrc] = splitSrc(value('main').trim());
-    const [sands, goblet, circlet] = parts(mainBody);
-    const [subsBody, subsSrc] = splitSrc(value('subs').trim());
-    const [orderBody, orderSrc] = splitSrc(value('order').trim());
+    const value = name => set.querySelector(':scope > [name="' + name + '"], :scope > label > [name="' + name + '"]').value;
+    const {main,subs,order} = readBuildFields(set,ctx);
+    const base=JSON.parse(set.dataset.styleBase || '{}');
     return clean({
-      id: slugify(value('name')) || value('id'), name: value('name').trim(), summary: value('summary').trim(),
-      teams: fromLines(value('teams'), ['name', 'members', 'alt', 'note']).map(team => ({ ...team, members: String(team.members ?? '').split(',').map(name => name.trim()).filter(Boolean).slice(0, 4) })),
-      artifacts: {
-        sets: fromLines(value('sets'), ['name', 'pieces', 'rank', 'note']),
-        main: mainBody ? clean({ sands, goblet, circlet, src: mainSrc }) : {},
-        subs: clean({ list: subsBody ? subsBody.split(',').map(item => item.trim()).filter(Boolean) : [], src: subsSrc }),
-      },
-      talents: {
-        order: clean({ list: orderBody ? orderBody.split('>').map(item => item.trim()).filter(Boolean) : [], src: orderSrc }),
-        targets: fromLines(value('targets'), ['talent', 'level', 'note']),
-      },
-      er: fromLines(value('er'), ['label', 'value']),
-      rotation: textFrom(value('rotation')),
-      why: textFrom(value('why')),
+      ...base, id: base.id || slugify(value('name')) || value('id'), name: value('name').trim(), summary: value('summary').trim(),
+      teams: readList(set,'teams',ctx),
+      artifacts: {...base.artifacts, sets:readList(set,'sets',ctx), main, subs},
+      talents: {...base.talents, order, targets:readList(set,'targets',ctx)},
+      er: readList(set,'er',ctx),
+      rotation: readList(set,'rotation',ctx),
+      why: readList(set,'why',ctx),
     });
   });
+  const sourceIds = new Map();
+  const sources = readList(form,'sources',ctx).map(source => {
+    const id=slugify(source.id || source.label) || 's';
+    sourceIds.set(source.id,id);
+    return {...source,id};
+  });
+  const normalizeSources = value => {
+    if(Array.isArray(value))return value.map(normalizeSources);
+    if(!value || typeof value!=='object')return value;
+    return Object.fromEntries(Object.entries(value).map(([key,item])=>[
+      key,key==='src' ? sourceIds.get(item) || item : normalizeSources(item)
+    ]));
+  };
   return {
     ...draft.content,
     character: draft.content.character,
-    tagline: form.tagline.value.trim(),
-    patch: form.patch.value.trim(),
-    weapons: fromLines(form.weapons.value, ['name', 'rank', 'note']),
-    constellations: fromLines(form.constellations.value, ['level', 'note']),
-    sources: fromLines(form.sources.value, ['id', 'label', 'url', 'version', 'checked']).map(source => ({ ...source, id: slugify(source.id) || 's' })),
-    playstyles,
+    tagline: form.elements.namedItem('tagline').value.trim(),
+    patch: form.elements.namedItem('patch').value.trim(),
+    weapons: normalizeSources(readList(form,'weapons',ctx)),
+    constellations: normalizeSources(readList(form,'constellations',ctx)),
+    sources,
+    playstyles: normalizeSources(playstyles),
   };
 }
 
-function editorView(draft) {
+function editorView(draft, ctx) {
   const c = draft.content;
   const problems = guideProblems(c);
   return `<form class="guide-editor" data-editor="${e(draft.id)}" novalidate>
     <header class="guide-editor-head">
       <div><p class="guide-eyebrow">${e(statusText(draft.status))}${draft.baseRevision ? ` · revising published revision ${e(draft.baseRevision)}` : ''}</p>
       <h1>${e(c.character)} Guide</h1>
-      <p>Only add values you can back with a source. Tag each line with the source id in brackets, for example <code>[kqm]</code>.</p></div>
+      <p>Pick items from the game catalogue. Add a source for recommendations and write the reasoning in the notes.</p></div>
     </header>
     ${draft.status === 'changes_requested' && draft.feedback ? `<aside class="guide-feedback" role="note"><strong>Feedback from ${e(draft.reviewerName ?? 'a reviewer')}</strong><p>${e(draft.feedback)}</p></aside>` : ''}
     <label class="guide-field"><span>Summary</span><input name="tagline" value="${e(c.tagline ?? '').replace(/^—$/, '')}" maxlength="160"></label>
     <label class="guide-field"><span>Game version</span><small>The patch this guide is written for.</small><input name="patch" value="${e(c.patch ?? '').replace(/^—$/, '')}" maxlength="12"></label>
-    <label class="guide-field"><span>Sources</span><small>id | Title | Link | Game version | Checked date</small>
-      <textarea name="sources" rows="3">${e(toLines(c.sources, ['id', 'label', 'url', 'version', 'checked'])).replace(/^—$/, '')}</textarea></label>
-    <label class="guide-field"><span>Weapons</span><small>Name | Best, Great, Budget or Alternative | Note [source]</small>
-      <textarea name="weapons" rows="4">${e(toLines(c.weapons, ['name', 'rank', 'note'])).replace(/^—$/, '')}</textarea></label>
-    <label class="guide-field"><span>Constellations</span><small>C1 | Note [source]</small>
-      <textarea name="constellations" rows="3">${e(toLines(c.constellations, ['level', 'note'])).replace(/^—$/, '')}</textarea></label>
-    <div data-styles>${(c.playstyles ?? []).map(styleEditor).join('')}</div>
+    ${listView('sources', c.sources, ctx)}
+    ${listView('weapons', c.weapons, ctx)}
+    ${listView('constellations', c.constellations, ctx)}
+    <div data-styles>${(c.playstyles ?? []).map((style,index)=>styleEditor(style,index,ctx)).join('')}</div>
     <button type="button" class="button" data-add-style>${icon('spark', 14)} Add playstyle</button>
     <div class="guide-editor-foot">
       ${problems.length ? `<ul class="guide-problems" aria-label="Before you can submit">${problems.map(problem => `<li>${e(problem)}</li>`).join('')}</ul>` : '<p class="guide-ready">Ready to submit for review.</p>'}
@@ -594,11 +580,19 @@ export async function showStudio(content, { params, isCurrent, rerender }) {
     }
     content.innerHTML = `<div class="guide-page">${back}<form class="guide-new" data-new-guide>
       <h1>Create Guide</h1><p>Choose the character. If a guide is already published, you start a revision; the current version stays live until a reviewer approves yours.</p>
-      <label class="guide-field"><span>Character</span><select name="character" required>${characters.map(character => `<option>${e(character.name)}</option>`).join('')}</select></label>
+      ${catalogPicker('characters','character','Character','',{characters})}
+      <p class="guide-form-error" role="alert"></p>
       <button class="button primary" type="submit">Start draft</button></form></div>`;
-    content.querySelector('[data-new-guide]').addEventListener('submit', event => {
+    const newForm = content.querySelector('[data-new-guide]');
+    connectGuideFields(newForm, buildEditorContext({characters}));
+    newForm.addEventListener('submit', event => {
       event.preventDefault();
-      const draft = store.createDraft(actor, { character: event.target.character.value });
+      const character=readCatalogField(newForm,'character');
+      if(!characters.some(row=>row.name===character)){
+        newForm.querySelector('.guide-form-error').textContent='Choose a character first.';
+        return;
+      }
+      const draft = store.createDraft(actor, { character });
       navigate(route('studio', 'edit=' + draft.id));
     });
     return;
@@ -612,12 +606,17 @@ export async function showStudio(content, { params, isCurrent, rerender }) {
         <p>${draft ? 'It is waiting for review or belongs to someone else.' : 'It does not exist or you cannot open it.'}</p><a class="button" href="${route('studio')}">Open Studio</a></section></div>`;
       return;
     }
-    content.innerHTML = `<div class="guide-page">${back}${editorView(draft)}</div>`;
+    const [characters,weapons,artifacts] = await Promise.all(['characters','weapons','artifacts'].map(category=>publishedCatalogue(category).catch(()=>[])));
+    if (!isCurrent()) return;
+    const ctx = buildEditorContext({characters,weapons,artifacts}, draft.content.sources);
+    content.innerHTML = `<div class="guide-page">${back}${editorView(draft,ctx)}</div>`;
     const form = content.querySelector('[data-editor]');
     const error = form.querySelector('.guide-form-error');
     const stylesRoot = form.querySelector('[data-styles]');
+    connectGuideFields(form,ctx);
+    let styleSerial = stylesRoot.children.length;
     form.querySelector('[data-add-style]').addEventListener('click', () => {
-      stylesRoot.insertAdjacentHTML('beforeend', styleEditor({ name: '' }, stylesRoot.children.length));
+      stylesRoot.insertAdjacentHTML('beforeend', styleEditor({ name: '', id: 'style-' + Date.now() + '-' + styleSerial }, styleSerial++, ctx));
     });
     stylesRoot.addEventListener('click', event => {
       if (!event.target.closest('[data-remove-style]')) return;
@@ -632,7 +631,7 @@ export async function showStudio(content, { params, isCurrent, rerender }) {
       event.preventDefault();
       const action = event.submitter?.dataset.action ?? 'save';
       try {
-        const saved = store.updateDraft(actor, draft.id, readEditor(form, draft));
+        const saved = store.updateDraft(actor, draft.id, readEditor(form, draft, ctx));
         if (action === 'submit') { store.submit(actor, saved.id); navigate(route('studio')); }
         else if (action === 'preview') navigate(route(saved.slug, 'draft=' + saved.id));
         else { error.textContent = ''; rerender(); }
