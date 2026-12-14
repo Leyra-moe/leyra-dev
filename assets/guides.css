@@ -119,6 +119,31 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
 .guide-hero-copy { display: grid; align-content: center; gap: 10px; padding: clamp(18px, 3vw, 32px); }
 .guide-hero-copy h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -.03em; line-height: 1.05; }
 .guide-tagline { color: #e2d7ef; font-size: 1.02rem; }
+.guide-hero.guide-hero-compact {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 0;
+  gap: clamp(12px, 2.4vw, 24px);
+  padding: clamp(14px, 2.8vw, 25px);
+}
+.guide-hero-compact .guide-hero-copy { margin: 0; padding: 0; }
+.guide-hero-portrait {
+  width: clamp(64px, 12vw, 112px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  background: #ffffff10;
+}
+.guide-hero-portrait img, .guide-hero-portrait .guide-portrait-fallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  object-fit: contain;
+}
 .guide-meta { font-size: .78rem; color: #a99bb6; }
 .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .guide-styles { display: grid; gap: 8px; }

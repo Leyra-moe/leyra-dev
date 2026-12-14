@@ -344,13 +344,16 @@ function renderGuide(content, guide, { params, catalogue, banner = '', actions =
   const styles = guide.playstyles ?? [];
   const styleId = styles.some(style => style.id === params.get('style')) ? params.get('style') : styles[0]?.id;
   const style = styles.find(item => item.id === styleId) ?? styles[0] ?? {};
-  const image = art(guide.character) || character?.image || '';
+  const splash = empty ? '' : art(guide.character);
+  const compact = !splash;
   const meta = [guide.patch && `For Version ${e(guide.patch)}`, guide.updatedAt && `Updated ${e(guide.updatedAt)}`, guide.revision && `Revision ${e(guide.revision)}`].filter(Boolean).join(' · ');
   content.innerHTML = `<article class="guide-page" data-guide="${e(guide.slug ?? '')}">
     <a class="back" href="#guides">${icon('spark', 14)} Guides</a>
     ${banner}
-    <header class="guide-hero">
-      <div class="guide-hero-art">${image ? `<img src="${e(image)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ''}</div>
+    <header class="guide-hero${compact ? ' guide-hero-compact' : ''}">
+      ${compact
+        ? `<div class="guide-hero-portrait">${portrait(character ?? { name: guide.character }, 112)}</div>`
+        : `<div class="guide-hero-art"><img src="${e(splash)}" alt="" decoding="async" referrerpolicy="no-referrer"></div>`}
       <div class="guide-hero-copy">
         <p class="guide-kicker">${elementBadge(character?.element)}${character?.weapon ? `<span>${e(character.weapon)}</span>` : ''}${character?.rarity ? `<span>${'★'.repeat(character.rarity)}</span>` : ''}</p>
         <h1>${e(guide.title ?? guide.character + ' Guide')}</h1>
