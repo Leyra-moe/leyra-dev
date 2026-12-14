@@ -299,3 +299,10 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
 /* A relation applies between two stats, not before the first stat. */
 .guide-main-relation { min-width:0; }
 [data-edit-rows] > .guide-edit-row:first-child > .guide-main-relation { display:none; }
+
+/* Interactive links to weapon and artifact entries. */
+.guide-weapons > li { display: grid; min-width: 0; }
+.guide-db-link:hover strong, .guide-db-link:hover h3, .guide-quick a.guide-db-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+a.guide-weapon-card { color: inherit; }
+a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
+.guide-db-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

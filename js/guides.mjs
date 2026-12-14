@@ -1,3 +1,4 @@
+import { connectRankingDetails } from './game-database.mjs?v=20261214.guide-database-preview';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-stat-ties';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
@@ -252,6 +253,18 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
 }
 
 // ---------- Guide page ----------
+const itemKey = name => String(name ?? '').normalize('NFKC').replace(/[‘’]/g, "'").trim().toLowerCase();
+const guideItem = (catalogue, category, name) => catalogue[category]?.get(itemKey(name));
+function guideDatabaseAttrs(item, category, label) {
+  const id = String(item?.id ?? '');
+  if (!/^\d{1,10}$/.test(id) || Number(id) === 0) return '';
+  const href = routeHref('#' + category + '/' + id);
+  return ` href="${e(href)}" data-ranking-link data-ranking-category="${category}" data-ranking-id="${id}" aria-label="${e(label + ' in LeyraDatabase')}"`;
+}
+function guideDatabaseLink(item, category, label, content) {
+  const attrs = guideDatabaseAttrs(item, category, label);
+  return attrs ? `<a class="guide-db-link"${attrs}>${content}</a>` : content;
+}
 function quickBuild(guide, style, catalogue) {
   const weapon = guide.weapons[0];
   const set = style.artifacts?.sets?.[0];
@@ -261,8 +274,8 @@ function quickBuild(guide, style, catalogue) {
   const cheap = guide.weapons.find(item => (item.rarity ?? catalogue.weaponRarity(item.name)) <= 4);
   const tile = (label, value, extra = '') => value ? `<div><dt>${e(label)}</dt><dd>${value}${extra}</dd></div>` : '';
   return `<section class="guide-quick" aria-labelledby="guide-quick-title"><h2 id="guide-quick-title">Quick Build</h2><dl>
-    ${tile('Weapon', weapon ? e(weapon.name) : '', cheap && cheap !== weapon ? `<small>Budget: ${e(cheap.name)}</small>` : '')}
-    ${tile('Artifacts', set ? `${set.pieces ? e(set.pieces) + 'pc ' : ''}${e(set.name)}` : '')}
+    ${tile('Weapon', weapon ? guideDatabaseLink(guideItem(catalogue, 'weapons', weapon.name), 'weapons', weapon.name, e(weapon.name)) : '', cheap && cheap !== weapon ? `<small>Budget: ${guideDatabaseLink(guideItem(catalogue, 'weapons', cheap.name), 'weapons', cheap.name, e(cheap.name))}</small>` : '')}
+    ${tile('Artifacts', set ? guideDatabaseLink(guideItem(catalogue, 'artifacts', set.name), 'artifacts', set.name, `${set.pieces ? e(set.pieces) + 'pc ' : ''}${e(set.name)}`) : '')}
     ${tile('Main stats', [main.sands, main.goblet, main.circlet].some(Boolean) ? e([main.sands, main.goblet, main.circlet].filter(Boolean).join(' / ')) : '')}
     ${tile('Energy Recharge', er ? e(er.value) : '', er ? `<small>${e(er.label)}</small>` : '')}
     ${tile('Talents', order.length ? e(order.join(' > ')) : '')}
@@ -282,8 +295,11 @@ function guideSections(guide, style, catalogue) {
   const weapons = guide.weapons.map(weapon => {
     const value = Number(weapon.rarity ?? catalogue.weaponRarity(weapon.name));
     const rarity = Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
-    const image = guideItemImage(catalogue.weapons?.get(weapon.name), 48);
-    return `<li class="guide-weapon-card" data-rarity="${rarity ?? 'unknown'}">
+    const item = guideItem(catalogue, 'weapons', weapon.name);
+    const image = guideItemImage(item, 48);
+    const attrs = guideDatabaseAttrs(item, 'weapons', weapon.name);
+    const tag = attrs ? 'a' : 'div';
+    return `<li><${tag} class="guide-weapon-card${attrs ? ' guide-db-link' : ''}" data-rarity="${rarity ?? 'unknown'}"${attrs}>
       ${image ? `<span class="guide-weapon-icon">${image}</span>` : ''}
       <div class="guide-weapon-info">
         <h3>${e(weapon.name)}</h3>
@@ -293,12 +309,16 @@ function guideSections(guide, style, catalogue) {
         </div>` : ''}
         ${weapon.note ? `<p>${e(weapon.note)}</p>` : ''}
       </div>
-    </li>`;
+    </${tag}></li>`;
   }).join('');
   const artifacts = style.artifacts ?? {};
   const main = artifacts.main ?? {};
-  const artifactBody = `${(artifacts.sets ?? []).map(set => `<p class="guide-set"><span class="guide-rank" data-rank="${e(String(set.rank ?? '').toLowerCase())}">${e(set.rank ?? '')}</span>
-      <span>${guideItemImage(catalogue.artifacts?.get(set.name))}<strong>${set.pieces ? e(set.pieces) + 'pc ' : ''}${e(set.name)}</strong> ${e(set.note ?? '')}</span></p>`).join('')}
+  const artifactBody = `${(artifacts.sets ?? []).map(set => {
+    const item = guideItem(catalogue, 'artifacts', set.name);
+    const heading = `${guideItemImage(item)}<strong>${set.pieces ? e(set.pieces) + 'pc ' : ''}${e(set.name)}</strong>`;
+    return `<p class="guide-set"><span class="guide-rank" data-rank="${e(String(set.rank ?? '').toLowerCase())}">${e(set.rank ?? '')}</span>
+      <span>${guideDatabaseLink(item, 'artifacts', set.name, heading)} ${e(set.note ?? '')}</span></p>`;
+  }).join('')}
     ${[main.sands, main.goblet, main.circlet].some(Boolean) ? `<dl class="guide-mainstats">
       <div><dt>Sands</dt><dd>${e(main.sands ?? '—')}</dd></div><div><dt>Goblet</dt><dd>${e(main.goblet ?? '—')}</dd></div><div><dt>Circlet</dt><dd>${e(main.circlet ?? '—')}</dd></div>
     </dl>${artifacts.mainNote?.text ? `<p class="guide-note">${e(artifacts.mainNote.text)}</p>` : ''}` : ''}
@@ -325,8 +345,8 @@ function guideSections(guide, style, catalogue) {
 
 async function catalogueHelpers() {
   const [characters, weapons, artifacts] = await Promise.all([roster(), publishedCatalogue('weapons').catch(() => []), publishedCatalogue('artifacts').catch(() => [])]);
-  const weaponMap = new Map(weapons.map(row => [row.name,row]));
-  return { byName: new Map(characters.map(row => [row.name,row])), weapons:weaponMap, artifacts:new Map(artifacts.map(row=>[row.name,row])), weaponRarity: name => weaponMap.get(name)?.rarity ?? 0 };
+  const weaponMap = new Map(weapons.map(row => [itemKey(row.name), row]));
+  return { byName: new Map(characters.map(row => [row.name,row])), weapons:weaponMap, artifacts:new Map(artifacts.map(row => [itemKey(row.name), row])), weaponRarity: name => weaponMap.get(itemKey(name))?.rarity ?? 0 };
 }
 
 function emptyGuideBody() {
@@ -339,7 +359,9 @@ function emptyGuideBody() {
     <h2 id="guide-${key}-title">${label}</h2><p class="guide-empty">–</p></section>`).join('')}`;
 }
 
-function renderGuide(content, guide, { params, catalogue, banner = '', actions = '', empty = false }) {
+function renderGuide(content, guide, { params, catalogue, banner = '', actions = '', empty = false, preview = {} }) {
+  preview.disconnect?.();
+  preview.disconnect = undefined;
   const character = catalogue.byName.get(guide.character);
   const styles = guide.playstyles ?? [];
   const styleId = styles.some(style => style.id === params.get('style')) ? params.get('style') : styles[0]?.id;
@@ -367,18 +389,20 @@ function renderGuide(content, guide, { params, catalogue, banner = '', actions =
       <p class="guide-style-summary">${e(style.summary ?? '')}</p></div>` : style.summary ? `<p class="guide-style-summary">${e(style.summary)}</p>` : ''}
     <div data-guide-body>${empty ? emptyGuideBody() : quickBuild(guide, style, catalogue) + guideSections(guide, style, catalogue)}</div>
   </article>`;
+  if (content.querySelector('[data-ranking-link]')) preview.disconnect = connectRankingDetails(content);
   for (const button of content.querySelectorAll('[data-style]')) {
     button.addEventListener('click', () => {
       const next = new URLSearchParams(params);
       next.set('style', button.dataset.style);
       const scroll = window.scrollY;
-      renderGuide(content, guide, { params: next, catalogue, banner, actions });
+      renderGuide(content, guide, { params: next, catalogue, banner, actions, empty, preview });
       connectReviewActions(content, currentActor());
       history.replaceState(history.state, '', routeHref(route(guide.slug, next)));
       window.scrollTo(0, scroll);
       content.querySelector(`[data-style="${CSS.escape(button.dataset.style)}"]`)?.focus();
     });
   }
+  return () => { preview.disconnect?.(); preview.disconnect = undefined; };
 }
 
 export async function showGuide(content, slug, { params, isCurrent, rerender }) {
@@ -395,9 +419,9 @@ export async function showGuide(content, slug, { params, isCurrent, rerender }) 
     if (!draft) { content.innerHTML = '<div class="empty-state"><h1>Draft not found</h1><a class="button" href="#guides">Back to Guides</a></div>'; return; }
     const guide = { ...draft.content, slug: draft.slug, title: `${draft.content.character} Guide` };
     const banner = `<p class="guide-draft-banner" role="status">${icon('eye', 16)} Draft preview · ${e(statusText(draft.status))}. Readers still see ${store.published(draft.slug) ? 'the published version' : 'Guide coming soon'}.</p>`;
-    renderGuide(content, guide, { params, catalogue, banner, actions: reviewActions(actor, draft) });
+    const disconnect = renderGuide(content, guide, { params, catalogue, banner, actions: reviewActions(actor, draft) });
     connectReviewActions(content, actor);
-    return;
+    return disconnect;
   }
   const published = store.published(slug);
   const known = published ? null : [...catalogue.byName.values()].find(character => character.slug === slug);
@@ -414,8 +438,9 @@ export async function showGuide(content, slug, { params, isCurrent, rerender }) 
       ? `<a class="button" href="${route('studio', 'edit=' + mine.id)}">${icon('pencil', 14)} Continue your draft</a>`
       : `<a class="button" href="${route(slug, 'draft=' + mine.id)}">View your draft</a>`
     : `<a class="button" href="${route('studio', 'new=1&character=' + encodeURIComponent(guide.character))}">${icon('pencil', 14)} ${published ? 'Suggest a revision' : 'Write this guide'}</a>`}</p>` : '';
-  renderGuide(content, guide, { params, catalogue, actions, empty: !published });
+  const disconnect = renderGuide(content, guide, { params, catalogue, actions, empty: !published });
   document.title = `Leyra | ${guide.character} Guide`;
+  return disconnect;
 }
 
 // ---------- Studio: drafts, review and editor ----------

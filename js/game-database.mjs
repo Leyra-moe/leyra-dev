@@ -613,7 +613,11 @@ function rankingDetailMarkup(item,category,trigger) {
     const context=trigger.dataset.rankingSetContext;
     return heading+(context ? '<p class="ranking-preview-meta">'+e(context)+'</p>' : '')+(d.bonuses??[]).map(b=>'<section class="ranking-preview-effect"><strong>'+e(b.pieces)+'-Piece Bonus</strong><p>'+e(b.description)+'</p></section>').join('')+'<a class="ranking-preview-link" href="'+url(category,item.id)+'">Open Database</a>';
   }
-  const level=Number(trigger.dataset.level),refinement=Number(trigger.dataset.refinement),promote=Number(trigger.dataset.promote);
+  const guideLink = trigger.hasAttribute('data-ranking-link');
+  const maxLevel = Math.max(0, ...(d.levels ?? []).map(row => parseInt(row.label, 10)).filter(Number.isFinite));
+  const level = guideLink ? maxLevel || (Number.isFinite(item.baseAtk) ? 90 : 0) : Number(trigger.dataset.level);
+  const refinement = guideLink ? 1 : Number(trigger.dataset.refinement);
+  const promote = Number(trigger.dataset.promote);
   const {base,secondary}=buildWeaponSummary(item,level,promote);
   const effect=(d.refinements??[]).find(x=>Number(x.rank)===refinement);
   return heading+'<div class="ranking-preview-meta">'+(level>0?'Lv. '+level:'Level unavailable')+(refinement>=1&&refinement<=5?' · R'+refinement:'')+'</div>'+
@@ -666,12 +670,15 @@ export function connectRankingDetails(root) {
   root.append(panel);
   const body=panel.querySelector('.ranking-preview-content');
   const closeButton=panel.querySelector('button');
-  let active=null,pinned=false,ticket=0,timer;
+  let active=null,pinned=false,ticket=0,timer,restoringFocus=false;
   function close(restore=false) {
     clearTimeout(timer); ticket++;
     const old=active; active=null;pinned=false;if(panel.matches(':popover-open'))panel.hidePopover();panel.hidden=true;body.replaceChildren();
     old?.setAttribute('aria-expanded','false');
-    if(restore)old?.focus({preventScroll:true});
+    if(restore && old){
+      restoringFocus=true;
+      try{old.focus({preventScroll:true});}finally{restoringFocus=false;}
+    }
   }
   function position(){
     if(!active||panel.hidden)return;
@@ -704,10 +711,16 @@ export function connectRankingDetails(root) {
     position();
   }
   function schedule(){if(!pinned)timer=setTimeout(()=>close(),200);}
-  for(const trigger of root.querySelectorAll('.ranking-detail-trigger,[data-card-detail]')){
+  for(const trigger of root.querySelectorAll('.ranking-detail-trigger,[data-card-detail],[data-ranking-link]')){
     trigger.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'&&!pinned)void open(trigger);});
     trigger.addEventListener('pointerleave',schedule);
-    trigger.addEventListener('click',event=>{event.stopPropagation();if(active===trigger&&pinned)close();else void open(trigger,true);});
+    if(trigger.hasAttribute('data-ranking-link')){
+      trigger.addEventListener('focus',()=>{if(!restoringFocus)void open(trigger);});
+      trigger.addEventListener('blur',schedule);
+      trigger.addEventListener('click',()=>close());
+    }else{
+      trigger.addEventListener('click',event=>{event.stopPropagation();if(active===trigger&&pinned)close();else void open(trigger,true);});
+    }
     trigger.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}else if(trigger.matches('[data-card-detail]')&&['Enter',' '].includes(event.key)){event.preventDefault();if(active===trigger&&pinned)close();else void open(trigger,true);}});
   }
   panel.addEventListener('pointerenter',()=>clearTimeout(timer));
