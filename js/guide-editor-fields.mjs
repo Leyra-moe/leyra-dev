@@ -2,15 +2,21 @@ import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 
 const stats = ['HP%', 'ATK%', 'DEF%', 'Elemental Mastery', 'Energy Recharge', 'CRIT Rate', 'CRIT DMG'];
+const mainStatChoices = {
+  sands: stats.slice(0,5),
+  goblet: [...stats.slice(0,4),'Physical DMG%','Pyro DMG%','Hydro DMG%','Electro DMG%','Cryo DMG%','Dendro DMG%','Anemo DMG%','Geo DMG%'],
+  circlet: [...stats.filter(x=>x!=='Energy Recharge'),'Healing Bonus','CRIT Rate or CRIT DMG'],
+};
+const mainStatSlots = Object.keys(mainStatChoices);
 const ranks = ['Best', 'Great', 'Budget', 'Alternative', 'Placeholder'];
 const talents = ['Normal Attack', 'Elemental Skill', 'Elemental Burst'];
 const prior = [...talents, 'Character Level 90'];
 const levels = Array.from({length:15}, (_, i) => String(i + 1));
 const cons = Array.from({length:6}, (_, i) => 'C' + (i + 1));
 const imageKinds = ['characters', 'weapons', 'artifacts'];
-const cap = {members:4, alternatives:12, substats:12, order:10};
-const titles = {weapons:'Weapons', constellations:'Constellations', sets:'Artifact sets', teams:'Teams', members:'Team members', alternatives:'Alternative characters', substats:'Substat priority', order:'Talent priority', targets:'Talent targets', er:'Energy Recharge', rotation:'Rotation', why:'Why it works'};
-const itemLabel = {weapons:'weapon', constellations:'constellation', sets:'artifact set', teams:'team', members:'character', alternatives:'alternative', substats:'substat', order:'priority', targets:'talent target', er:'ER target', rotation:'step', why:'note'};
+const cap = {sands:8, goblet:8, circlet:8,members:4, alternatives:12, substats:12, order:10};
+const titles = {sands:'Sands', goblet:'Goblet', circlet:'Circlet',weapons:'Weapons', constellations:'Constellations', sets:'Artifact sets', teams:'Teams', members:'Team members', alternatives:'Alternative characters', substats:'Substat priority', order:'Talent priority', targets:'Talent targets', er:'Energy Recharge', rotation:'Rotation', why:'Why it works'};
+const itemLabel = {sands:'main stat', goblet:'main stat', circlet:'main stat',weapons:'weapon', constellations:'constellation', sets:'artifact set', teams:'team', members:'character', alternatives:'alternative', substats:'substat', order:'priority', targets:'talent target', er:'ER target', rotation:'step', why:'note'};
 
 export function catalogueImage(row) {
   return row?.image || (row?.icon ? gameImage(gameAsset(row.icon)) : '') || '';
@@ -43,6 +49,7 @@ const note = o => field('note','Note',o?.note,'textarea');
 function fields(list,o,ctx) {
   const pick = (kind,key,label,value) => catalogPicker(kind,key,label,value,ctx.catalog);
   switch(list) {
+    case 'sands': case 'goblet': case 'circlet': return select('item','Main stat',mainStatChoices[list],o.item);
     case 'weapons': return pick('weapons','name','Weapon',o.name)+select('rank','Recommendation',ranks,o.rank)+note(o);
     case 'sets': return pick('artifacts','name','Artifact set',o.name)+select('pieces','Pieces',['2','4'],o.pieces)+select('rank','Recommendation',ranks,o.rank)+note(o);
     case 'constellations': return select('level','Constellation',cons,o.level)+select('rank','Recommendation',ranks,o.rank)+note(o);
@@ -68,11 +75,10 @@ export function listView(list, rows=[], ctx={catalog:{}}) {
 }
 export function statsView(artifacts={},talent={},ctx) {
   const main=artifacts.main??{};
-  return '<fieldset class="guide-edit-list" data-main-fields><legend>Main stats</legend>'
-    +select('sands','Sands',stats.slice(0,5),main.sands)
-    +select('goblet','Goblet',[...stats.slice(0,4),'Physical DMG%','Pyro DMG%','Hydro DMG%','Electro DMG%','Cryo DMG%','Dendro DMG%','Anemo DMG%','Geo DMG%'],main.goblet)
-    +select('circlet','Circlet',[...stats.filter(x=>x!=='Energy Recharge'),'Healing Bonus','CRIT Rate or CRIT DMG'],main.circlet)
-    +'</fieldset>'
+  const statsFor = slot => String(main[slot] ?? '').split(/\s*>\s*/).map(s=>s.trim()).filter(Boolean);
+  return '<fieldset class="guide-edit-list"><legend>Main stats</legend>'
+    +'<small>Choose one or more options per slot. The first is preferred.</small>'
+    +mainStatSlots.map(slot=>listView(slot,statsFor(slot),ctx)).join('')+'</fieldset>'
     +'<fieldset class="guide-edit-list" data-sub-fields><legend>Substats</legend>'+listView('substats',artifacts.subs?.list,ctx)+'</fieldset>'
     +'<fieldset class="guide-edit-list" data-priority-fields><legend>Talent build</legend>'+listView('order',talent.order?.list,ctx)+listView('targets',talent.targets,ctx)+'</fieldset>';
 }
@@ -114,7 +120,7 @@ export function readList(root,kind,ctx) {
     if(kind==='sets' && typeof base.pieces==='number' && String(base.pieces)===v.pieces)result.pieces=base.pieces;
     return result;
   });
-  if(kind==='members'||kind==='alternatives'||kind==='substats'||kind==='order')return uniqueRows(rows,'item').slice(0,cap[kind]).map(row=>row.item);
+  if(mainStatSlots.includes(kind)||kind==='members'||kind==='alternatives'||kind==='substats'||kind==='order')return uniqueRows(rows,'item').slice(0,cap[kind]).map(row=>row.item);
   if(kind==='constellations')return rows.filter(r=>r.level);
   if(kind==='weapons'||kind==='sets')return rows.filter(r=>r.name);
   if(kind==='targets')return rows.filter(r=>r.talent && r.level);
@@ -125,7 +131,7 @@ export function readList(root,kind,ctx) {
 export function readBuildFields(root,ctx) {
   const priority=root.querySelector('[data-priority-fields]');
   return {
-    main:values(root.querySelector('[data-main-fields]')),
+    main:Object.fromEntries(mainStatSlots.map(slot=>[slot,readList(root,slot,ctx).join(' > ')]).filter(([,value])=>value)),
     subs:{list:readList(root,'substats',ctx),...values(root.querySelector('[data-sub-fields]'))},
     order:{list:readList(root,'order',ctx),...values(priority)}
   };
