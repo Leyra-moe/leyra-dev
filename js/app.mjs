@@ -19,7 +19,7 @@ import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261208.beta-main';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261214.dev-owner-auto';
+import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261214.dev-no-reset';
 import { api, setApiSessionProvider } from './api.mjs?v=20261214.dev-owner-auto';
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';

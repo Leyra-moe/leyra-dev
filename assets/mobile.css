@@ -410,7 +410,6 @@
     color: #f0dfff; background: #bFA1f218;
   }
   #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button):active { background: #bFA1f224; }
-  #mobile-drawer #demo-reset,
   #mobile-drawer .mobile-community-link { color: #bdb1c8; font-size: .82rem; }
   #mobile-drawer .mobile-menu-list > .mobile-menu-upcoming { color: #bdb1c8; }
   #mobile-drawer .mobile-menu-upcoming small {

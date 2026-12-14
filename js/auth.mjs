@@ -8,7 +8,6 @@ export let accountSettings;
 export async function accessToken() { return undefined; }
 export async function connectAccount(mobile) {
   const notice=document.querySelector('#auth-status');
-  const reset=document.querySelector('#demo-reset');
   const user=demoActive()?demoOwner:null;
   const identity=user?{ name:demoOwner.name, joinedAt:'2026-12-01T12:00:00Z' }:null;
   const report=message=>{if(notice)notice.textContent=message;};
@@ -32,10 +31,6 @@ export async function connectAccount(mobile) {
 
   const status=document.querySelector('#demo-state');
   if(status)status.textContent=user?'Akame · Demo Owner. Changes stay in this browser.':'This demo is only available on the Leyra Dev site.';
-  if(reset){reset.hidden=!user;reset.addEventListener('click',()=>{
-    if(!confirm('Reset the fictional demo data in this browser?'))return;
-    resetDemo();location.reload();
-  });}
   renderMenu(user,identity);
   if(user){
     for(const avatar of document.querySelectorAll('#account-nav [data-account-avatar]'))avatar.innerHTML=icon('users');
