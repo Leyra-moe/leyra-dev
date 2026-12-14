@@ -162,6 +162,7 @@ export function connectMobileNavigation({ nav }) {
       }
     }
 
+    let guestCard;
     const accountSection = document.createElement('section');
     accountSection.className = 'mobile-menu-list mobile-menu-secondary';
     accountSection.setAttribute('aria-label', 'Account options');
@@ -180,16 +181,30 @@ export function connectMobileNavigation({ nav }) {
         decorate(link, path === '#settings/privacy' ? '#settings/account' : path);
         accountSection.append(link);
       }
+      // Guests get a sign-in card at the top, where the profile card sits after login.
       const login = document.querySelector('#discord-account');
+      const action = login.getAttribute('aria-label') || 'Sign in';
       const signIn = document.createElement('button');
       signIn.type = 'button';
+      signIn.className = 'mobile-signin-card';
       signIn.disabled = login.disabled;
-      signIn.innerHTML = icon('users', 18);
-      const caption = document.createElement('span');
-      caption.textContent = login.getAttribute('aria-label') || 'Sign in';
-      signIn.append(caption);
+      signIn.setAttribute('aria-label', action === 'Sign in' ? 'Sign in' : `Sign in: ${action}`);
+      const badge = document.createElement('span');
+      badge.className = 'mobile-signin-icon';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.innerHTML = icon('users', 20);
+      const text = document.createElement('span');
+      text.className = 'mobile-profile-text';
+      const title = document.createElement('strong');
+      title.textContent = 'Sign in';
+      const caption = document.createElement('small');
+      caption.textContent = login.disabled ? 'Not available right now' : action === 'Sign in' ? 'Save builds and track progress' : action;
+      text.append(title, caption);
+      signIn.append(badge, text);
       signIn.onclick = () => dismiss(() => login.click());
-      accountSection.append(signIn);
+      guestCard = document.createElement('div');
+      guestCard.className = 'mobile-profile-section';
+      guestCard.append(signIn);
     }
     const community = document.querySelector('[data-header-community]:not([hidden])')?.cloneNode(true);
     if (community) {
@@ -201,6 +216,7 @@ export function connectMobileNavigation({ nav }) {
     scroller.className = 'mobile-menu-scroll';
     const profileSection = menu && liftProfile(menu);
     if (profileSection) scroller.append(profileSection);
+    else if (guestCard) scroller.append(guestCard);
     scroller.append(links, accountSection);
     body.append(scroller);
     if (menu) {

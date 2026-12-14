@@ -664,3 +664,58 @@ html[data-leyra-reduce-motion] #mobile-drawer .mobile-menu-footer { animation: n
   #mobile-drawer .mobile-profile-card:active { background: linear-gradient(135deg, #a77bf738, #ffffff0d 70%); }
   #mobile-drawer .mobile-profile-section #account-showcase-picker { padding-inline: 4px; }
 }
+
+/* Dev: guest sign-in card in the same spot as the profile card. */
+@media (max-width: 890px) {
+  #mobile-drawer .mobile-signin-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 40px 10px 10px;
+    border: 1px solid #c4a5ff40;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d45c9 100%);
+    box-shadow: 0 8px 24px #6d45c94d, inset 0 1px 0 #ffffff26;
+    color: #fff;
+    text-align: start;
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #mobile-drawer .mobile-signin-card::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 16px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border: solid #ffffffcc;
+    border-width: 2px 2px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  #mobile-drawer .mobile-signin-icon {
+    display: grid; place-items: center;
+    width: 42px; height: 42px; flex: 0 0 42px;
+    border-radius: 50%;
+    background: #ffffff26;
+    box-shadow: inset 0 0 0 1px #ffffff33;
+  }
+  #mobile-drawer .mobile-signin-icon svg { width: 20px; height: 20px; color: #fff; }
+  #mobile-drawer .mobile-signin-card .mobile-profile-text small { color: #ece1ffd9; }
+  #mobile-drawer .mobile-signin-card:active { filter: brightness(1.08); }
+  #mobile-drawer .mobile-signin-card:disabled {
+    background: #ffffff0d; border-color: #ffffff1a; box-shadow: none; color: #b3a5c2; opacity: 1;
+  }
+  #mobile-drawer .mobile-signin-card:disabled .mobile-signin-icon { background: #ffffff0f; }
+  #mobile-drawer .mobile-signin-card:disabled::after { display: none; }
+}
+
+/* Dev: wider sheet; a strip of page stays visible to tap and close. */
+@media (max-width: 890px) {
+  #mobile-drawer .mobile-drawer-panel {
+    width: min(calc(100vw - 56px), 360px);
+    max-width: calc(100% - 56px);
+  }
+}
