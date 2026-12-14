@@ -1,4 +1,4 @@
-import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-main-stats';
+import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-stat-ties';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';

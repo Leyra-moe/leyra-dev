@@ -253,3 +253,7 @@ a.guide-src:hover { color: #fff; background: #a77bf733; }
   .guide-edit-row-actions .button { min-height:44px; }
   .guide-edit-list :is(input,textarea,select) { font-size:1rem; }
 }
+
+/* A relation applies between two stats, not before the first stat. */
+.guide-main-relation { min-width:0; }
+[data-edit-rows] > .guide-edit-row:first-child > .guide-main-relation { display:none; }

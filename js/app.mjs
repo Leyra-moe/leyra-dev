@@ -497,7 +497,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'guides') {
-      const { showGuides } = await import('./guides.mjs?v=20261214.guide-main-stats');
+      const { showGuides } = await import('./guides.mjs?v=20261214.guide-stat-ties');
       if (isCurrent()) await showGuides(content, rawId, { params, isCurrent, rerender: () => void route(false) });
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {

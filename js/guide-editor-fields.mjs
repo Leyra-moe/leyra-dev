@@ -7,6 +7,10 @@ const mainStatChoices = {
   goblet: [...stats.slice(0,4),'Physical DMG%','Pyro DMG%','Hydro DMG%','Electro DMG%','Cryo DMG%','Dendro DMG%','Anemo DMG%','Geo DMG%'],
   circlet: [...stats.filter(x=>x!=='Energy Recharge'),'Healing Bonus','CRIT Rate or CRIT DMG'],
 };
+const mainStatRelations = [
+  {value:'>', label:'Lower priority (>)'},
+  {value:'=', label:'Same priority (=)'},
+];
 const mainStatSlots = Object.keys(mainStatChoices);
 const ranks = ['Best', 'Great', 'Budget', 'Alternative', 'Placeholder'];
 const talents = ['Normal Attack', 'Elemental Skill', 'Elemental Burst'];
@@ -36,12 +40,12 @@ export function catalogPicker(kind, field, label, value='', catalog={}) {
 }
 const field = (key, label, value='', type='text') => '<label class="guide-field"><span>'+e(label)+'</span>'
   +(type === 'textarea' ? '<textarea rows="2" data-val="'+key+'">'+e(value)+'</textarea>' : '<input type="'+type+'" data-val="'+key+'" value="'+e(value)+'">')+'</label>';
-function select(key,label,values,value='') {
+function select(key,label,values,value='',labels={}) {
   const current=String(value ?? '');
   const options = [...new Set([...(values ?? []).map(String), ...(current ? [current] : [])])];
   return '<label class="guide-field"><span>'+e(label)+'</span><select data-val="'+key+'">'
     +'<option value="">'+('Select '+e(label.toLowerCase()))+'</option>'
-    +options.map(x=>'<option value="'+e(x)+'"'+(x===current?' selected':'')+'>'+e(x)+'</option>').join('')
+    +options.map(x=>'<option value="'+e(x)+'"'+(x===current?' selected':'')+'>'+e(labels[x] ?? x)+'</option>').join('')
     +'</select></label>';
 }
 const note = o => field('note','Note',o?.note,'textarea');
@@ -49,7 +53,11 @@ const note = o => field('note','Note',o?.note,'textarea');
 function fields(list,o,ctx) {
   const pick = (kind,key,label,value) => catalogPicker(kind,key,label,value,ctx.catalog);
   switch(list) {
-    case 'sands': case 'goblet': case 'circlet': return select('item','Main stat',mainStatChoices[list],o.item);
+    case 'sands': case 'goblet': case 'circlet': {
+      const labels=Object.fromEntries(mainStatRelations.map(({value,label})=>[value,label]));
+      return select('item','Main stat',mainStatChoices[list],o.item)
+        +'<div class="guide-main-relation">'+select('relation','Compared with previous',Object.keys(labels),o.relation || '>',labels)+'</div>';
+    }
     case 'weapons': return pick('weapons','name','Weapon',o.name)+select('rank','Recommendation',ranks,o.rank)+note(o);
     case 'sets': return pick('artifacts','name','Artifact set',o.name)+select('pieces','Pieces',['2','4'],o.pieces)+select('rank','Recommendation',ranks,o.rank)+note(o);
     case 'constellations': return select('level','Constellation',cons,o.level)+select('rank','Recommendation',ranks,o.rank)+note(o);
@@ -73,11 +81,20 @@ export function listView(list, rows=[], ctx={catalog:{}}) {
     +'<div data-edit-rows>'+(rows ?? []).map(x=>rowView(list,x,ctx)).join('')+'</div>'
     +'<button type="button" class="button" data-row-add>Add '+itemLabel[list]+'</button></fieldset>';
 }
+export function parseMainStatPriority(value) {
+  const tokens=String(value ?? '').split(/\s*([>=])\s*/);
+  return tokens.flatMap((item,i)=>i%2===0 && item.trim() ? [{item:item.trim(), relation:i===0?'>':tokens[i-1]}] : []);
+}
+export function formatMainStatPriority(rows) {
+  return rows.reduce((result,row)=>result
+    ? result + (row.relation==='=' ? ' = ' : ' > ') + row.item
+    : row.item, '');
+}
 export function statsView(artifacts={},talent={},ctx) {
   const main=artifacts.main??{};
-  const statsFor = slot => String(main[slot] ?? '').split(/\s*>\s*/).map(s=>s.trim()).filter(Boolean);
+  const statsFor = slot => parseMainStatPriority(main[slot]);
   return '<fieldset class="guide-edit-list"><legend>Main stats</legend>'
-    +'<small>Choose one or more options per slot. The first is preferred.</small>'
+    +'<small>List options in order. From the second option on, choose lower priority (&gt;) or the same priority (=).</small>'
     +mainStatSlots.map(slot=>listView(slot,statsFor(slot),ctx)).join('')+'</fieldset>'
     +'<fieldset class="guide-edit-list" data-sub-fields><legend>Substats</legend>'+listView('substats',artifacts.subs?.list,ctx)+'</fieldset>'
     +'<fieldset class="guide-edit-list" data-priority-fields><legend>Talent build</legend>'+listView('order',talent.order?.list,ctx)+listView('targets',talent.targets,ctx)+'</fieldset>';
@@ -111,7 +128,7 @@ export function readList(root,kind,ctx) {
       const match=ctx.catalog.weapons?.find(row=>row.name===v.name);
       if(Number.isInteger(match?.rarity)) v.rarity=match.rarity;
     }
-    const result={...Object.fromEntries(Object.entries(base).filter(([k])=>!['name','rank','pieces','level','note','item','talent','alt','members','alternatives','id','label','url','version','checked','value','text'].includes(k))),...v};
+    const result={...Object.fromEntries(Object.entries(base).filter(([k])=>!['name','rank','pieces','level','note','item','relation','talent','alt','members','alternatives','id','label','url','version','checked','value','text'].includes(k))),...v};
     if(kind==='teams') {
       result.members=readList(el,'members',ctx);
       const alternatives=readList(el,'alternatives',ctx);
@@ -120,7 +137,8 @@ export function readList(root,kind,ctx) {
     if(kind==='sets' && typeof base.pieces==='number' && String(base.pieces)===v.pieces)result.pieces=base.pieces;
     return result;
   });
-  if(mainStatSlots.includes(kind)||kind==='members'||kind==='alternatives'||kind==='substats'||kind==='order')return uniqueRows(rows,'item').slice(0,cap[kind]).map(row=>row.item);
+  if(mainStatSlots.includes(kind))return uniqueRows(rows,'item').slice(0,cap[kind]);
+  if(kind==='members'||kind==='alternatives'||kind==='substats'||kind==='order')return uniqueRows(rows,'item').slice(0,cap[kind]).map(row=>row.item);
   if(kind==='constellations')return rows.filter(r=>r.level);
   if(kind==='weapons'||kind==='sets')return rows.filter(r=>r.name);
   if(kind==='targets')return rows.filter(r=>r.talent && r.level);
@@ -131,7 +149,7 @@ export function readList(root,kind,ctx) {
 export function readBuildFields(root,ctx) {
   const priority=root.querySelector('[data-priority-fields]');
   return {
-    main:Object.fromEntries(mainStatSlots.map(slot=>[slot,readList(root,slot,ctx).join(' > ')]).filter(([,value])=>value)),
+    main:Object.fromEntries(mainStatSlots.map(slot=>[slot,formatMainStatPriority(readList(root,slot,ctx))]).filter(([,value])=>value)),
     subs:{list:readList(root,'substats',ctx),...values(root.querySelector('[data-sub-fields]'))},
     order:{list:readList(root,'order',ctx),...values(priority)}
   };
@@ -199,7 +217,13 @@ export function connectGuideFields(form, ctx) {
         row.remove();
         list.querySelector(':scope > [data-row-add]')?.focus();
       } else if(row.previousElementSibling) {
-        row.parentNode.insertBefore(row,row.previousElementSibling);
+        const previous=row.previousElementSibling;
+        if(mainStatSlots.includes(list.dataset.editList)) {
+          const currentRelation=row.querySelector('[data-val="relation"]');
+          const previousRelation=previous.querySelector('[data-val="relation"]');
+          [currentRelation.value, previousRelation.value]=[previousRelation.value, currentRelation.value];
+        }
+        row.parentNode.insertBefore(row,previous);
         button.focus();
       }
     }
