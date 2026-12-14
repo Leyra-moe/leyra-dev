@@ -129,7 +129,7 @@ function bannerCard(lead, character, actor, now) {
   const timing = lead.target ? (d ? `${d}d ${h}h` : `${h}h ${m}m`) : '';
   const action = state === 'published'
     ? `<a class="button primary" href="${route(slug)}">View Guide ${icon('spark', 14)}</a>`
-    : `<span class="guide-soon" role="status">Guide coming soon</span>${can.create(actor) ? `<a class="guide-write" href="${route('studio', 'new=1&character=' + encodeURIComponent(lead.name))}">Write this guide</a>` : ''}`;
+    : `${character ? `<a class="button" href="${route(slug)}">View Guide</a>` : '<span class="guide-soon">Guide coming soon</span>'}${can.create(actor) ? `<a class="guide-write" href="${route('studio', 'new=1&character=' + encodeURIComponent(lead.name))}">Write this guide</a>` : ''}`;
   return `<article class="guide-banner-card" data-guide-banner="${e(slug)}">
     <div class="guide-banner-art">${image ? `<img src="${e(image)}" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer"${iconOnly ? ' class="is-icon"' : ''}>` : ''}</div>
     <div class="guide-banner-copy">
@@ -143,17 +143,14 @@ function bannerCard(lead, character, actor, now) {
 
 function characterCard(character, actor) {
   const state = guideState(character.slug, actor);
-  const published = state === 'published';
-  const tag = published ? 'a' : 'div';
-  const href = published ? ` href="${route(character.slug)}"` : '';
-  return `<li><${tag} class="guide-card" data-guide-state="${state}"${href}>
+  return `<li><a class="guide-card" data-guide-state="${state}" href="${route(character.slug)}">
     ${portrait(character, 56)}
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
       <small>${elementBadge(character.element)}${character.roles.length ? `<span class="guide-card-roles">${e(character.roles.join(' · '))}</span>` : ''}</small>
-      <span class="guide-card-state">${e(stateLabel[state] ?? 'Guide coming soon')}</span>
+      ${state !== 'missing' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     </span>
-  </${tag}></li>`;
+  </a></li>`;
 }
 
 export async function showGuidesHome(content, { params, isCurrent, rerender }) {
@@ -171,12 +168,8 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
       <div class="guides-banners" data-guide-banners aria-live="polite"><p class="guide-loading">Loading current banners…</p></div>
       <p class="guide-server">Banner times for the ${e(servers[server].name)} server, the same as <a href="#events">Events</a>.</p>
     </section>
-    <section class="guides-section" aria-labelledby="guides-new"><h2 id="guides-new">New This Patch</h2><ul class="guide-grid guide-grid-featured" data-guide-new></ul></section>
     <section class="guides-section" aria-labelledby="guides-all">
-      <div class="guides-section-head">
-        <h2 id="guides-all">All Guides</h2>
-        <button type="button" class="guide-browse-toggle" data-guide-browse aria-controls="guides-results">Show all characters</button>
-      </div>
+      <h2 id="guides-all">All Guides</h2>
       <form class="guide-filters" role="search" data-guide-filters>
         <label class="guide-search">${icon('search', 16)}<span class="sr-only">Search characters</span><input type="search" name="q" placeholder="Search characters" autocomplete="off"></label>
         <div class="guide-chips" role="group" aria-label="Element">
@@ -200,9 +193,7 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const filters = content.querySelector('[data-guide-filters]');
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
-  const browse = content.querySelector('[data-guide-browse]');
   let element = '';
-  let showAll = false;
   const paint = () => {
     if (rosterFailed) {
       list.innerHTML = '<li class="guide-empty">The character list could not be loaded. Try reloading.</li>';
@@ -211,19 +202,11 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
     const query = filters.elements.namedItem('q').value.trim().toLowerCase();
     const role = filters.elements.namedItem('role').value;
     const rows = characters.filter(character => (!query || character.name.toLowerCase().includes(query)) &&
-      (!element || character.element === element) && (!role || character.roles.includes(role)) &&
-      (showAll || guideState(character.slug, actor) === 'published'));
+      (!element || character.element === element) && (!role || character.roles.includes(role)));
     list.innerHTML = rows.length ? rows.map(character => characterCard(character, actor)).join('')
-      : `<li class="guide-empty">${showAll ? 'No characters match these filters.' : 'No published guides match. Use “Show all characters” to browse the roster.'}</li>`;
-    const noun = showAll ? 'character' : 'published guide';
-    count.textContent = `${rows.length} ${noun}${rows.length === 1 ? '' : 's'}`;
+      : '<li class="guide-empty">No characters match these filters.</li>';
+    count.textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
   };
-  browse.disabled = rosterFailed;
-  browse.addEventListener('click', () => {
-    showAll = !showAll;
-    browse.textContent = showAll ? 'Show published guides' : 'Show all characters';
-    paint();
-  });
   filters.addEventListener('input', paint);
   filters.addEventListener('submit', event => event.preventDefault());
   for (const chip of filters.querySelectorAll('[data-element]')) {
@@ -235,9 +218,8 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   }
   paint();
 
-  // Banners and New This Patch follow the Events calendar and refresh on their own.
+  // Banners follow the Events calendar and refresh on their own.
   const bannerRoot = content.querySelector('[data-guide-banners]');
-  const newRoot = content.querySelector('[data-guide-new]');
   let feed = readCalendarCache(storage('localStorage'));
   let key = '';
   const paintBanners = () => {
@@ -253,11 +235,6 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
       ? `<h2 class="guide-banner-title">${state === 'live' ? 'On the banner now' : 'Coming next'}${leads[0].version ? ` · Version ${e(leads[0].version)}` : ''}</h2>
          <div class="guide-banner-row">${leads.map(lead => bannerCard(lead, byName.get(lead.name), actor, now)).join('')}</div>`
       : '<p class="guide-empty">The next banners will appear here once Events confirms them.</p>';
-    const seen = new Set();
-    const featured = leads.flatMap(lead => lead.roster).filter(item => item?.name && !seen.has(item.name) && seen.add(item.name))
-      .map(item => byName.get(item.name)).filter(Boolean);
-    newRoot.innerHTML = featured.length ? featured.map(character => characterCard(character, actor)).join('')
-      : '<li class="guide-empty">No featured characters right now.</li>';
   };
   paintBanners();
   const controller = new AbortController();
@@ -352,7 +329,17 @@ async function catalogueHelpers() {
   return { byName: new Map(characters.map(row => [row.name,row])), weapons:weaponMap, artifacts:new Map(artifacts.map(row=>[row.name,row])), weaponRarity: name => weaponMap.get(name)?.rarity ?? 0 };
 }
 
-function renderGuide(content, guide, { params, catalogue, banner = '', actions = '' }) {
+function emptyGuideBody() {
+  const quick = ['Weapon', 'Artifacts', 'Main stats', 'Energy Recharge', 'Talents'];
+  const sections = [['teams','Recommended teams'], ['weapons','Weapons'], ['artifacts','Artifacts and stats'],
+    ['talents','Talent priority'], ['er','Energy Recharge'], ['constellations','Constellations'], ['rotation','Rotation'], ['why','Why it works']];
+  return `<section class="guide-quick" aria-labelledby="guide-quick-title"><h2 id="guide-quick-title">Quick Build</h2><dl>
+    ${quick.map(label => `<div><dt>${label}</dt><dd class="guide-empty">–</dd></div>`).join('')}
+  </dl></section>${sections.map(([key,label]) => `<section class="guide-block" id="guide-${key}" aria-labelledby="guide-${key}-title">
+    <h2 id="guide-${key}-title">${label}</h2><p class="guide-empty">–</p></section>`).join('')}`;
+}
+
+function renderGuide(content, guide, { params, catalogue, banner = '', actions = '', empty = false }) {
   const character = catalogue.byName.get(guide.character);
   const styles = guide.playstyles ?? [];
   const styleId = styles.some(style => style.id === params.get('style')) ? params.get('style') : styles[0]?.id;
@@ -375,7 +362,7 @@ function renderGuide(content, guide, { params, catalogue, banner = '', actions =
     ${styles.length > 1 ? `<div class="guide-styles" role="group" aria-label="Playstyle"><p>Playstyle</p><div role="group">${styles.map(item =>
       `<button type="button" class="guide-style" data-style="${e(item.id)}" aria-pressed="${item.id === style.id}">${e(item.name)}</button>`).join('')}</div>
       <p class="guide-style-summary">${e(style.summary ?? '')}</p></div>` : style.summary ? `<p class="guide-style-summary">${e(style.summary)}</p>` : ''}
-    <div data-guide-body>${quickBuild(guide, style, catalogue)}${guideSections(guide, style, catalogue)}</div>
+    <div data-guide-body>${empty ? emptyGuideBody() : quickBuild(guide, style, catalogue) + guideSections(guide, style, catalogue)}</div>
   </article>`;
   for (const button of content.querySelectorAll('[data-style]')) {
     button.addEventListener('click', () => {
@@ -409,22 +396,22 @@ export async function showGuide(content, slug, { params, isCurrent, rerender }) 
     connectReviewActions(content, actor);
     return;
   }
-  const guide = store.published(slug);
-  if (!guide) {
-    const character = catalogue.byName.get([...catalogue.byName.keys()].find(name => slugify(name) === slug));
+  const published = store.published(slug);
+  const known = published ? null : [...catalogue.byName.values()].find(character => character.slug === slug);
+  if (!published && !known) {
     content.innerHTML = `<div class="guide-page guide-missing"><a class="back" href="#guides">${icon('spark', 14)} Guides</a>
-      <section class="empty-state"><h1>${e(character?.name ?? 'This')} guide is coming soon</h1>
-      <p>There is no published guide for this character yet.</p>
-      ${can.create(actor) && character ? `<a class="button primary" href="${route('studio', 'new=1&character=' + encodeURIComponent(character.name))}">Write this guide</a>` : ''}
-      <a class="button" href="#guides">Browse all guides</a></section></div>`;
-    document.title = 'Leyra | Guide coming soon';
+      <section class="empty-state"><h1>Character guide not found</h1><a class="button" href="#guides">Browse all guides</a></section></div>`;
+    document.title = 'Leyra | Guide not found';
     return;
   }
+  const guide = published ?? { character: known.name, slug, tagline: 'No guide has been published for this character yet.' };
   const mine = store.drafts(actor).find(draft => draft.slug === slug && draft.authorId === actor.id);
   const actions = can.create(actor) ? `<p class="guide-actions">${mine
-    ? `<a class="button" href="${route('studio', 'edit=' + mine.id)}">${icon('pencil', 14)} Continue your revision</a>`
-    : `<a class="button" href="${route('studio', 'new=1&character=' + encodeURIComponent(guide.character))}">${icon('pencil', 14)} Suggest a revision</a>`}</p>` : '';
-  renderGuide(content, guide, { params, catalogue, actions });
+    ? can.edit(actor, mine)
+      ? `<a class="button" href="${route('studio', 'edit=' + mine.id)}">${icon('pencil', 14)} Continue your draft</a>`
+      : `<a class="button" href="${route(slug, 'draft=' + mine.id)}">View your draft</a>`
+    : `<a class="button" href="${route('studio', 'new=1&character=' + encodeURIComponent(guide.character))}">${icon('pencil', 14)} ${published ? 'Suggest a revision' : 'Write this guide'}</a>`}</p>` : '';
+  renderGuide(content, guide, { params, catalogue, actions, empty: !published });
   document.title = `Leyra | ${guide.character} Guide`;
 }
 
