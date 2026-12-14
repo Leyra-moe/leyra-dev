@@ -692,3 +692,18 @@ html[data-leyra-reduce-motion] #mobile-drawer .mobile-menu-footer { animation: n
     max-width: calc(100% - 90px);
   }
 }
+
+/* Dev: tighter rows so more of the sheet fits; a fade hints at more below. */
+@media (max-width: 890px) {
+  #mobile-drawer :is(.mobile-menu-list, #account-menu) :is(a, button, .mobile-menu-upcoming) { min-height: 42px; padding-block: 4px; }
+  #mobile-drawer .mobile-menu-label { margin-block: 2px; }
+  #mobile-drawer .mobile-menu-secondary { margin-top: 8px; padding-top: 8px; }
+  #mobile-drawer .mobile-profile-section { margin-bottom: 8px; }
+  #mobile-drawer .mobile-profile-section .mobile-profile-card { min-height: 56px; padding-block: 7px; }
+  #mobile-drawer .mobile-profile-avatar { width: 38px; height: 38px; flex-basis: 38px; }
+  #mobile-drawer .mobile-menu-scroll {
+    padding-bottom: 18px;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  }
+}
