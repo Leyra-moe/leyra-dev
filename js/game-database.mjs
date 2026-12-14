@@ -412,8 +412,9 @@ export function gameArchiveHeader(item, category, { kicker = categories[category
   const artwork = category !== 'characters' && d.artwork && d.artwork !== item.icon && gameAsset(d.artwork) ? d.artwork : '';
   const compact = compactFallback && !official.art && !artwork;
   const characterClass = category === 'characters' ? ' game-banner-character' : '';
+  const bannerImage = image(artwork || item.icon, 'game-banner-art', 'eager', official.art || (compact ? official.portrait : ''));
   return `<header class="game-banner${characterClass}${compact ? ' game-banner-compact' : ''}" data-element="${element}" data-rarity="${Number(item.rarity)||0}">
-    ${image(artwork || item.icon, 'game-banner-art', 'eager', official.art || (compact ? official.portrait : ''))}
+    ${category === 'characters' && !compact ? `<div class="game-banner-art-frame">${bannerImage}</div>` : bannerImage}
     <div><p class="game-kicker">${e(kicker)}${rarity(item) ? ` <span class="game-rarity">${e(rarity(item))}</span>` : ''}</p>
     <h1>${e(heading)}</h1>${d.title ? `<h2>${e(d.title)}</h2>` : ''}${text(d.description)}
     ${facts([['Element',item.element],['Weapon type',item.weapon],['Region',item.region],['Birthday',d.birthday],['Affiliation',d.affiliation],

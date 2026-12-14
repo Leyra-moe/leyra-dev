@@ -49,7 +49,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.public-skeleton-parity';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261211.achievement-progress';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261214.website-artwork-guides';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261214.compact-character-art';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.public-skeleton-parity';
 
@@ -497,7 +497,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'guides') {
-      const { showGuides } = await import('./guides.mjs?v=20261214.website-artwork-guides');
+      const { showGuides } = await import('./guides.mjs?v=20261214.compact-character-art');
       if (isCurrent()) {
         const disconnect = await showGuides(content, rawId, { params, isCurrent, rerender: () => void route(false) });
         if (isCurrent()) disconnectTooltips = disconnect;
