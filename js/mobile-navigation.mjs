@@ -126,34 +126,11 @@ export function connectMobileNavigation({ nav }) {
       const path = original.getAttribute('href') === '/leaderboard' ? '#leaderboards' : linkRoute(original);
       const group = navigationGroups[path.slice(1)];
       const clone = original.cloneNode(true);
-      if (!group || path === '#tools') {
-        clone.removeAttribute('aria-current');
-        if (path && isActive(path)) clone.setAttribute('aria-current', active === path ? 'page' : 'location');
-        else if (path === '#tools' && group.some(([key]) => isActive(key))) clone.setAttribute('aria-current', 'location');
-        decorate(clone, path);
-        links.append(clone);
-        continue;
-      }
-      const label = clone.textContent.trim();
-      const button = groupButton(clone.childNodes);
-      if (isActive(path) || group.some(([key]) => isActive(key))) button.dataset.current = '';
-      button.addEventListener('click', () => {
-        const pane = document.createElement('nav');
-        pane.className = 'mobile-menu-list';
-        pane.setAttribute('aria-label', label);
-        for (const [key, name, glyph] of [[path, 'Overview', 'nav-book'], ...group]) {
-          const link = document.createElement('a');
-          link.innerHTML = icon(glyph, 18);
-          const caption = document.createElement('span');
-          caption.textContent = name;
-          link.append(caption);
-          if (key === active || (key !== path && isActive(key))) link.setAttribute('aria-current', 'page');
-          decorate(link, key);
-          pane.append(link);
-        }
-        showSubmenu(label, pane, button);
-      });
-      links.append(button);
+      clone.removeAttribute('aria-current');
+      if (path && isActive(path)) clone.setAttribute('aria-current', active === path ? 'page' : 'location');
+      else if (group?.some(([key]) => isActive(key))) clone.setAttribute('aria-current', 'location');
+      decorate(clone, path);
+      links.append(clone);
     }
 
     const secondary = document.createElement('div');
