@@ -3,7 +3,7 @@ import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.pu
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-names';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { api } from './api.mjs?v=20261214.dev-owner-demo';
+import { api } from './api.mjs?v=20261214.dev-owner-auto';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';

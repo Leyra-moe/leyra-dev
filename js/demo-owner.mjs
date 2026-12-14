@@ -1,5 +1,5 @@
 // Dev-only fixtures. This module has no network client and never issues tokens.
-export const demoOwner = Object.freeze({ id:'00000000-0000-4000-8000-000000000001', name:'Demo Owner', username:'demo_owner' });
+export const demoOwner = Object.freeze({ id:'00000000-0000-4000-8000-000000000001', name:'Akame', username:'akame' });
 export const demoStorageKey = 'leyra-dev.owner-demo.v1';
 export const demoUid = '700000001';
 const exampleId = 'p-00000000000000000000000000000001';
@@ -26,7 +26,13 @@ function baseline() {
 function refusal(message='This action is not available in the local demo.', code='demo_unavailable') { return Object.assign(new Error(message), {code}); }
 export function createDemoApi({storage, isActive=()=>false}={}) {
   let state = baseline();
-  try { const raw=storage?.getItem(demoStorageKey); if(raw) state={...state,...JSON.parse(raw)}; } catch {}
+  try { const raw=storage?.getItem(demoStorageKey); if(raw) {
+    state={...state,...JSON.parse(raw)};
+    if(state.profile?.displayName==='Demo Owner')state.profile.displayName=demoOwner.name;
+    if(state.profile?.username==='demo_owner')state.profile.username=demoOwner.username;
+    const owner=state.users.find(row=>row.id===demoOwner.id);
+    if(owner){owner.display_name=demoOwner.name;owner.username=demoOwner.username;}
+  } } catch {}
   const persist = () => { try { storage?.setItem(demoStorageKey,JSON.stringify(state)); } catch {} };
   const reset = () => { state=baseline(); persist(); };
   const done = (data={}) => { persist(); return {ok:true,...clone(data)}; };

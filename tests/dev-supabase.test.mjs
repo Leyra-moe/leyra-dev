@@ -34,3 +34,16 @@ test('owner simulation never sends traffic and does not issue access tokens',asy
   assert.equal((await fresh.api('admin',{operation:'read',section:'users'})).rows.find(x=>x.id===member.id).role,'Member');
   assert.equal(fetch.mock.callCount(),0);
 });
+
+test('the Dev site automatically uses Akame without session storage or a network call',async t=>{
+  const loc=Object.getOwnPropertyDescriptor(globalThis,'location');
+  t.after(()=>loc?Object.defineProperty(globalThis,'location',loc):delete globalThis.location);
+  Object.defineProperty(globalThis,'location',{configurable:true,value:new URL(devSite)});
+  const spy=t.mock.method(globalThis,'fetch',()=>{throw new Error('No external network in owner demo');});
+  const {api}=await import('../js/api.mjs');
+  assert.equal((await api('availability')).role,'Owner');
+  assert.equal((await api('user',{operation:'me'})).profile.displayName,'Akame');
+  Object.defineProperty(globalThis,'location',{configurable:true,value:new URL('https://leyra.org/')});
+  await assert.rejects(api('admin',{operation:'read',section:'users'}),/only available on the Leyra Dev site/);
+  assert.equal(spy.mock.callCount(),0);
+});
