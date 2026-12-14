@@ -1,5 +1,5 @@
 // Public metadata snapshot on the same origin; no Supabase or account required.
-const snapshotUrl = new URL('../assets/data/collection-catalogue.json?v=20261209.enka-snapshot1', import.meta.url);
+const snapshotUrl = new URL('../assets/data/collection-catalogue.json?v=20261214.character-artwork-header', import.meta.url);
 const categories = new Set(['characters','weapons','artifacts']);
 let pending;
 export async function publishedCatalogue(category) {

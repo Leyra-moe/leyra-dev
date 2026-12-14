@@ -429,3 +429,32 @@
 }
 
 .db-card-badge .game-filter-initial { color:#eee7fa; font-size:.65rem; font-weight:740; line-height:1; }
+
+/* Shared character hero for the archive and Guides. */
+.game-banner.game-banner-character {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  column-gap: clamp(20px, 3.2vw, 58px);
+  padding: clamp(16px, 2.4vw, 40px);
+  border: 1px solid color-mix(in srgb, var(--element,var(--accent)) 27%, transparent);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 23% 45%, color-mix(in srgb, var(--element,var(--accent)) 24%, transparent), transparent 58%),
+    linear-gradient(120deg, color-mix(in srgb, var(--element,var(--accent)) 11%, var(--surface)), var(--surface) 72%);
+}
+.game-banner-character > div { min-width: 0; }
+.game-banner-character .game-banner-art {
+  width: 100%; height: clamp(260px, 32vw, 490px); object-fit: contain; object-position: center;
+  filter: drop-shadow(0 10px 24px #08071065);
+}
+.game-banner-character h1 { font-size: clamp(2rem,4.1vw,4.45rem); }
+.game-banner-character .game-kicker { font-size: .79rem; letter-spacing: .07em; text-transform: uppercase; }
+.game-banner-character .game-description { max-width: 65ch; }
+.game-banner-character .game-facts { grid-template-columns: repeat(auto-fit, minmax(min(126px,100%), 1fr)); gap: .52rem; max-width: 48rem; }
+.game-banner-character .game-facts div { border: 1px solid #ffffff0f; background: color-mix(in srgb,var(--raised) 80%,transparent); }
+.game-banner.game-banner-character.game-banner-compact { grid-template-columns: auto minmax(0,1fr); align-items: start; column-gap: clamp(12px,2.4vw,25px); }
+.game-banner-character.game-banner-compact .game-banner-art { width: clamp(64px,12vw,112px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 12px; background: #ffffff10; filter: none; }
+@media (max-width: 700px) {
+  .game-banner.game-banner-character:not(.game-banner-compact) { grid-template-columns: minmax(0,1fr); row-gap: 8px; }
+  .game-banner-character:not(.game-banner-compact) .game-banner-art { height: clamp(220px,67vw,355px); }
+  .game-banner-character .game-facts { grid-template-columns: repeat(auto-fit,minmax(min(105px,100%),1fr)); }
+}

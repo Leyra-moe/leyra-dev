@@ -1,11 +1,11 @@
-import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261214.guide-archive-header';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261214.character-artwork-header';
 import { publishedGameDetail } from './game-details.mjs';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-stat-ties';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261209.local-collection';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261214.character-artwork-header';
 import { characters as tierCharacters, roles as tierRoles } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';

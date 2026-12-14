@@ -1,6 +1,6 @@
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { publishedGameDetail } from './game-details.mjs';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261209.local-collection';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261214.character-artwork-header';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
@@ -404,12 +404,18 @@ async function resolvedGameDetail(category,id) {
   return item ? {item,local:true,staticUnavailable} : null;
 }
 
-export function gameArchiveHeader(item, category, { kicker = categories[category], heading = item.name, extra = '', compactFallback = false } = {}) {
+// These published splash images are already available from Leyra's game asset provider.
+const characterArtworkFallback = Object.freeze({ '10000136': 'UI_Gacha_AvatarImg_Mitya', '10000137': 'UI_Gacha_AvatarImg_Valeriy' });
+export function gameArchiveHeader(item, category, { kicker = categories[category], heading = item.name, extra = '', compactFallback = category === 'characters' } = {}) {
   const d = item.detail ?? {};
   const element = elementOrder.includes(item.element) ? item.element.toLowerCase() : '';
-  const compact = compactFallback && (!d.artwork || d.artwork === item.icon || !gameAsset(d.artwork));
-  return `<header class="game-banner${compact ? ' game-banner-compact' : ''}" data-element="${element}" data-rarity="${Number(item.rarity)||0}">
-    ${image(compact ? item.icon : d.artwork ?? item.icon, 'game-banner-art', 'eager')}
+  const knownArtwork = d.artwork && d.artwork !== item.icon && gameAsset(d.artwork) ? d.artwork : '';
+  const fallbackArtwork = category === 'characters' ? characterArtworkFallback[item.id] : '';
+  const artwork = knownArtwork || fallbackArtwork;
+  const compact = compactFallback && !artwork;
+  const characterClass = category === 'characters' ? ' game-banner-character' : '';
+  return `<header class="game-banner${characterClass}${compact ? ' game-banner-compact' : ''}" data-element="${element}" data-rarity="${Number(item.rarity)||0}">
+    ${image(artwork || item.icon, 'game-banner-art', 'eager')}
     <div><p class="game-kicker">${e(kicker)}${rarity(item) ? ` <span class="game-rarity">${e(rarity(item))}</span>` : ''}</p>
     <h1>${e(heading)}</h1>${d.title ? `<h2>${e(d.title)}</h2>` : ''}${text(d.description)}
     ${facts([['Element',item.element],['Weapon type',item.weapon],['Region',item.region],['Birthday',d.birthday],['Affiliation',d.affiliation],
@@ -423,11 +429,7 @@ export async function gameDetail(root,category,id,active){
   if(!active())return;
   if(result?.item && !result.item.detail){
     const item=result.item;
-    const element=elementOrder.includes(item.element)?item.element.toLowerCase():'';
-    root.innerHTML=`<div class="game-detail"><section class="game-banner" data-element="${element}" data-rarity="${qualityTone(item)}">
-      ${image(item.icon,'game-banner-art','eager')}
-      <div><p class="game-kicker">${categories[category]} <span class="game-rarity">${e(rarity(item))}</span></p>
-      <h1>${e(item.name)}</h1>${facts([['Element',item.element],['Weapon type',item.weapon]])}</div></section>
+    root.innerHTML=`<div class="game-detail">${gameArchiveHeader(item,category)}
       <p class="game-source">${result.staticUnavailable?'Detailed game data could not be loaded. Please try again.':'No detailed record is available for this entry in the bundled game data.'}</p>
       <a class="button" href="#${category}">Browse ${categories[category]}</a></div>`;
     return;

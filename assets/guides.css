@@ -269,8 +269,6 @@ a.guide-weapon-card { color: inherit; }
 a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
 .guide-db-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Match the character archive header; never stretch catalogue portraits. */
-.guide-page .game-banner.game-banner-compact { grid-template-columns: auto minmax(0,1fr); align-items: start; gap: clamp(12px,2.4vw,25px); }
-.guide-page .game-banner-compact .game-banner-art { width: clamp(64px,12vw,112px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 12px; background: #ffffff10; }
+/* Guide-only details inside the shared archive header. */
 .guide-archive-extra { display: grid; gap: 7px; }
 .guide-archive-extra:empty { display: none; }
