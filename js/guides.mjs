@@ -87,9 +87,9 @@ const stateLabel = { published: 'Guide', missing: 'Guide coming soon', draft: 'Y
 const portrait = (character, size = 56) => character?.image
   ? `<img src="${e(character.image)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
   : `<span class="guide-portrait-fallback" aria-hidden="true">${e((character?.name ?? '?').slice(0, 1))}</span>`;
-const guideItemImage = row => {
+const guideItemImage = (row, size = 25) => {
   const src=catalogueImage(row);
-  return src ? `<img class="guide-item-icon" src="${e(src)}" alt="" width="25" height="25" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '';
+  return src ? `<img class="guide-item-icon" src="${e(src)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '';
 };
 const elementBadge = element => element ? `<span class="guide-element" data-element="${e(element.toLowerCase())}">${e(element)}</span>` : '';
 
@@ -303,9 +303,20 @@ function guideSections(guide, style, catalogue) {
     ${team.alternatives?.length ? `<ul class="guide-team-members guide-team-alternatives" aria-label="Alternative characters">${team.alternatives.map(member).join('')}</ul>` : ''}
     ${team.alt ? `<p><strong>Alternative:</strong> ${e(team.alt)}</p>` : ''}${team.note ? `<p>${e(team.note)}</p>` : ''}</article>`).join('');
   const weapons = guide.weapons.map(weapon => {
-    const rarity = weapon.rarity ?? catalogue.weaponRarity(weapon.name);
-    return `<li><span class="guide-rank" data-rank="${e(String(weapon.rank ?? '').toLowerCase())}">${e(weapon.rank ?? '')}</span>
-      <div>${guideItemImage(catalogue.weapons?.get(weapon.name))}<strong>${e(weapon.name)}</strong>${rarity ? ` <span class="guide-stars" aria-label="${rarity} star">${'★'.repeat(rarity)}</span>` : ''}<p>${e(weapon.note ?? '')}</p></div></li>`;
+    const value = Number(weapon.rarity ?? catalogue.weaponRarity(weapon.name));
+    const rarity = Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+    const image = guideItemImage(catalogue.weapons?.get(weapon.name), 48);
+    return `<li class="guide-weapon-card" data-rarity="${rarity ?? 'unknown'}">
+      ${image ? `<span class="guide-weapon-icon">${image}</span>` : ''}
+      <div class="guide-weapon-info">
+        <h3>${e(weapon.name)}</h3>
+        ${rarity || weapon.rank ? `<div class="guide-weapon-tags">
+          ${rarity ? `<span class="guide-weapon-rarity"><span aria-hidden="true">${rarity} ★</span><span class="sr-only">${rarity}-star weapon</span></span>` : ''}
+          ${weapon.rank ? `<span class="guide-rank" data-rank="${e(String(weapon.rank).toLowerCase())}">${e(weapon.rank)}</span>` : ''}
+        </div>` : ''}
+        ${weapon.note ? `<p>${e(weapon.note)}</p>` : ''}
+      </div>
+    </li>`;
   }).join('');
   const artifacts = style.artifacts ?? {};
   const main = artifacts.main ?? {};
@@ -325,7 +336,7 @@ function guideSections(guide, style, catalogue) {
   const why = (style.why ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
   return [
     section('guide-teams', 'Recommended teams', teams ? `<div class="guide-teams">${teams}</div>` : ''),
-    section('guide-weapons', 'Weapons', weapons ? `<ol class="guide-list">${weapons}</ol>` : ''),
+    section('guide-weapons', 'Weapons', weapons ? `<ol class="guide-weapons">${weapons}</ol>` : ''),
     section('guide-artifacts', 'Artifacts and stats', artifactBody.trim()),
     section('guide-talents', 'Talent priority', talentBody.trim()),
     section('guide-er', 'Energy Recharge', er),

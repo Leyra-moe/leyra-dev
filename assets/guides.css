@@ -155,15 +155,31 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
 .guide-team-members li { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: .72rem; color: var(--muted); }
 .guide-team-members img, .guide-team-members .guide-portrait-fallback { width: 44px; height: 44px; border-radius: 12px; background: var(--raised); object-fit: cover; }
 .guide-team p { font-size: .82rem; }
-.guide-list, .guide-cons, .guide-steps, .guide-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.guide-list li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: start; }
-.guide-list p { font-size: .84rem; }
+.guide-weapons, .guide-cons, .guide-steps, .guide-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .guide-rank { display: inline-flex; justify-content: center; padding: 3px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .03em; color: #d3c8df; background: #ffffff0f; }
 .guide-rank[data-rank="best"] { color: #211631; background: var(--accent); }
 .guide-rank[data-rank="great"] { color: #e8dbff; background: #a77bf740; }
 .guide-rank[data-rank="budget"] { color: #a7f0dc; background: #4fd6b021; }
 .guide-rank[data-rank="placeholder"] { color: #f1c789; background: #f5b14a1a; }
-.guide-stars { color: #f2c46b; font-size: .74rem; letter-spacing: -.05em; }
+.guide-weapons { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 720px) { .guide-weapons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1120px) { .guide-weapons { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.guide-weapon-card {
+  --weapon-ink: #e4d7f0; --weapon-tint: #ffffff08; --weapon-border: #ffffff1a; --weapon-icon: #ffffff0f;
+  display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 14px;
+  border: 1px solid var(--weapon-border); border-inline-start: 3px solid var(--weapon-ink); border-radius: 12px;
+  background: linear-gradient(110deg, var(--weapon-tint), transparent 100%), #17141e;
+}
+.guide-weapon-card[data-rarity="5"] { --weapon-ink: #ffda82; --weapon-tint: #be801837; --weapon-border: #be801863; --weapon-icon: #be801835; }
+.guide-weapon-card[data-rarity="4"] { --weapon-ink: #debeff; --weapon-tint: #9357d837; --weapon-border: #9357d870; --weapon-icon: #9357d83d; }
+.guide-weapon-card[data-rarity="3"] { --weapon-ink: #a7d6ff; --weapon-tint: #357dd037; --weapon-border: #357dd071; --weapon-icon: #357dd03d; }
+.guide-weapon-icon { display: grid; place-items: center; flex: 0 0 56px; width: 56px; height: 56px; border-radius: 10px; background: var(--weapon-icon); }
+.guide-weapon-icon .guide-item-icon { width: 48px; height: 48px; margin: 0; }
+.guide-weapon-info { display: grid; gap: 5px; min-width: 0; }
+.guide-weapon-info h3 { font-size: .98rem; line-height: 1.3; overflow-wrap: anywhere; }
+.guide-weapon-info p { font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+.guide-weapon-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.guide-weapon-rarity { border: 1px solid var(--weapon-border); border-radius: 999px; padding: 2px 8px; color: var(--weapon-ink); font-size: .76rem; font-weight: 750; }
 .guide-set { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: start; font-size: .88rem; }
 .guide-mainstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .guide-mainstats > div { padding: 10px; border-radius: 12px; background: #ffffff08; }
@@ -224,7 +240,7 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
   .guide-hero { grid-template-columns: 1fr; }
   .guide-hero-art img { min-height: 0; height: 240px; mask-image: linear-gradient(180deg, #000 65%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 65%, transparent); }
   .guide-hero-copy { margin-top: -60px; }
-  .guide-list li, .guide-set { grid-template-columns: 1fr; gap: 4px; }
+  .guide-set { grid-template-columns: 1fr; gap: 4px; }
   .guide-mainstats { grid-template-columns: 1fr; }
   .guide-table thead { display: none; }
   .guide-table, .guide-table tbody, .guide-table tr, .guide-table th, .guide-table td { display: block; width: auto; }
