@@ -51,7 +51,7 @@
   html[data-mobile-drawer] .site-header { position: relative; inset-block-start: calc(0px - var(--mobile-scroll-offset)); }
   .mobile-drawer[open] {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     inset: 0;
     width: 100%;
     max-width: none;
@@ -214,8 +214,8 @@
   }
 }
 
-@keyframes mobile-drawer-in { from { transform: translateY(var(--mobile-drawer-offset, 100%)); } to { transform: translateY(0); } }
-@keyframes mobile-drawer-out { from { transform: translateY(0); } to { transform: translateY(var(--mobile-drawer-offset, 100%)); } }
+@keyframes mobile-drawer-in { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes mobile-drawer-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-7px); } }
 @keyframes mobile-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mobile-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -332,18 +332,24 @@
   .site-header #account-toggle .desktop-menu-icon { display: block !important; color: var(--muted); flex: none; }
   .site-header #header-account-name { max-width: clamp(36px, calc(100vw - 245px), 145px); font-size: .83rem; }
 
-  #mobile-drawer[open] { justify-content: center; }
-  #mobile-drawer::backdrop { background: #08070db5; }
+  #mobile-drawer[open] {
+    --mobile-menu-top: calc(var(--site-header-height, 60px) + 7px);
+    justify-content: flex-end;
+    padding: var(--mobile-menu-top) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  #mobile-drawer::backdrop {
+    background: linear-gradient(transparent 0 var(--site-header-height, 60px), #08070d70 var(--site-header-height, 60px));
+  }
   #mobile-drawer .mobile-drawer-panel {
     box-sizing: border-box;
-    max-width: 480px;
-    max-height: min(660px, calc(100dvh - max(24px, env(safe-area-inset-top))));
-    padding: 0 max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    max-width: 400px;
+    max-height: min(660px, calc(100dvh - var(--mobile-menu-top) - max(8px, env(safe-area-inset-bottom))));
+    padding: 7px 10px 9px;
     background: #19161f;
     color: #f5effa;
-    border: 0;
-    border-top: 1px solid #42384c;
-    border-radius: 23px 23px 0 0;
+    border: 1px solid #42384c;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px #0e0a177a;
   }
   #mobile-drawer .mobile-drawer-heading {
     position: sticky; z-index: 1; top: 0;
@@ -355,10 +361,23 @@
     flex: 1; margin: 0; padding: 0 9px; font-size: 1.18rem; font-weight: 700;
     letter-spacing: -.025em; color: inherit;
   }
-  #mobile-drawer .mobile-drawer-heading button {
+  #mobile-drawer .mobile-drawer-heading button,
+  #mobile-drawer > [data-close-drawer] {
     display: grid; place-items: center; width: 44px; height: 44px;
     min-width: 44px; padding: 0; border: 0; box-shadow: none; border-radius: 50%;
     background: transparent; color: #cfc4d8;
+  }
+  #mobile-drawer .mobile-drawer-heading:has([data-menu-back][hidden]) { min-height: 0; }
+  #mobile-drawer .mobile-drawer-heading:has([data-menu-back][hidden]) h2 {
+    position: absolute; width: 1px; height: 1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  #mobile-drawer > [data-close-drawer] {
+    position: absolute; z-index: 2;
+    inset-block-start: max(8px, env(safe-area-inset-top));
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    background: var(--raised); border: 1px solid #55426c;
+    border-radius: 10px; color: #eee3fb;
   }
   #mobile-drawer .mobile-menu-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
   #mobile-drawer .mobile-menu-secondary { border-top: 1px solid #3c3345; margin-top: 6px; padding-top: 5px; }
