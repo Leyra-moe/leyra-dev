@@ -383,6 +383,19 @@
     background: var(--raised); border: 1px solid #55426c;
     border-radius: 10px; color: #eee3fb;
   }
+  #mobile-drawer .mobile-drawer-panel { overflow: hidden; }
+  #mobile-drawer .mobile-drawer-content {
+    display: flex; flex-direction: column; height: 100%; min-height: 0;
+  }
+  #mobile-drawer .mobile-menu-scroll {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  }
+  #mobile-drawer .mobile-menu-footer {
+    flex: 0 0 auto; border-top: 1px solid #e6d5ff1c; margin-top: 5px; padding-top: 5px;
+  }
+  #mobile-drawer .mobile-menu-footer #account-sign-out { color: #e6bdc8; }
+  #mobile-drawer .mobile-menu-footer #account-sign-out svg { color: currentColor; }
+  .site-header #discord-account .demo-login-label { display: none; }
   #mobile-drawer .mobile-menu-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
   #mobile-drawer .mobile-menu-secondary { border-top: 1px solid #e6d5ff1c; margin: 5px 0 0; padding-top: 5px; }
   #mobile-drawer #account-menu {

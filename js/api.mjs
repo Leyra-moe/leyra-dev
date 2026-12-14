@@ -3,7 +3,23 @@ import { isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
 
 function storage(name) { try { return globalThis[name]; } catch { return undefined; } }
 // This only selects the local simulator on the exact Dev project URL.
-export function demoActive() { return isDevWriteLocation(globalThis.location ?? {}); }
+export const demoAvailable = () => isDevWriteLocation(globalThis.location ?? {});
+const signedOutKey = 'leyra-dev.signed-out.v1';
+export function demoActive() {
+  if (!demoAvailable()) return false;
+  try { return storage('sessionStorage')?.getItem(signedOutKey) !== '1'; }
+  catch { return true; }
+}
+export function setDemoSignedIn(signedIn) {
+  if (!demoAvailable()) return false;
+  const session = storage('sessionStorage');
+  try {
+    if (!session) return false;
+    if (signedIn) session.removeItem(signedOutKey);
+    else session.setItem(signedOutKey, '1');
+    return demoActive() === Boolean(signedIn);
+  } catch { return false; }
+}
 const local = createDemoApi({storage:storage('localStorage'),isActive:demoActive});
 export function resetDemo() { if (demoActive()) local.reset(); }
 export function setApiSessionProvider() {

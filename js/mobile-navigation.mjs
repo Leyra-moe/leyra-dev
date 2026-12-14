@@ -10,10 +10,14 @@ export function connectMobileNavigation({ nav }) {
   const menuButton = document.querySelector('.mobile-toggle');
   const closeButton = drawer.querySelector('[data-close-drawer]');
   const panel = drawer.querySelector('.mobile-drawer-panel');
-  let trigger, accountMenu, accountParent, accountPosition, scroll, afterBack;
+  let trigger, accountMenu, accountParent, accountPosition, logoutButton, logoutParent, scroll, afterBack;
 
   function finish() {
     if (!drawer.open) return;
+    if (logoutButton) {
+      logoutParent.append(logoutButton);
+      logoutButton = logoutParent = undefined;
+    }
     if (accountMenu) {
       accountMenu.hidden = true;
       accountParent.insertBefore(accountMenu,accountPosition);
@@ -123,7 +127,10 @@ export function connectMobileNavigation({ nav }) {
       const signIn = document.createElement('button');
       signIn.type = 'button';
       signIn.disabled = login.disabled;
-      signIn.innerHTML = icon('discord', 18) + '<span>Sign in with Discord</span>';
+      signIn.innerHTML = icon('users', 18);
+      const caption = document.createElement('span');
+      caption.textContent = login.getAttribute('aria-label') || 'Sign in';
+      signIn.append(caption);
       signIn.onclick = () => dismiss(() => login.click());
       accountSection.append(signIn);
     }
@@ -133,7 +140,20 @@ export function connectMobileNavigation({ nav }) {
       community.className = 'mobile-community-link';
       links.append(community);
     }
-    body.append(links, accountSection);
+    const scroller = document.createElement('div');
+    scroller.className = 'mobile-menu-scroll';
+    scroller.append(links, accountSection);
+    body.append(scroller);
+    if (menu) {
+      logoutButton = menu.querySelector('#account-sign-out');
+      if (logoutButton) {
+        logoutParent = logoutButton.parentNode;
+        const footer = document.createElement('div');
+        footer.className = 'mobile-menu-list mobile-menu-footer';
+        footer.append(logoutButton);
+        body.append(footer);
+      }
+    }
   }
 
   menuButton.addEventListener('click',() => {
