@@ -464,9 +464,10 @@
 }
 .game-banner-character .game-banner-art-frame > .game-banner-art {
   position: absolute;
-  inset: 5px 0 auto;
+  inset: 5px auto auto -14%;
   display: block;
-  width: 100%;
+  width: 128%;
+  max-width: none;
   height: clamp(345px, 35vw, 480px);
   object-fit: contain;
   object-position: center top;
