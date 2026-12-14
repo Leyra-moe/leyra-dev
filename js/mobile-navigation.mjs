@@ -34,6 +34,10 @@ export function connectMobileNavigation({ nav }) {
     document.documentElement.removeAttribute('data-mobile-drawer');
     document.documentElement.style.removeProperty('--mobile-scroll-offset');
     window.scrollTo(0,scroll);
+    trigger?.removeAttribute('data-mobile-close-aligned');
+    delete drawer.dataset.closeAligned;
+    drawer.style.removeProperty('--mobile-close-x');
+    drawer.style.removeProperty('--mobile-close-y');
     trigger?.setAttribute('aria-expanded','false');
     if (trigger && breakpoint.matches) trigger.focus({ preventScroll:true });
     trigger = undefined;
@@ -53,6 +57,18 @@ export function connectMobileNavigation({ nav }) {
     closeTimer = setTimeout(complete,reducedMotion.matches ? 0 : 160);
   }
 
+  function alignCloseButton() {
+    if (!drawer.open || !trigger) return;
+    const glyph = trigger.querySelector('.desktop-menu-icon') ?? trigger.querySelector('svg') ?? trigger;
+    const iconBounds = glyph.getBoundingClientRect();
+    const drawerBounds = drawer.getBoundingClientRect();
+    if (!iconBounds.width || !iconBounds.height) return;
+    drawer.style.setProperty('--mobile-close-x', `${iconBounds.left + iconBounds.width / 2 - drawerBounds.left}px`);
+    drawer.style.setProperty('--mobile-close-y', `${iconBounds.top + iconBounds.height / 2 - drawerBounds.top}px`);
+    drawer.dataset.closeAligned = '';
+    trigger.setAttribute('data-mobile-close-aligned', '');
+  }
+
   function open(control) {
     if (!breakpoint.matches || drawer.open || history.state?.leyraMobileDrawer) return false;
     title.textContent = 'Menu';
@@ -65,6 +81,8 @@ export function connectMobileNavigation({ nav }) {
     document.documentElement.style.setProperty('--mobile-scroll-offset',`-${scroll}px`);
     document.documentElement.setAttribute('data-mobile-drawer','');
     title.focus({ preventScroll:true });
+    alignCloseButton();
+    requestAnimationFrame(alignCloseButton);
     return true;
   }
 
@@ -188,6 +206,9 @@ export function connectMobileNavigation({ nav }) {
   drawer.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   drawer.addEventListener('click',event=>{ if(event.target===drawer)dismiss(); });
   breakpoint.addEventListener('change',event=>{if(!event.matches)dismiss();});
+  window.addEventListener('resize', alignCloseButton);
+  window.visualViewport?.addEventListener('resize', alignCloseButton);
+  window.visualViewport?.addEventListener('scroll', alignCloseButton);
   window.addEventListener('popstate',()=>{
     if(history.state?.leyraMobileDrawer){
       history.replaceState({ leyraRoute:currentRoute(), leyraPrevious:history.state.leyraPrevious },'');
