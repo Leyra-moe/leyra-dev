@@ -11,9 +11,7 @@ export function connectMobileNavigation({ nav }) {
   const body = drawer.querySelector('.mobile-drawer-content');
   const menuButton = document.querySelector('.mobile-toggle');
   const closeButton = drawer.querySelector('[data-close-drawer]');
-  const backButton = drawer.querySelector('[data-menu-back]');
   const panel = drawer.querySelector('.mobile-drawer-panel');
-  let mainPane, subPane, subTrigger, accountPane;
   let trigger, accountMenu, accountParent, accountPosition, scroll, afterBack;
   const reducedMotion = motionPreference;
   let closeTimer;
@@ -29,8 +27,6 @@ export function connectMobileNavigation({ nav }) {
     }
     drawer.close();
     body.replaceChildren();
-    mainPane = subPane = subTrigger = accountPane = undefined;
-    backButton.hidden = true;
     document.documentElement.removeAttribute('data-mobile-drawer');
     document.documentElement.style.removeProperty('--mobile-scroll-offset');
     window.scrollTo(0,scroll);
@@ -96,44 +92,7 @@ export function connectMobileNavigation({ nav }) {
     });
   }
 
-  function showSubmenu(label, pane, from) {
-    if (subPane) subPane.hidden = true;
-    if (subPane && subPane !== accountPane) subPane.remove();
-    subPane = pane;
-    subTrigger = from;
-    mainPane.hidden = true;
-    pane.hidden = false;
-    body.append(pane);
-    title.textContent = label;
-    backButton.hidden = false;
-    panel.scrollTop = 0;
-    title.focus({ preventScroll: true });
-  }
-
-  backButton.addEventListener('click', () => {
-    if (!subPane) return;
-    subPane.hidden = true;
-    if (subPane !== accountPane) subPane.remove();
-    subPane = undefined;
-    mainPane.hidden = false;
-    backButton.hidden = true;
-    title.textContent = 'Menu';
-    panel.scrollTop = 0;
-    subTrigger?.focus({ preventScroll: true });
-    subTrigger = undefined;
-  });
-
-  function groupButton(contents) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'mobile-menu-next';
-    button.append(...contents);
-    return button;
-  }
-
   function buildMenu(menu) {
-    mainPane = document.createElement('div');
-    mainPane.className = 'mobile-menu-root';
     const links = document.createElement('nav');
     links.className = 'mobile-menu-list';
     links.setAttribute('aria-label', 'Main navigation');
@@ -151,16 +110,14 @@ export function connectMobileNavigation({ nav }) {
       links.append(clone);
     }
 
-    const secondary = document.createElement('div');
-    secondary.className = 'mobile-menu-list mobile-menu-secondary';
-    const accountSection = document.createElement('div');
-    accountSection.className = 'mobile-menu-list mobile-menu-account';
+    const accountSection = document.createElement('section');
+    accountSection.className = 'mobile-menu-list mobile-menu-secondary';
+    accountSection.setAttribute('aria-label', 'Account options');
     if (menu) {
       accountMenu = menu;
       accountParent = menu.parentNode;
       accountPosition = menu.nextSibling;
       accountSection.append(menu);
-      // Keep the live account controls in the drawer, but out of the first view.
       menu.hidden = false;
     } else {
       for (const item of document.querySelectorAll('.desktop-guest-actions a')) {
@@ -178,24 +135,13 @@ export function connectMobileNavigation({ nav }) {
       signIn.onclick = () => dismiss(() => login.click());
       accountSection.append(signIn);
     }
-    const label = document.createElement('span');
-    label.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg><span>Account</span>';
-    const accountButton = groupButton(label.childNodes);
-    accountButton.addEventListener('click', () => {
-      showSubmenu('Account', accountSection, accountButton);
-    });
-    secondary.append(accountButton);
     const community = document.querySelector('[data-header-community]:not([hidden])')?.cloneNode(true);
     if (community) {
       community.removeAttribute('data-header-community');
       community.className = 'mobile-community-link';
-      secondary.append(community);
+      links.append(community);
     }
-    mainPane.append(links, secondary);
-    body.append(mainPane);
-    accountPane = accountSection;
-    accountPane.hidden = true;
-    body.append(accountPane);
+    body.append(links, accountSection);
   }
 
   menuButton.addEventListener('click',() => {
