@@ -10,10 +10,11 @@ export function connectMobileNavigation({ nav }) {
   const menuButton = document.querySelector('.mobile-toggle');
   const closeButton = drawer.querySelector('[data-close-drawer]');
   const panel = drawer.querySelector('.mobile-drawer-panel');
-  let trigger, accountMenu, accountParent, accountPosition, logoutButton, logoutParent, scroll, afterBack;
+  let trigger, accountMenu, accountParent, accountPosition, logoutButton, logoutParent, profileLift, scroll, afterBack;
 
   function finish() {
     if (!drawer.open) return;
+    dropProfile();
     if (logoutButton) {
       logoutParent.append(logoutButton);
       logoutButton = logoutParent = undefined;
@@ -67,8 +68,9 @@ export function connectMobileNavigation({ nav }) {
     trigger=control;
     trigger.setAttribute('aria-expanded','true');
     alignCloseButton();
-    // Focus moves for keyboard and screen reader users without a ring on touch.
-    closeButton.focus({ preventScroll:true, focusVisible:false });
+    // Focus the sheet itself, so the close button is not highlighted after a tap.
+    // Keyboard users reach it with Tab or close the sheet with Escape.
+    panel.focus({ preventScroll:true });
     return true;
   }
 
@@ -88,6 +90,50 @@ export function connectMobileNavigation({ nav }) {
     label.setAttribute('aria-hidden', 'true');
     label.textContent = text;
     return label;
+  }
+
+  // On mobile the header shows only the menu icon; avatar and name move into
+  // the My Profile entry, which sits at the top of the sheet while it is open.
+  function liftProfile(menu) {
+    const profile = menu.querySelector('[data-account-view="profile"]');
+    const item = profile?.closest('li');
+    const name = document.querySelector('#header-account-name')?.textContent.trim();
+    if (!item || !name) return;
+    const picker = menu.querySelector('#account-showcase-picker');
+    profileLift = { item, picker, parent: item.parentNode, next: (picker ?? item).nextSibling, profile };
+    const avatar = document.querySelector('#account-toggle .account-avatar')?.cloneNode(true) ?? document.createElement('span');
+    avatar.className = 'account-avatar mobile-profile-avatar';
+    avatar.removeAttribute('data-account-avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    text.className = 'mobile-profile-text';
+    const title = document.createElement('strong');
+    title.textContent = name;
+    const caption = document.createElement('small');
+    caption.textContent = 'My Profile';
+    text.append(title, caption);
+    const extras = [avatar, text];
+    extras.forEach(node => node.setAttribute('data-mobile-profile-extra', ''));
+    profile.prepend(...extras);
+    profile.classList.add('mobile-profile-card');
+    profile.setAttribute('aria-label', `My Profile, ${name}`);
+    const section = document.createElement('ul');
+    section.className = 'account-list mobile-profile-section';
+    section.setAttribute('aria-label', 'Profile');
+    section.append(item);
+    if (picker) section.append(picker);
+    return section;
+  }
+
+  function dropProfile() {
+    if (!profileLift) return;
+    const { item, picker, parent, next, profile } = profileLift;
+    profile.querySelectorAll('[data-mobile-profile-extra]').forEach(node => node.remove());
+    profile.classList.remove('mobile-profile-card');
+    profile.removeAttribute('aria-label');
+    parent.insertBefore(item, next);
+    if (picker) item.after(picker);
+    profileLift = undefined;
   }
 
   function buildMenu(menu) {
@@ -153,6 +199,8 @@ export function connectMobileNavigation({ nav }) {
     }
     const scroller = document.createElement('div');
     scroller.className = 'mobile-menu-scroll';
+    const profileSection = menu && liftProfile(menu);
+    if (profileSection) scroller.append(profileSection);
     scroller.append(links, accountSection);
     body.append(scroller);
     if (menu) {
