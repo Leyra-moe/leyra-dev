@@ -162,7 +162,7 @@ export function connectMobileNavigation({ nav }) {
       }
     }
 
-    let guestCard;
+    let guestFooter;
     const accountSection = document.createElement('section');
     accountSection.className = 'mobile-menu-list mobile-menu-secondary';
     accountSection.setAttribute('aria-label', 'Account options');
@@ -181,30 +181,20 @@ export function connectMobileNavigation({ nav }) {
         decorate(link, path === '#settings/privacy' ? '#settings/account' : path);
         accountSection.append(link);
       }
-      // Guests get a sign-in card at the top, where the profile card sits after login.
+      // Guests get Sign up docked at the bottom, where Sign out sits after login.
       const login = document.querySelector('#discord-account');
-      const action = login.getAttribute('aria-label') || 'Sign in';
-      const signIn = document.createElement('button');
-      signIn.type = 'button';
-      signIn.className = 'mobile-signin-card';
-      signIn.disabled = login.disabled;
-      signIn.setAttribute('aria-label', action === 'Sign in' ? 'Sign in' : `Sign in: ${action}`);
-      const badge = document.createElement('span');
-      badge.className = 'mobile-signin-icon';
-      badge.setAttribute('aria-hidden', 'true');
-      badge.innerHTML = icon('users', 20);
-      const text = document.createElement('span');
-      text.className = 'mobile-profile-text';
-      const title = document.createElement('strong');
-      title.textContent = 'Sign in';
-      const caption = document.createElement('small');
-      caption.textContent = login.disabled ? 'Not available right now' : action === 'Sign in' ? 'Save builds and track progress' : action;
-      text.append(title, caption);
-      signIn.append(badge, text);
-      signIn.onclick = () => dismiss(() => login.click());
-      guestCard = document.createElement('div');
-      guestCard.className = 'mobile-profile-section';
-      guestCard.append(signIn);
+      const signUp = document.createElement('button');
+      signUp.type = 'button';
+      signUp.id = 'mobile-sign-up';
+      signUp.disabled = login.disabled;
+      signUp.innerHTML = icon('users', 18);
+      const caption = document.createElement('span');
+      caption.textContent = 'Sign up';
+      signUp.append(caption);
+      signUp.onclick = () => dismiss(() => login.click());
+      guestFooter = document.createElement('div');
+      guestFooter.className = 'mobile-menu-list mobile-menu-footer';
+      guestFooter.append(signUp);
     }
     const community = document.querySelector('[data-header-community]:not([hidden])')?.cloneNode(true);
     if (community) {
@@ -216,9 +206,9 @@ export function connectMobileNavigation({ nav }) {
     scroller.className = 'mobile-menu-scroll';
     const profileSection = menu && liftProfile(menu);
     if (profileSection) scroller.append(profileSection);
-    else if (guestCard) scroller.append(guestCard);
     scroller.append(links, accountSection);
     body.append(scroller);
+    if (guestFooter) body.append(guestFooter);
     if (menu) {
       logoutButton = menu.querySelector('#account-sign-out');
       if (logoutButton) {
