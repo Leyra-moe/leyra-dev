@@ -9,7 +9,9 @@ export function connectMobileNavigation({ nav }) {
   const drawer = document.querySelector('#mobile-drawer');
   const title = drawer.querySelector('h2');
   const body = drawer.querySelector('.mobile-drawer-content');
-  const menuButton = document.querySelector('.mobile-toggle');
+  const tabBar = document.querySelector('.mobile-tab-bar');
+  const menuButton = tabBar.querySelector('[data-mobile-more]');
+  const tabs = [...tabBar.querySelectorAll('[data-mobile-tab]')];
   const closeButton = drawer.querySelector('[data-close-drawer]');
   const backButton = drawer.querySelector('[data-menu-back]');
   const panel = drawer.querySelector('.mobile-drawer-panel');
@@ -31,6 +33,7 @@ export function connectMobileNavigation({ nav }) {
     body.replaceChildren();
     mainPane = subPane = subTrigger = accountPane = undefined;
     backButton.hidden = true;
+    delete drawer.dataset.view;
     document.documentElement.removeAttribute('data-mobile-drawer');
     document.documentElement.style.removeProperty('--mobile-scroll-offset');
     window.scrollTo(0,scroll);
@@ -53,9 +56,10 @@ export function connectMobileNavigation({ nav }) {
     closeTimer = setTimeout(complete,reducedMotion.matches ? 0 : 160);
   }
 
-  function open(control) {
+  function open(control, label, view) {
     if (!breakpoint.matches || drawer.open || history.state?.leyraMobileDrawer) return false;
-    title.textContent = 'Menu';
+    title.textContent = label;
+    drawer.dataset.view = view;
     panel.scrollTop = 0;
     scroll=window.scrollY;
     history.pushState({ ...history.state, leyraMobileDrawer:true },'');
@@ -99,7 +103,7 @@ export function connectMobileNavigation({ nav }) {
     subPane = undefined;
     mainPane.hidden = false;
     backButton.hidden = true;
-    title.textContent = 'Menu';
+    title.textContent = 'More';
     panel.scrollTop = 0;
     subTrigger?.focus({ preventScroll: true });
     subTrigger = undefined;
@@ -113,17 +117,18 @@ export function connectMobileNavigation({ nav }) {
     return button;
   }
 
-  function buildMenu(menu) {
+  function buildMenu() {
     mainPane = document.createElement('div');
     mainPane.className = 'mobile-menu-root';
     const links = document.createElement('nav');
     links.className = 'mobile-menu-list';
-    links.setAttribute('aria-label', 'Main navigation');
+    links.setAttribute('aria-label', 'More pages');
     const active = currentRoute().split('?')[0];
     const isActive = path => active === path || active.startsWith(path + '/');
     for (const original of nav.children) {
       if (original.tagName !== 'A' || original.hidden) continue;
       const path = original.getAttribute('href') === '/leaderboard' ? '#leaderboards' : linkRoute(original);
+      if (['#home', '#players', '#leaderboards'].includes(path)) continue;
       const group = navigationGroups[path.slice(1)];
       const clone = original.cloneNode(true);
       if (!group) {
@@ -160,14 +165,7 @@ export function connectMobileNavigation({ nav }) {
     secondary.className = 'mobile-menu-list mobile-menu-secondary';
     const accountSection = document.createElement('div');
     accountSection.className = 'mobile-menu-list mobile-menu-account';
-    if (menu) {
-      accountMenu = menu;
-      accountParent = menu.parentNode;
-      accountPosition = menu.nextSibling;
-      accountSection.append(menu);
-      // Keep the live account controls in the drawer, but out of the first view.
-      menu.hidden = false;
-    } else {
+    if (document.querySelector('#account-toggle')?.closest('[hidden]')) {
       for (const item of document.querySelectorAll('.desktop-guest-actions a')) {
         if (item.closest('li[hidden]')) continue;
         const link = item.cloneNode(true);
@@ -182,29 +180,42 @@ export function connectMobileNavigation({ nav }) {
       signIn.innerHTML = icon('discord', 18) + '<span>Sign in with Discord</span>';
       signIn.onclick = () => dismiss(() => login.click());
       accountSection.append(signIn);
+      const label = document.createElement('span');
+      label.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg><span>Account</span>';
+      const accountButton = groupButton(label.childNodes);
+      accountButton.addEventListener('click', () => {
+        showSubmenu('Account', accountSection, accountButton);
+      });
+      secondary.append(accountButton);
     }
-    const label = document.createElement('span');
-    label.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg><span>Account</span>';
-    const accountButton = groupButton(label.childNodes);
-    accountButton.addEventListener('click', () => {
-      showSubmenu('Account', accountSection, accountButton);
-    });
-    secondary.append(accountButton);
     const community = document.querySelector('[data-header-community]:not([hidden])')?.cloneNode(true);
     if (community) {
       community.removeAttribute('data-header-community');
       community.className = 'mobile-community-link';
       secondary.append(community);
     }
-    mainPane.append(links, secondary);
+    mainPane.append(links);
+    if (secondary.childElementCount) mainPane.append(secondary);
     body.append(mainPane);
     accountPane = accountSection;
     accountPane.hidden = true;
     body.append(accountPane);
   }
 
+  function updateTabs() {
+    const active = currentRoute().split(/[/?]/)[0] || '#home';
+    for (const tab of tabs) {
+      const match = tab.dataset.mobileTab === active ||
+        (tab.dataset.mobileTab === '#players' && ['#builds', '#saved', '#build-score'].includes(active));
+      if (match) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    }
+    menuButton.toggleAttribute('data-current', !tabs.some(tab => tab.hasAttribute('aria-current')));
+  }
+  for (const tab of tabs) tab.href = routeHref(tab.dataset.mobileTab);
+  updateTabs();
   menuButton.addEventListener('click',() => {
-    if (open(menuButton)) buildMenu();
+    if (open(menuButton, 'More', 'more')) buildMenu();
   });
 
   closeButton.addEventListener('click',()=>dismiss());
@@ -221,7 +232,10 @@ export function connectMobileNavigation({ nav }) {
     afterBack=undefined;
     next?.();
   });
-  window.addEventListener('leyra:routechange',finish);
+  window.addEventListener('leyra:routechange', () => {
+    finish();
+    updateTabs();
+  });
 
   // A reload can leave a closed drawer's history marker behind.
   if(history.state?.leyraMobileDrawer)history.replaceState({leyraRoute:currentRoute(),leyraPrevious:history.state.leyraPrevious},'');
@@ -230,7 +244,12 @@ export function connectMobileNavigation({ nav }) {
     hasAccount:()=>Boolean(accountMenu),
     dismiss,
     openAccount(menu,control) {
-      if (open(control)) buildMenu(menu);
+      if (!open(control, 'Account', 'account')) return;
+      accountMenu = menu;
+      accountParent = menu.parentNode;
+      accountPosition = menu.nextSibling;
+      body.append(menu);
+      menu.hidden = false;
     },
   };
 }
