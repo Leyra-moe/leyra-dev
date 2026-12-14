@@ -1,4 +1,5 @@
-import { connectRankingDetails, databasePreviewHref } from './game-database.mjs?v=20261214.guide-database-link-fix';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261214.guide-archive-header';
+import { publishedGameDetail } from './game-details.mjs';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-stat-ties';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
@@ -359,31 +360,34 @@ function emptyGuideBody() {
     <h2 id="guide-${key}-title">${label}</h2><p class="guide-empty">–</p></section>`).join('')}`;
 }
 
-function renderGuide(content, guide, { params, catalogue, banner = '', actions = '', empty = false, preview = {} }) {
+async function guideArchiveCharacter(catalogue, name) {
+  const character = catalogue.byName.get(name);
+  if (!character) return { name };
+  try {
+    const data = await publishedGameDetail('characters', character.id);
+    return data?.item ? { ...character, ...data.item } : character;
+  } catch { return character; }
+}
+function renderGuide(content, guide, { params, catalogue, archiveCharacter, banner = '', actions = '', empty = false, preview = {} }) {
   preview.disconnect?.();
   preview.disconnect = undefined;
-  const character = catalogue.byName.get(guide.character);
   const styles = guide.playstyles ?? [];
   const styleId = styles.some(style => style.id === params.get('style')) ? params.get('style') : styles[0]?.id;
   const style = styles.find(item => item.id === styleId) ?? styles[0] ?? {};
-  const splash = empty ? '' : art(guide.character);
-  const compact = !splash;
   const meta = [guide.patch && `For Version ${e(guide.patch)}`, guide.updatedAt && `Updated ${e(guide.updatedAt)}`, guide.revision && `Revision ${e(guide.revision)}`].filter(Boolean).join(' · ');
   content.innerHTML = `<article class="guide-page" data-guide="${e(guide.slug ?? '')}">
     <a class="back" href="#guides">${icon('spark', 14)} Guides</a>
     ${banner}
-    <header class="guide-hero${compact ? ' guide-hero-compact' : ''}">
-      ${compact
-        ? `<div class="guide-hero-portrait">${portrait(character ?? { name: guide.character }, 112)}</div>`
-        : `<div class="guide-hero-art"><img src="${e(splash)}" alt="" decoding="async" referrerpolicy="no-referrer"></div>`}
-      <div class="guide-hero-copy">
-        <p class="guide-kicker">${elementBadge(character?.element)}${character?.weapon ? `<span>${e(character.weapon)}</span>` : ''}${character?.rarity ? `<span>${'★'.repeat(character.rarity)}</span>` : ''}</p>
-        <h1>${e(guide.title ?? guide.character + ' Guide')}</h1>
-        <p class="guide-tagline">${e(guide.tagline ?? '')}</p>
+    ${gameArchiveHeader(archiveCharacter, 'characters', {
+      kicker: 'Character Guide',
+      heading: guide.character,
+      compactFallback: true,
+      extra: `<div class="guide-archive-extra">
+        ${guide.tagline ? `<p class="guide-tagline">${e(guide.tagline)}</p>` : ''}
         ${meta ? `<p class="guide-meta">${meta}</p>` : ''}
         ${actions}
-      </div>
-    </header>
+      </div>`,
+    })}
     ${styles.length > 1 ? `<div class="guide-styles" role="group" aria-label="Playstyle"><p>Playstyle</p><div role="group">${styles.map(item =>
       `<button type="button" class="guide-style" data-style="${e(item.id)}" aria-pressed="${item.id === style.id}">${e(item.name)}</button>`).join('')}</div>
       <p class="guide-style-summary">${e(style.summary ?? '')}</p></div>` : style.summary ? `<p class="guide-style-summary">${e(style.summary)}</p>` : ''}
@@ -395,7 +399,7 @@ function renderGuide(content, guide, { params, catalogue, banner = '', actions =
       const next = new URLSearchParams(params);
       next.set('style', button.dataset.style);
       const scroll = window.scrollY;
-      renderGuide(content, guide, { params: next, catalogue, banner, actions, empty, preview });
+      renderGuide(content, guide, { params: next, catalogue, archiveCharacter, banner, actions, empty, preview });
       connectReviewActions(content, currentActor());
       history.replaceState(history.state, '', routeHref(route(guide.slug, next)));
       window.scrollTo(0, scroll);
@@ -419,7 +423,9 @@ export async function showGuide(content, slug, { params, isCurrent, rerender }) 
     if (!draft) { content.innerHTML = '<div class="empty-state"><h1>Draft not found</h1><a class="button" href="#guides">Back to Guides</a></div>'; return; }
     const guide = { ...draft.content, slug: draft.slug, title: `${draft.content.character} Guide` };
     const banner = `<p class="guide-draft-banner" role="status">${icon('eye', 16)} Draft preview · ${e(statusText(draft.status))}. Readers still see ${store.published(draft.slug) ? 'the published version' : 'Guide coming soon'}.</p>`;
-    const disconnect = renderGuide(content, guide, { params, catalogue, banner, actions: reviewActions(actor, draft) });
+    const archiveCharacter = await guideArchiveCharacter(catalogue, guide.character);
+    if (!isCurrent()) return;
+    const disconnect = renderGuide(content, guide, { params, catalogue, archiveCharacter, banner, actions: reviewActions(actor, draft) });
     connectReviewActions(content, actor);
     return disconnect;
   }
@@ -438,7 +444,9 @@ export async function showGuide(content, slug, { params, isCurrent, rerender }) 
       ? `<a class="button" href="${route('studio', 'edit=' + mine.id)}">${icon('pencil', 14)} Continue your draft</a>`
       : `<a class="button" href="${route(slug, 'draft=' + mine.id)}">View your draft</a>`
     : `<a class="button" href="${route('studio', 'new=1&character=' + encodeURIComponent(guide.character))}">${icon('pencil', 14)} ${published ? 'Suggest a revision' : 'Write this guide'}</a>`}</p>` : '';
-  const disconnect = renderGuide(content, guide, { params, catalogue, actions, empty: !published });
+  const archiveCharacter = await guideArchiveCharacter(catalogue, guide.character);
+  if (!isCurrent()) return;
+  const disconnect = renderGuide(content, guide, { params, catalogue, archiveCharacter, actions, empty: !published });
   document.title = `Leyra | ${guide.character} Guide`;
   return disconnect;
 }

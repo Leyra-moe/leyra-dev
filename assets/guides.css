@@ -2,7 +2,7 @@
 #content[data-page="guides"] { --guide-mist: #b48cff; --guide-card: #17131fe6; --guide-line: #3b2f4b; }
 
 .guides-page, .guide-page { display: grid; gap: clamp(20px, 3vw, 32px); min-width: 0; }
-.guides-page > *, .guide-page > *, [data-guide-body] > *, .guide-hero > *, .guide-block > *, .guides-section > * { min-width: 0; }
+.guides-page > *, .guide-page > *, [data-guide-body] > *, .guide-page .game-banner > *, .guide-block > *, .guides-section > * { min-width: 0; }
 .guide-table-wrap { overflow-x: auto; }
 .guide-eyebrow { color: #c9b4ec; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 
@@ -108,42 +108,7 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
 
 /* Character guide page. */
 .guide-page .back { justify-self: start; margin: 0; }
-.guide-hero {
-  position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr);
-  min-height: 280px; border: 1px solid #ffffff14; border-radius: 22px; background: #120f19;
-}
-.guide-hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(60% 70% at 20% 30%, #a77bf733, transparent 70%), linear-gradient(180deg, #1c1528, #120f19); }
-.guide-hero-art img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; object-position: center 15%;
-  mask-image: linear-gradient(90deg, #000 72%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); }
-.guide-hero-copy { display: grid; align-content: center; gap: 10px; padding: clamp(18px, 3vw, 32px); }
-.guide-hero-copy h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -.03em; line-height: 1.05; }
 .guide-tagline { color: #e2d7ef; font-size: 1.02rem; }
-.guide-hero.guide-hero-compact {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  min-height: 0;
-  gap: clamp(12px, 2.4vw, 24px);
-  padding: clamp(14px, 2.8vw, 25px);
-}
-.guide-hero-compact .guide-hero-copy { margin: 0; padding: 0; }
-.guide-hero-portrait {
-  width: clamp(64px, 12vw, 112px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid #ffffff20;
-  border-radius: 14px;
-  background: #ffffff10;
-}
-.guide-hero-portrait img, .guide-hero-portrait .guide-portrait-fallback {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  object-fit: contain;
-}
 .guide-meta { font-size: .78rem; color: #a99bb6; }
 .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .guide-styles { display: grid; gap: 8px; }
@@ -252,9 +217,6 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
 @media (max-width: 640px) {
   .guide-banner-card { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); min-height: 190px; }
   .guide-banner-copy { padding: 14px 14px 14px 0; }
-  .guide-hero { grid-template-columns: 1fr; }
-  .guide-hero-art img { min-height: 0; height: 240px; mask-image: linear-gradient(180deg, #000 65%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 65%, transparent); }
-  .guide-hero-copy { margin-top: -60px; }
   .guide-set { grid-template-columns: 1fr; gap: 4px; }
   .guide-mainstats { grid-template-columns: 1fr; }
   .guide-table thead { display: none; }
@@ -306,3 +268,9 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
 a.guide-weapon-card { color: inherit; }
 a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
 .guide-db-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Match the character archive header; never stretch catalogue portraits. */
+.guide-page .game-banner.game-banner-compact { grid-template-columns: auto minmax(0,1fr); align-items: start; gap: clamp(12px,2.4vw,25px); }
+.guide-page .game-banner-compact .game-banner-art { width: clamp(64px,12vw,112px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 12px; background: #ffffff10; }
+.guide-archive-extra { display: grid; gap: 7px; }
+.guide-archive-extra:empty { display: none; }

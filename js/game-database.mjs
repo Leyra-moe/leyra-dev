@@ -404,6 +404,19 @@ async function resolvedGameDetail(category,id) {
   return item ? {item,local:true,staticUnavailable} : null;
 }
 
+export function gameArchiveHeader(item, category, { kicker = categories[category], heading = item.name, extra = '', compactFallback = false } = {}) {
+  const d = item.detail ?? {};
+  const element = elementOrder.includes(item.element) ? item.element.toLowerCase() : '';
+  const compact = compactFallback && (!d.artwork || d.artwork === item.icon || !gameAsset(d.artwork));
+  return `<header class="game-banner${compact ? ' game-banner-compact' : ''}" data-element="${element}" data-rarity="${Number(item.rarity)||0}">
+    ${image(compact ? item.icon : d.artwork ?? item.icon, 'game-banner-art', 'eager')}
+    <div><p class="game-kicker">${e(kicker)}${rarity(item) ? ` <span class="game-rarity">${e(rarity(item))}</span>` : ''}</p>
+    <h1>${e(heading)}</h1>${d.title ? `<h2>${e(d.title)}</h2>` : ''}${text(d.description)}
+    ${facts([['Element',item.element],['Weapon type',item.weapon],['Region',item.region],['Birthday',d.birthday],['Affiliation',d.affiliation],
+      ['Constellation',d.constellation],['Introduced',d.introduced],['Secondary stat',item.secondary]])}
+    ${extra}</div>
+  </header>`;
+}
 export async function gameDetail(root,category,id,active){
   const key=id.replace(/^c-/,'');
   const result=await resolvedGameDetail(category,key);
@@ -424,13 +437,8 @@ export async function gameDetail(root,category,id,active){
     root.innerHTML=`<div class="page-heading"><h1>Item unavailable</h1><a href="#${category}">Browse ${categories[category]}</a></div>`;
     return;
   }
-  const item=result.item,d=item.detail,element=elementOrder.includes(item.element)?item.element.toLowerCase():'';
-  root.innerHTML=`<div class="game-detail"><section class="game-banner" data-element="${element}" data-rarity="${Number(item.rarity)||0}">
-    ${image(d.artwork??item.icon,'game-banner-art','eager')}
-    <div><p class="game-kicker">${categories[category]} <span class="game-rarity">${e(rarity(item))}</span></p><h1>${e(item.name)}</h1>
-    ${d.title?`<h2>${e(d.title)}</h2>`:''}${text(d.description)}
-    ${facts([['Element',item.element],['Weapon type',item.weapon],['Region',item.region],['Birthday',d.birthday],['Affiliation',d.affiliation],
-      ['Constellation',d.constellation],['Introduced',d.introduced],['Secondary stat',item.secondary]])}</div></section>
+  const item=result.item,d=item.detail;
+  root.innerHTML=`<div class="game-detail">${gameArchiveHeader(item,category)}
     ${category!=='artifacts'?stats(item,category):''}
     ${category==='characters'?talentSection(d.talents)+entries('Constellations',d.constellations,x=>x.key.toUpperCase())+costGroups('Ascension',d.ascension)+costGroups('Talent materials',d.talentCosts):''}
     ${category==='weapons'?refine(d)+costGroups('Ascension',d.ascension)+(d.story?`<section class="game-section"><details><summary>Weapon story</summary>${text(d.story)}</details></section>`:''):''}
