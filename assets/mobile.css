@@ -214,8 +214,8 @@
   }
 }
 
-@keyframes mobile-drawer-in { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes mobile-drawer-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-7px); } }
+@keyframes mobile-drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes mobile-drawer-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
 @keyframes mobile-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mobile-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -333,23 +333,26 @@
   .site-header #header-account-name { max-width: clamp(36px, calc(100vw - 245px), 145px); font-size: .83rem; }
 
   #mobile-drawer[open] {
-    --mobile-menu-top: calc(var(--site-header-height, 60px) + 7px);
+    --mobile-menu-top: var(--site-header-height, 60px);
     justify-content: flex-end;
-    padding: var(--mobile-menu-top) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    padding: var(--mobile-menu-top) 0 0;
   }
   #mobile-drawer::backdrop {
     background: linear-gradient(transparent 0 var(--site-header-height, 60px), #08070d48 var(--site-header-height, 60px));
   }
   #mobile-drawer .mobile-drawer-panel {
     box-sizing: border-box;
-    max-width: 324px;
-    max-height: min(660px, calc(100dvh - var(--mobile-menu-top) - max(8px, env(safe-area-inset-bottom))));
-    padding: 7px;
+    width: min(78vw, 360px);
+    max-width: 100%;
+    height: calc(100dvh - var(--mobile-menu-top));
+    max-height: 100%;
+    padding: 8px max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 8px;
     background: #1c1824f5;
     color: #f5effa;
-    border: 1px solid #e6d5ff21;
-    border-radius: 17px;
-    box-shadow: 0 14px 36px #08061068;
+    border: 0;
+    border-inline-start: 1px solid #e6d5ff21;
+    border-radius: 14px 0 0 0;
+    box-shadow: -10px 0 34px #08061068;
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     #mobile-drawer .mobile-drawer-panel {
