@@ -66,7 +66,7 @@ export const publishedGuides = [
     constellations: [
       { level: 'C6', note: 'Strongest. Skill uses all Radiance for about 48% elevation with near-full uptime.', src: 'kqm' },
       { level: 'C2', note: '+30% team Lunar-Crystallize DMG during Lunar Phase Shift.', src: 'kqm' },
-      { level: 'C1', note: 'Extra Skill charge and instant full Radiance. Icy Veins ranks it the best first step: C1 before her weapon, then C2.', src: 'icy' },
+      { level: 'C1', note: 'Extra Skill charge and instant full Radiance. Suggested upgrade order: C1, signature weapon, then C2.', src: 'icy' },
       { level: 'C3–C5', note: 'Talent levels and smaller upgrades. C3 boosts nearly all her damage.', src: 'kqm' },
     ],
     playstyles: [
@@ -93,7 +93,7 @@ export const publishedGuides = [
         ],
         why: [
           ...sharedWhy,
-          { text: 'KQM ranks Triple Geo above Double Geo unless Zibai is C0, Illuga is below C2 and Linnea is unavailable.', src: 'kqm' },
+          { text: 'Prefer Triple Geo unless Zibai is C0, Illuga is below C2, and you do not have Linnea.', src: 'kqm' },
         ],
       },
       {
@@ -113,7 +113,7 @@ export const publishedGuides = [
         rotation: sharedRotation,
         why: [
           ...sharedWhy,
-          { text: 'Pick this only in the case KQM names: Zibai at C0, Illuga below C2 and no Linnea. Otherwise Triple Geo is stronger.', src: 'kqm' },
+          { text: 'Use this when Zibai is C0, Illuga is below C2, and you do not have Linnea. Otherwise Triple Geo is stronger.', src: 'kqm' },
         ],
       },
       {

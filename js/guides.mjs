@@ -11,8 +11,8 @@ import { guideBanners } from './guide-banners.mjs?v=20261214.guides';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { demoActive, demoAvailable } from './api.mjs?v=20261214.dev-signout';
 import { demoOwner } from './demo-owner.mjs?v=20261214.dev-owner-auto';
-import { publishedGuides } from './guide-data.mjs?v=20261214.guides';
-import { can, createGuideStore, guideProblems, roleLabels, roles, safeUrl, slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
+import { publishedGuides } from './guide-data.mjs?v=20261214.guides-no-citations';
+import { can, createGuideStore, guideProblems, roleLabels, roles, slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
 const localArt = { Zibai: 'zibai', Linnea: 'linnea' };
@@ -164,7 +164,7 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
     <section class="guides-hero" aria-labelledby="guides-title">
       <div class="guides-hero-head">
         <div><p class="guide-eyebrow">Genshin Impact</p><h1 id="guides-title">Guides</h1>
-        <p>Builds, teams and rotations with the sources and game version behind every recommendation.</p></div>
+        <p>Find recommended builds, teams and rotations for your characters.</p></div>
         ${studioLinks(actor)}
       </div>
       ${roleBar(actor)}
@@ -275,15 +275,6 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
 }
 
 // ---------- Guide page ----------
-function sourceChip(id, sources) {
-  const source = sources.find(item => item.id === id);
-  if (!source) return '';
-  const url = safeUrl(source.url);
-  const label = `${source.label.replace(/ (?:Zibai |)(?:Quick )?Guide$/, '')} · ${source.version}`;
-  return url ? ` <a class="guide-src" href="${e(url)}" target="_blank" rel="noopener noreferrer" title="${e(source.label)}, checked against version ${e(source.version)}">${e(label)}</a>`
-    : ` <span class="guide-src">${e(label)}</span>`;
-}
-
 function quickBuild(guide, style, catalogue) {
   const weapon = guide.weapons[0];
   const set = style.artifacts?.sets?.[0];
@@ -302,42 +293,36 @@ function quickBuild(guide, style, catalogue) {
 }
 
 function guideSections(guide, style, catalogue) {
-  const s = id => sourceChip(id, guide.sources);
   const member = name => {
     const character = catalogue.byName.get(name);
     return `<li>${portrait(character, 44)}<span>${e(name)}</span></li>`;
   };
   const section = (id, title, body) => body ? `<section class="guide-block" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${e(title)}</h2>${body}</section>` : '';
-  const teams = (style.teams ?? []).map(team => `<article class="guide-team"><h3>${e(team.name)}${s(team.src)}</h3>
+  const teams = (style.teams ?? []).map(team => `<article class="guide-team"><h3>${e(team.name)}</h3>
     <ul class="guide-team-members">${(team.members ?? []).map(member).join('')}</ul>
     ${team.alternatives?.length ? `<ul class="guide-team-members guide-team-alternatives" aria-label="Alternative characters">${team.alternatives.map(member).join('')}</ul>` : ''}
     ${team.alt ? `<p><strong>Alternative:</strong> ${e(team.alt)}</p>` : ''}${team.note ? `<p>${e(team.note)}</p>` : ''}</article>`).join('');
   const weapons = guide.weapons.map(weapon => {
     const rarity = weapon.rarity ?? catalogue.weaponRarity(weapon.name);
     return `<li><span class="guide-rank" data-rank="${e(String(weapon.rank ?? '').toLowerCase())}">${e(weapon.rank ?? '')}</span>
-      <div>${guideItemImage(catalogue.weapons?.get(weapon.name))}<strong>${e(weapon.name)}</strong>${rarity ? ` <span class="guide-stars" aria-label="${rarity} star">${'★'.repeat(rarity)}</span>` : ''}<p>${e(weapon.note ?? '')}${s(weapon.src)}</p></div></li>`;
+      <div>${guideItemImage(catalogue.weapons?.get(weapon.name))}<strong>${e(weapon.name)}</strong>${rarity ? ` <span class="guide-stars" aria-label="${rarity} star">${'★'.repeat(rarity)}</span>` : ''}<p>${e(weapon.note ?? '')}</p></div></li>`;
   }).join('');
   const artifacts = style.artifacts ?? {};
   const main = artifacts.main ?? {};
   const artifactBody = `${(artifacts.sets ?? []).map(set => `<p class="guide-set"><span class="guide-rank" data-rank="${e(String(set.rank ?? '').toLowerCase())}">${e(set.rank ?? '')}</span>
-      <span>${guideItemImage(catalogue.artifacts?.get(set.name))}<strong>${set.pieces ? e(set.pieces) + 'pc ' : ''}${e(set.name)}</strong> ${e(set.note ?? '')}${s(set.src)}</span></p>`).join('')}
+      <span>${guideItemImage(catalogue.artifacts?.get(set.name))}<strong>${set.pieces ? e(set.pieces) + 'pc ' : ''}${e(set.name)}</strong> ${e(set.note ?? '')}</span></p>`).join('')}
     ${[main.sands, main.goblet, main.circlet].some(Boolean) ? `<dl class="guide-mainstats">
       <div><dt>Sands</dt><dd>${e(main.sands ?? '—')}</dd></div><div><dt>Goblet</dt><dd>${e(main.goblet ?? '—')}</dd></div><div><dt>Circlet</dt><dd>${e(main.circlet ?? '—')}</dd></div>
-    </dl><p class="guide-note">${artifacts.mainNote ? e(artifacts.mainNote.text) + s(artifacts.mainNote.src) : ''}${s(main.src)}</p>` : ''}
-    ${artifacts.subs?.list?.length ? `<p><strong>Substats:</strong> ${e(artifacts.subs.list.join(' > '))}${s(artifacts.subs.src)}</p>` : ''}`;
+    </dl>${artifacts.mainNote?.text ? `<p class="guide-note">${e(artifacts.mainNote.text)}</p>` : ''}` : ''}
+    ${artifacts.subs?.list?.length ? `<p><strong>Substats:</strong> ${e(artifacts.subs.list.join(' > '))}</p>` : ''}`;
   const talents = style.talents ?? {};
-  const talentBody = `${talents.order?.list?.length ? `<p class="guide-order">${talents.order.list.map(item => `<span>${e(item)}</span>`).join('<span aria-hidden="true">›</span>')}${s(talents.order.src)}</p>` : ''}
+  const talentBody = `${talents.order?.list?.length ? `<p class="guide-order">${talents.order.list.map(item => `<span>${e(item)}</span>`).join('<span aria-hidden="true">›</span>')}</p>` : ''}
     ${talents.targets?.length ? `<table class="guide-table"><thead><tr><th scope="col">Talent</th><th scope="col">Target</th><th scope="col">Why</th></tr></thead><tbody>
-      ${talents.targets.map(row => `<tr><th scope="row">${e(row.talent)}</th><td>${e(row.level)}</td><td>${e(row.note ?? '')}${s(row.src)}</td></tr>`).join('')}</tbody></table>` : ''}`;
-  const er = (style.er ?? []).length ? `<table class="guide-table"><tbody>${style.er.map(row => `<tr><th scope="row">${e(row.label)}</th><td>${e(row.value)}${s(row.src)}</td></tr>`).join('')}</tbody></table>` : '';
-  const cons = (guide.constellations ?? []).map(row => `<li><strong>${e(row.level)}</strong><span>${row.rank ? `<span class="guide-rank" data-rank="${e(row.rank.toLowerCase())}">${e(row.rank)}</span> ` : ''}${e(row.note ?? '')}${s(row.src)}</span></li>`).join('');
-  const rotation = (style.rotation ?? []).map(step => `<li>${e(step.text)}${s(step.src)}</li>`).join('');
-  const why = (style.why ?? []).map(step => `<li>${e(step.text)}${s(step.src)}</li>`).join('');
-  const sources = guide.sources.map(source => {
-    const url = safeUrl(source.url);
-    return `<li>${url ? `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(source.label)}</a>` : e(source.label)}
-      <span>Game version ${e(source.version)}${source.checked ? ` · checked ${e(source.checked)}` : ''}</span></li>`;
-  }).join('');
+      ${talents.targets.map(row => `<tr><th scope="row">${e(row.talent)}</th><td>${e(row.level)}</td><td>${e(row.note ?? '')}</td></tr>`).join('')}</tbody></table>` : ''}`;
+  const er = (style.er ?? []).length ? `<table class="guide-table"><tbody>${style.er.map(row => `<tr><th scope="row">${e(row.label)}</th><td>${e(row.value)}</td></tr>`).join('')}</tbody></table>` : '';
+  const cons = (guide.constellations ?? []).map(row => `<li><strong>${e(row.level)}</strong><span>${row.rank ? `<span class="guide-rank" data-rank="${e(row.rank.toLowerCase())}">${e(row.rank)}</span> ` : ''}${e(row.note ?? '')}</span></li>`).join('');
+  const rotation = (style.rotation ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
+  const why = (style.why ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
   return [
     section('guide-teams', 'Recommended teams', teams ? `<div class="guide-teams">${teams}</div>` : ''),
     section('guide-weapons', 'Weapons', weapons ? `<ol class="guide-list">${weapons}</ol>` : ''),
@@ -347,7 +332,6 @@ function guideSections(guide, style, catalogue) {
     section('guide-constellations', 'Constellations', cons ? `<ol class="guide-cons">${cons}</ol>` : ''),
     section('guide-rotation', 'Rotation', rotation ? `<ol class="guide-steps">${rotation}</ol>` : ''),
     section('guide-why', 'Why it works', why ? `<ul class="guide-why">${why}</ul>` : ''),
-    section('guide-sources', 'Sources', sources ? `<ul class="guide-sources">${sources}</ul>` : ''),
   ].join('');
 }
 
@@ -363,7 +347,7 @@ function renderGuide(content, guide, { params, catalogue, banner = '', actions =
   const styleId = styles.some(style => style.id === params.get('style')) ? params.get('style') : styles[0]?.id;
   const style = styles.find(item => item.id === styleId) ?? styles[0] ?? {};
   const image = art(guide.character) || character?.image || '';
-  const versions = [...new Set(guide.sources.map(source => `${source.label.replace(/ (?:Zibai |)(?:Quick )?Guide$/, '')} ${source.version}`))];
+  const meta = [guide.patch && `For Version ${e(guide.patch)}`, guide.updatedAt && `Updated ${e(guide.updatedAt)}`, guide.revision && `Revision ${e(guide.revision)}`].filter(Boolean).join(' · ');
   content.innerHTML = `<article class="guide-page" data-guide="${e(guide.slug ?? '')}">
     <a class="back" href="#guides">${icon('spark', 14)} Guides</a>
     ${banner}
@@ -373,7 +357,7 @@ function renderGuide(content, guide, { params, catalogue, banner = '', actions =
         <p class="guide-kicker">${elementBadge(character?.element)}${character?.weapon ? `<span>${e(character.weapon)}</span>` : ''}${character?.rarity ? `<span>${'★'.repeat(character.rarity)}</span>` : ''}</p>
         <h1>${e(guide.title ?? guide.character + ' Guide')}</h1>
         <p class="guide-tagline">${e(guide.tagline ?? '')}</p>
-        <p class="guide-meta">${guide.patch ? `For Version ${e(guide.patch)} · ` : ''}${guide.updatedAt ? `Updated ${e(guide.updatedAt)} · ` : ''}${guide.revision ? `Revision ${e(guide.revision)} · ` : ''}Sources: ${e(versions.join(', ') || 'none yet')}</p>
+        ${meta ? `<p class="guide-meta">${meta}</p>` : ''}
         ${actions}
       </div>
     </header>
@@ -439,7 +423,7 @@ const statusText = status => ({ draft: 'Draft', in_review: 'Waiting for review',
 function reviewActions(actor, draft) {
   if (can.decide(actor, draft)) {
     return `<form class="guide-review" data-review="${e(draft.id)}">
-      <p><strong>Review</strong> Check every value against its source before publishing.</p>
+      <p><strong>Review</strong> Check the recommendations and game version before publishing.</p>
       <label>Feedback for the creator<textarea name="feedback" rows="3" maxlength="2000" placeholder="What needs to change?"></textarea></label>
       <div class="guide-review-actions">
         <button class="button primary" type="button" data-decision="publish">${icon('spark', 14)} Publish</button>
@@ -468,7 +452,7 @@ function connectReviewActions(root, actor) {
   }
 }
 
-// Line formats used by the editor. Each item may end with [sourceId].
+// Preserve existing metadata when readers edit recommendations.
 const clean = object => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== ''));
 function styleEditor(style, index, ctx) {
   const a = style.artifacts ?? {};
