@@ -150,9 +150,9 @@ function characterCard(character, actor) {
     ${portrait(character, 56)}
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
-      <small>${elementBadge(character.element)}${character.roles.length ? `<span>${e(character.roles.join(' · '))}</span>` : ''}</small>
+      <small>${elementBadge(character.element)}${character.roles.length ? `<span class="guide-card-roles">${e(character.roles.join(' · '))}</span>` : ''}</small>
+      <span class="guide-card-state">${e(stateLabel[state] ?? 'Guide coming soon')}</span>
     </span>
-    <span class="guide-card-state">${e(stateLabel[state] ?? 'Guide coming soon')}</span>
   </${tag}></li>`;
 }
 
@@ -171,9 +171,12 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
       <div class="guides-banners" data-guide-banners aria-live="polite"><p class="guide-loading">Loading current banners…</p></div>
       <p class="guide-server">Banner times for the ${e(servers[server].name)} server, the same as <a href="#events">Events</a>.</p>
     </section>
-    <section class="guides-section" aria-labelledby="guides-new"><h2 id="guides-new">New This Patch</h2><ul class="guide-grid" data-guide-new></ul></section>
+    <section class="guides-section" aria-labelledby="guides-new"><h2 id="guides-new">New This Patch</h2><ul class="guide-grid guide-grid-featured" data-guide-new></ul></section>
     <section class="guides-section" aria-labelledby="guides-all">
-      <div class="guides-section-head"><h2 id="guides-all">All Guides</h2></div>
+      <div class="guides-section-head">
+        <h2 id="guides-all">All Guides</h2>
+        <button type="button" class="guide-browse-toggle" data-guide-browse aria-controls="guides-results">Show all characters</button>
+      </div>
       <form class="guide-filters" role="search" data-guide-filters>
         <label class="guide-search">${icon('search', 16)}<span class="sr-only">Search characters</span><input type="search" name="q" placeholder="Search characters" autocomplete="off"></label>
         <div class="guide-chips" role="group" aria-label="Element">
@@ -181,17 +184,15 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
           ${elements.map(element => `<button type="button" class="guide-chip" data-element="${element}" aria-pressed="false">${element}</button>`).join('')}
         </div>
         <label class="guide-select"><span class="sr-only">Role</span><select name="role"><option value="">All roles</option>${tierRoles.map(role => `<option>${e(role)}</option>`).join('')}</select></label>
-        <label class="guide-toggle"><input type="checkbox" name="published"> Published only</label>
       </form>
       <p class="guide-result-count" data-guide-count role="status"></p>
-      <ul class="guide-grid" data-guide-all></ul>
+      <ul class="guide-grid" id="guides-results" data-guide-all></ul>
     </section>
   </div>`;
   connectRoleBar(content, rerender);
   let characters = [];
-  try { characters = await roster(); } catch {
-    if (isCurrent()) content.querySelector('[data-guide-all]').innerHTML = '<li class="guide-empty">The character list could not be loaded. Try reloading.</li>';
-  }
+  let rosterFailed = false;
+  try { characters = await roster(); } catch { rosterFailed = true; }
   if (!isCurrent()) return;
   const byName = new Map(characters.map(character => [character.name, character]));
 
@@ -199,18 +200,30 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const filters = content.querySelector('[data-guide-filters]');
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
+  const browse = content.querySelector('[data-guide-browse]');
   let element = '';
+  let showAll = false;
   const paint = () => {
-    const query = filters.q.value.trim().toLowerCase();
-    const role = filters.role.value;
-    const onlyPublished = filters.published.checked;
+    if (rosterFailed) {
+      list.innerHTML = '<li class="guide-empty">The character list could not be loaded. Try reloading.</li>';
+      return;
+    }
+    const query = filters.elements.namedItem('q').value.trim().toLowerCase();
+    const role = filters.elements.namedItem('role').value;
     const rows = characters.filter(character => (!query || character.name.toLowerCase().includes(query)) &&
       (!element || character.element === element) && (!role || character.roles.includes(role)) &&
-      (!onlyPublished || guideState(character.slug, actor) === 'published'));
+      (showAll || guideState(character.slug, actor) === 'published'));
     list.innerHTML = rows.length ? rows.map(character => characterCard(character, actor)).join('')
-      : '<li class="guide-empty">No characters match these filters.</li>';
-    count.textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
+      : `<li class="guide-empty">${showAll ? 'No characters match these filters.' : 'No published guides match. Use “Show all characters” to browse the roster.'}</li>`;
+    const noun = showAll ? 'character' : 'published guide';
+    count.textContent = `${rows.length} ${noun}${rows.length === 1 ? '' : 's'}`;
   };
+  browse.disabled = rosterFailed;
+  browse.addEventListener('click', () => {
+    showAll = !showAll;
+    browse.textContent = showAll ? 'Show published guides' : 'Show all characters';
+    paint();
+  });
   filters.addEventListener('input', paint);
   filters.addEventListener('submit', event => event.preventDefault());
   for (const chip of filters.querySelectorAll('[data-element]')) {
