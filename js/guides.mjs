@@ -1,4 +1,4 @@
-import { connectRankingDetails } from './game-database.mjs?v=20261214.guide-database-preview';
+import { connectRankingDetails, databasePreviewHref } from './game-database.mjs?v=20261214.guide-database-link-fix';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-stat-ties';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
@@ -258,7 +258,7 @@ const guideItem = (catalogue, category, name) => catalogue[category]?.get(itemKe
 function guideDatabaseAttrs(item, category, label) {
   const id = String(item?.id ?? '');
   if (!/^\d{1,10}$/.test(id) || Number(id) === 0) return '';
-  const href = routeHref('#' + category + '/' + id);
+  const href = databasePreviewHref(category, id);
   return ` href="${e(href)}" data-ranking-link data-ranking-category="${category}" data-ranking-id="${id}" aria-label="${e(label + ' in LeyraDatabase')}"`;
 }
 function guideDatabaseLink(item, category, label, content) {

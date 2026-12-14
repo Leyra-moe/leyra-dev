@@ -1,3 +1,4 @@
+import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { publishedGameDetail } from './game-details.mjs';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261209.local-collection';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
@@ -16,6 +17,17 @@ const weapons=['Sword','Claymore','Polearm','Bow','Catalyst'];
 const number = new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
 const n = value => Number.isFinite(value)?number.format(value):'—';
 const url = (category,id) => `#${category}/${category==='characters'?'c-':''}${encodeURIComponent(id)}`;
+export function databasePreviewHref(category, id) {
+  const home = routeHref('#home');
+  return (home.startsWith('/') ? home : '') + url(category,id);
+}
+function followGuideDatabaseLink(event, link) {
+  const {rankingCategory: category, rankingId: id} = link.dataset;
+  if (!['weapons','artifacts'].includes(category) || !/^\d{1,10}$/.test(id ?? '') || Number(id) === 0) return;
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigate(url(category,id));
+}
 const values = list => list.map(x=>[x,x]);
 const field = (name,label,options,first) => `<label class="game-filter"><span>${label}</span><select name="${name}">${first?`<option value="">${first}</option>`:''}${options.map(([value,text])=>`<option value="${e(value)}">${e(text)}</option>`).join('')}</select></label>`;
 const text = value => value ? `<p class="game-description">${e(value)}</p>` : '';
@@ -587,6 +599,10 @@ export async function fillBuildCardWeapons(root, { detached = false, timeoutMs =
 
 function rankingDetailMarkup(item,category,trigger) {
   const d=item.detail??{};
+  const guideLink = trigger.hasAttribute('data-ranking-link');
+  const openDatabase = guideLink
+    ? '<a class="ranking-preview-link" data-guide-db-target data-ranking-category="'+e(category)+'" data-ranking-id="'+e(item.id)+'" href="'+e(databasePreviewHref(category,item.id))+'">Open Database</a>'
+    : '<a class="ranking-preview-link" href="'+url(category,item.id)+'">Open Database</a>';
   const heading='<div class="ranking-preview-title">'+image(item.icon,'ranking-preview-icon','eager')+'<div><strong>'+e(item.name)+'</strong><small>'+e(rarity(item))+(item.weapon?' · '+e(item.weapon):'')+'</small></div></div>';
   if(category==='characters'){
     return heading+'<dl class="ranking-preview-stats">'+[['Element',item.element],['Weapon',item.weapon],['Region',item.region]].filter(([,v])=>v).map(([k,v])=>'<div><dt>'+e(k)+'</dt><dd>'+e(v)+'</dd></div>').join('')+'</dl><a class="ranking-preview-link" href="'+url('characters',item.id)+'">Open Database</a>';
@@ -611,9 +627,8 @@ function rankingDetailMarkup(item,category,trigger) {
   }
   if(category==='artifacts'){
     const context=trigger.dataset.rankingSetContext;
-    return heading+(context ? '<p class="ranking-preview-meta">'+e(context)+'</p>' : '')+(d.bonuses??[]).map(b=>'<section class="ranking-preview-effect"><strong>'+e(b.pieces)+'-Piece Bonus</strong><p>'+e(b.description)+'</p></section>').join('')+'<a class="ranking-preview-link" href="'+url(category,item.id)+'">Open Database</a>';
+    return heading+(context ? '<p class="ranking-preview-meta">'+e(context)+'</p>' : '')+(d.bonuses??[]).map(b=>'<section class="ranking-preview-effect"><strong>'+e(b.pieces)+'-Piece Bonus</strong><p>'+e(b.description)+'</p></section>').join('')+openDatabase;
   }
-  const guideLink = trigger.hasAttribute('data-ranking-link');
   const maxLevel = Math.max(0, ...(d.levels ?? []).map(row => parseInt(row.label, 10)).filter(Number.isFinite));
   const level = guideLink ? maxLevel || (Number.isFinite(item.baseAtk) ? 90 : 0) : Number(trigger.dataset.level);
   const refinement = guideLink ? 1 : Number(trigger.dataset.refinement);
@@ -623,7 +638,7 @@ function rankingDetailMarkup(item,category,trigger) {
   return heading+'<div class="ranking-preview-meta">'+(level>0?'Lv. '+level:'Level unavailable')+(refinement>=1&&refinement<=5?' · R'+refinement:'')+'</div>'+
     '<dl class="ranking-preview-stats"><div><dt>Base ATK</dt><dd>'+e(base==null?'—':n(base))+'</dd></div>'+(item.secondary?'<div><dt>'+e(item.secondary)+'</dt><dd>'+e(secondary??'—')+'</dd></div>':'')+'</dl>'+
     (effect?'<section class="ranking-preview-effect"><strong>'+e(d.effect??'Passive effect')+'</strong><p>'+e(effect.description)+'</p></section>':'')+
-    '<a class="ranking-preview-link" href="'+url(category,item.id)+'">Open Database</a>';
+    openDatabase;
 }
 function rankingMetricMarkup(trigger,category) {
   const {value,critRate,critDmg,relevant,weightNote,substatRv,mainstatRv,scoreVersion,scoreModel,em,er}=trigger.dataset;
@@ -717,7 +732,7 @@ export function connectRankingDetails(root) {
     if(trigger.hasAttribute('data-ranking-link')){
       trigger.addEventListener('focus',()=>{if(!restoringFocus)void open(trigger);});
       trigger.addEventListener('blur',schedule);
-      trigger.addEventListener('click',()=>close());
+      trigger.addEventListener('click',event=>{close();followGuideDatabaseLink(event,trigger);});
     }else{
       trigger.addEventListener('click',event=>{event.stopPropagation();if(active===trigger&&pinned)close();else void open(trigger,true);});
     }
@@ -725,7 +740,11 @@ export function connectRankingDetails(root) {
   }
   panel.addEventListener('pointerenter',()=>clearTimeout(timer));
   panel.addEventListener('pointerleave',schedule);
-  panel.addEventListener('click',event=>event.stopPropagation());
+  panel.addEventListener('click',event=>{
+    const link=event.target.closest?.('[data-guide-db-target]');
+    if(link)followGuideDatabaseLink(event,link);
+    event.stopPropagation();
+  });
   closeButton.addEventListener('click',()=>close(true));
   const outside=event=>{if(active&&!panel.contains(event.target)&&!active.contains(event.target))close();};
   const escape=event=>{if(event.key==='Escape'&&active){event.preventDefault();close(true);}};
