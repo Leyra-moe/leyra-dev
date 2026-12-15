@@ -511,7 +511,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'guides') {
-      const { showGuides } = await import('./guides.mjs?v=20261215.guide-studio');
+      const { showGuides } = await import('./guides.mjs?v=20261215.grid-v1');
       if (isCurrent()) {
         const disconnect = await showGuides(content, rawId, { params, isCurrent, rerender: () => void route(false) });
         if (isCurrent()) disconnectTooltips = disconnect;
@@ -1689,6 +1689,21 @@ window.addEventListener('leyra:ownership', () => {
     queueMicrotask(() => void route());
   }
 });
+// Warm only overview thumbnails on deliberate navigation intent.
+const guidesLink = document.querySelector('#navigation a[href="#guides"]');
+function warmGuideCards() {
+  guidesLink.removeEventListener('pointerenter', warmGuideCards);
+  guidesLink.removeEventListener('focus', warmGuideCards);
+  if (navigator.connection?.saveData || currentRoute().startsWith('#guides')) return;
+  for (const id of [10000149, 10000147, 10000137, 10000136]) {
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.src = new URL('../assets/guide-cards/v1/' + id + '.webp', import.meta.url).href;
+  }
+}
+guidesLink?.addEventListener('pointerenter', warmGuideCards);
+guidesLink?.addEventListener('focus', warmGuideCards);
+
 connectRoutes({ canNavigate() {
   if (dirtyPage && !confirm('Discard unsaved changes?')) return false;
   setDirty(false);

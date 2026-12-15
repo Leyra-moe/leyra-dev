@@ -134,12 +134,13 @@ function cardAttributeIcon(label, src) {
   return `<span class="guide-card-attribute" title="${e(label)}">${src ? `<img class="guide-card-attribute-icon" src="${e(src)}" width="24" height="24" alt="${e(label)}" draggable="false" decoding="sync">` : e(label)}</span>`;
 }
 const guideArtworkDirectory = new URL('../assets/character-art/', import.meta.url).href;
-function characterCard(character, actor, index) {
-  const state = guideState(character.slug, actor);
+const thumbnail = id => new URL('../assets/guide-cards/v1/' + id + '.webp', import.meta.url).href;
+let previousGrid;
+function characterCard(character, state, index) {
   const source = officialCharacterVisuals(character.id).art;
   const localArt = source?.startsWith(guideArtworkDirectory) ? source : '';
   return `<li><a class="guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
-    <span class="guide-card-art${localArt ? '' : ' is-portrait'}"${localArt ? guideArtPosition(character.id) : ''} aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" draggable="false" loading="${index < 8 ? 'eager' : 'lazy'}"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async">` : portrait(character, 76)}</span>
+    <span class="guide-card-art${localArt ? '' : ' is-portrait'}"${localArt ? guideArtPosition(character.id) : ''} aria-hidden="true">${localArt ? `<img class="guide-card-artwork" data-src="${e(thumbnail(character.id))}" data-original="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" draggable="false" width="324" height="432"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async">` : portrait(character, 76)}</span>
     ${state !== 'missing' && state !== 'published' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
@@ -158,7 +159,7 @@ const guideRosterSkeleton = (preview, publishedCount) => Array.from({length:prev
   const [id,rarity] = (preview && guideSkeletonFeatured[index]) || [];
   const art = id && officialCharacterVisuals(id).art;
   return `<li class="guide-card guide-card-skeleton" data-rarity="${rarity || ''}" aria-hidden="true">
-    ${art?.startsWith(guideArtworkDirectory) ? `<span class="guide-card-art"${guideArtPosition(id)}><img src="${e(art)}" alt="" draggable="false" loading="eager"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async"></span>` : ''}
+    ${art?.startsWith(guideArtworkDirectory) ? `<span class="guide-card-art"${guideArtPosition(id)}><img src="${e(thumbnail(id))}" alt="" draggable="false" loading="eager"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async"></span>` : ''}
     <span class="guide-card-text"><span class="guide-skeleton-shape"></span>
       <span class="guide-card-meta"><span class="guide-card-attribute"></span><span class="guide-card-attribute"></span></span>
       <span class="guide-skeleton-shape"></span>
@@ -173,6 +174,9 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   // Dev keeps unfinished entries for artwork/editor QA. This opt-in shows the launch roster.
   const previewRoster = demoAvailable() && params.get('published') !== '1';
   const publishedCount = store.allPublished().length;
+  const gridKey = JSON.stringify([actor.id, actor.role, previewRoster]);
+  const cached = previousGrid?.key === gridKey ? previousGrid : null;
+  previousGrid = null;
   content.innerHTML = `<div class="guides-page">
     <section class="guides-hero" aria-labelledby="guides-title">
       <div class="guides-hero-head">
@@ -202,7 +206,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
           </div></div>
         </details>
       </form>
-      <ul class="guide-grid" id="guides-results" data-guide-all aria-busy="true">${guideRosterSkeleton(previewRoster, publishedCount)}</ul>
+      <ul class="guide-grid" id="guides-results" data-guide-all aria-busy="true">${cached ? "" : guideRosterSkeleton(previewRoster, publishedCount)}</ul>
     </section>
   </div>`;
   const page = content.querySelector('.guides-page');
@@ -220,10 +224,33 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
   const filterCount = content.querySelector('[data-guide-filter-count]');
+  const cards = cached?.cards ?? new Map();
+  if (cached?.values) {
+    for (const [name, value] of cached.values) filters.elements.namedItem(name).value = value;
+  }
+  const reveal = image => {
+    if (!image.dataset.src) return;
+    image.src = image.dataset.src;
+    delete image.dataset.src;
+  };
+  // Load about two rows ahead, including after a jump back down the list.
+  const observer = typeof IntersectionObserver === 'undefined' ? null :
+    new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !isCurrent() || !list.contains(target)) continue;
+        observer.unobserve(target);
+        reveal(target);
+      }
+    }, { rootMargin: '460px 0px' });
   list.addEventListener('error', event => {
     const image = event.target;
     if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
     else if (image.matches?.('.guide-card-art img')) {
+      if (image.dataset.original) {
+        image.src = image.dataset.original;
+        delete image.dataset.original;
+        return;
+      }
       const fallback = image.dataset.portrait;
       image.removeAttribute('data-portrait');
       image.parentElement.classList.add('is-portrait');
@@ -231,6 +258,27 @@ export async function showGuidesHome(content, { params, isCurrent }) {
       else image.remove();
     }
   }, true);
+  // Reuse nodes across filters and visits. Refresh status when a guide changes.
+  const fragment = document.createDocumentFragment();
+  for (const [index, character] of characters.entries()) {
+    if (!previewRoster && !store.published(character.slug)) {
+      cards.delete(character);
+      continue;
+    }
+    const state = guideState(character.slug, actor);
+    let card = cards.get(character);
+    if (!card || card.firstElementChild.dataset.guideState !== state) {
+      const template = document.createElement('template');
+      template.innerHTML = characterCard(character, state, index);
+      card = template.content.firstElementChild;
+      cards.set(character, card);
+    }
+    fragment.append(card);
+  }
+  const empty = document.createElement('li');
+  empty.className = 'guide-empty';
+  empty.textContent = !previewRoster && !publishedCount ? 'No guides have been published yet.' : 'No characters match these filters.';
+  list.replaceChildren(fragment, empty);
   const paint = () => {
     list.setAttribute('aria-busy','false');
     if (rosterFailed) {
@@ -248,8 +296,16 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     const rows = characters.filter(character => (previewRoster || store.published(character.slug)) && (!query || character.name.toLowerCase().includes(query)) &&
       (!element || character.element === element) && (!weapon || character.weapon === weapon) &&
       (!rarity || Number(character.rarity) === Number(rarity)) && (!role || character.roles.includes(role)));
-    list.innerHTML = rows.length ? rows.map((character,index) => characterCard(character, actor,index)).join('')
-      : `<li class="guide-empty">${!previewRoster && !publishedCount ? 'No guides have been published yet.' : 'No characters match these filters.'}</li>`;
+    const visible = new Set(rows);
+    for (const [character, card] of cards) {
+      const show = visible.has(character);
+      card.style.display = show ? '' : 'none';
+      if (!show) continue;
+      const image = card.querySelector('img[data-src]');
+      if (image && observer) observer.observe(image);
+      else if (image) reveal(image);
+    }
+    empty.style.display = rows.length ? 'none' : '';
     count.textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
   };
   filters.addEventListener('input', paint);
@@ -302,7 +358,19 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   };
   const timer = setInterval(refresh, 30_000);
   refresh();
-  return () => { clearInterval(timer); controller.abort(); };
+  if (cached?.scrollY) requestAnimationFrame(() => {
+    if (isCurrent()) window.scrollTo({top: cached.scrollY, behavior:'instant'});
+  });
+  return () => {
+    clearInterval(timer);
+    controller.abort();
+    observer?.disconnect();
+    if (rosterFailed) return;
+    const values = [...new FormData(filters)];
+    previousGrid = {key: gridKey, cards, values, scrollY: window.scrollY};
+    // Release the former page, including its listeners and banner state.
+    list.replaceChildren();
+  };
 }
 
 // ---------- Guide page ----------
