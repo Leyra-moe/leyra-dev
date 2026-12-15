@@ -115,21 +115,18 @@ function bannerCard(lead, character, actor, now) {
   const state = guideState(slug, actor);
   const bannerArtwork = officialCharacterVisuals(character?.id).art || art(lead.name);
   const image = bannerArtwork || character?.image || lead.icon || '';
-  const iconOnly = !bannerArtwork;
   const [d, h, m] = lead.target ? timeLeft(lead.target, now) : [];
   const timing = lead.target ? (d ? `${d}d ${h}h` : `${h}h ${m}m`) : '';
-  const action = state === 'published'
-    ? `<a class="button primary" href="${route(slug)}">View Guide ${icon('spark', 14)}</a>`
-    : `${character ? `<a class="button" href="${route(slug)}">View Guide</a>` : '<span class="guide-soon">Guide coming soon</span>'}${can.create(actor) ? `<a class="guide-write" href="${route('studio', 'new=1&character=' + encodeURIComponent(lead.name))}">Write this guide</a>` : ''}`;
-  return `<article class="guide-banner-card" data-guide-banner="${e(slug)}"${guideArtPosition(character?.id)}>
-    <div class="guide-banner-art">${image ? `<img src="${e(image)}" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer"${iconOnly ? ' class="is-icon"' : ''}>` : ''}</div>
+  const card = `<div class="guide-banner-art">${image ? `<img src="${e(image)}" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer"${bannerArtwork ? '' : ' class="is-icon"'}>` : ''}</div>
     <div class="guide-banner-copy">
-      <p class="guide-kicker">${elementBadge(character?.element)}${character?.weapon ? `<span>${e(character.weapon)}</span>` : ''}</p>
       <h3>${e(lead.name)}</h3>
-      ${timing ? `<p class="guide-timer">${icon('clock', 14)}<span>${lead.upcoming ? 'Starts in' : 'Ends in'} ${e(timing)}</span></p>` : ''}
-      <div class="guide-banner-actions">${action}</div>
-    </div>
-  </article>`;
+      ${timing ? `<p class="guide-timer">${icon('clock', 12)}<span>Ends in ${e(timing)}</span></p>` : ''}
+      <span class="guide-banner-cta">${character || state === 'published' ? 'View Guide <span aria-hidden="true">→</span>' : 'Guide coming soon'}</span>
+    </div>`;
+  const attrs = `class="guide-banner-card" data-guide-banner="${e(slug)}"${guideArtPosition(character?.id)}`;
+  return character || state === 'published'
+    ? `<a ${attrs} href="${route(slug)}" aria-label="View ${e(lead.name)} Guide">${card}</a>`
+    : `<article ${attrs}>${card}</article>`;
 }
 
 function cardAttributeIcon(label, src) {
@@ -157,8 +154,8 @@ function characterCard(character, actor, index) {
 
 // Match the first viewport from the bundled catalogue. Reuse its art URLs before the roster request settles.
 const guideSkeletonFeatured = [["10000149",5],["10000147",5],["10000137",4],["10000136",5],["10000143",5],["10000140",5],["10000150",5],["10000148",4]];
-const guideRosterSkeleton = () => Array.from({length:14}, (_,index) => {
-  const [id,rarity] = guideSkeletonFeatured[index] ?? [];
+const guideRosterSkeleton = (preview, publishedCount) => Array.from({length:preview ? 14 : Math.min(publishedCount, 8)}, (_,index) => {
+  const [id,rarity] = (preview && guideSkeletonFeatured[index]) || [];
   const art = id && officialCharacterVisuals(id).art;
   return `<li class="guide-card guide-card-skeleton" data-rarity="${rarity || ''}" aria-hidden="true">
     ${art?.startsWith(guideArtworkDirectory) ? `<span class="guide-card-art"${guideArtPosition(id)}><img src="${e(art)}" alt="" draggable="false" loading="eager"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async"></span>` : ''}
@@ -168,37 +165,44 @@ const guideRosterSkeleton = () => Array.from({length:14}, (_,index) => {
     </span>
   </li>`;
 }).join('');
-const guideBannerSkeleton = () => `<span class="sr-only">Loading current banners…</span><div class="guide-banner-row" aria-hidden="true">${'<div class="guide-banner-card guide-banner-skeleton"><div class="guide-banner-art"></div><div class="guide-banner-copy"><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span></div></div>'.repeat(2)}</div>`;
+const guideBannerSkeleton = () => `<span class="sr-only">Loading current banners…</span><h2 class="guide-banner-title" aria-hidden="true">On the banner now</h2><div class="guide-banner-row" aria-hidden="true">${'<div class="guide-banner-card guide-banner-skeleton"><div class="guide-banner-art"></div><div class="guide-banner-copy"><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span></div></div>'.repeat(2)}</div>`;
 export async function showGuidesHome(content, { params, isCurrent }) {
   const actor = currentActor();
   const clock = bannerClock(params);
   const server = bannerServer();
+  // Dev keeps unfinished entries for artwork/editor QA. This opt-in shows the launch roster.
+  const previewRoster = demoAvailable() && params.get('published') !== '1';
+  const publishedCount = store.allPublished().length;
   content.innerHTML = `<div class="guides-page">
     <section class="guides-hero" aria-labelledby="guides-title">
       <div class="guides-hero-head">
         <div><p class="guide-eyebrow">Genshin Impact</p><h1 id="guides-title">Guides</h1>
-        <p>Find recommended builds, teams and rotations for your characters.</p></div>
+        <p>Builds, teams and rotations for your characters.</p></div>
         ${studioLinks(actor)}
       </div>
       <div class="guides-banners" data-guide-banners aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</div>
-      <p class="guide-server">Banner times for the ${e(servers[server].name)} server, the same as <a href="#events">Events</a>.</p>
+
     </section>
     <section class="guides-section" aria-labelledby="guides-all">
-      <h2 id="guides-all">All Guides</h2>
+      <div class="guides-section-head"><h2 id="guides-all">Character Guides</h2>
+      <p class="guide-result-count" data-guide-count role="status">Loading characters…</p></div>
       <form class="guide-filters db-toolbar" role="search" data-guide-filters>
         <div class="db-toolbar-top">
           <label class="db-search"><span class="sr-only">Search characters</span>${icon('search', 18)}<input type="search" name="q" placeholder="Search characters…" maxlength="80" autocomplete="off"></label>
-          <label class="game-filter"><span>Role</span><select name="role"><option value="">All roles</option>${tierRoles.map(role => `<option>${e(role)}</option>`).join('')}</select></label>
           <button type="reset" class="button db-reset">Reset</button>
         </div>
-        <div class="db-toolbar-facets">
+        <details class="guide-filter-options">
+          <summary>Filters<span data-guide-filter-count aria-hidden="true"></span></summary>
+          <div class="guide-filter-body">
+          <label class="game-filter"><span>Role</span><select name="role"><option value="">All roles</option>${tierRoles.map(role => `<option>${e(role)}</option>`).join('')}</select></label>
+          <div class="db-toolbar-facets">
           ${guideFacet('element','Elements',Object.entries(guideFilterElements).map(([element, asset]) => [element,gameImage(gameAsset('UI_Buff_Element_' + asset))]))}
           ${guideFacet('weapon','Weapon types',Object.keys(guideFilterWeapons).map(weapon => [weapon,guideWeaponIcon(weapon)]))}
           ${guideFacet('rarity','Rarities',[['5','','5★'],['4','','4★']])}
-        </div>
+          </div></div>
+        </details>
       </form>
-      <p class="guide-result-count" data-guide-count role="status">Loading characters…</p>
-      <ul class="guide-grid" id="guides-results" data-guide-all aria-busy="true">${guideRosterSkeleton()}</ul>
+      <ul class="guide-grid" id="guides-results" data-guide-all aria-busy="true">${guideRosterSkeleton(previewRoster, publishedCount)}</ul>
     </section>
   </div>`;
   const page = content.querySelector('.guides-page');
@@ -215,6 +219,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   const filters = content.querySelector('[data-guide-filters]');
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
+  const filterCount = content.querySelector('[data-guide-filter-count]');
   list.addEventListener('error', event => {
     const image = event.target;
     if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
@@ -238,11 +243,13 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     const element = filters.elements.namedItem('element').value;
     const weapon = filters.elements.namedItem('weapon').value;
     const rarity = filters.elements.namedItem('rarity').value;
-    const rows = characters.filter(character => (!query || character.name.toLowerCase().includes(query)) &&
+    const enabledFilters = [role, element, weapon, rarity].filter(Boolean).length;
+    filterCount.textContent = enabledFilters ? ` · ${enabledFilters}` : '';
+    const rows = characters.filter(character => (previewRoster || store.published(character.slug)) && (!query || character.name.toLowerCase().includes(query)) &&
       (!element || character.element === element) && (!weapon || character.weapon === weapon) &&
       (!rarity || Number(character.rarity) === Number(rarity)) && (!role || character.roles.includes(role)));
     list.innerHTML = rows.length ? rows.map((character,index) => characterCard(character, actor,index)).join('')
-      : '<li class="guide-empty">No characters match these filters.</li>';
+      : `<li class="guide-empty">${!previewRoster && !publishedCount ? 'No guides have been published yet.' : 'No characters match these filters.'}</li>`;
     count.textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
   };
   filters.addEventListener('input', paint);
@@ -257,22 +264,31 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   // Banners follow the Events calendar and refresh on their own.
   const bannerRoot = content.querySelector('[data-guide-banners]');
   let feed = readCalendarCache(storage('localStorage'));
-  let key = '';
+  let key;
   let feedReady = Boolean(feed?.entries?.length);
   const paintBanners = () => {
     if (!isCurrent() || !feedReady) return;
     const now = clock();
-    const { state, leads } = guideBanners(feed?.entries ?? [], server, now);
-    const nextKey = state + JSON.stringify(leads.map(lead => [lead.name, lead.target])) + actor.role + Math.floor(now / 60000);
-    if (nextKey === key) return;
+    const { state, leads: banners } = guideBanners(feed?.entries ?? [], server, now);
+    const leads = state === 'live' ? banners.filter(lead => previewRoster || store.published(slugify(lead.name))) : [];
+    const nextKey = state + JSON.stringify(leads.map(lead => [lead.name, lead.target, lead.icon]));
+    if (nextKey === key) {
+      // Update the countdown without replacing a link the reader may be focused on.
+      for (const [index, timer] of [...bannerRoot.querySelectorAll('.guide-timer span')].entries()) {
+        const [days, hours, minutes] = timeLeft(leads.filter(lead => lead.target)[index].target, now);
+        const text = 'Ends in ' + (days ? `${days}d ${hours}h` : `${hours}h ${minutes}m`);
+        if (timer.textContent !== text) timer.textContent = text;
+      }
+      return;
+    }
     key = nextKey;
-    for (const lead of leads) lead.upcoming = state === 'upcoming';
+    bannerRoot.hidden = leads.length === 0;
     bannerRoot.dataset.state = state;
     bannerRoot.setAttribute('aria-busy','false');
     bannerRoot.innerHTML = leads.length
-      ? `<h2 class="guide-banner-title">${state === 'live' ? 'On the banner now' : 'Coming next'}${leads[0].version ? ` · Version ${e(leads[0].version)}` : ''}</h2>
+      ? `<div class="guide-banner-head"><h2 class="guide-banner-title">On the banner now</h2><a href="#events" class="guide-banner-calendar" title="Banner times: ${e(servers[server].name)}">Events <span aria-hidden="true">↗</span></a></div>
          <div class="guide-banner-row">${leads.map(lead => bannerCard(lead, byName.get(lead.name), actor, now)).join('')}</div>`
-      : '<p class="guide-empty">The next banners will appear here once Events confirms them.</p>';
+      : '';
   };
   paintBanners();
   const controller = new AbortController();
@@ -282,7 +298,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     paintBanners();
     if (Date.now() < nextFetch) return;
     nextFetch = Date.now() + refreshMs;
-    fetchCalendar(storage('localStorage'), controller.signal).then(result => { feed = result; }).catch(() => {}).finally(() => { feedReady = true; key = ''; paintBanners(); });
+    fetchCalendar(storage('localStorage'), controller.signal).then(result => { feed = result; }).catch(() => {}).finally(() => { feedReady = true; paintBanners(); });
   };
   const timer = setInterval(refresh, 30_000);
   refresh();

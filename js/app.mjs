@@ -511,7 +511,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'guides') {
-      const { showGuides } = await import('./guides.mjs?v=20261215.mobile-guide-banners');
+      const { showGuides } = await import('./guides.mjs?v=20261215.compact-guide-home');
       if (isCurrent()) {
         const disconnect = await showGuides(content, rawId, { params, isCurrent, rerender: () => void route(false) });
         if (isCurrent()) disconnectTooltips = disconnect;
