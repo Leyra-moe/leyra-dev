@@ -610,6 +610,23 @@ function draftRow(draft, actor, mode) {
     </div></li>`;
 }
 
+export function renderConsoleGuides(root) {
+  const actor = currentActor();
+  if (actor.role !== 'owner' || !can.create(actor) || !can.review(actor)) return;
+  const mine = store.drafts(actor).filter(draft => draft.authorId === actor.id && draft.status !== 'in_review');
+  const queue = store.reviewQueue(actor);
+  const published = store.allPublished().sort((a,b)=>a.character.localeCompare(b.character,'en'));
+  const box = (title, items, empty) => `<section class="guides-section"><h2>${title}</h2>${items.length ? `<ul class="guide-drafts">${items.join('')}</ul>` : `<p class="guide-empty">${empty}</p>`}</section>`;
+  root.innerHTML = `<div class="guide-studio guide-page">
+    ${studioLinks(actor)}
+    ${box('Published guides',published.map(guide=>`<li class="guide-draft-row"><div><strong>${e(guide.character)}</strong>${guide.patch ? `<small>Version ${e(guide.patch)}</small>` : ''}</div>
+      <div class="guide-row-actions"><a class="button" href="${route(guide.slug)}">View Guide</a>
+      <a class="button" href="${e(route('studio',new URLSearchParams({new:'1',character:guide.character})))}">Create revision</a></div></li>`),'No published guides yet.')}
+    ${box('Your drafts',mine.map(draft=>draftRow(draft,actor,'own')),'No drafts yet.')}
+    ${box('Waiting for review',queue.map(draft=>draftRow(draft,actor,'review')),'Nothing to review.')}
+  </div>`;
+}
+
 export async function showStudio(content, { params, isCurrent, rerender }) {
   const actor = currentActor();
   const back = `<a class="back" href="#guides">${icon('spark', 14)} Guides</a>`;

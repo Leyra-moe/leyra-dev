@@ -1,3 +1,4 @@
+import { demoActive } from './api.mjs?v=20261214.dev-signout';
 import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
 import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.mjs?v=20261208.beta-main';
 import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.beta-rollout2';
@@ -23,7 +24,7 @@ const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Mem
 // Roles the Owner can hand out in User Management; Owner itself is never assignable here.
 const assignableRoles = Object.freeze(['Member','Supporter','Developer']);
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
-  data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
+  data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',guides:'Guides',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
   dashboard: ['nav-tiers','Review recent activity and system health.'],
   users: ['users','Find accounts, review linked profiles and manage roles.'],
@@ -32,6 +33,7 @@ const sectionAppearance = {
   reports: ['notes','Review and resolve submitted reports.'],
   support: ['heart','Find support conversations and requests.'],
   announcements: ['notes','Manage Leyra announcements.'],
+  guides: ['nav-book','Create guides, manage drafts and review revisions.'],
   leaderboards: ['nav-podium','Create rankings and tune how builds are scored.'],
   game: ['nav-book','Review and synchronize the game catalogue.'],
   audit: ['clock','Review recorded administrative actions.'],
@@ -352,18 +354,18 @@ function messageList(ticket) {
 
 const adminGroups = [
   ['Overview',['dashboard']],['Accounts',['users']],['Moderation',['reports','support']],
-  ['Content',['data','announcements','leaderboards','game']],['System',['audit','system']],
+  ['Content',['data','announcements','guides','leaderboards','game']],['System',['audit','system']],
 ];
 const adminHref = (id,preview) => '#admin/'+id+(preview?'?view=preview':'');
-function adminNavigation(section,preview,owner) {
-  const groups = adminGroups.map(([label,ids])=>[label,ids.filter(id=>id!=='system'||owner||preview)]);
+function adminNavigation(section,preview,owner,guideConsole) {
+  const groups = adminGroups.map(([label,ids])=>[label,ids.filter(id=>(id!=='system'||owner||preview)&&(id!=='guides'||guideConsole))]);
   const group = groups.find(([,ids])=>ids.includes(section)) ?? groups[0];
   return {groups,group};
 }
 
 // Every section stays visible in the sidebar, grouped, so nothing hides behind a second tab row.
-function consoleNavLinks(section,preview,owner) {
-  const {groups}=adminNavigation(section,preview,owner);
+function consoleNavLinks(section,preview,owner,guideConsole) {
+  const {groups}=adminNavigation(section,preview,owner,guideConsole);
   return groups.map(([label,ids])=>`<div class="console-nav-group"><p>${e(label)}</p>${ids.map(id=>
     `<a href="${adminHref(id,preview)}" data-console-nav="${id}"${id===section?' aria-current="page"':''}>${icon(sectionAppearance[id][0],16)}<span>${sections[id]}</span><span class="console-count" data-console-count="${id}" hidden></span></a>`).join('')}</div>`).join('');
 }
@@ -376,8 +378,8 @@ function adminSectionHeader(section,{preview=false}={}) {
   </header>`;
 }
 
-function adminSidebar(section,{preview=false,owner=false,name,role,accountAvatar}={}) {
-  const links=consoleNavLinks(section,preview,owner);
+function adminSidebar(section,{preview=false,owner=false,name,role,accountAvatar,guideConsole=false}={}) {
+  const links=consoleNavLinks(section,preview,owner,guideConsole);
   const [glyph]=sectionAppearance[section];
   return `<aside class="console-sidebar">
     <div class="console-brand"><span class="console-brand-mark">${icon('shield',16)}</span>
@@ -404,7 +406,7 @@ export function consolePageSkeleton(section) {
 const consoleAccess = new WeakMap();
 export const consoleAccessTtl = 12_000;
 function mountConsole(root, section, options, panel, reuse) {
-  const mode = options.preview ? 'preview' : options.owner ? 'owner' : 'developer';
+  const mode = options.preview ? 'preview' : options.guideConsole ? 'dev-guide-owner' : options.owner ? 'owner' : 'developer';
   const shell = root.querySelector(':scope > .console-layout > .admin-workspace-shell');
   for (const dialog of root.querySelectorAll(':scope > dialog')) {
     if (dialog.open) dialog.close();
@@ -612,7 +614,7 @@ function readUserFilter(form, roleName) {
 
 export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}={}) {
   const [requested,search]=String(route??'').split('?');
-  const section=['linked','roles'].includes(requested) ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
+  let section=['linked','roles'].includes(requested) ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
   const cached = consoleAccess.get(root);
   const mayReuse = reuse && viewer && cached?.viewer === viewer && cached.account.role === role
     && Date.now() - cached.checkedAt < consoleAccessTtl;
@@ -629,13 +631,21 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
     throw new Error('The Leyra Console is available only to authorized staff.');
   }
   if (viewer && !mayReuse) consoleAccess.set(root,{viewer,account,checkedAt:Date.now()});
-  mountConsole(root,section,{owner:account.role==='Owner',name:account.name??account.username,role:account.role,accountAvatar:account.avatar},`
+  const guideConsole=account.role==='Owner' && demoActive();
+  if(section==='guides' && !guideConsole) section='dashboard';
+  mountConsole(root,section,{owner:account.role==='Owner',guideConsole,name:account.name??account.username,role:account.role,accountAvatar:account.avatar},`
     <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
     ${adminSectionHeader(section)}${section==='users'?roleNote:''}
     <div class="admin-filter"></div><div class="admin-results${['users','roles'].includes(section)?' admin-list':section==='data'?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section>`,reuse);
   const main=root.querySelector('.admin-main');
   const results=main.querySelector('.admin-results');
   void loadAttention(root,api,active);
+  if(section==='guides') {
+    results.innerHTML=listSkeleton();
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261215.console-guides');
+    if(active()) renderConsoleGuides(results);
+    return;
+  }
   if(section==='announcements') { connectAnnouncementsAdmin(results,api,active);return; }
   if(section==='game') { connectGameAdmin(results,api,active,account.role);return; }
   if(section==='leaderboards') { connectLeaderboardAdmin(results,{api,active});return; }
