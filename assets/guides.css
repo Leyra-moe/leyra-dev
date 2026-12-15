@@ -296,3 +296,24 @@ a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
   .guide-filters.db-toolbar .team-element-option { padding-inline: 2px; }
   .guide-filters.db-toolbar .game-filter-icon { width: clamp(24px, 7.5vw, 32px); height: clamp(24px, 7.5vw, 32px); }
 }
+
+/* Same bounds as the final cards; only the placeholder is animated. */
+.guide-card-skeleton { background:var(--surface); border-color:var(--line); }
+.guide-card-skeleton::before { display:none; }
+.guide-card-skeleton .guide-card-text { justify-items:center; gap:7px; inset-block-end:12px; }
+.guide-skeleton-shape { display:block; height:10px; width:67%; border-radius:5px; background:var(--raised); }
+.guide-skeleton-shape:nth-child(2) { width:43%; }
+.guide-skeleton-shape:nth-child(3) { width:55%; }
+.guide-banner-skeleton .guide-banner-art { background:var(--raised); }
+.guide-card-art.is-loading img { visibility:hidden; }
+.guide-card-art.is-loading::after, .guide-card-skeleton::after {
+  content:""; position:absolute; inset:0; pointer-events:none; background:#fff1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-card-art.is-loading::after, .guide-card-skeleton::after, .guide-banner-skeleton .guide-banner-art {
+    background:linear-gradient(100deg, #fff0 24%, #fff1 47%, #fff0 71%) 100% 0 / 250% 100%;
+    animation:guide-skeleton-sweep 1.65s ease-in-out infinite;
+  }
+}
+@keyframes guide-skeleton-sweep { to { background-position:0 0; } }
+.guides-page :is(.guide-card-art, .guide-banner-art, .guide-card-attribute, .guide-filters) img { -webkit-touch-callout:none; -webkit-user-drag:none; }

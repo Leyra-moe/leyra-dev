@@ -20,6 +20,7 @@ import { can, createGuideStore, guideProblems, roleLabels, roles, slugify } from
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
 const guideFilterElements = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
 const guideFilterWeapons = { Sword:'Sword', Claymore:'Claymore', Polearm:'Pole', Bow:'Bow', Catalyst:'Catalyst' };
+const guideWeaponIcon = weapon => guideFilterWeapons[weapon] ? new URL('../assets/guide-icons/' + guideFilterWeapons[weapon] + '.webp', import.meta.url).href : '';
 function guideFacet(name, label, entries) {
   return `<fieldset class="game-chip-group game-facet-${name}">
     <legend class="sr-only">${e(label)}</legend>
@@ -158,27 +159,29 @@ function bannerCard(lead, character, actor, now) {
 
 function cardAttributeIcon(label, src) {
   if (!label) return '';
-  return `<span class="guide-card-attribute" title="${e(label)}">${src ? `<img class="guide-card-attribute-icon" src="${e(src)}" width="24" height="24" alt="${e(label)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : e(label)}</span>`;
+  return `<span class="guide-card-attribute" title="${e(label)}">${src ? `<img class="guide-card-attribute-icon" src="${e(src)}" width="24" height="24" alt="${e(label)}" draggable="false" decoding="sync">` : e(label)}</span>`;
 }
 const guideArtworkDirectory = new URL('../assets/character-art/', import.meta.url).href;
-function characterCard(character, actor) {
+function characterCard(character, actor, index) {
   const state = guideState(character.slug, actor);
   const source = officialCharacterVisuals(character.id).art;
   const localArt = source?.startsWith(guideArtworkDirectory) ? source : '';
   return `<li><a class="guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
-    <span class="guide-card-art${localArt ? '' : ' is-portrait'}" aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" loading="lazy" decoding="async">` : portrait(character, 76)}</span>
+    <span class="guide-card-art${localArt ? ' is-loading' : ' is-portrait'}" aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" draggable="false" loading="${index < 8 ? 'eager' : 'lazy'}"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async">` : portrait(character, 76)}</span>
     ${state !== 'missing' && state !== 'published' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
       <span class="guide-card-meta">
           ${cardAttributeIcon(character.element, guideFilterElements[character.element] && gameImage(gameAsset('UI_Buff_Element_' + guideFilterElements[character.element])))}
-          ${cardAttributeIcon(character.weapon, guideFilterWeapons[character.weapon] && 'https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_' + guideFilterWeapons[character.weapon] + '.png')}
+          ${cardAttributeIcon(character.weapon, guideWeaponIcon(character.weapon))}
       </span>
       ${character.roles.length ? `<small class="guide-card-roles">${character.roles.map(role => `<span class="guide-card-role">${e(role)}</span>`).join('')}</small>` : ''}
     </span>
   </a></li>`;
 }
 
+const guideRosterSkeleton = () => '<li class="guide-card guide-card-skeleton" aria-hidden="true"><span class="guide-card-text"><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span></span></li>'.repeat(14);
+const guideBannerSkeleton = () => `<span class="sr-only">Loading current banners…</span><div class="guide-banner-row" aria-hidden="true">${'<div class="guide-banner-card guide-banner-skeleton"><div class="guide-banner-art"></div><div class="guide-banner-copy"><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span></div></div>'.repeat(2)}</div>`;
 export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const actor = currentActor();
   const clock = bannerClock(params);
@@ -191,7 +194,7 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
         ${studioLinks(actor)}
       </div>
       ${roleBar(actor)}
-      <div class="guides-banners" data-guide-banners aria-live="polite"><p class="guide-loading">Loading current banners…</p></div>
+      <div class="guides-banners" data-guide-banners aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</div>
       <p class="guide-server">Banner times for the ${e(servers[server].name)} server, the same as <a href="#events">Events</a>.</p>
     </section>
     <section class="guides-section" aria-labelledby="guides-all">
@@ -204,15 +207,19 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
         </div>
         <div class="db-toolbar-facets">
           ${guideFacet('element','Elements',Object.entries(guideFilterElements).map(([element, asset]) => [element,gameImage(gameAsset('UI_Buff_Element_' + asset))]))}
-          ${guideFacet('weapon','Weapon types',Object.entries(guideFilterWeapons).map(([weapon, asset]) => [weapon,'https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_' + asset + '.png']))}
+          ${guideFacet('weapon','Weapon types',Object.keys(guideFilterWeapons).map(weapon => [weapon,guideWeaponIcon(weapon)]))}
           ${guideFacet('rarity','Rarities',[['5','','5★'],['4','','4★']])}
         </div>
       </form>
-      <p class="guide-result-count" data-guide-count role="status"></p>
-      <ul class="guide-grid" id="guides-results" data-guide-all></ul>
+      <p class="guide-result-count" data-guide-count role="status">Loading characters…</p>
+      <ul class="guide-grid" id="guides-results" data-guide-all aria-busy="true">${guideRosterSkeleton()}</ul>
     </section>
   </div>`;
   connectRoleBar(content, rerender);
+  const page = content.querySelector('.guides-page');
+  const protectedImage = '.guide-card-art, .guide-card-attribute, .guide-filters .game-filter-icon, .guide-banner-art';
+  page.addEventListener('contextmenu', event => { if (event.target.closest?.(protectedImage)) event.preventDefault(); });
+  page.addEventListener('dragstart', event => { if (event.target.matches?.('img') && event.target.closest(protectedImage)) event.preventDefault(); });
   let characters = [];
   let rosterFailed = false;
   try { characters = await roster(); } catch { rosterFailed = true; }
@@ -223,6 +230,9 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const filters = content.querySelector('[data-guide-filters]');
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
+  list.addEventListener('load', event => {
+    if (event.target.matches?.('.guide-card-art img')) event.target.parentElement.classList.remove('is-loading');
+  }, true);
   list.addEventListener('error', event => {
     const image = event.target;
     if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
@@ -231,11 +241,13 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
       image.removeAttribute('data-portrait');
       image.parentElement.classList.add('is-portrait');
       if (fallback) image.src = fallback;
-      else image.remove();
+      else { image.parentElement.classList.remove('is-loading'); image.remove(); }
     }
   }, true);
   const paint = () => {
+    list.setAttribute('aria-busy','false');
     if (rosterFailed) {
+      count.textContent='';
       list.innerHTML = '<li class="guide-empty">The character list could not be loaded. Try reloading.</li>';
       return;
     }
@@ -247,8 +259,11 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
     const rows = characters.filter(character => (!query || character.name.toLowerCase().includes(query)) &&
       (!element || character.element === element) && (!weapon || character.weapon === weapon) &&
       (!rarity || Number(character.rarity) === Number(rarity)) && (!role || character.roles.includes(role)));
-    list.innerHTML = rows.length ? rows.map(character => characterCard(character, actor)).join('')
+    list.innerHTML = rows.length ? rows.map((character,index) => characterCard(character, actor,index)).join('')
       : '<li class="guide-empty">No characters match these filters.</li>';
+    for (const img of list.querySelectorAll('.guide-card-art.is-loading img')) {
+      if (img.complete && img.naturalWidth) img.parentElement.classList.remove('is-loading');
+    }
     count.textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
   };
   filters.addEventListener('input', paint);
@@ -264,8 +279,9 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const bannerRoot = content.querySelector('[data-guide-banners]');
   let feed = readCalendarCache(storage('localStorage'));
   let key = '';
+  let feedReady = Boolean(feed?.entries?.length);
   const paintBanners = () => {
-    if (!isCurrent()) return;
+    if (!isCurrent() || !feedReady) return;
     const now = clock();
     const { state, leads } = guideBanners(feed?.entries ?? [], server, now);
     const nextKey = state + JSON.stringify(leads.map(lead => [lead.name, lead.target])) + actor.role + Math.floor(now / 60000);
@@ -273,6 +289,7 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
     key = nextKey;
     for (const lead of leads) lead.upcoming = state === 'upcoming';
     bannerRoot.dataset.state = state;
+    bannerRoot.setAttribute('aria-busy','false');
     bannerRoot.innerHTML = leads.length
       ? `<h2 class="guide-banner-title">${state === 'live' ? 'On the banner now' : 'Coming next'}${leads[0].version ? ` · Version ${e(leads[0].version)}` : ''}</h2>
          <div class="guide-banner-row">${leads.map(lead => bannerCard(lead, byName.get(lead.name), actor, now)).join('')}</div>`
@@ -286,7 +303,7 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
     paintBanners();
     if (Date.now() < nextFetch) return;
     nextFetch = Date.now() + refreshMs;
-    fetchCalendar(storage('localStorage'), controller.signal).then(result => { feed = result; key = ''; paintBanners(); }).catch(() => {});
+    fetchCalendar(storage('localStorage'), controller.signal).then(result => { feed = result; }).catch(() => {}).finally(() => { feedReady = true; key = ''; paintBanners(); });
   };
   const timer = setInterval(refresh, 30_000);
   refresh();
