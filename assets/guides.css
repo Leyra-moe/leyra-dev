@@ -107,7 +107,6 @@
 .guide-card-roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; color: #eee3fb; font-size: .64rem; line-height: 1.1; }
 .guide-card-role { padding: 2px 4px; border-radius: 4px; background: #e5cffb27; }
 .guide-card-state { position: absolute; z-index: 2; top: 7px; right: 7px; max-width: calc(100% - 43px); padding: 3px 6px; border-radius: 5px; background: #211631e8; color: #fff; font-size: .66rem; font-weight: 700; line-height: 1.1; text-align: center; }
-.guide-card[data-guide-state="published"] .guide-card-state { color: #211631; background: var(--accent); }
 .guide-card[data-guide-state="in_review"] .guide-card-state { color: #f1c789; }
 .guide-card[data-guide-state="draft"] .guide-card-state, .guide-card[data-guide-state="changes_requested"] .guide-card-state { color: #fac1d4; }
 @media (max-width: 600px) {

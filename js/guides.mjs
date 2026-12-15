@@ -167,7 +167,7 @@ function characterCard(character, actor) {
   const localArt = source?.startsWith(guideArtworkDirectory) ? source : '';
   return `<li><a class="guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
     <span class="guide-card-art${localArt ? '' : ' is-portrait'}" aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" loading="lazy" decoding="async">` : portrait(character, 76)}</span>
-    ${state !== 'missing' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
+    ${state !== 'missing' && state !== 'published' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
       <span class="guide-card-meta">
