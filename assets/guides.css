@@ -68,11 +68,11 @@
 .guides-section { display: grid; gap: 14px; }
 .guides-section h2 { font-size: 1.3rem; letter-spacing: -.015em; }
 .guide-result-count { font-size: .8rem; color: var(--muted); }
-.guide-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.guide-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr)); }
 .guide-grid > li { display: grid; min-width: 0; }
 .guide-grid > .guide-empty { grid-column: 1 / -1; }
 .guide-card.db-row {
-  --guide-portrait-size: 76px;
+  --guide-portrait-size: 94px;
   display: grid; grid-template-columns: var(--guide-portrait-size) minmax(0, 1fr); gap: 12px; align-items: center;
   min-height: 94px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text);
 }
@@ -89,7 +89,7 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
 .guide-card-meta .guide-element { border-radius: 6px; padding: 1px 5px; }
 .guide-card-weapon { color: var(--muted); }
 .guide-card-role { padding: 1px 6px; border-radius: 6px; background: var(--raised); color: var(--text); overflow-wrap: anywhere; }
-@media (max-width: 720px) { .guide-card.db-row { --guide-portrait-size: 64px; } }
+@media (max-width: 720px) { .guide-card.db-row { --guide-portrait-size: 76px; } }
 .guide-card-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .guide-card-text small { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); font-size: .74rem; }
 .guide-card-state { justify-self: start; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .02em; color: #a99bb6; background: #ffffff0a; }
@@ -271,3 +271,11 @@ a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
 /* Guide-only details inside the shared archive header. */
 .guide-archive-extra { display: grid; gap: 7px; }
 .guide-archive-extra:empty { display: none; }
+
+/* Larger filter glyphs, scoped to Guides; allow all eight elements to fit on phones. */
+.guide-filters.db-toolbar .team-element-option { min-width: 0; min-height: 46px; height: 46px; padding-inline: 5px; }
+.guide-filters.db-toolbar .game-filter-icon { width: 34px; height: 34px; max-width: 100%; }
+@media (max-width: 640px) {
+  .guide-filters.db-toolbar .team-element-option { padding-inline: 2px; }
+  .guide-filters.db-toolbar .game-filter-icon { width: clamp(24px, 7.5vw, 32px); height: clamp(24px, 7.5vw, 32px); }
+}
