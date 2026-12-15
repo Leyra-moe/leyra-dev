@@ -363,9 +363,9 @@
 :is(.db-card,.db-row)[data-rarity="2"] { --q1:#2d5b45; --q2:#4d8f6c; --qs:#a9e6c3; }
 .db-card {
   display:flex; flex-direction:column; min-width:0; overflow:hidden; border-radius:14px;
-  background:var(--surface); border:1px solid var(--line); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  background:var(--surface); border:1px solid var(--line); transition:border-color .15s ease, box-shadow .15s ease;
 }
-.db-card:hover { transform:translateY(-3px); border-color:color-mix(in srgb, var(--qs) 55%, var(--line)); box-shadow:0 14px 30px -18px #000; }
+.db-card:hover { border-color:color-mix(in srgb, var(--qs) 55%, var(--line)); box-shadow:0 14px 30px -18px #000; }
 .db-card:focus-visible, .db-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .db-card-art {
   position:relative; display:block; aspect-ratio:1; overflow:hidden;
@@ -416,7 +416,17 @@
   .db-card-name { font-size:.8rem; padding:6px 6px 0; }
   .db-card-sub { font-size:.68rem; padding:1px 6px 7px; }
 }
-@media (prefers-reduced-motion:reduce) { .db-card, .db-row { transition:none; } .db-card:hover { transform:none; } }
+@media (prefers-reduced-motion:reduce) { .db-card, .db-row { transition:none; } }
+/* Same artwork-only zoom as Guide cards, scoped to the Database catalogues. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .db-directory :is(.db-card-art, .db-row-icon) > img.game-icon {
+    transform-origin: center;
+    transition: transform 230ms cubic-bezier(.2,.7,.2,1);
+  }
+  .db-directory :is(.db-card, .db-row):is(:hover, :focus-visible) :is(.db-card-art, .db-row-icon) > img.game-icon {
+    transform: scale(1.12);
+  }
+}
 .db-toolbar .game-filter > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .db-toolbar-top { align-items:center; }
 .db-toolbar-facets { align-items:center; }
