@@ -160,18 +160,21 @@ function cardAttributeIcon(label, src) {
   if (!label) return '';
   return `<span class="guide-card-attribute" title="${e(label)}">${src ? `<img class="guide-card-attribute-icon" src="${e(src)}" width="24" height="24" alt="${e(label)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : e(label)}</span>`;
 }
+const guideArtworkDirectory = new URL('../assets/character-art/', import.meta.url).href;
 function characterCard(character, actor) {
   const state = guideState(character.slug, actor);
-  return `<li><a class="db-row guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
-    <span class="db-row-icon guide-card-portrait">${portrait(character, 76)}</span>
-    <span class="guide-card-text">
-      <strong>${e(character.name)}</strong>
-      <small class="guide-card-meta">
+  const source = officialCharacterVisuals(character.id).art;
+  const localArt = source?.startsWith(guideArtworkDirectory) ? source : '';
+  return `<li><a class="guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
+    <span class="guide-card-art${localArt ? '' : ' is-portrait'}" aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" loading="lazy" decoding="async">` : portrait(character, 76)}</span>
+    <span class="guide-card-meta">
         ${cardAttributeIcon(character.element, guideFilterElements[character.element] && gameImage(gameAsset('UI_Buff_Element_' + guideFilterElements[character.element])))}
         ${cardAttributeIcon(character.weapon, guideFilterWeapons[character.weapon] && 'https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_' + guideFilterWeapons[character.weapon] + '.png')}
-      </small>
+    </span>
+    ${state !== 'missing' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
+    <span class="guide-card-text">
+      <strong>${e(character.name)}</strong>
       ${character.roles.length ? `<small class="guide-card-roles">${character.roles.map(role => `<span class="guide-card-role">${e(role)}</span>`).join('')}</small>` : ''}
-      ${state !== 'missing' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     </span>
   </a></li>`;
 }
@@ -221,7 +224,15 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
   list.addEventListener('error', event => {
-    if (event.target.matches?.('img.guide-card-attribute-icon')) event.target.replaceWith(event.target.alt);
+    const image = event.target;
+    if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
+    else if (image.matches?.('.guide-card-art img')) {
+      const fallback = image.dataset.portrait;
+      image.removeAttribute('data-portrait');
+      image.parentElement.classList.add('is-portrait');
+      if (fallback) image.src = fallback;
+      else image.remove();
+    }
   }, true);
   const paint = () => {
     if (rosterFailed) {
