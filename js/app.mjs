@@ -199,8 +199,11 @@ const isRankingOriginProfile = route => /^#players\/(?:p-[a-f0-9]{32}|[1-9]\d{8,
 const isSettingsRoute = route => /^#settings(?:[/?]|$)/.test(route ?? '');
 const isSettingsOrigin = route => isReturnRoute(route) && !isSettingsRoute(route);
 
+function clearTopBackLinks() {
+  content.querySelectorAll(':scope > a.back, :scope > .character-detail-nav').forEach(node => node.remove());
+}
 function showBackLink(fallback, direct = false, goBackInHistory = false, characterGuideRoute = '') {
-  if (direct) content.querySelector(':scope > a.back')?.remove();
+  if (direct || characterGuideRoute) clearTopBackLinks();
   const link = document.createElement('a');
   link.className = 'back';
   link.href = fallback;
@@ -419,7 +422,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.dataset.databaseView = '';
       content.replaceChildren(databaseView);
     }
-    content.querySelector(':scope > a.back')?.remove();
+    clearTopBackLinks();
     attachSectionNav();
     if (pagePlaceholder) databaseView.innerHTML = pagePlaceholder;
   } else if (!holdContent && !(homeRoute && homeBoot?.isConnected && document.documentElement.hasAttribute('data-home-boot'))) {
@@ -711,7 +714,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   if (isCurrent()) {
     renderedHash = activeHash;
     renderedUser = accountSettings?.currentUser();
-    if (standaloneOverview) content.querySelector(':scope > a.back')?.remove();
+    if (standaloneOverview) clearTopBackLinks();
     else if (section === 'build-score') showBackLink(backTo, true);
     else if (section && section !== 'home' && !(keepTierShell && content.querySelector(':scope > a.back'))) showBackLink(backTo, false, false, characterGuideRoute);
     attachSectionNav();
