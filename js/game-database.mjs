@@ -67,17 +67,84 @@ async function gameData(params){
 const localName=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 const localKey=value=>String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 
-async function localRows(category,{query='',sort='name'}={},groups=[]){
+// Introduction patches from the bundled Genshin-DB snapshot; latest additions use the 7.3 catalogue.
+const characterRelease = new Map(Object.entries({
+  '1.0':[10000003,10000005,10000006,10000007,10000014,10000015,10000016,10000020,10000021,10000022,10000023,10000024,10000025,10000027,10000029,10000031,10000032,10000034,10000035,10000036,10000041,10000042,10000043],
+  '1.1':[10000030,10000033,10000039,10000044],
+  '1.2':[10000037,10000038],
+  '1.3':[10000026,10000046],
+  '1.4':[10000045],
+  '1.5':[10000048,10000051],
+  '1.6':[10000047],
+  '2.0':[10000002,10000049,10000053],
+  '2.1':[10000052,10000054,10000056,10000062],
+  '2.2':[10000050],
+  '2.3':[10000055,10000057],
+  '2.4':[10000063,10000064],
+  '2.5':[10000058],
+  '2.6':[10000066],
+  '2.7':[10000060,10000065],
+  '2.8':[10000059],
+  '3.0':[10000067,10000068,10000069],
+  '3.1':[10000070,10000071,10000072],
+  '3.2':[10000073,10000074],
+  '3.3':[10000075,10000076],
+  '3.4':[10000077,10000078],
+  '3.5':[10000079,10000080],
+  '3.6':[10000081,10000082],
+  '3.7':[10000061],
+  '4.0':[10000083,10000084,10000085],
+  '4.1':[10000086,10000087],
+  '4.2':[10000088,10000089],
+  '4.3':[10000090,10000091],
+  '4.4':[10000092,10000093],
+  '4.5':[10000094],
+  '4.6':[10000096],
+  '4.7':[10000095,10000097,10000098],
+  '4.8':[10000099],
+  '5.0':[10000100,10000101,10000102],
+  '5.1':[10000103],
+  '5.2':[10000104,10000105],
+  '5.3':[10000106,10000107,10000108],
+  '5.4':[10000109],
+  '5.5':[10000110,10000111],
+  '5.6':[10000112,10000113],
+  '5.7':[10000114,10000115],
+  '5.8':[10000116],
+  '6.0':[10000119,10000120,10000121],
+  '6.1':[10000117,10000118,10000122],
+  '6.2':[10000123,10000124],
+  '6.3':[10000125,10000126,10000127],
+  '6.4':[10000128],
+  '6.5':[10000130],
+  '6.6':[10000129,10000131,10000132],
+  '6.7':[10000133],
+  '7.0':[10000148,10000150],
+  '7.1':[10000140,10000143],
+  '7.2':[10000136,10000137],
+  '7.3':[10000149,10000147],
+}).flatMap(([version,ids])=>{
+  const [major,minor]=version.split('.').map(Number);
+  return ids.map(id=>[String(id),major*100+minor]);
+}));
+async function localRows(category,{query='',sort='name',region=''}={},groups=[]){
   const needle=localKey(query.trim());
-  const rows=(await publishedCatalogue(category)).filter(item=>
+  const catalogue=await publishedCatalogue(category);
+  const items=category==='characters' ? archiveTravelerRows(catalogue,{query,region},groups,true) : catalogue;
+  const rows=items.filter(item=>item.groupedTraveler || (
     (!needle||localKey(item.name).includes(needle)||String(item.id)===needle) &&
     groups.every(([key,selected])=>!selected.length || (
       key==='rarity' ? (item.rarities??[item.rarity]).some(value=>selected.includes(String(value)))
         : selected.includes(item[key])
-    )));
+    ))));
   const byName=(a,b)=>localName.compare(a.name,b.name)||localName.compare(a.id,b.id);
   const elementIndex=item=>elementOrder.includes(item.element)?elementOrder.indexOf(item.element):elementOrder.length;
+  if (category==='characters' && ['release','release_old'].includes(sort)) {
+    const age=item=>characterRelease.get(String(item.id)) ?? 0;
+    return rows.sort((a,b)=>(sort==='release' ? age(b)-age(a) : age(a)-age(b))||byName(a,b));
+  }
   if (sort === 'release') return rows;
+  if (sort === 'release_old') return rows.reverse();
   rows.sort(sort==='rarity'?(a,b)=>qualityTone(b)-qualityTone(a)||byName(a,b)
     :sort==='element'?(a,b)=>elementIndex(a)-elementIndex(b)||byName(a,b)
     :byName);
@@ -184,7 +251,7 @@ function fieldsFor(category){
  const order=[['name','Name A–Z'],['rarity','Highest rarity']];
  if(category==='characters')order.unshift(['element','Element']);
  if(category==='weapons')order.push(['attack','Highest base ATK']);
- order.unshift(['release','Newest'],['release_old','Oldest']);
+ order.unshift(['release',category==='characters'?'Release: newest':'Newest'],['release_old',category==='characters'?'Release: oldest':'Oldest']);
  return `<div class="db-toolbar-top">${search}${field('sort','Sort by',order)}
    <button class="button db-reset" type="reset">Reset</button></div>
    <div class="db-toolbar-facets">${element}${weapon}${rarity}${extra}</div>`;
@@ -247,7 +314,8 @@ export function gameDirectory(root,category,params,active){
     for(const group of facetGroups)group.querySelector('[data-game-facet-all]').setAttribute('aria-pressed',String(!group.querySelector('input:checked')));
   };
   syncFacetButtons();
-  let serial=0,offset=0,timer,afterLoad,usingLocal=false;
+  let serial=0,offset=0,timer,afterLoad,usingLocal=false,pageQuery;
+  const renderedIds=new Set();
   const configureLocalControls=local=>{
     for(const name of ['region','secondary','effect']){
       const control=form.elements[name];
@@ -257,7 +325,7 @@ export function gameDirectory(root,category,params,active){
       if(label)label.hidden=local;
     }
     const select=form.elements.sort;
-    for(const option of select.options)option.disabled=local&&['release','release_old','attack'].includes(option.value);
+    for(const option of select.options)option.disabled=local&&(option.value==='attack'||category!=='characters'&&['release','release_old'].includes(option.value));
     if(local&&select.selectedOptions[0]?.disabled)select.value='name';
   };
   const facets=(select,items)=>{
@@ -275,9 +343,11 @@ export function gameDirectory(root,category,params,active){
     status.textContent='';
     if (!grid.children.length) grid.innerHTML=directoryTiles(category);
     try {
-      const data=new FormData(form);
-      const base=Object.fromEntries(data);
-      const groups=['element','weapon','rarity'].map(key=>[key,data.getAll(key)]);
+      if(!append || !pageQuery){
+        const data=new FormData(form);
+        pageQuery={base:Object.fromEntries(data),groups:['element','weapon','rarity'].map(key=>[key,data.getAll(key)])};
+      }
+      const {base,groups}=pageQuery;
       let queries=[base];
       for(const [key,vals] of groups)if(vals.length>1)queries=queries.flatMap(q=>vals.map(value=>({...q,[key]:value})));
       let result;
@@ -300,8 +370,14 @@ export function gameDirectory(root,category,params,active){
       usingLocal=Boolean(result.local);
       configureLocalControls(usingLocal);
       if(result.facets){facets(form.elements.region,result.facets.regions);facets(form.elements.secondary,result.facets.secondary);}
-      const rows=category==='characters' ? archiveTravelerRows(result.rows,base,groups,!append || replace) : result.rows;
-      const items=rows.map(item=>tile(category,item)).join('');
+      const rows=category==='characters' && !result.local ? archiveTravelerRows(result.rows,base,groups,!append || replace) : result.rows;
+      if(!append || replace)renderedIds.clear();
+      const items=rows.filter(item=>{
+        const key=String(item.id);
+        if(renderedIds.has(key))return false;
+        renderedIds.add(key);
+        return true;
+      }).map(item=>tile(category,item)).join('');
       if(append&&!replace)grid.insertAdjacentHTML('beforeend',items);
       else grid.innerHTML=items;
       status.textContent=[grid.querySelector('a') || result.hasMore?'':'No matching items.',usingLocal?'Showing the bundled catalogue. Advanced data and filters are temporarily unavailable.':''].filter(Boolean).join(' ');
