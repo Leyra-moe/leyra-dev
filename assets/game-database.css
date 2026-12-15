@@ -473,6 +473,13 @@
   object-fit: contain;
   object-position: center bottom;
 }
+/* Fade into the copy column without changing the image sizing or bottom fade. */
+@media (width > 700px) {
+  .game-banner-character .game-banner-art-frame > .game-banner-art {
+    -webkit-mask-image: linear-gradient(to right, #000 82%, #0008 94%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 82%, #0008 94%, transparent 100%);
+  }
+}
 .game-banner-character h1 { font-size: clamp(2rem,4.1vw,4.45rem); }
 .game-banner-character .game-kicker { font-size: .79rem; letter-spacing: .07em; text-transform: uppercase; }
 .game-banner-character .game-description { max-width: 65ch; }
