@@ -507,3 +507,21 @@
 /* Cross-links beside Back on character detail screens. */
 .character-detail-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block-end: 1rem; }
 .guide-page > .character-detail-nav, .character-detail-nav > .back { margin: 0; }
+
+/* Universal Traveler entry and selectors, scoped to the character archive. */
+.db-card-art .db-traveler-pair { position: absolute; inset: 0; overflow: hidden; }
+.db-card-art .db-traveler-half { position: absolute; inset: 0; object-fit: cover; }
+.db-traveler-half--0 { clip-path: inset(0 50% 0 0); }
+.db-traveler-half--1 { clip-path: inset(0 0 0 50%); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .db-directory .db-traveler-half { transition: transform 230ms cubic-bezier(.2,.7,.2,1); }
+  .db-directory .db-card:is(:hover, :focus-visible) .db-traveler-half { transform: scale(1.12); }
+}
+.traveler-profile-switch { display:flex; flex-wrap:wrap; gap: .75rem 1rem; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.traveler-profile-switch > div { min-width: 0; }
+.traveler-profile-switch .team-element-switch { display:flex; flex-wrap:wrap; gap:.3rem; }
+.traveler-profile-label { display:block; font-size:.75rem; color:var(--muted); margin:0 0 .4rem; }
+.traveler-profile-option { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:34px; min-height:40px; padding:4px 6px; text-decoration:none; }
+.traveler-profile-option[aria-current="true"] { color:var(--text); border-color:var(--accent); background:color-mix(in srgb,var(--accent) 21%,var(--surface)); }
+.traveler-profile-option .game-icon { width:26px; height:26px; border-radius:6px; object-fit:contain; }
+.traveler-profile-option .game-filter-icon { width:23px; height:23px; }

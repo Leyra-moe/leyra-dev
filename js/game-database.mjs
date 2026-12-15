@@ -1,3 +1,4 @@
+import { travelerBase, travelerBases, travelerElement, travelerElements, travelerForm, travelerId, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
@@ -188,6 +189,18 @@ function fieldsFor(category){
    <button class="button db-reset" type="reset">Reset</button></div>
    <div class="db-toolbar-facets">${element}${weapon}${rarity}${extra}</div>`;
 }
+const archiveTraveler = { id:travelerId.slice(2), name:'Traveler', rarity:5, weapon:'Sword', groupedTraveler:true };
+const isManekin = id => /^1000011[78](?:-\d+)?$/.test(String(id));
+const archiveTravelerRows = (rows, base, groups, firstPage) => {
+  const clean = rows.filter(item => !travelerBase('c-' + item.id) && !isManekin(item.id));
+  const needle = localKey(base.query?.trim());
+  const matches = !base.region && (!needle || travelerSearch.includes(needle) || /^1000000[57](?:-\d+)?$/.test(needle)) &&
+    groups.every(([group, selected]) => !selected.length || (
+      group === 'element' ? travelerElements.some(([name]) => selected.includes(name))
+        : selected.includes(group === 'rarity' ? '5' : 'Sword')
+    ));
+  return firstPage && matches ? [...clean,archiveTraveler] : clean;
+};
 const qualityTone = item => Math.max(...(item.rarities??[item.rarity]).map(Number).filter(Number.isFinite), 0);
 function tile(category,item){
   const tone=qualityTone(item);
@@ -196,8 +209,11 @@ function tile(category,item){
     <small class="db-stars">${e(rarity(item))}</small>${item.bonus?`<small class="db-row-bonus" title="${e(item.bonus)}">${e(item.bonus)}</small>`:''}</span></a>`;
   const sub=category==='characters'?[item.weapon,item.region].filter(Boolean).join(' · '):[item.secondary,item.baseAtk!=null?n(item.baseAtk)+' ATK':null].filter(Boolean).join(' · ');
   const badge=category==='characters'?filterIcon('element',item.element):filterIcon('weapon',item.weapon);
+  const art=item.groupedTraveler
+    ? `<span class="db-traveler-pair" aria-hidden="true">${travelerPortraitFiles.map((file,i)=>image(file,'game-icon db-traveler-half db-traveler-half--'+i)).join('')}</span>`
+    : image(item.icon,'game-icon','lazy',category==='characters' ? officialCharacterVisuals(item.id).portrait : '');
   return `<a class="db-card" data-rarity="${tone}" href="${url(category,item.id)}" title="${e(item.name)}">
-    <span class="db-card-art">${image(item.icon,'game-icon','lazy',category==='characters' ? officialCharacterVisuals(item.id).portrait : '')}${badge?`<span class="db-card-badge" title="${e(category==='characters'?item.element:item.weapon)}">${badge}</span>`:''}<span class="db-card-stars" aria-label="${tone} stars">${'★'.repeat(tone)}</span></span>
+    <span class="db-card-art">${art}${badge?`<span class="db-card-badge" title="${e(category==='characters'?item.element:item.weapon)}">${badge}</span>`:''}<span class="db-card-stars" aria-label="${tone} stars">${'★'.repeat(tone)}</span></span>
     <span class="db-card-name">${e(item.name)}</span>${sub?`<small class="db-card-sub">${e(sub)}</small>`:''}</a>`;
 }
 function directoryTiles(category) {
@@ -284,10 +300,11 @@ export function gameDirectory(root,category,params,active){
       usingLocal=Boolean(result.local);
       configureLocalControls(usingLocal);
       if(result.facets){facets(form.elements.region,result.facets.regions);facets(form.elements.secondary,result.facets.secondary);}
-      const items=result.rows.map(item=>tile(category,item)).join('');
+      const rows=category==='characters' ? archiveTravelerRows(result.rows,base,groups,!append || replace) : result.rows;
+      const items=rows.map(item=>tile(category,item)).join('');
       if(append&&!replace)grid.insertAdjacentHTML('beforeend',items);
       else grid.innerHTML=items;
-      status.textContent=[items?'':'No matching items.',usingLocal?'Showing the bundled catalogue. Advanced data and filters are temporarily unavailable.':''].filter(Boolean).join(' ');
+      status.textContent=[grid.querySelector('a') || result.hasMore?'':'No matching items.',usingLocal?'Showing the bundled catalogue. Advanced data and filters are temporarily unavailable.':''].filter(Boolean).join(' ');
       more.hidden=!result.hasMore;
     }catch(error){
       if(active()&&attempt===serial){
@@ -423,12 +440,30 @@ export function gameArchiveHeader(item, category, { kicker = categories[category
     ${extra}</div>
   </header>`;
 }
+function travelerProfileControls(base, element) {
+  const profileLink=(target,part,label,markup,checked)=>`<a class="team-element-option traveler-profile-option" href="${e(routeHref('#characters/' + travelerForm(target,part)))}" title="${e(label)}" aria-label="${e(label)}"${checked ? ' aria-current="true"' : ''}>${markup}</a>`;
+  return `<section class="traveler-profile-switch" aria-label="Traveler options">
+    <div><span class="traveler-profile-label">Traveler</span><div class="team-element-switch" role="group" aria-label="Traveler appearance">${travelerBases.map((choice,i)=>{
+      const name=i===0?'Aether':'Lumine';
+      return profileLink(choice,element,name,image(travelerPortraitFiles[i],'game-icon','eager')+`<span>${name}</span>`,base===choice);
+    }).join('')}</div></div>
+    <div><span class="traveler-profile-label">Element</span><div class="team-element-switch" role="group" aria-label="Traveler element">${travelerElements.map(([choice])=>profileLink(base,choice,choice,filterIcon('element',choice),choice===element)).join('')}</div></div>
+  </section>`;
+}
 export async function gameDetail(root,category,id,active){
   const key=id.replace(/^c-/,'');
-  const result=await resolvedGameDetail(category,key);
+  if (category==='characters' && isManekin(key)) {
+    if (active()) root.innerHTML='<div class="page-heading"><h1>Character unavailable</h1><a href="#characters">Browse Characters</a></div>';
+    return '';
+  }
+  const base=category==='characters' ? travelerBase('c-' + key) : '';
+  const element=base ? travelerElement('c-' + key) || 'Anemo' : '';
+  const travelerOptions=base ? travelerProfileControls(base,element) : '';
+  const result=await resolvedGameDetail(category,base ? travelerForm(base,element).slice(2) : key);
+  const header = item => gameArchiveHeader(item,category,base ? { heading:'Traveler' } : undefined);
   if(!active())return;
   const guideRoute = async () => {
-    if (category !== 'characters') return '';
+    if (category !== 'characters' || base) return '';
     const catalogue = await publishedCatalogue('characters').catch(() => []);
     const row = catalogue?.find(entry => String(entry.id) === key);
     return row && elementOrder.includes(row.element) && !/^(?:Manekina|Manekin|Traveler)$/.test(row.name)
@@ -436,7 +471,7 @@ export async function gameDetail(root,category,id,active){
   };
   if(result?.item && !result.item.detail){
     const item=result.item;
-    root.innerHTML=`<div class="game-detail">${gameArchiveHeader(item,category)}
+    root.innerHTML=`<div class="game-detail">${header(item)}${travelerOptions}
       <p class="game-source">${result.staticUnavailable?'Detailed game data could not be loaded. Please try again.':'No detailed record is available for this entry in the bundled game data.'}</p>
       <a class="button" href="#${category}">Browse ${categories[category]}</a></div>`;
     return guideRoute();
@@ -447,13 +482,17 @@ export async function gameDetail(root,category,id,active){
     return;
   }
   const item=result.item,d=item.detail;
-  root.innerHTML=`<div class="game-detail">${gameArchiveHeader(item,category)}
+  root.innerHTML=`<div class="game-detail">${header(item)}${travelerOptions}
     ${category!=='artifacts'?stats(item,category):''}
     ${category==='characters'?talentSection(d.talents)+entries('Constellations',d.constellations,x=>x.key.toUpperCase())+costGroups('Ascension',d.ascension)+costGroups('Talent materials',d.talentCosts):''}
     ${category==='weapons'?refine(d)+costGroups('Ascension',d.ascension)+(d.story?`<section class="game-section"><details><summary>Weapon story</summary>${text(d.story)}</details></section>`:''):''}
     ${category==='artifacts'?entries('Set bonuses',(d.bonuses??[]).map(x=>({...x,name:x.pieces+'-Piece Bonus'})),()=> '')+entries('Set pieces',d.pieces,x=>x.slot):''}
     ${Array.isArray(d.sources)&&d.sources.length?`<section class="game-section"><h2>Sources</h2><ul>${d.sources.map(source=>`<li>${e(source)}</li>`).join('')}</ul></section>`:''}
     <p class="game-source">Game data from <a href="https://github.com/theBowja/genshin-db">Genshin-DB</a> · ${e(result.version)}</p></div>`;
+  for (const img of root.querySelectorAll('.traveler-profile-switch .game-filter-icon')) {
+    img.addEventListener('error',()=>recoverFilterIcon(img));
+    if (img.complete && !img.naturalWidth) recoverFilterIcon(img);
+  }
   const levels=root.querySelector('#game-levels select');
   if(levels){
     levels.value=d.levels.some(x=>x.label==='90')?'90':d.levels.at(-1).label;
