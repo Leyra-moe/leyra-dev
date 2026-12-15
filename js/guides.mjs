@@ -15,7 +15,7 @@ import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.ev
 import { demoActive, demoAvailable } from './api.mjs?v=20261214.dev-signout';
 import { demoOwner } from './demo-owner.mjs?v=20261214.dev-owner-auto';
 import { publishedGuides } from './guide-data.mjs?v=20261214.guides-no-citations';
-import { can, createGuideStore, guideProblems, roleLabels, roles, slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
+import { can, createGuideStore, guideProblems, roleLabels, slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
 const guideFilterElements = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
@@ -31,26 +31,15 @@ function guideFacet(name, label, entries) {
   </fieldset>`;
 }
 const localArt = { Zibai: 'zibai', Linnea: 'linnea' };
-const roleKey = 'leyra-dev.guides.role';
 const storage = name => { try { return globalThis[name]; } catch { return undefined; } };
 const store = createGuideStore({ storage: demoAvailable() ? storage('localStorage') : undefined, seed: publishedGuides });
 const route = (path, params) => '#guides' + (path ? '/' + path : '') + (params && String(params) ? '?' + params : '');
 
-// ---------- Demo identities (Dev only, local simulation) ----------
-const identities = {
-  reader: { id: null, role: 'reader', name: 'Guest' },
-  creator: { id: 'demo-creator', role: 'creator', name: 'Demo Creator' },
-  reviewer: { id: 'demo-reviewer', role: 'reviewer', name: 'Demo Reviewer' },
-  owner: { id: demoOwner.id, role: 'owner', name: demoOwner.name },
-};
+// The existing local Dev demo supplies the only editing identity.
+const guideReader = { id: null, role: 'reader', name: 'Guest' };
+const guideOwner = { id: demoOwner.id, role: 'owner', name: demoOwner.name };
 export function currentActor() {
-  if (!demoAvailable() || !demoActive()) return identities.reader;
-  let role;
-  try { role = storage('sessionStorage')?.getItem(roleKey); } catch {}
-  return identities[roles.includes(role) ? role : 'reader'];
-}
-function setRole(role) {
-  try { storage('sessionStorage')?.setItem(roleKey, role); } catch {}
+  return demoAvailable() && demoActive() ? guideOwner : guideReader;
 }
 
 // ---------- Banner data shared with Events ----------
@@ -108,22 +97,6 @@ const guideItemImage = (row, size = 25) => {
 };
 const elementBadge = element => element ? `<span class="guide-element" data-element="${e(element.toLowerCase())}">${e(element)}</span>` : '';
 
-function roleBar(actor) {
-  if (!demoAvailable()) return '';
-  const signedIn = demoActive();
-  return `<aside class="guide-demo-bar" aria-label="Dev demo roles">
-    <p><strong>Dev demo</strong> ${signedIn ? 'Roles are simulated in this browser only.' : 'Start the demo to try creator and reviewer roles.'}</p>
-    <div class="guide-role-switch" role="group" aria-label="View Guides as">
-      ${roles.map(role => `<button type="button" class="button" data-guide-role="${role}" aria-pressed="${actor.role === role}" ${!signedIn && role !== 'reader' ? 'disabled' : ''}>${e(roleLabels[role])}</button>`).join('')}
-    </div>
-  </aside>`;
-}
-function connectRoleBar(root, rerender) {
-  for (const button of root.querySelectorAll('[data-guide-role]')) {
-    button.addEventListener('click', () => { setRole(button.dataset.guideRole); rerender(); });
-  }
-}
-
 function studioLinks(actor) {
   const links = [];
   if (can.create(actor)) links.push(`<a class="button primary" href="${route('studio', 'new=1')}">${icon('pencil', 16)}<span>Create Guide</span></a>`);
@@ -167,7 +140,7 @@ function characterCard(character, actor, index) {
   const source = officialCharacterVisuals(character.id).art;
   const localArt = source?.startsWith(guideArtworkDirectory) ? source : '';
   return `<li><a class="guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
-    <span class="guide-card-art${localArt ? ' is-loading' : ' is-portrait'}" aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" draggable="false" loading="${index < 8 ? 'eager' : 'lazy'}"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async">` : portrait(character, 76)}</span>
+    <span class="guide-card-art${localArt ? '' : ' is-portrait'}" aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" draggable="false" loading="${index < 8 ? 'eager' : 'lazy'}"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async">` : portrait(character, 76)}</span>
     ${state !== 'missing' && state !== 'published' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
@@ -180,9 +153,21 @@ function characterCard(character, actor, index) {
   </a></li>`;
 }
 
-const guideRosterSkeleton = () => '<li class="guide-card guide-card-skeleton" aria-hidden="true"><span class="guide-card-text"><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span></span></li>'.repeat(14);
+// Match the first viewport from the bundled catalogue. Reuse its art URLs before the roster request settles.
+const guideSkeletonFeatured = [["10000149",5],["10000147",5],["10000150",5],["10000148",4],["10000143",5],["10000140",5],["10000137",4],["10000136",5]];
+const guideRosterSkeleton = () => Array.from({length:14}, (_,index) => {
+  const [id,rarity] = guideSkeletonFeatured[index] ?? [];
+  const art = id && officialCharacterVisuals(id).art;
+  return `<li class="guide-card guide-card-skeleton" data-rarity="${rarity || ''}" aria-hidden="true">
+    ${art?.startsWith(guideArtworkDirectory) ? `<span class="guide-card-art"><img src="${e(art)}" alt="" draggable="false" loading="eager"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async"></span>` : ''}
+    <span class="guide-card-text"><span class="guide-skeleton-shape"></span>
+      <span class="guide-card-meta"><span class="guide-card-attribute"></span><span class="guide-card-attribute"></span></span>
+      <span class="guide-skeleton-shape"></span>
+    </span>
+  </li>`;
+}).join('');
 const guideBannerSkeleton = () => `<span class="sr-only">Loading current banners…</span><div class="guide-banner-row" aria-hidden="true">${'<div class="guide-banner-card guide-banner-skeleton"><div class="guide-banner-art"></div><div class="guide-banner-copy"><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span></div></div>'.repeat(2)}</div>`;
-export async function showGuidesHome(content, { params, isCurrent, rerender }) {
+export async function showGuidesHome(content, { params, isCurrent }) {
   const actor = currentActor();
   const clock = bannerClock(params);
   const server = bannerServer();
@@ -193,7 +178,6 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
         <p>Find recommended builds, teams and rotations for your characters.</p></div>
         ${studioLinks(actor)}
       </div>
-      ${roleBar(actor)}
       <div class="guides-banners" data-guide-banners aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</div>
       <p class="guide-server">Banner times for the ${e(servers[server].name)} server, the same as <a href="#events">Events</a>.</p>
     </section>
@@ -215,7 +199,6 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
       <ul class="guide-grid" id="guides-results" data-guide-all aria-busy="true">${guideRosterSkeleton()}</ul>
     </section>
   </div>`;
-  connectRoleBar(content, rerender);
   const page = content.querySelector('.guides-page');
   const protectedImage = '.guide-card-art, .guide-card-attribute, .guide-filters .game-filter-icon, .guide-banner-art';
   page.addEventListener('contextmenu', event => { if (event.target.closest?.(protectedImage)) event.preventDefault(); });
@@ -230,9 +213,6 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const filters = content.querySelector('[data-guide-filters]');
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
-  list.addEventListener('load', event => {
-    if (event.target.matches?.('.guide-card-art img')) event.target.parentElement.classList.remove('is-loading');
-  }, true);
   list.addEventListener('error', event => {
     const image = event.target;
     if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
@@ -241,7 +221,7 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
       image.removeAttribute('data-portrait');
       image.parentElement.classList.add('is-portrait');
       if (fallback) image.src = fallback;
-      else { image.parentElement.classList.remove('is-loading'); image.remove(); }
+      else image.remove();
     }
   }, true);
   const paint = () => {
@@ -261,9 +241,6 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
       (!rarity || Number(character.rarity) === Number(rarity)) && (!role || character.roles.includes(role)));
     list.innerHTML = rows.length ? rows.map((character,index) => characterCard(character, actor,index)).join('')
       : '<li class="guide-empty">No characters match these filters.</li>';
-    for (const img of list.querySelectorAll('.guide-card-art.is-loading img')) {
-      if (img.complete && img.naturalWidth) img.parentElement.classList.remove('is-loading');
-    }
     count.textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
   };
   filters.addEventListener('input', paint);
@@ -638,9 +615,8 @@ export async function showStudio(content, { params, isCurrent, rerender }) {
   const back = `<a class="back" href="#guides">${icon('spark', 14)} Guides</a>`;
   if (!can.create(actor) && !can.review(actor)) {
     content.innerHTML = `<div class="guide-page">${back}<section class="empty-state"><h1>Guide Studio</h1>
-      <p>Only Guide Creators and reviewers can open the Studio. Published guides stay open to everyone.</p>
-      ${roleBar(actor)}</section></div>`;
-    connectRoleBar(content, rerender);
+      <p>Guide Studio is available in the active Dev demo. Published guides stay open to everyone.</p>
+      </section></div>`;
     return;
   }
   // New guide: pick a character, then open the editor.
@@ -721,11 +697,9 @@ export async function showStudio(content, { params, isCurrent, rerender }) {
   content.innerHTML = `<div class="guide-page guide-studio">${back}
     <header class="guide-editor-head"><div><p class="guide-eyebrow">${e(roleLabels[actor.role])} · ${e(actor.name)}</p><h1>Guide Studio</h1></div>
       ${can.create(actor) ? `<a class="button primary" href="${route('studio', 'new=1')}">${icon('pencil', 16)} Create Guide</a>` : ''}</header>
-    ${roleBar(actor)}
     ${can.create(actor) ? `<section class="guides-section"><h2>Your drafts</h2>${mine.length ? `<ul class="guide-drafts">${mine.map(draft => draftRow(draft, actor, 'own')).join('')}</ul>` : '<p class="guide-empty">No drafts yet.</p>'}</section>` : ''}
     ${can.review(actor) ? `<section class="guides-section"><h2>Waiting for review</h2>${queue.length ? `<ul class="guide-drafts">${queue.map(draft => draftRow(draft, actor, 'review')).join('')}</ul>` : '<p class="guide-empty">Nothing to review.</p>'}</section>` : ''}
   </div>`;
-  connectRoleBar(content, rerender);
 }
 
 export async function showGuides(content, rawId, options) {

@@ -114,14 +114,6 @@
   .guide-card { min-height: 160px; }
 }
 
-/* Dev demo role switch. */
-.guide-demo-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px dashed #f5b14a55; border-radius: 12px; background: #f5b14a0f; }
-.guide-demo-bar p { font-size: .8rem; color: #e9d7b8; }
-.guide-demo-bar strong { color: #f1c789; margin-right: 4px; }
-.guide-role-switch { display: flex; flex-wrap: wrap; gap: 6px; }
-.guide-role-switch .button { min-height: 34px; padding: 4px 10px; font-size: .78rem; }
-.guide-role-switch .button[aria-pressed="true"] { background: #f5b14a2e; border-color: #f5b14a88; color: #ffe2b0; }
-
 /* Character guide page. */
 .guide-page .back { justify-self: start; margin: 0; }
 .guide-tagline { color: #e2d7ef; font-size: 1.02rem; }
@@ -298,19 +290,15 @@ a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
 }
 
 /* Same bounds as the final cards; only the placeholder is animated. */
-.guide-card-skeleton { background:var(--surface); border-color:var(--line); }
-.guide-card-skeleton::before { display:none; }
-.guide-card-skeleton .guide-card-text { justify-items:center; gap:7px; inset-block-end:12px; }
+.guide-card-skeleton { border-color:var(--line); }
+.guide-card-skeleton:not([data-rarity="4"]):not([data-rarity="5"]) { background:var(--surface); }
+.guide-card-skeleton .guide-card-text { justify-items:center; gap:5px; inset-block-end:8px; }
 .guide-skeleton-shape { display:block; height:10px; width:67%; border-radius:5px; background:var(--raised); }
 .guide-skeleton-shape:nth-child(2) { width:43%; }
 .guide-skeleton-shape:nth-child(3) { width:55%; }
 .guide-banner-skeleton .guide-banner-art { background:var(--raised); }
-.guide-card-art.is-loading img { visibility:hidden; }
-.guide-card-art.is-loading::after, .guide-card-skeleton::after {
-  content:""; position:absolute; inset:0; pointer-events:none; background:#fff1;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .guide-card-art.is-loading::after, .guide-card-skeleton::after, .guide-banner-skeleton .guide-banner-art {
+  .guide-card-skeleton :is(.guide-skeleton-shape, .guide-card-attribute), .guide-banner-skeleton .guide-banner-art {
     background:linear-gradient(100deg, #fff0 24%, #fff1 47%, #fff0 71%) 100% 0 / 250% 100%;
     animation:guide-skeleton-sweep 1.65s ease-in-out infinite;
   }
