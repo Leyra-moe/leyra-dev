@@ -92,15 +92,15 @@
 .guide-card-art.is-portrait :is(img, .guide-portrait-fallback) { position: absolute; inset: 12% 9% auto; width: 82%; height: 58%; object-fit: contain; }
 .guide-card::before {
   content: ""; z-index: 1; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, #0d091929, transparent 26%, transparent 42%, #140f1b85 68%, #130d1be8 88%, #110d19 100%);
+  background: linear-gradient(180deg, #0d091929, transparent 26%, transparent 39%, #140f1b90 65%, #130d1be8 88%, #110d19 100%);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .guide-card-art img { transition: transform 230ms cubic-bezier(.2,.7,.2,1); }
   .guide-card:is(:hover, :focus-visible) .guide-card-art img { transform: scale(1.12); }
 }
 .guide-portrait-fallback { display: grid; place-items: center; font-weight: 700; color: var(--accent); }
-.guide-card-meta { position: absolute; z-index: 2; top: 7px; left: 7px; display: grid; gap: 4px; justify-items: start; }
-.guide-card-attribute { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; min-height: 25px; padding: 3px; border-radius: 6px; background: #130f20df; color: #fff; font-size: .68rem; }
+.guide-card-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.guide-card-attribute { display: inline-flex; align-items: center; justify-content: center; min-width: 25px; min-height: 23px; padding: 2px 3px; border-radius: 5px; background: #e5cffb27; color: #fff; font-size: .68rem; }
 .guide-card-attribute-icon { display: block; width: 19px; height: 19px; object-fit: contain; }
 .guide-card-text { position: absolute; z-index: 2; inset: auto 7px 8px; display: grid; gap: 5px; text-align: center; text-shadow: 0 1px 3px #000; }
 .guide-card-text strong { overflow-wrap: anywhere; font-size: clamp(.85rem, 1.05vw, 1rem); line-height: 1.12; }
