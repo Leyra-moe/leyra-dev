@@ -149,7 +149,7 @@ function bannerCard(lead, character, actor, now) {
 function characterCard(character, actor) {
   const state = guideState(character.slug, actor);
   return `<li><a class="guide-card" data-guide-state="${state}" href="${route(character.slug)}">
-    ${portrait(character, 56)}
+    <span class="guide-card-portrait">${portrait(character, 56)}</span>
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
       <small>${elementBadge(character.element)}${character.roles.length ? `<span class="guide-card-roles">${e(character.roles.join(' · '))}</span>` : ''}</small>
