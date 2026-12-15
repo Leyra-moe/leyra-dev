@@ -1,3 +1,4 @@
+import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261215.archive-release-no-duplicates';
 import { publishedGameDetail } from './game-details.mjs';
@@ -140,7 +141,7 @@ function characterCard(character, actor, index) {
   const source = officialCharacterVisuals(character.id).art;
   const localArt = source?.startsWith(guideArtworkDirectory) ? source : '';
   return `<li><a class="guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
-    <span class="guide-card-art${localArt ? '' : ' is-portrait'}" aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" draggable="false" loading="${index < 8 ? 'eager' : 'lazy'}"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async">` : portrait(character, 76)}</span>
+    <span class="guide-card-art${localArt ? '' : ' is-portrait'}"${localArt ? guideArtPosition(character.id) : ''} aria-hidden="true">${localArt ? `<img class="guide-card-artwork" src="${e(localArt)}" data-portrait="${e(character.image || '')}" alt="" draggable="false" loading="${index < 8 ? 'eager' : 'lazy'}"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async">` : portrait(character, 76)}</span>
     ${state !== 'missing' && state !== 'published' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
@@ -159,7 +160,7 @@ const guideRosterSkeleton = () => Array.from({length:14}, (_,index) => {
   const [id,rarity] = guideSkeletonFeatured[index] ?? [];
   const art = id && officialCharacterVisuals(id).art;
   return `<li class="guide-card guide-card-skeleton" data-rarity="${rarity || ''}" aria-hidden="true">
-    ${art?.startsWith(guideArtworkDirectory) ? `<span class="guide-card-art"><img src="${e(art)}" alt="" draggable="false" loading="eager"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async"></span>` : ''}
+    ${art?.startsWith(guideArtworkDirectory) ? `<span class="guide-card-art"${guideArtPosition(id)}><img src="${e(art)}" alt="" draggable="false" loading="eager"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async"></span>` : ''}
     <span class="guide-card-text"><span class="guide-skeleton-shape"></span>
       <span class="guide-card-meta"><span class="guide-card-attribute"></span><span class="guide-card-attribute"></span></span>
       <span class="guide-skeleton-shape"></span>

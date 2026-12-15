@@ -642,7 +642,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261215.console-guides');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261215.guide-art-framing');
     if(active()) renderConsoleGuides(results);
     return;
   }

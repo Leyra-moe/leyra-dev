@@ -34,7 +34,7 @@ import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261215.console-guides');
+const consoleModule = () => import('./administration.mjs?v=20261215.guide-art-framing');
 const settingsModule = () => import('./settings.mjs?v=20261209.inline-showcase-save');
 const achievementsModule = () => import('./achievements.mjs?v=20261209.local-achievements');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261214.menu-width';
@@ -511,7 +511,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'guides') {
-      const { showGuides } = await import('./guides.mjs?v=20261215.console-guides');
+      const { showGuides } = await import('./guides.mjs?v=20261215.guide-art-framing');
       if (isCurrent()) {
         const disconnect = await showGuides(content, rawId, { params, isCurrent, rerender: () => void route(false) });
         if (isCurrent()) disconnectTooltips = disconnect;
