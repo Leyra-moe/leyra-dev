@@ -1,5 +1,5 @@
 import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.account-settings';
-import { pageMetadata } from './public-page-meta.mjs?v=20261207.page-titles';
+import { pageMetadata } from './public-page-meta.mjs?v=20261215.tools-label';
 import { leaderboardHeading, leaderboardTitle, leaderboardPublicIntro } from './leaderboard-public.mjs?v=20261207.page-titles';
 import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
@@ -48,7 +48,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.public-skeleton-parity';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261211.achievement-progress';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261215.tools-label';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261215.archive-release-no-duplicates';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.public-skeleton-parity';
@@ -536,7 +536,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         if (!publicToolsOnly) connectProgressHub(content, { api, userId:accountSettings?.currentUser(), active:isCurrent });
       } else {
         backTo = '#tools';
-        content.innerHTML = '<div class="empty-state"><h1>Tool not found</h1><p>Choose an available tool from Progress.</p></div>';
+        content.innerHTML = '<div class="empty-state"><h1>Tool not found</h1><p>Choose an available tool from Tools.</p></div>';
       }
     } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
       (databaseView ?? content).innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>

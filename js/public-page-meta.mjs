@@ -17,7 +17,7 @@ const pages = {
     "Compare Genshin Impact artifact builds by character and role. See Crit Value (CV) and equipped artifact sets."
   ],
   "/progress": [
-    "Progress",
+    "Tools",
     "Track Genshin Impact achievements and wishes, plan upgrades, and manage your collection."
   ],
   "/progress/wish": [

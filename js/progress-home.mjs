@@ -1,5 +1,5 @@
 import { achievementStorageKey, initializeLinkedAchievements, readAchievementProgress } from './achievement-storage.mjs';
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.public-skeleton-parity';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.tools-label';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const cards = [
@@ -23,7 +23,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;'
 export function progressSwitch(current, detail = false, loading = false) {
   const titles = { collection:'Collection', calculator:'Calculator', wish:'Wish Counter', achievements:'Achievements' };
   const tabs = [{key:'progress',title:'Overview',to:'#tools'}, ...cards.map(({key,to}) => ({key,title:titles[key],to}))];
-  return sectionSwitch('Progress',tabs,current,detail,loading);
+  return sectionSwitch('Tools',tabs,current,detail,loading);
 }
 
 const liveSkeleton = '<span class="progress-live-skeleton"><span class="skeleton-shape"></span><span class="skeleton-shape"></span></span>';

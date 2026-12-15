@@ -19,7 +19,7 @@ const banners = {
     medals:['database-rotation/homa', 'database-rotation/mistsplitter', 'database-rotation/moonshard'],
   },
   progress: {
-    title:'Progress', subtitle:'Your achievements, pity, upgrade plans and collection at a glance.',
+    title:'Tools', subtitle:'Your achievements, pity, upgrade plans and collection at a glance.',
     kicker:'Adventurer’s Toolkit', glyph:'nav-progress', scene:'sumeru', tint:'#f1bdd4',
     medals:['achievement-icons/UI_AchievementIcon_O001', 'event-art/hero-fate', 'home/progress/heros-wit'],
   },
@@ -30,7 +30,7 @@ const banners = {
   },
   wish: {
     title:'Wish Counter', subtitle:'Your Genshin wish history stays in this browser.',
-    kicker:'Progress · Wishes', glyph:'nav-progress', scene:'', tint:'#cdb6ff',
+    kicker:'Tools · Wishes', glyph:'nav-progress', scene:'', tint:'#cdb6ff',
     medals:['event-art/hero-primogem', 'event-art/hero-fate', 'event-art/hero-crown'],
   },
   artifacts: {
