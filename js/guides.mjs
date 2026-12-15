@@ -225,7 +225,7 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   };
   filters.addEventListener('input', paint);
   filters.addEventListener('submit', event => event.preventDefault());
-  filters.addEventListener('reset', () => queueMicrotask(paint));
+  filters.addEventListener('reset', () => requestAnimationFrame(paint));
   filters.addEventListener('error', event => {
     if (event.target.matches?.('img.game-filter-icon')) event.target.remove();
   }, true);
