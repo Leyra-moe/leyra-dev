@@ -446,7 +446,7 @@
   width: 100%; height: clamp(235px, 28vw, 410px); object-fit: contain; object-position: center;
   filter: drop-shadow(0 10px 24px #08071065);
 }
-/* The frame sets header height; artwork can be larger without stretching the row. */
+/* Fit the entire character cutout inside a compact shared header. */
 .game-banner.game-banner-character:not(.game-banner-compact) {
   padding-block: 0;
   row-gap: 0;
@@ -457,20 +457,21 @@
 .game-banner-character > .game-banner-art-frame {
   position: relative;
   align-self: stretch;
-  min-height: clamp(255px, 20vw, 326px);
+  min-height: clamp(272px, 23vw, 352px);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 77%, #000b 90%, transparent);
-  mask-image: linear-gradient(to bottom, #000 77%, #000b 90%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 92%, #000c 97%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 92%, #000c 97%, transparent 100%);
 }
 .game-banner-character .game-banner-art-frame > .game-banner-art {
   position: absolute;
-  inset: 5px auto auto -14%;
+  inset: 0;
   display: block;
-  width: 128%;
-  max-width: none;
-  height: clamp(345px, 35vw, 480px);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding-top: 6px;
   object-fit: contain;
-  object-position: center top;
+  object-position: center bottom;
 }
 .game-banner-character h1 { font-size: clamp(2rem,4.1vw,4.45rem); }
 .game-banner-character .game-kicker { font-size: .79rem; letter-spacing: .07em; text-transform: uppercase; }
@@ -481,8 +482,7 @@
 .game-banner-character.game-banner-compact .game-banner-art { width: clamp(64px,12vw,112px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 12px; background: #ffffff10; filter: none; }
 @media (max-width: 700px) {
   .game-banner.game-banner-character:not(.game-banner-compact) { grid-template-columns: minmax(0,1fr); row-gap: 0; }
-  .game-banner-character > .game-banner-art-frame { min-height: clamp(155px, 42vw, 218px); }
-  .game-banner-character .game-banner-art-frame > .game-banner-art { height: clamp(235px, 73vw, 365px); }
+  .game-banner-character > .game-banner-art-frame { min-height: clamp(173px, 54vw, 242px); }
   .game-banner-character:not(.game-banner-compact) > :last-child { padding-block-start: 2px; }
   .game-banner-character .game-facts { grid-template-columns: repeat(auto-fit,minmax(min(105px,100%),1fr)); }
 }
