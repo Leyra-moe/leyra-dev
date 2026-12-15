@@ -18,6 +18,7 @@ import { publishedGuides } from './guide-data.mjs?v=20261214.guides-no-citations
 import { can, createGuideStore, guideProblems, roleLabels, roles, slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
+const guideFilterElements = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
 const localArt = { Zibai: 'zibai', Linnea: 'linnea' };
 const roleKey = 'leyra-dev.guides.role';
 const storage = name => { try { return globalThis[name]; } catch { return undefined; } };
@@ -174,13 +175,24 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
     </section>
     <section class="guides-section" aria-labelledby="guides-all">
       <h2 id="guides-all">All Guides</h2>
-      <form class="guide-filters" role="search" data-guide-filters>
-        <label class="guide-search">${icon('search', 16)}<span class="sr-only">Search characters</span><input type="search" name="q" placeholder="Search characters" autocomplete="off"></label>
-        <div class="guide-chips" role="group" aria-label="Element">
-          <button type="button" class="guide-chip" data-element="" aria-pressed="true">All</button>
-          ${elements.map(element => `<button type="button" class="guide-chip" data-element="${element}" aria-pressed="false">${element}</button>`).join('')}
+      <form class="guide-filters db-toolbar" role="search" data-guide-filters>
+        <div class="db-toolbar-top">
+          <label class="db-search"><span class="sr-only">Search characters</span>${icon('search', 18)}<input type="search" name="q" placeholder="Search characters…" maxlength="80" autocomplete="off"></label>
+          <label class="game-filter"><span>Role</span><select name="role"><option value="">All roles</option>${tierRoles.map(role => `<option>${e(role)}</option>`).join('')}</select></label>
+          <button type="reset" class="button db-reset">Reset</button>
         </div>
-        <label class="guide-select"><span class="sr-only">Role</span><select name="role"><option value="">All roles</option>${tierRoles.map(role => `<option>${e(role)}</option>`).join('')}</select></label>
+        <div class="db-toolbar-facets">
+          <fieldset class="game-chip-group game-facet-element">
+            <legend class="sr-only">Element</legend>
+            <div class="game-chip-row team-element-switch" style="--game-facet-count:8">
+              <label class="game-chip"><input type="radio" name="element" value="" aria-label="All elements" checked><span class="team-element-option">All</span></label>
+              ${Object.entries(guideFilterElements).map(([element, asset]) => {
+                const src = gameImage(gameAsset('UI_Buff_Element_' + asset));
+                return `<label class="game-chip rank-element-${element.toLowerCase()}" title="${e(element)}"><input type="radio" name="element" value="${e(element)}" aria-label="${e(element)}"><span class="team-element-option">${src ? `<img class="game-filter-icon" src="${e(src)}" width="24" height="24" alt="">` : ''}<span class="game-filter-initial" aria-hidden="true">${e(element.slice(0, 2))}</span></span></label>`;
+              }).join('')}
+            </div>
+          </fieldset>
+        </div>
       </form>
       <p class="guide-result-count" data-guide-count role="status"></p>
       <ul class="guide-grid" id="guides-results" data-guide-all></ul>
@@ -197,7 +209,6 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const filters = content.querySelector('[data-guide-filters]');
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
-  let element = '';
   const paint = () => {
     if (rosterFailed) {
       list.innerHTML = '<li class="guide-empty">The character list could not be loaded. Try reloading.</li>';
@@ -205,6 +216,7 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
     }
     const query = filters.elements.namedItem('q').value.trim().toLowerCase();
     const role = filters.elements.namedItem('role').value;
+    const element = filters.elements.namedItem('element').value;
     const rows = characters.filter(character => (!query || character.name.toLowerCase().includes(query)) &&
       (!element || character.element === element) && (!role || character.roles.includes(role)));
     list.innerHTML = rows.length ? rows.map(character => characterCard(character, actor)).join('')
@@ -213,13 +225,11 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   };
   filters.addEventListener('input', paint);
   filters.addEventListener('submit', event => event.preventDefault());
-  for (const chip of filters.querySelectorAll('[data-element]')) {
-    chip.addEventListener('click', () => {
-      element = chip.dataset.element;
-      for (const other of filters.querySelectorAll('[data-element]')) other.setAttribute('aria-pressed', String(other === chip));
-      paint();
-    });
-  }
+  filters.addEventListener('reset', () => queueMicrotask(paint));
+  filters.addEventListener('error', event => {
+    if (event.target.matches?.('img.game-filter-icon')) event.target.remove();
+  }, true);
+  for (const image of filters.querySelectorAll('img.game-filter-icon')) if (image.complete && !image.naturalWidth) image.remove();
   paint();
 
   // Banners follow the Events calendar and refresh on their own.
