@@ -493,3 +493,7 @@
   .game-banner-character:not(.game-banner-compact) > :last-child { padding-block-start: 2px; }
   .game-banner-character .game-facts { grid-template-columns: repeat(auto-fit,minmax(min(105px,100%),1fr)); }
 }
+
+/* Cross-links beside Back on character detail screens. */
+.character-detail-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block-end: 1rem; }
+.guide-page > .character-detail-nav, .character-detail-nav > .back { margin: 0; }

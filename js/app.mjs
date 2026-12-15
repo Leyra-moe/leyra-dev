@@ -49,7 +49,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.public-skeleton-parity';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261211.achievement-progress';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261214.compact-character-art';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261215.guide-profile-links';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261208.public-skeleton-parity';
 
@@ -199,7 +199,7 @@ const isRankingOriginProfile = route => /^#players\/(?:p-[a-f0-9]{32}|[1-9]\d{8,
 const isSettingsRoute = route => /^#settings(?:[/?]|$)/.test(route ?? '');
 const isSettingsOrigin = route => isReturnRoute(route) && !isSettingsRoute(route);
 
-function showBackLink(fallback, direct = false, goBackInHistory = false) {
+function showBackLink(fallback, direct = false, goBackInHistory = false, characterGuideRoute = '') {
   if (direct) content.querySelector(':scope > a.back')?.remove();
   const link = document.createElement('a');
   link.className = 'back';
@@ -226,7 +226,17 @@ function showBackLink(fallback, direct = false, goBackInHistory = false) {
   const toolbar = content.querySelector('[data-profile-toolbar]');
   const namecard = toolbar && content.querySelector('.uid-banner.has-namecard');
   if (namecard) link.classList.add('uid-namecard-back');
-  (namecard ?? toolbar ?? content).prepend(link);
+  if (characterGuideRoute) {
+    const row = document.createElement('nav');
+    row.className = 'character-detail-nav';
+    row.setAttribute('aria-label', 'Character navigation');
+    const guide = document.createElement('a');
+    guide.className = 'back';
+    guide.href = routeHref(characterGuideRoute);
+    guide.textContent = 'View Guide';
+    row.append(link, guide);
+    content.prepend(row);
+  } else (namecard ?? toolbar ?? content).prepend(link);
 }
 const setDirty = value => { dirtyPage = value; };
 
@@ -302,6 +312,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const sectionNav = (loading = false) => databasePage ? databaseSwitch(page, Boolean(rawId), loading) :
     progressSection ? progressSwitch(progressSection, section === 'achievements' && Boolean(rawId), loading) : '';
   let databaseView;
+  let characterGuideRoute = '';
   const attachSectionNav = () => {
     if (!databasePage && !progressSection) return;
     let switcher = content.querySelector(':scope > .section-switch');
@@ -497,7 +508,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'guides') {
-      const { showGuides } = await import('./guides.mjs?v=20261215.guide-database-cards');
+      const { showGuides } = await import('./guides.mjs?v=20261215.guide-profile-links');
       if (isCurrent()) {
         const disconnect = await showGuides(content, rawId, { params, isCurrent, rerender: () => void route(false) });
         if (isCurrent()) disconnectTooltips = disconnect;
@@ -677,7 +688,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) {
         if (!pagePlaceholder) databaseView.innerHTML = pageSkeleton('game-detail', {withBack:false,gameCategory:page});
-        await gameDetail(databaseView,page,rawId,isCurrent);
+        characterGuideRoute = await gameDetail(databaseView,page,rawId,isCurrent) || '';
       } else databaseView.innerHTML = views.errorPage('This game database item is unavailable.');
     } else if (page === 'leaderboards') {
       const characters = await catalogue();
@@ -702,7 +713,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     renderedUser = accountSettings?.currentUser();
     if (standaloneOverview) content.querySelector(':scope > a.back')?.remove();
     else if (section === 'build-score') showBackLink(backTo, true);
-    else if (section && section !== 'home' && !(keepTierShell && content.querySelector(':scope > a.back'))) showBackLink(backTo);
+    else if (section && section !== 'home' && !(keepTierShell && content.querySelector(':scope > a.back'))) showBackLink(backTo, false, false, characterGuideRoute);
     attachSectionNav();
     const switcher = content.querySelector(':scope > .section-switch');
     if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);

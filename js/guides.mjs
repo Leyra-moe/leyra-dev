@@ -1,5 +1,5 @@
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
-import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261214.compact-character-art';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261215.guide-profile-links';
 import { publishedGameDetail } from './game-details.mjs';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-stat-ties';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
@@ -389,7 +389,10 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
   const style = styles.find(item => item.id === styleId) ?? styles[0] ?? {};
   const meta = [guide.patch && `For Version ${e(guide.patch)}`, guide.updatedAt && `Updated ${e(guide.updatedAt)}`, guide.revision && `Revision ${e(guide.revision)}`].filter(Boolean).join(' · ');
   content.innerHTML = `<article class="guide-page" data-guide="${e(guide.slug ?? '')}">
-    <a class="back" href="#guides">${icon('spark', 14)} Guides</a>
+    <nav class="character-detail-nav" aria-label="Character navigation">
+      <a class="back" href="#guides"><span aria-hidden="true">←</span> Guides</a>
+      ${/^\d{1,10}$/.test(String(archiveCharacter.id ?? '')) ? `<a class="back" href="${e(routeHref('#characters/c-' + archiveCharacter.id))}">View Profile</a>` : ''}
+    </nav>
     ${banner}
     ${gameArchiveHeader(archiveCharacter, 'characters', {
       kicker: 'Character Guide',

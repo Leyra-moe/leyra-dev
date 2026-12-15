@@ -1,3 +1,4 @@
+import { slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { publishedGameDetail } from './game-details.mjs';
@@ -426,12 +427,19 @@ export async function gameDetail(root,category,id,active){
   const key=id.replace(/^c-/,'');
   const result=await resolvedGameDetail(category,key);
   if(!active())return;
+  const guideRoute = async () => {
+    if (category !== 'characters') return '';
+    const catalogue = await publishedCatalogue('characters').catch(() => []);
+    const row = catalogue?.find(entry => String(entry.id) === key);
+    return row && elementOrder.includes(row.element) && !/^(?:Manekina|Manekin|Traveler)$/.test(row.name)
+      ? '#guides/' + slugify(row.name) : '';
+  };
   if(result?.item && !result.item.detail){
     const item=result.item;
     root.innerHTML=`<div class="game-detail">${gameArchiveHeader(item,category)}
       <p class="game-source">${result.staticUnavailable?'Detailed game data could not be loaded. Please try again.':'No detailed record is available for this entry in the bundled game data.'}</p>
       <a class="button" href="#${category}">Browse ${categories[category]}</a></div>`;
-    return;
+    return guideRoute();
   }
   if(!active())return;
   if(!result?.item?.detail){
@@ -464,6 +472,7 @@ export async function gameDetail(root,category,id,active){
   }
   const refinement=root.querySelector('#game-refine select');
   if(refinement)refinement.onchange=()=>{root.querySelector('#game-refine .game-description').textContent=d.refinements.find(x=>x.rank===Number(refinement.value)).description;};
+  return guideRoute();
 }
 
 function setMatchKey(name) {
