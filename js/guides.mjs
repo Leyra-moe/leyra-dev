@@ -19,6 +19,16 @@ import { can, createGuideStore, guideProblems, roleLabels, roles, slugify } from
 
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
 const guideFilterElements = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
+const guideFilterWeapons = { Sword:'Sword', Claymore:'Claymore', Polearm:'Pole', Bow:'Bow', Catalyst:'Catalyst' };
+function guideFacet(name, label, entries) {
+  return `<fieldset class="game-chip-group game-facet-${name}">
+    <legend class="sr-only">${e(label)}</legend>
+    <div class="game-chip-row team-element-switch" style="--game-facet-count:${entries.length + 1}">
+      <label class="game-chip"><input type="radio" name="${name}" value="" aria-label="All ${e(label.toLowerCase())}" checked><span class="team-element-option">All</span></label>
+      ${entries.map(([value, src, mark = value.slice(0, 2)]) => `<label class="game-chip${name === 'element' ? ' rank-element-' + value.toLowerCase() : ''}" title="${e(value)}"><input type="radio" name="${name}" value="${e(value)}" aria-label="${e(mark.endsWith('★') ? value + ' stars' : value)}"><span class="team-element-option">${src ? `<img class="game-filter-icon" src="${e(src)}" width="24" height="24" alt="" referrerpolicy="no-referrer">` : ''}<span class="game-filter-initial" aria-hidden="true">${e(mark)}</span></span></label>`).join('')}
+    </div>
+  </fieldset>`;
+}
 const localArt = { Zibai: 'zibai', Linnea: 'linnea' };
 const roleKey = 'leyra-dev.guides.role';
 const storage = name => { try { return globalThis[name]; } catch { return undefined; } };
@@ -183,16 +193,9 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
           <button type="reset" class="button db-reset">Reset</button>
         </div>
         <div class="db-toolbar-facets">
-          <fieldset class="game-chip-group game-facet-element">
-            <legend class="sr-only">Element</legend>
-            <div class="game-chip-row team-element-switch" style="--game-facet-count:8">
-              <label class="game-chip"><input type="radio" name="element" value="" aria-label="All elements" checked><span class="team-element-option">All</span></label>
-              ${Object.entries(guideFilterElements).map(([element, asset]) => {
-                const src = gameImage(gameAsset('UI_Buff_Element_' + asset));
-                return `<label class="game-chip rank-element-${element.toLowerCase()}" title="${e(element)}"><input type="radio" name="element" value="${e(element)}" aria-label="${e(element)}"><span class="team-element-option">${src ? `<img class="game-filter-icon" src="${e(src)}" width="24" height="24" alt="">` : ''}<span class="game-filter-initial" aria-hidden="true">${e(element.slice(0, 2))}</span></span></label>`;
-              }).join('')}
-            </div>
-          </fieldset>
+          ${guideFacet('element','Elements',Object.entries(guideFilterElements).map(([element, asset]) => [element,gameImage(gameAsset('UI_Buff_Element_' + asset))]))}
+          ${guideFacet('weapon','Weapon types',Object.entries(guideFilterWeapons).map(([weapon, asset]) => [weapon,'https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_' + asset + '.png']))}
+          ${guideFacet('rarity','Rarities',[['5','','5★'],['4','','4★']])}
         </div>
       </form>
       <p class="guide-result-count" data-guide-count role="status"></p>
@@ -218,8 +221,11 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
     const query = filters.elements.namedItem('q').value.trim().toLowerCase();
     const role = filters.elements.namedItem('role').value;
     const element = filters.elements.namedItem('element').value;
+    const weapon = filters.elements.namedItem('weapon').value;
+    const rarity = filters.elements.namedItem('rarity').value;
     const rows = characters.filter(character => (!query || character.name.toLowerCase().includes(query)) &&
-      (!element || character.element === element) && (!role || character.roles.includes(role)));
+      (!element || character.element === element) && (!weapon || character.weapon === weapon) &&
+      (!rarity || Number(character.rarity) === Number(rarity)) && (!role || character.roles.includes(role)));
     list.innerHTML = rows.length ? rows.map(character => characterCard(character, actor)).join('')
       : '<li class="guide-empty">No characters match these filters.</li>';
     count.textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
