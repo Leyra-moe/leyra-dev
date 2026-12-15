@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { showcaseBuilds, savedBuildShowcaseRoute } from '../js/saved-builds.mjs';
+import { readFileSync } from 'node:fs';
+import { showcaseBuilds } from '../js/saved-builds.mjs';
 
 test('showcase-only includes only confirmed current Genshin characters', () => {
   const builds=[{id:'a',current:false},{id:'b',current:true},{id:'c'},{id:'d',current:true},{id:'e',current:'true'}];
@@ -10,10 +11,8 @@ test('showcase-only includes only confirmed current Genshin characters', () => {
   assert.equal(builds.length,5,'Filter must not delete archived builds');
 });
 
-test('old saved-build pages go to the corresponding Showcase or the public landing page', () => {
-  const playerId = 'p-' + 'a'.repeat(32);
-  assert.equal(savedBuildShowcaseRoute({playerId}), '#players/' + playerId + '?tab=characters');
-  for (const snapshot of [null, {}, {playerId: 'https://other.invalid'}, {playerId: playerId + '/evil'}]) {
-    assert.equal(savedBuildShowcaseRoute(snapshot), '#players');
-  }
+
+test('saved builds open in place and only link back to a well-formed public Showcase', () => {
+  const app = readFileSync(new URL('../js/app.mjs', import.meta.url), 'utf8');
+  assert.match(app, /if \(isPublicId\(build\.playerId\)\) backTo = `#players\/\$\{encodeURIComponent\(build\.playerId\)\}`/);
 });

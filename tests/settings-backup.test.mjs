@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyBackup, backupFormat, importBackupJson, makeBackup, parseBackup, planBackup, planLinkedAchievements, restoreLinkedAchievements } from '../js/settings-backup-data.mjs';
+import { applyBackup, backupFormat, importBackupJson, makeBackup, parseBackup, planBackup } from '../js/settings-backup-data.mjs';
+import { achievementStorageKey } from '../js/achievement-storage.mjs';
 import { browserCollectionKey, emptyCollection } from '../js/collection-data.mjs';
 import { connectDriveFiles } from '../js/settings-backup-drive.mjs';
 import { backupSettings } from '../js/settings-backup.mjs';
@@ -129,25 +130,26 @@ test('Data import supports the previous separate Leyra files', async () => {
 });
 
 test('one file contains checks, marked characters and wishes; linked checks only restore to linked profiles', async () => {
-  const achievementKey = 'leyra-achievement-progress:' + owner;
-  const local = storage({[achievementKey]:{completed:['20001']},[browserCollectionKey]:collection({'c-1':{owned:true}})});
   const otherProfile = 'p-' + 'f'.repeat(32);
-  const file = makeBackup(local,wishRows('11'),owner,[{profile,completed:['20002','20003']},{profile:otherProfile,completed:['20004']}]);
+  const local = storage({
+    [achievementStorageKey(owner)]:{completed:['20001']},
+    [achievementStorageKey(owner, profile)]:{completed:['20002','20003']},
+    [achievementStorageKey(owner, otherProfile)]:{completed:['20004']},
+    [browserCollectionKey]:collection({'c-1':{owned:true}}),
+  });
+  const file = makeBackup(local,wishRows('11'),owner);
   assert.deepEqual(file.data.achievements.account,['20001']);
+  assert.deepEqual(file.data.achievements.linked.map(row => row.profile).sort(),[profile,otherProfile].sort());
   assert.equal(file.data.collection.browser.characters['c-1'].owned,true);
   assert.equal(file.data.wishes.accounts[0].pulls.length,1);
-  assert.equal(makeBackup(local,wishRows(),undefined,[{profile,completed:['20002']}]).data.achievements.linked,undefined);
-  const calls = [];
-  const request = async (operation, data) => {
-    calls.push({operation,...data});
-    return {revision:2,completed:['20002']};
-  };
-  const remote = await planLinkedAchievements(file.data.achievements.linked,[profile],request);
-  assert.deepEqual({count:remote.count,skipped:remote.skipped},{count:1,skipped:1});
-  await assert.rejects(restoreLinkedAchievements(remote.changes,request,()=>false),/account changed/);
-  await restoreLinkedAchievements(remote.changes,request,()=>true);
-  assert.deepEqual(calls,[
-    {operation:'read',profile},
-    {operation:'save',profile,revision:2,add:['20003'],remove:[]},
-  ]);
+  assert.deepEqual(makeBackup(local,wishRows(),undefined).data.achievements.linked ?? [],[]);
+  const without = makeBackup(local,wishRows(),owner,{includeAchievements:false}).data.achievements;
+  assert.deepEqual([without.account ?? [], without.browser ?? [], without.linked ?? []],[[],[],[]]);
+  // Restoring into another browser only writes progress for profiles linked to this account.
+  const target = storage();
+  const plan = planBackup(file, target, {document:wishRows(),revision:0}, { owner, linkedProfiles:[profile] });
+  assert.equal(plan.summary.skipped >= 1, true);
+  await applyBackup(plan, target, async () => {});
+  assert.deepEqual(JSON.parse(target.getItem(achievementStorageKey(owner, profile))).completed.sort(),['20002','20003']);
+  assert.equal(target.getItem(achievementStorageKey(owner, otherProfile)),null);
 });

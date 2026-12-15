@@ -8,7 +8,7 @@ import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { characterSelector, showcasePortrait } from './personal-card.mjs?v=20261210.archive-privacy';
+import { characterSelector, showcasePortrait } from './personal-card.mjs?v=20261215.test-fixes';
 import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261210.archive-privacy';
 import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261208.beta-profile-port';
 

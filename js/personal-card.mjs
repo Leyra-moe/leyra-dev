@@ -1,3 +1,4 @@
+import { isDevPreview } from './dev-host.mjs';
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
@@ -196,7 +197,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
           ${!showCv || cv === null ? '<span class="card-artifact-cv card-cv-placeholder" aria-hidden="true">&nbsp;</span>' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
         : `<p class="card-unavailable">${slot} · No artifact reported</p>`}</section>`).join('')}
     </div>
-    <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.${globalThis.document?.querySelector('[data-beta-brand]')?.hidden === false ? '<span class="card-beta-badge">Beta</span>' : ''}</span><footer class="personal-card-foot"><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyra.org'}</span></footer>
+    <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.${isDevPreview(globalThis.location) || globalThis.document?.querySelector('[data-beta-brand]')?.hidden === false ? '<span class="card-beta-badge">Beta</span>' : ''}</span><footer class="personal-card-foot"><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyra.org'}</span></footer>
   </article></div>${data.incomplete && build.playerId && !build.savedName ? `<p class="card-refresh-note">This snapshot is missing artifact values. <a href="#players/${encodeURIComponent(build.playerId)}">Refresh the player profile</a> to retrieve the latest showcase.</p>` : ''}`;
 }
 

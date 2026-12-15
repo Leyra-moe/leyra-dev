@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261214.dev-owner-auto';
+import { api } from './api.mjs?v=20261215.one-version';
 
 const builds = new Map();
 const lifetimes = new Map();

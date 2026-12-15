@@ -6,20 +6,21 @@ import { artworkSpectrum, visibleSplashCrop } from '../js/card-local-splash.mjs'
 const image = { width: 800, height: 400 };
 const frame = { width: 400, height: 400 };
 
-test('cover sampling crops the unpanned art and follows the art to either side', () => {
-  assert.deepEqual(visibleSplashCrop(image, frame,{ x:50,y:40 }), {
+// Legacy cover framing (100% zoom, no fit). Panned art stays clipped to the card edge it moved from.
+test('cover sampling crops the unpanned art and keeps a panned crop anchored to the card', () => {
+  assert.deepEqual(visibleSplashCrop(image, frame,{ x:50,y:40 , zoom:100, fit:false }), {
     source:[200,0,400,400], target:[0,0,1,1],
   });
-  assert.deepEqual(visibleSplashCrop(image, frame,{ x:50,y:40,panX:50 }), {
-    source:[0,0,400,400], target:[0,0,1,1],
+  assert.deepEqual(visibleSplashCrop(image, frame,{ x:50,y:40,panX:50 , zoom:100, fit:false }), {
+    source:[200,0,200,400], target:[.5,0,.5,1],
   });
-  assert.deepEqual(visibleSplashCrop(image, frame,{ x:50,y:40,panX:-50 }), {
-    source:[400,0,400,400], target:[0,0,1,1],
+  assert.deepEqual(visibleSplashCrop(image, frame,{ x:50,y:40,panX:-50 , zoom:100, fit:false }), {
+    source:[400,0,200,400], target:[0,0,.5,1],
   });
-  assert.deepEqual(visibleSplashCrop(frame, frame,{ panY:50 }), {
+  assert.deepEqual(visibleSplashCrop(frame, frame,{ panY:50 , zoom:100, fit:false }), {
     source:[0,0,400,200], target:[0,.5,1,.5],
   });
-  assert.deepEqual(visibleSplashCrop(frame, frame,{ panX:100 }), {
+  assert.deepEqual(visibleSplashCrop(frame, frame,{ panX:100 , zoom:100, fit:false }), {
     source:[0,0,200,400], target:[.5,0,.5,1],
   });
   assert.equal(visibleSplashCrop(image,{width:0,height:400},{}), null);
@@ -27,7 +28,7 @@ test('cover sampling crops the unpanned art and follows the art to either side',
 
 test('panning to opposite color regions yields clearly different adaptive palettes', () => {
   const paletteFor = (panX) => {
-    const {source:[left,,width]} = visibleSplashCrop(image, frame,{ x:50,y:40,panX });
+    const {source:[left,,width]} = visibleSplashCrop(image, frame,{ x:50,y:40,panX , zoom:100, fit:false });
     const pixels = Uint8ClampedArray.from(Array.from({length:48 * 32}, (_,i) =>
       left + ((i % 48) + .5) / 48 * width < 400 ? [232,53,56,255] : [41,101,220,255]).flat());
     return artworkSpectrum(pixels,48);

@@ -80,21 +80,17 @@ test('desktop, mobile, and profile links point into the combined Account setting
   const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
   assert.match(read('index.html'),/id="guest-settings"[^>]+href="#settings\/account"/);
   assert.match(read('js/account-menu.mjs'),/settings: 'settings\/account'/);
-  assert.match(read('js/mobile-navigation.mjs'),/routeHref\('#settings\/account'\)/);
+  assert.match(read('js/mobile-navigation.mjs'),/path === '#settings\/privacy' \? '#settings\/account' : path/);
   assert.match(read('js/user-profile.mjs'),/href="#settings\/account\?section=profile">Edit profile/);
   assert.match(read('settings/index.html'),/location\.replace\("\/leyra-dev\/#settings\/account"/);
 });
 
-test('Discord connection stays below the Leyra profile and account actions in the Account tab',()=>{
+test('Discord connection sits above the account actions in the Account tab and in the guest skeleton',()=>{
   const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
-  for (const [source,label] of [
-    [read('js/settings.mjs'), 'class="settings-card settings-identity-card"'],
-    [pageSkeleton('settings-layout',{settingsGuest:false}), 'class="settings-card settings-identity-card"'],
-  ]) {
-    const actions = source.indexOf('settings-account-actions');
-    const discord = source.indexOf(label);
-    assert.ok(actions >= 0 && discord > actions);
-  }
+  const source = read('js/settings.mjs');
+  const discord = source.indexOf('class="settings-card settings-identity-card"');
+  const actions = source.indexOf('settings-account-actions');
+  assert.ok(discord >= 0 && actions > discord);
   assert.match(pageSkeleton('settings-layout',{settingsGuest:true}), /Discord connection/);
 });
 

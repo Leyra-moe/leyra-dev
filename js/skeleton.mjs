@@ -80,7 +80,8 @@ export function pageSkeletonKind(section, detail, gamePage) {
     case '': case 'home': return 'homepage';
     case 'players': return detail ? 'player' : 'player-directory';
     case 'builds': case 'saved': return 'build';
-    case 'users': case 'myprofile': return 'public-profile';
+    // These routes only redirect to a Showcase now, so they load like one.
+    case 'users': case 'myprofile': return 'player';
     case 'profileedit': case 'settings': case 'admin': return 'settings';
     case 'achievements': return detail ? 'achievement-detail' : 'achievements';
     case 'leaderboards': return detail ? 'ranking' : 'catalogue';

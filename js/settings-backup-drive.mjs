@@ -1,8 +1,6 @@
 // Set this to the public Web application OAuth client ID to enable Drive for this site.
 // Never put a Google client secret in the frontend.
-export const driveClientId = globalThis.location?.origin === 'https://leyra.org'
-  ? '328353452740-ofo5na1dk0n3i1l7vrcbo5gk56shvork.apps.googleusercontent.com'
-  : '';
+export const driveClientId = ''; // Dev OAuth is configured separately; never use the production client here.
 const scope = 'https://www.googleapis.com/auth/drive.file';
 const api = 'https://www.googleapis.com/drive/v3/files';
 const upload = 'https://www.googleapis.com/upload/drive/v3/files';

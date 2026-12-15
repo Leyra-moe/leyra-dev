@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.public-skeleton-parity';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
 const bar = (width, height) => `<span class="skeleton-shape" style="width:${width};height:${height}"></span>`;
 const repeat = (count, f) => Array.from({ length:count }, (_, i) => f(i)).join('');
 

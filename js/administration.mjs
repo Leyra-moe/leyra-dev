@@ -1,16 +1,16 @@
-import { demoActive } from './api.mjs?v=20261214.dev-signout';
+import { demoActive } from './api.mjs?v=20261215.one-version';
 import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
 import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.mjs?v=20261208.beta-main';
 import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.beta-rollout2';
 import { connectDiscordWebhookSettings, discordWebhookSettings } from './discord-webhook-settings.mjs?v=20261208.beta-rollout2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261208.public-skeleton-parity';
+import { listSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
 import { connectGameAdmin } from './game-admin.mjs?v=20261208.beta-main';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261208.beta-main';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261209.admin-character-catalogue';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261210.archive-privacy';
+import { showcasePortrait } from './personal-card.mjs?v=20261215.test-fixes';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261206.release-v2';
 import { regions, regionLabel } from './regions.mjs';
 
@@ -642,7 +642,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261215.guide-studio');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261215.one-version');
     if(active()) renderConsoleGuides(results);
     return;
   }

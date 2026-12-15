@@ -24,5 +24,6 @@ test('self-service and tickets do not offer deletion of a public UID profile',()
  assert.doesNotMatch(source,/name="removeShowcases"/);
  assert.match(source,/removeShowcases:false/);
  assert.match(source,/delete-uid-profile/);
- assert.match(source,/Discord sign-in recorded; no Leyra profile yet/);
+ assert.match(source,/No Genshin UID linked/);
+ assert.match(source,/No Leyra username set\./);
 });

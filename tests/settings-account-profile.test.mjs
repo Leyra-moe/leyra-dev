@@ -9,7 +9,8 @@ test('Account shows the Leyra editor only for an available signed-in account and
   const html = leyraAccountProfile(profile);
   assert.match(html,/value="&lt;Tester&gt;"/);
   assert.match(html,/&lt;\/textarea&gt;/);
-  assert.match(html,/href="#settings\/account\?section=profile"/);
+  // #settings/profile is the short alias that opens Account with the profile section.
+  assert.match(html,/href="#settings\/profile"/);
 });
 
 test('quick edit only sets display name and bio, leaves the handle and artwork unchanged', () => {

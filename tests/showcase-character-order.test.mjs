@@ -30,11 +30,12 @@ test('one populated group has no divider; named snapshots keep legacy order and 
   assert.match(mixed, /href="#saved\/s-/);
 });
 
-test('a private archive uses only an in-profile link and retains its internal selection key', () => {
-  const b = build('a','Amber','Pyro',false,{archivePrivate:true});
-  const html = characterSelector([b]);
-  assert.match(html, /href="#profile-character-builds"/);
-  assert.match(html, new RegExp(`data-portrait-build="${b.id}"`));
-  assert.doesNotMatch(html, /href="#builds\//);
-  assert.match(html, /aria-label="Amber · Private archived build"/);
+test('a private archived build is marked only in the owner view and keeps its selection key', () => {
+  const b = { ...build('a','Amber','Pyro',false,{archivePrivate:true}), current:false };
+  const owner = characterSelector([b], undefined, { showPrivateBadges:true });
+  assert.match(owner, new RegExp(`data-portrait-build="${b.id}"`));
+  assert.match(owner, /aria-label="Amber · Private build"/);
+  assert.match(owner, /portrait-private-badge/);
+  const visitor = characterSelector([b]);
+  assert.doesNotMatch(visitor, /Private build|portrait-private-badge/);
 });

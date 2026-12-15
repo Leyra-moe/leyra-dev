@@ -1,6 +1,6 @@
 import { notifySignatureRefresh, sameVerification, signatureCheckPlan } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
-import { api } from './api.mjs?v=20261214.dev-owner-auto';
+import { api } from './api.mjs?v=20261215.one-version';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { forgetVerification, readVerification, saveVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 import { createRetentionSetting } from './showcase-retention.mjs?v=20261209.inline-showcase-save';

@@ -49,24 +49,31 @@ test('only the home route mounts the home placeholder while the app loads', () =
   assert.match(app,/!\(homeRoute && homeBoot\?\.isConnected/);
 });
 
-test('the My Profile shortcut uses a name only for public profiles; privacy settings do not republish', async () => {
+test('My Profile opens the published linked Showcase and old profile links redirect without leaking private ones', async () => {
   const body = read('js/app.mjs').split('async function openUserPage(')[1].split('\nasync function savedRequest(')[0];
   const navigateCalls = [];
-  const content = {innerHTML:'',querySelector:() => null};
-  let profile = {username:'leyra_member',isOwner:true,public:true};
+  let owner = 'u1', profile = {username:'leyra_member',isOwner:true}, links = [{uid:'700000001',published:true}];
   const page = runInNewContext('(async function openUserPage(' + body + ')', {
-    authReady:Promise.resolve(), accessToken:async () => 'synthetic', ownProfile:async () => profile,
-    userRequest:async () => ({profile}), navigate:(route,params) => navigateCalls.push([route,params.replace]),
-    content,userProfile:() => 'Owner view',accountSettings:{identity:() => ({})},connectUserShare:() => {},connectProfileShowcase:() => {},connectMainAccount:() => {},api:async () => ({}),enabled:() => false,availability:{},
+    authReady:Promise.resolve(), accessToken:async () => 'synthetic',
+    accountSettings:{currentUser:() => owner}, readCollectionAccounts:async () => links,
+    linkedShowcaseRoute:(rows, { requirePublished }) => rows.find(row => !requirePublished || row.published) ? '#showcase/' + rows.find(row => !requirePublished || row.published).uid : '',
+    userRequest:async () => ({profile}), legacyShowcaseRoute:() => '#players', isLeyraUsername:value => /^[a-z0-9._-]{3,}$/.test(value),
+    navigate:(route,params) => navigateCalls.push([route,params.replace]),
   });
   await page('myprofile',null,null,() => true);
-  assert.deepEqual(navigateCalls.splice(0),[['#users/leyra_member',true]]);
-  profile = {...profile,public:false};
+  assert.deepEqual(navigateCalls.splice(0),[['#showcase/700000001',true]]);
+  links = [{uid:'700000001',published:false}];
   await page('myprofile',null,null,() => true);
-  assert.deepEqual(navigateCalls,[]);
-  assert.equal(content.innerHTML,'Owner view');
+  assert.deepEqual(navigateCalls.splice(0),[['#settings/linked',true]]);
+  owner = null;
+  await page('myprofile',null,null,() => true);
+  assert.deepEqual(navigateCalls.splice(0),[['#settings/linked',true]]);
+  owner = 'u1';
   await page('users',profile.username,null,() => true);
-  assert.deepEqual(navigateCalls,[['#myprofile',true]]);
+  assert.deepEqual(navigateCalls.splice(0),[['#myprofile',true]]);
+  profile = {username:'someone',isOwner:false};
+  await page('users',profile.username,null,() => true);
+  assert.deepEqual(navigateCalls.splice(0),[['#players',true]]);
   const settings = read('js/settings.mjs');
   assert.doesNotMatch(settings,/Make my Leyra profile public/);
   assert.match(settings,/public:latest\.public/);

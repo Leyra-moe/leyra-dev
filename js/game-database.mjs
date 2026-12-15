@@ -4,14 +4,14 @@ import { slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { publishedGameDetail } from './game-details.mjs';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261214.website-artwork-guides';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261215.one-version';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
-import { weaponCardStatChips } from './personal-card.mjs?v=20261210.archive-privacy';
+import { weaponCardStatChips } from './personal-card.mjs?v=20261215.test-fixes';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261208.public-skeleton-parity';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
 
 const endpoint='https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra-game';
 export const categories={characters:'Characters',weapons:'Weapons',artifacts:'Artifacts'};

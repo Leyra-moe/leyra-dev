@@ -1,4 +1,4 @@
-import { api, demoActive, demoAvailable, resetDemo, setDemoSignedIn } from './api.mjs?v=20261214.dev-signout';
+import { api, demoActive, demoAvailable, resetDemo, setDemoSignedIn } from './api.mjs?v=20261215.one-version';
 import { demoOwner } from './demo-owner.mjs?v=20261214.dev-owner-auto';
 import { connectAccountMenu } from './account-menu.mjs?v=20261209.uid-picker-portraits';
 import { icon } from './icons.mjs?v=20261206.release-v2';

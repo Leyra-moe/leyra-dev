@@ -68,7 +68,9 @@ test('wide custom art layers and the vertical tail share their crop and render i
   const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
-  assert.match(local, /current\.style\.objectPosition = bleed\.style\.objectPosition = tail\.style\.objectPosition = position/);
+  // Foreground and tail share the chosen crop; the blurred bleed stays a neutral, unpanned fill.
+  assert.match(local, /current\.style\.objectPosition = tail\.style\.objectPosition = position/);
+  assert.match(local, /bleed\.style\.objectPosition = '50% 40%';\s*paintFraming\(bleed, \{panX:0,panY:0,zoom:100,fit:false\}\)/);
   assert.match(card, /querySelectorAll\('\.card-splash'\)\]\.map\(rasterizeSplash\)/);
   assert.match(css, /\.card-character--wide-art > \.card-splash--bleed \{/);
 });
@@ -117,15 +119,21 @@ test('frame-relative pan works on both axes with no crop overflow', () => {
 
 test('same normalized pan is painted on preview, live artwork and exported layers', () => {
   const draft = {x: 43,y: 60,panX: -42.25,panY: 26.4};
-  assert.equal(splashTransform(draft),'translate(-42.2%, 26.4%)');
-  assert.equal(splashTransform({x:43,y:60}),'');
+  assert.equal(splashTransform({...draft,zoom:100}),'translate(-42.2%, 26.4%)');
+  assert.equal(splashTransform({x:43,y:60,zoom:100}),'');
+  assert.equal(splashTransform(draft),'translate(-42.2%, 26.4%) scale(1.1)');
   const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
-  assert.match(local, /preview\.style\.transform = splashTransform\(draft\)/);
-  assert.match(local, /layer\.style\.transform = layer === tail .*splashTransform\(artwork\)/);
+  // Preview, foreground and tail all go through paintFraming, which applies splashTransform.
+  assert.match(local, /function paintFraming\(image, value\) \{[\s\S]*?image\.style\.transform = splashTransform\(value\)/);
+  assert.match(local, /paintFraming\(preview, draft\)/);
+  assert.match(local, /const y = layer === tail \? panY \/ 1\.18 : panY;[\s\S]*?paintFraming\(layer, \{ \.\.\.artwork, panY: y/);
   assert.match(card, /await paintLocalSplash\(frame, build\)/);
   assert.match(card, /const snapshot = frame\.cloneNode\(true\)/);
-  assert.doesNotMatch(card.slice(card.indexOf('async function rasterizeSplash')), /image\.style\.transform/);
+  // The PNG bitmap already contains the zoom, so export keeps only the pan (or none when the crop is feathered).
+  const raster = card.slice(card.indexOf('async function rasterizeSplash'));
+  assert.match(raster, /image\.style\.transform = feather \? 'none' : `translate\(\$\{get\('pan-x'\) \|\| 0\}%, \$\{get\('pan-y'\) \|\| 0\}%\)`/);
+  assert.doesNotMatch(raster, /image\.style\.transform = [^\n]*scale\(/);
 });
 
 test('pan compensation keeps both fades anchored and clamps stops for Canvas', () => {

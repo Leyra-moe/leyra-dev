@@ -57,12 +57,9 @@ test('linked account headers get their own stats without double-fetching the sel
   assert.doesNotMatch(body.innerHTML,/World Level/);
 });
 
-test('the Leyra profile skeleton mirrors the account card and never shows a Back link', async () => {
-  const { pageSkeleton } = await import('../js/skeleton.mjs');
-  const html = pageSkeleton('public-profile');
-  assert.match(html,/leyra-genshin-top/);
-  assert.match(html,/leyra-genshin-stats/);
-  assert.equal((html.match(/leyra-overview-tile skeleton-shape/g) ?? []).length,6);
-  assert.match(html,/leyra-profile-showcase-filter/);
-  assert.doesNotMatch(html,/skeleton-route-back|> Back</);
+test('My Profile and old profile links load like the Showcase they redirect to, without a Back link', async () => {
+  const { pageSkeleton, pageSkeletonKind } = await import('../js/skeleton.mjs');
+  assert.equal(pageSkeletonKind('myprofile', false), 'player');
+  assert.equal(pageSkeletonKind('users', true), 'player');
+  assert.doesNotMatch(pageSkeleton('player'),/skeleton-route-back|> Back</);
 });
