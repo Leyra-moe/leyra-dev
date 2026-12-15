@@ -421,7 +421,7 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .db-directory :is(.db-card-art, .db-row-icon) > img.game-icon {
     transform-origin: center;
-    transition: transform 230ms cubic-bezier(.2,.7,.2,1);
+    transition: transform 360ms cubic-bezier(.2,.7,.2,1);
   }
   .db-directory :is(.db-card, .db-row):is(:hover, :focus-visible) :is(.db-card-art, .db-row-icon) > img.game-icon {
     transform: scale(1.12);
@@ -514,7 +514,7 @@
 .db-traveler-half--0 { clip-path: inset(0 50% 0 0); }
 .db-traveler-half--1 { clip-path: inset(0 0 0 50%); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .db-directory .db-traveler-half { transition: transform 230ms cubic-bezier(.2,.7,.2,1); }
+  .db-directory .db-traveler-half { transition: transform 360ms cubic-bezier(.2,.7,.2,1); }
   .db-directory .db-card:is(:hover, :focus-visible) .db-traveler-half { transform: scale(1.12); }
 }
 .traveler-profile-switch { display:flex; flex-wrap:wrap; gap: .75rem 1rem; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
