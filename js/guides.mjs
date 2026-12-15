@@ -148,11 +148,12 @@ function bannerCard(lead, character, actor, now) {
 
 function characterCard(character, actor) {
   const state = guideState(character.slug, actor);
-  return `<li><a class="guide-card" data-guide-state="${state}" href="${route(character.slug)}">
-    <span class="guide-card-portrait">${portrait(character, 56)}</span>
+  return `<li><a class="db-row guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
+    <span class="db-row-icon guide-card-portrait">${portrait(character, 76)}</span>
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
-      <small>${elementBadge(character.element)}${character.roles.length ? `<span class="guide-card-roles">${e(character.roles.join(' · '))}</span>` : ''}</small>
+      <small class="guide-card-meta">${elementBadge(character.element)}${character.weapon ? `<span class="guide-card-weapon">${e(character.weapon)}</span>` : ''}</small>
+      ${character.roles.length ? `<small class="guide-card-roles">${character.roles.map(role => `<span class="guide-card-role">${e(role)}</span>`).join('')}</small>` : ''}
       ${state !== 'missing' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     </span>
   </a></li>`;
