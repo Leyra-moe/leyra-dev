@@ -223,8 +223,19 @@
 .guide-studio .guide-demo-bar { margin: 0; }
 
 @media (max-width: 640px) {
-  .guide-banner-card { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); min-height: 190px; }
-  .guide-banner-copy { padding: 14px 14px 14px 0; }
+  .guide-banner-row { grid-auto-rows: 1fr; gap: 12px; }
+  .guide-banner-card { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); min-height: 176px; }
+  .guide-banner-art img:not(.is-icon) {
+    object-position: var(--guide-art-x, 50%) 12%;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .guide-banner-art img.is-icon { padding: 10px; }
+  .guide-banner-copy { min-width: 0; gap: 6px; padding: 12px 10px 12px 6px; }
+  .guide-banner-copy h3 { overflow-wrap: anywhere; }
+  .guide-banner-actions { gap: 6px 10px; }
+  .guide-banner-actions .button { min-height: 44px; padding-inline: 10px; white-space: normal; }
+  .guide-banner-actions .guide-write { display: inline-flex; min-height: 28px; align-items: center; }
   .guide-set { grid-template-columns: 1fr; gap: 4px; }
   .guide-mainstats { grid-template-columns: 1fr; }
   .guide-table thead { display: none; }

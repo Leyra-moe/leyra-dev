@@ -121,7 +121,7 @@ function bannerCard(lead, character, actor, now) {
   const action = state === 'published'
     ? `<a class="button primary" href="${route(slug)}">View Guide ${icon('spark', 14)}</a>`
     : `${character ? `<a class="button" href="${route(slug)}">View Guide</a>` : '<span class="guide-soon">Guide coming soon</span>'}${can.create(actor) ? `<a class="guide-write" href="${route('studio', 'new=1&character=' + encodeURIComponent(lead.name))}">Write this guide</a>` : ''}`;
-  return `<article class="guide-banner-card" data-guide-banner="${e(slug)}">
+  return `<article class="guide-banner-card" data-guide-banner="${e(slug)}"${guideArtPosition(character?.id)}>
     <div class="guide-banner-art">${image ? `<img src="${e(image)}" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer"${iconOnly ? ' class="is-icon"' : ''}>` : ''}</div>
     <div class="guide-banner-copy">
       <p class="guide-kicker">${elementBadge(character?.element)}${character?.weapon ? `<span>${e(character.weapon)}</span>` : ''}</p>
