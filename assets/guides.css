@@ -86,8 +86,8 @@ a.guide-card:hover { border-color: #c4a5ff66; background: #1f1929; color: var(--
 }
 .guide-portrait-fallback { display: grid; place-items: center; font-weight: 700; color: var(--accent); }
 .guide-card-text { display: grid; gap: 5px; min-width: 0; }
-.guide-card-meta .guide-element { border-radius: 6px; padding: 1px 5px; }
-.guide-card-weapon { color: var(--muted); }
+.guide-card-attribute { display: inline-flex; align-items: center; justify-content: center; min-width: 29px; min-height: 29px; padding: 2px; border-radius: 7px; background: var(--raised); color: var(--muted); }
+.guide-card-attribute-icon { display: block; width: 24px; height: 24px; object-fit: contain; }
 .guide-card-role { padding: 1px 6px; border-radius: 6px; background: var(--raised); color: var(--text); overflow-wrap: anywhere; }
 @media (max-width: 720px) { .guide-card.db-row { --guide-portrait-size: 76px; } }
 .guide-card-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -156,13 +156,20 @@ function bannerCard(lead, character, actor, now) {
   </article>`;
 }
 
+function cardAttributeIcon(label, src) {
+  if (!label) return '';
+  return `<span class="guide-card-attribute" title="${e(label)}">${src ? `<img class="guide-card-attribute-icon" src="${e(src)}" width="24" height="24" alt="${e(label)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : e(label)}</span>`;
+}
 function characterCard(character, actor) {
   const state = guideState(character.slug, actor);
   return `<li><a class="db-row guide-card" data-rarity="${Number(character.rarity) || 0}" data-guide-state="${state}" href="${route(character.slug)}">
     <span class="db-row-icon guide-card-portrait">${portrait(character, 76)}</span>
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
-      <small class="guide-card-meta">${elementBadge(character.element)}${character.weapon ? `<span class="guide-card-weapon">${e(character.weapon)}</span>` : ''}</small>
+      <small class="guide-card-meta">
+        ${cardAttributeIcon(character.element, guideFilterElements[character.element] && gameImage(gameAsset('UI_Buff_Element_' + guideFilterElements[character.element])))}
+        ${cardAttributeIcon(character.weapon, guideFilterWeapons[character.weapon] && 'https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_' + guideFilterWeapons[character.weapon] + '.png')}
+      </small>
       ${character.roles.length ? `<small class="guide-card-roles">${character.roles.map(role => `<span class="guide-card-role">${e(role)}</span>`).join('')}</small>` : ''}
       ${state !== 'missing' ? `<span class="guide-card-state">${e(stateLabel[state])}</span>` : ''}
     </span>
@@ -213,6 +220,9 @@ export async function showGuidesHome(content, { params, isCurrent, rerender }) {
   const filters = content.querySelector('[data-guide-filters]');
   const list = content.querySelector('[data-guide-all]');
   const count = content.querySelector('[data-guide-count]');
+  list.addEventListener('error', event => {
+    if (event.target.matches?.('img.guide-card-attribute-icon')) event.target.replaceWith(event.target.alt);
+  }, true);
   const paint = () => {
     if (rosterFailed) {
       list.innerHTML = '<li class="guide-empty">The character list could not be loaded. Try reloading.</li>';
