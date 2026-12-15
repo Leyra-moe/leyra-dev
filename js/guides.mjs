@@ -1,6 +1,7 @@
+import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
-import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261215.archive-release-no-duplicates';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261215.guide-release-order';
 import { publishedGameDetail } from './game-details.mjs';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261214.guide-stat-ties';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
@@ -71,7 +72,7 @@ function roster() {
       if (seen.has(row.name) || /^(?:Manekina|Manekin|Traveler)$/.test(row.name) || !elements.includes(row.element)) return false;
       seen.add(row.name);
       return true;
-    }).map((row, index) => ({
+    }).sort((a, b) => characterReleaseOrder(b.id) - characterReleaseOrder(a.id)).map((row, index) => ({
       ...row, order: index, slug: slugify(row.name),
       image: officialCharacterVisuals(row.id).portrait || gameImage(gameAsset(row.icon)) || '',
       roles: tierRoles.filter(role => roleMap.get(row.name)?.has(role)),
@@ -155,7 +156,7 @@ function characterCard(character, actor, index) {
 }
 
 // Match the first viewport from the bundled catalogue. Reuse its art URLs before the roster request settles.
-const guideSkeletonFeatured = [["10000149",5],["10000147",5],["10000150",5],["10000148",4],["10000143",5],["10000140",5],["10000137",4],["10000136",5]];
+const guideSkeletonFeatured = [["10000149",5],["10000147",5],["10000137",4],["10000136",5],["10000143",5],["10000140",5],["10000150",5],["10000148",4]];
 const guideRosterSkeleton = () => Array.from({length:14}, (_,index) => {
   const [id,rarity] = guideSkeletonFeatured[index] ?? [];
   const art = id && officialCharacterVisuals(id).art;
