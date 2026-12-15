@@ -543,27 +543,29 @@ function connectReviewActions(root, actor) {
 
 // Preserve existing metadata when readers edit recommendations.
 const clean = object => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== ''));
-function styleEditor(style, index, ctx) {
+function styleEditor(style, index, ctx, active = index === 0) {
   const a = style.artifacts ?? {};
   const t = style.talents ?? {};
-  return `<fieldset class="guide-style-editor" data-style-index="${index}" data-style-base="${e(JSON.stringify(style))}">
-    <legend>Playstyle ${index + 1}</legend>
+  const group = (title, hint, body) => `<section class="studio-group"><header><h3>${e(title)}</h3>${hint ? `<p>${e(hint)}</p>` : ''}</header>${body}</section>`;
+  return `<fieldset class="guide-style-editor studio-style" data-style-index="${index}" data-style-base="${e(JSON.stringify(style))}" role="tabpanel"${active ? '' : ' hidden'}>
+    <legend class="sr-only">Playstyle ${index + 1}</legend>
     <input type="hidden" name="id" value="${e(style.id ?? 'style-' + (index + 1))}">
-    <label class="guide-field"><span>Name</span><input name="name" value="${e(style.name ?? '')}" maxlength="60"></label>
-    <label class="guide-field"><span>Summary</span><textarea name="summary" rows="2">${e(style.summary ?? '')}</textarea></label>
-    ${listView('teams', style.teams, ctx)}
-    ${listView('sets', a.sets, ctx)}
-    ${statsView(a,t,ctx)}
-    ${listView('er', style.er, ctx)}
-    ${listView('rotation', style.rotation, ctx)}
-    ${listView('why', style.why, ctx)}
-    <button type="button" class="button guide-remove-style" data-remove-style>Remove this playstyle</button>
+    <div class="studio-style-basics">
+      <label class="guide-field"><span>Playstyle name</span><input name="name" value="${e(style.name ?? '')}" maxlength="60" placeholder="e.g. Triple Geo" data-style-name></label>
+      <label class="guide-field"><span>When to play it</span><textarea name="summary" rows="2" placeholder="One or two sentences on when this setup is the right pick.">${e(style.summary ?? '')}</textarea></label>
+    </div>
+    ${group('Teams', 'Pick all four members of each team. Add alternatives for players who lack a unit.', listView('teams', style.teams, ctx))}
+    ${group('Artifacts', 'Sets first, then main stats per slot.', listView('sets', a.sets, ctx) + statsView(a, t, ctx))}
+    ${group('Energy Recharge', 'How much ER the character needs in each situation.', listView('er', style.er, ctx))}
+    ${group('Rotation', 'Short steps in the order you press them.', listView('rotation', style.rotation, ctx))}
+    ${group('Why it works', 'Explain the reasoning behind the build in a few points.', listView('why', style.why, ctx))}
+    <div class="studio-style-foot"><button type="button" class="button guide-danger" data-remove-style>${icon('trash', 14)} Remove this playstyle</button></div>
   </fieldset>`;
 }
 
 function readEditor(form, draft, ctx) {
   const playstyles = [...form.querySelectorAll('[data-style-index]')].map(set => {
-    const value = name => set.querySelector(':scope > [name="' + name + '"], :scope > label > [name="' + name + '"]').value;
+    const value = name => set.querySelector(':scope > [name="' + name + '"], :scope > label > [name="' + name + '"], :scope > .studio-style-basics [name="' + name + '"]').value;
     const {main,subs,order} = readBuildFields(set,ctx);
     const base=JSON.parse(set.dataset.styleBase || '{}');
     return clean({
@@ -587,30 +589,84 @@ function readEditor(form, draft, ctx) {
   };
 }
 
-function editorView(draft, ctx) {
+// Steps the creator works through; each one maps to the submit checks.
+const studioSteps = [
+  { id: 'studio-basics', label: 'Basics', done: c => Boolean(c.tagline?.trim() && c.patch?.trim()) },
+  { id: 'studio-weapons', label: 'Weapons', done: c => Boolean(c.weapons?.length) },
+  { id: 'studio-constellations', label: 'Constellations', optional: true, done: c => Boolean(c.constellations?.length) },
+  { id: 'studio-playstyles', label: 'Playstyles', done: c => Boolean(c.playstyles?.length && c.playstyles.every(style => style.name?.trim()) && c.playstyles.some(style => style.teams?.length)
+    && c.playstyles.every(style => (style.teams ?? []).every(team => new Set(team.members ?? []).size === 4))) },
+];
+const problemStep = problem => /team|playstyle/i.test(problem) ? 'studio-playstyles' : /summary|character/i.test(problem) ? 'studio-basics' : /weapon/i.test(problem) ? 'studio-weapons' : 'studio-playstyles';
+function draftProgress(content) {
+  const required = studioSteps.filter(step => !step.optional);
+  return { done: required.filter(step => step.done(content ?? {})).length, total: required.length };
+}
+function studioChecklist(content) {
+  const problems = guideProblems(content);
+  if (!problems.length) return `<p class="studio-ready">${icon('spark', 14)} Ready to submit for review.</p>`;
+  return `<ul class="studio-problems">${problems.map(problem => `<li><a href="#${problemStep(problem)}" data-step-link="${problemStep(problem)}">${e(problem)}</a></li>`).join('')}</ul>`;
+}
+function studioStepNav(content) {
+  return studioSteps.map(step => `<a href="#${step.id}" class="studio-step" data-step-link="${step.id}" data-done="${step.done(content)}">
+    <span class="studio-step-mark" aria-hidden="true"></span><span>${e(step.label)}</span>${step.optional ? '<small>Optional</small>' : ''}
+    <span class="sr-only">${step.done(content) ? 'complete' : step.optional ? 'optional' : 'needs work'}</span></a>`).join('');
+}
+function styleTabs(styles) {
+  return styles.map((style, index) => `<button type="button" role="tab" class="studio-tab" data-style-tab="${index}" aria-selected="${index === 0}">${e(style.name?.trim() || 'Playstyle ' + (index + 1))}</button>`).join('');
+}
+
+function editorView(draft, ctx, character) {
   const c = draft.content;
-  const problems = guideProblems(c);
-  return `<form class="guide-editor" data-editor="${e(draft.id)}" novalidate>
-    <header class="guide-editor-head">
-      <div><p class="guide-eyebrow">${e(statusText(draft.status))}${draft.baseRevision ? ` · revising published revision ${e(draft.baseRevision)}` : ''}</p>
-      <h1>${e(c.character)} Guide</h1>
-      <p>Pick items from the game catalogue and add your reasoning in the notes.</p></div>
+  const progress = draftProgress(c);
+  const image = character?.image || '';
+  return `<form class="guide-editor studio-editor" data-editor="${e(draft.id)}" novalidate>
+    <header class="studio-head studio-editor-head">
+      <div class="studio-avatar">${image ? `<img src="${e(image)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ''}</div>
+      <div class="studio-head-copy">
+        <p class="studio-status" data-status="${e(draft.status)}">${e(statusText(draft.status))}${draft.baseRevision ? ` · revising revision ${e(draft.baseRevision)}` : ' · new guide'}</p>
+        <h1>${e(c.character)} Guide</h1>
+        <div class="studio-progress" data-progress><span style="--value:${progress.done / progress.total}"></span><small>${progress.done} of ${progress.total} required sections done</small></div>
+      </div>
     </header>
-    ${draft.status === 'changes_requested' && draft.feedback ? `<aside class="guide-feedback" role="note"><strong>Feedback from ${e(draft.reviewerName ?? 'a reviewer')}</strong><p>${e(draft.feedback)}</p></aside>` : ''}
-    <label class="guide-field"><span>Summary</span><input name="tagline" value="${e(c.tagline ?? '').replace(/^—$/, '')}" maxlength="160"></label>
-    <label class="guide-field"><span>Game version</span><small>The patch this guide is written for.</small><input name="patch" value="${e(c.patch ?? '').replace(/^—$/, '')}" maxlength="12"></label>
-    ${listView('weapons', c.weapons, ctx)}
-    ${listView('constellations', c.constellations, ctx)}
-    <div data-styles>${(c.playstyles ?? []).map((style,index)=>styleEditor(style,index,ctx)).join('')}</div>
-    <button type="button" class="button" data-add-style>${icon('spark', 14)} Add playstyle</button>
-    <div class="guide-editor-foot">
-      ${problems.length ? `<ul class="guide-problems" aria-label="Before you can submit">${problems.map(problem => `<li>${e(problem)}</li>`).join('')}</ul>` : '<p class="guide-ready">Ready to submit for review.</p>'}
+    ${draft.status === 'changes_requested' && draft.feedback ? `<aside class="guide-feedback studio-feedback" role="note"><strong>Feedback from ${e(draft.reviewerName ?? 'a reviewer')}</strong><p>${e(draft.feedback)}</p></aside>` : ''}
+    <div class="studio-layout">
+      <aside class="studio-side">
+        <nav class="studio-steps" aria-label="Guide sections" data-steps>${studioStepNav(c)}</nav>
+        <div class="studio-check"><h2>Before you submit</h2><div data-checklist>${studioChecklist(c)}</div></div>
+      </aside>
+      <div class="studio-main">
+        <section class="studio-card" id="studio-basics" aria-labelledby="studio-basics-title">
+          <header><h2 id="studio-basics-title">Basics</h2><p>What readers see first under the character name.</p></header>
+          <label class="guide-field"><span>Summary</span><input name="tagline" value="${e(c.tagline ?? '').replace(/^—$/, '')}" maxlength="160" placeholder="e.g. On-field Geo DPS who turns Hydro teammates into Lunar-Crystallize damage." data-count="160"><small class="studio-count" data-count-for="tagline"></small></label>
+          <label class="guide-field studio-narrow"><span>Game version</span><input name="patch" value="${e(c.patch ?? '').replace(/^—$/, '')}" maxlength="12" placeholder="7.2" inputmode="decimal"></label>
+        </section>
+        <section class="studio-card" id="studio-weapons" aria-labelledby="studio-weapons-title">
+          <header><h2 id="studio-weapons-title">Weapons</h2><p>Best first. Mark cheap options as Budget so free-to-play readers find them.</p></header>
+          ${listView('weapons', c.weapons, ctx)}
+        </section>
+        <section class="studio-card" id="studio-constellations" aria-labelledby="studio-constellations-title">
+          <header><h2 id="studio-constellations-title">Constellations <small>Optional</small></h2><p>Only the ones worth pulling for, with a short reason.</p></header>
+          ${listView('constellations', c.constellations, ctx)}
+        </section>
+        <section class="studio-card" id="studio-playstyles" aria-labelledby="studio-playstyles-title">
+          <header><h2 id="studio-playstyles-title">Playstyles</h2><p>Each playstyle has its own teams, artifacts, talents, ER and rotation. Readers switch between them.</p></header>
+          <div class="studio-tabs"><div role="tablist" aria-label="Playstyles" data-style-tabs>${styleTabs(c.playstyles ?? [])}</div>
+            <button type="button" class="button studio-add-style" data-add-style>${icon('spark', 14)} Add playstyle</button></div>
+          <div data-styles>${(c.playstyles ?? []).map((style, index) => styleEditor(style, index, ctx)).join('')}</div>
+        </section>
+        <section class="studio-card studio-danger-zone">
+          <header><h2>Discard draft</h2><p>Deletes this draft from this browser. ${draft.baseRevision ? 'The published guide stays as it is.' : ''}</p></header>
+          <button class="button guide-danger" type="button" data-discard>${icon('trash', 14)} Discard draft</button>
+        </section>
+      </div>
+    </div>
+    <div class="studio-bar" role="region" aria-label="Draft actions">
+      <p class="studio-save" data-save-state role="status">All changes saved</p>
       <p class="guide-form-error" role="alert"></p>
-      <div class="guide-editor-actions">
-        <button class="button" type="submit" data-action="save">Save draft</button>
-        <button class="button" type="submit" data-action="preview">Save and preview</button>
+      <div class="studio-bar-actions">
+        <button class="button" type="submit" data-action="preview">${icon('eye', 14)} <span>Preview</span></button>
         <button class="button primary" type="submit" data-action="submit">Submit for review</button>
-        <button class="button guide-danger" type="button" data-discard>Discard draft</button>
       </div>
     </div>
   </form>`;
@@ -645,7 +701,189 @@ export function renderConsoleGuides(root) {
   </div>`;
 }
 
-export async function showStudio(content, { params, isCurrent, rerender }) {
+const relativeTime = iso => {
+  const minutes = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (!Number.isFinite(minutes)) return '';
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1440) return `${Math.round(minutes / 60)} h ago`;
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};
+
+function draftCard(draft, actor, character, mode) {
+  const progress = draftProgress(draft.content);
+  const preview = route(draft.slug, 'draft=' + draft.id);
+  const editable = can.edit(actor, draft);
+  return `<li class="studio-draft" data-draft-status="${e(draft.status)}">
+    <a class="studio-draft-art" href="${editable && mode !== 'review' ? route('studio', 'edit=' + draft.id) : preview}" tabindex="-1" aria-hidden="true">${character?.image ? `<img src="${e(character.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}</a>
+    <div class="studio-draft-body">
+      <p class="studio-status" data-status="${e(draft.status)}">${e(statusText(draft.status))}</p>
+      <h3>${e(draft.content.character)}</h3>
+      <p class="studio-draft-meta">${draft.baseRevision ? 'Revision' : 'New guide'}${mode === 'review' ? ` · by ${e(draft.authorName)}` : ''} · ${e(relativeTime(draft.updatedAt))}</p>
+      ${mode !== 'review' ? `<div class="studio-progress"><span style="--value:${progress.done / progress.total}"></span><small>${progress.done}/${progress.total} sections</small></div>` : ''}
+      ${draft.status === 'changes_requested' && draft.feedback ? `<p class="studio-draft-feedback">${e(draft.feedback)}</p>` : ''}
+      <div class="studio-draft-actions">
+        ${mode === 'review' ? `<a class="button primary" href="${preview}">${icon('eye', 14)} Review</a>`
+          : editable ? `<a class="button primary" href="${route('studio', 'edit=' + draft.id)}">${icon('pencil', 14)} ${draft.status === 'changes_requested' ? 'Fix and resubmit' : 'Continue'}</a><a class="button" href="${preview}">${icon('eye', 14)} Preview</a>`
+          : `<a class="button" href="${preview}">${icon('eye', 14)} Preview</a>`}
+      </div>
+    </div>
+  </li>`;
+}
+
+function pickerTile(character, actor) {
+  const state = guideState(character.slug, actor);
+  const label = { published: 'Published · revise', draft: 'Your draft', changes_requested: 'Changes requested', in_review: 'In review', missing: 'No guide yet' }[state] ?? '';
+  return `<li><button type="button" class="studio-pick" data-pick-character="${e(character.name)}" data-state="${e(state)}" data-element="${e(character.element)}">
+    <span class="studio-pick-art">${character.image ? `<img src="${e(character.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}</span>
+    <span class="studio-pick-name">${e(character.name)}</span>
+    <span class="studio-pick-state">${e(label)}</span>
+  </button></li>`;
+}
+
+function openDraftFor(actor, name) {
+  const draft = store.createDraft(actor, { character: name });
+  navigate(draft.status === 'in_review' ? route(draft.slug, 'draft=' + draft.id) : route('studio', 'edit=' + draft.id));
+}
+
+function connectEditor(content, form, draft, ctx, actor) {
+  const error = form.querySelector('.guide-form-error');
+  const saveState = form.querySelector('[data-save-state]');
+  const stylesRoot = form.querySelector('[data-styles]');
+  const tabs = form.querySelector('[data-style-tabs]');
+  let timer, dirty = false, styleSerial = stylesRoot.children.length;
+  connectGuideFields(form, ctx);
+
+  const refresh = saved => {
+    const c = saved?.content ?? readEditor(form, draft, ctx);
+    form.querySelector('[data-steps]').innerHTML = studioStepNav(c);
+    form.querySelector('[data-checklist]').innerHTML = studioChecklist(c);
+    const progress = draftProgress(c);
+    const bar = form.querySelector('[data-progress]');
+    bar.querySelector('span').style.setProperty('--value', progress.done / progress.total);
+    bar.querySelector('small').textContent = `${progress.done} of ${progress.total} required sections done`;
+    const count = form.querySelector('[data-count-for="tagline"]');
+    count.textContent = `${form.elements.namedItem('tagline').value.length}/160`;
+  };
+  const save = () => {
+    clearTimeout(timer);
+    if (!dirty) return store.draft(actor, draft.id);
+    try {
+      const saved = store.updateDraft(actor, draft.id, readEditor(form, draft, ctx));
+      dirty = false;
+      draft.content = saved.content;
+      saveState.textContent = `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+      saveState.dataset.state = 'saved';
+      error.textContent = '';
+      refresh(saved);
+      return saved;
+    } catch (problem) {
+      saveState.textContent = 'Not saved';
+      saveState.dataset.state = 'error';
+      error.textContent = problem.message;
+      return null;
+    }
+  };
+  const schedule = () => {
+    dirty = true;
+    saveState.textContent = 'Saving…';
+    saveState.dataset.state = 'pending';
+    clearTimeout(timer);
+    timer = setTimeout(save, 700);
+  };
+  form.addEventListener('input', event => { if (!event.target.matches('[data-catalog-search]')) schedule(); });
+  form.addEventListener('change', event => { if (!event.target.matches('[data-catalog-search]')) schedule(); });
+  form.addEventListener('click', event => {
+    if (event.target.closest('[data-row-add],[data-row-remove],[data-row-up],[data-pick-name]')) setTimeout(schedule);
+  });
+
+  // Playstyle tabs.
+  const panels = () => [...stylesRoot.children];
+  const select = index => {
+    panels().forEach((panel, i) => { panel.hidden = i !== index; });
+    [...tabs.children].forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
+  };
+  const renumber = () => {
+    panels().forEach((panel, i) => { panel.dataset.styleIndex = i; });
+    tabs.innerHTML = panels().map((panel, i) => `<button type="button" role="tab" class="studio-tab" data-style-tab="${i}" aria-selected="${!panel.hidden}" tabindex="${panel.hidden ? -1 : 0}">${e(panel.querySelector('[data-style-name]').value.trim() || 'Playstyle ' + (i + 1))}</button>`).join('');
+  };
+  tabs.addEventListener('click', event => {
+    const tab = event.target.closest('[data-style-tab]');
+    if (tab) select(Number(tab.dataset.styleTab));
+  });
+  tabs.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const current = [...tabs.children].findIndex(tab => tab.getAttribute('aria-selected') === 'true');
+    const next = (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.children.length) % tabs.children.length;
+    select(next);
+    tabs.children[next].focus();
+  });
+  stylesRoot.addEventListener('input', event => {
+    if (!event.target.matches('[data-style-name]')) return;
+    const index = panels().indexOf(event.target.closest('[data-style-index]'));
+    if (tabs.children[index]) tabs.children[index].textContent = event.target.value.trim() || 'Playstyle ' + (index + 1);
+  });
+  form.querySelector('[data-add-style]').addEventListener('click', () => {
+    stylesRoot.insertAdjacentHTML('beforeend', styleEditor({ name: '', id: 'style-' + Date.now() + '-' + styleSerial }, styleSerial++, ctx, false));
+    renumber();
+    select(panels().length - 1);
+    panels().at(-1).querySelector('[data-style-name]').focus();
+    schedule();
+  });
+  stylesRoot.addEventListener('click', event => {
+    if (!event.target.closest('[data-remove-style]')) return;
+    if (panels().length < 2) { error.textContent = 'A guide needs at least one playstyle.'; return; }
+    const panel = event.target.closest('[data-style-index]');
+    const name = panel.querySelector('[data-style-name]').value.trim() || 'this playstyle';
+    if (!confirm(`Remove ${name}? Its teams, artifacts and rotation are deleted from the draft.`)) return;
+    const index = panels().indexOf(panel);
+    panel.remove();
+    renumber();
+    select(Math.max(0, index - 1));
+    schedule();
+  });
+
+  // Jump links from the step list and checklist.
+  form.addEventListener('click', event => {
+    const link = event.target.closest('[data-step-link]');
+    if (!link) return;
+    event.preventDefault();
+    const target = form.querySelector('#' + CSS.escape(link.dataset.stepLink));
+    target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    target?.querySelector('input:not([type="hidden"]),textarea,select,summary,button')?.focus({ preventScroll: true });
+  });
+
+  form.querySelector('[data-discard]').addEventListener('click', () => {
+    if (!confirm('Discard this draft? This cannot be undone.')) return;
+    try { clearTimeout(timer); store.discard(actor, draft.id); navigate(route('studio')); } catch (problem) { error.textContent = problem.message; }
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    dirty = true;
+    const saved = save();
+    if (!saved) return;
+    try {
+      if (event.submitter?.dataset.action === 'submit') {
+        const problems = guideProblems(saved.content);
+        if (problems.length) {
+          error.textContent = 'Finish these first: ' + problems.join(' ');
+          form.querySelector('.studio-check')?.scrollIntoView({ block: 'nearest' });
+          return;
+        }
+        store.submit(actor, saved.id);
+        navigate(route('studio', 'submitted=' + saved.id));
+      } else navigate(route(saved.slug, 'draft=' + saved.id));
+    } catch (problem) { error.textContent = problem.message; }
+  });
+  // Keep work when the reader leaves mid-edit.
+  const flush = () => { if (dirty) save(); };
+  const listeners = new AbortController();
+  addEventListener('pagehide', flush, { signal: listeners.signal });
+  addEventListener('leyra:routechange', () => { flush(); listeners.abort(); }, { signal: listeners.signal });
+  refresh();
+}
+
+export async function showStudio(content, { params, isCurrent }) {
   const actor = currentActor();
   const back = `<a class="back" href="#guides">${icon('spark', 14)} Guides</a>`;
   if (!can.create(actor) && !can.review(actor)) {
@@ -654,86 +892,97 @@ export async function showStudio(content, { params, isCurrent, rerender }) {
       </section></div>`;
     return;
   }
-  // New guide: pick a character, then open the editor.
+  const characters = await roster().catch(() => []);
+  if (!isCurrent()) return;
+  const byName = new Map(characters.map(character => [character.name, character]));
+
+  // New guide: a searchable portrait grid; one tap opens the editor.
   if (params.get('new')) {
     if (!can.create(actor)) { content.innerHTML = `<div class="guide-page">${back}<section class="empty-state"><h1>Not allowed</h1><p>Only Guide Creators can create guides.</p></section></div>`; return; }
-    const characters = await roster().catch(() => []);
-    if (!isCurrent()) return;
     const preset = params.get('character');
-    if (preset && characters.some(character => character.name === preset)) {
-      const draft = store.createDraft(actor, { character: preset });
-      navigate(route('studio', 'edit=' + draft.id), { replace: true });
-      return;
-    }
-    content.innerHTML = `<div class="guide-page">${back}<form class="guide-new" data-new-guide>
-      <h1>Create Guide</h1><p>Choose the character. If a guide is already published, you start a revision; the current version stays live until a reviewer approves yours.</p>
-      ${catalogPicker('characters','character','Character','',{characters})}
-      <p class="guide-form-error" role="alert"></p>
-      <button class="button primary" type="submit">Start draft</button></form></div>`;
-    const newForm = content.querySelector('[data-new-guide]');
-    connectGuideFields(newForm, buildEditorContext({characters}));
-    newForm.addEventListener('submit', event => {
-      event.preventDefault();
-      const character=readCatalogField(newForm,'character');
-      if(!characters.some(row=>row.name===character)){
-        newForm.querySelector('.guide-form-error').textContent='Choose a character first.';
-        return;
-      }
-      const draft = store.createDraft(actor, { character });
-      navigate(route('studio', 'edit=' + draft.id));
+    if (preset && byName.has(preset)) { openDraftFor(actor, preset); return; }
+    content.innerHTML = `<div class="guide-page studio">${back}
+      <header class="studio-head"><div class="studio-head-copy"><p class="studio-eyebrow">Guide Studio</p><h1>Create Guide</h1>
+        <p>Pick a character. If a guide is already published you start a revision, and the current version stays live until it is approved.</p></div></header>
+      <div class="studio-pick-tools">
+        <label class="guide-search">${icon('search', 16)}<span class="sr-only">Search characters</span><input type="search" data-pick-search placeholder="Search characters" autocomplete="off"></label>
+        <div class="studio-chips" role="group" aria-label="Element">
+          <button type="button" class="guide-chip" data-pick-element="" aria-pressed="true">All</button>
+          ${elements.map(element => `<button type="button" class="guide-chip" data-pick-element="${element}" aria-pressed="false">${element}</button>`).join('')}
+        </div>
+        <label class="guide-toggle"><input type="checkbox" data-pick-missing> Without a guide</label>
+      </div>
+      <p class="guide-result-count" data-pick-count role="status"></p>
+      <ul class="studio-pick-grid" data-pick-grid></ul>
+    </div>`;
+    const grid = content.querySelector('[data-pick-grid]');
+    const search = content.querySelector('[data-pick-search]');
+    const missing = content.querySelector('[data-pick-missing]');
+    let element = '';
+    const paint = () => {
+      const query = search.value.trim().toLowerCase();
+      const rows = characters.filter(character => (!query || character.name.toLowerCase().includes(query)) && (!element || character.element === element)
+        && (!missing.checked || guideState(character.slug, actor) === 'missing'));
+      grid.innerHTML = rows.length ? rows.map(character => pickerTile(character, actor)).join('') : '<li class="guide-empty">No characters match.</li>';
+      content.querySelector('[data-pick-count]').textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
+    };
+    search.addEventListener('input', paint);
+    missing.addEventListener('change', paint);
+    for (const chip of content.querySelectorAll('[data-pick-element]')) chip.addEventListener('click', () => {
+      element = chip.dataset.pickElement;
+      for (const other of content.querySelectorAll('[data-pick-element]')) other.setAttribute('aria-pressed', String(other === chip));
+      paint();
     });
+    grid.addEventListener('click', event => {
+      const tile = event.target.closest('[data-pick-character]');
+      if (tile) openDraftFor(actor, tile.dataset.pickCharacter);
+    });
+    paint();
+    search.focus({ preventScroll: true });
     return;
   }
+
   // Editor.
   if (params.get('edit')) {
     let draft;
-    try { draft = store.draft(actor, params.get('edit')); } catch (error) { draft = null; }
+    try { draft = store.draft(actor, params.get('edit')); } catch { draft = null; }
     if (!draft || !can.edit(actor, draft)) {
       content.innerHTML = `<div class="guide-page">${back}<section class="empty-state"><h1>This draft cannot be edited</h1>
         <p>${draft ? 'It is waiting for review or belongs to someone else.' : 'It does not exist or you cannot open it.'}</p><a class="button" href="${route('studio')}">Open Studio</a></section></div>`;
       return;
     }
-    const [characters,weapons,artifacts] = await Promise.all(['characters','weapons','artifacts'].map(category=>publishedCatalogue(category).catch(()=>[])));
+    const [weapons, artifacts] = await Promise.all(['weapons', 'artifacts'].map(category => publishedCatalogue(category).catch(() => [])));
     if (!isCurrent()) return;
-    const ctx = buildEditorContext({characters,weapons,artifacts});
-    content.innerHTML = `<div class="guide-page">${back}${editorView(draft,ctx)}</div>`;
-    const form = content.querySelector('[data-editor]');
-    const error = form.querySelector('.guide-form-error');
-    const stylesRoot = form.querySelector('[data-styles]');
-    connectGuideFields(form,ctx);
-    let styleSerial = stylesRoot.children.length;
-    form.querySelector('[data-add-style]').addEventListener('click', () => {
-      stylesRoot.insertAdjacentHTML('beforeend', styleEditor({ name: '', id: 'style-' + Date.now() + '-' + styleSerial }, styleSerial++, ctx));
-    });
-    stylesRoot.addEventListener('click', event => {
-      if (!event.target.closest('[data-remove-style]')) return;
-      if (stylesRoot.children.length < 2) { error.textContent = 'A guide needs at least one playstyle.'; return; }
-      event.target.closest('[data-style-index]').remove();
-    });
-    form.querySelector('[data-discard]').addEventListener('click', () => {
-      if (!confirm('Discard this draft? This cannot be undone.')) return;
-      try { store.discard(actor, draft.id); navigate(route('studio')); } catch (problem) { error.textContent = problem.message; }
-    });
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const action = event.submitter?.dataset.action ?? 'save';
-      try {
-        const saved = store.updateDraft(actor, draft.id, readEditor(form, draft, ctx));
-        if (action === 'submit') { store.submit(actor, saved.id); navigate(route('studio')); }
-        else if (action === 'preview') navigate(route(saved.slug, 'draft=' + saved.id));
-        else { error.textContent = ''; rerender(); }
-      } catch (problem) { error.textContent = problem.message; }
-    });
+    const ctx = buildEditorContext({ characters, weapons, artifacts });
+    content.innerHTML = `<div class="guide-page studio">${back}${editorView(draft, ctx, byName.get(draft.content.character))}</div>`;
+    connectEditor(content, content.querySelector('[data-editor]'), draft, ctx, actor);
     return;
   }
+
   // Overview.
   const mine = store.drafts(actor).filter(draft => draft.authorId === actor.id);
+  const writing = mine.filter(draft => draft.status !== 'in_review');
+  const waiting = mine.filter(draft => draft.status === 'in_review');
   const queue = store.reviewQueue(actor);
-  content.innerHTML = `<div class="guide-page guide-studio">${back}
-    <header class="guide-editor-head"><div><p class="guide-eyebrow">${e(roleLabels[actor.role])} · ${e(actor.name)}</p><h1>Guide Studio</h1></div>
-      ${can.create(actor) ? `<a class="button primary" href="${route('studio', 'new=1')}">${icon('pencil', 16)} Create Guide</a>` : ''}</header>
-    ${can.create(actor) ? `<section class="guides-section"><h2>Your drafts</h2>${mine.length ? `<ul class="guide-drafts">${mine.map(draft => draftRow(draft, actor, 'own')).join('')}</ul>` : '<p class="guide-empty">No drafts yet.</p>'}</section>` : ''}
-    ${can.review(actor) ? `<section class="guides-section"><h2>Waiting for review</h2>${queue.length ? `<ul class="guide-drafts">${queue.map(draft => draftRow(draft, actor, 'review')).join('')}</ul>` : '<p class="guide-empty">Nothing to review.</p>'}</section>` : ''}
+  const submitted = params.get('submitted');
+  const list = (items, mode, empty) => items.length
+    ? `<ul class="studio-drafts">${items.map(draft => draftCard(draft, actor, byName.get(draft.content.character), mode)).join('')}</ul>`
+    : `<p class="studio-empty">${empty}</p>`;
+  content.innerHTML = `<div class="guide-page studio">${back}
+    <header class="studio-head studio-home-head">
+      <div class="studio-head-copy"><p class="studio-eyebrow">${e(roleLabels[actor.role])} · ${e(actor.name)}</p><h1>Guide Studio</h1>
+        <p>Write guides, send them for review and publish them. Drafts stay in this browser on Dev.</p></div>
+      ${can.create(actor) ? `<a class="button primary studio-cta" href="${route('studio', 'new=1')}">${icon('pencil', 16)} Create Guide</a>` : ''}
+    </header>
+    ${submitted ? `<p class="studio-toast" role="status">${icon('spark', 14)} Sent for review. It appears under Waiting for review.</p>` : ''}
+    <dl class="studio-stats">
+      <div><dt>Drafts</dt><dd>${writing.length}</dd></div>
+      <div><dt>Waiting for review</dt><dd>${can.review(actor) ? queue.length : waiting.length}</dd></div>
+      <div><dt>Published guides</dt><dd>${store.allPublished().length}</dd></div>
+    </dl>
+    ${can.create(actor) ? `<section class="studio-section"><h2>Continue writing</h2>${list(writing, 'own', `No drafts yet. <a href="${route('studio', 'new=1')}">Create your first guide</a>.`)}</section>` : ''}
+    ${can.review(actor) ? `<section class="studio-section"><h2>Waiting for review</h2>${list(queue, 'review', 'Nothing to review right now.')}</section>`
+      : waiting.length ? `<section class="studio-section"><h2>Sent for review</h2>${list(waiting, 'own', '')}</section>` : ''}
   </div>`;
 }
 

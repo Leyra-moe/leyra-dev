@@ -51,6 +51,8 @@ export function guideProblems(content) {
   const playstyles = Array.isArray(content?.playstyles) ? content.playstyles : [];
   if (!playstyles.length || playstyles.some(style => !text(style?.name))) problems.push('Every playstyle needs a name.');
   if (!playstyles.some(style => style?.teams?.length)) problems.push('Add at least one team.');
+  if (playstyles.some(style => (style?.teams ?? []).some(team => new Set((team?.members ?? []).map(name => text(name, 80)).filter(Boolean)).size !== 4)))
+    problems.push('Every team needs 4 different characters.');
   if (!content?.weapons?.length) problems.push('Add at least one weapon.');
   return problems;
 }

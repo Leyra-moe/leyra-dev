@@ -13,7 +13,7 @@ const validContent = character => ({
   weapons: [{ name: 'Test Blade', rank: 'Best', note: '', src: 's1' }],
   sources: [{ id: 's1', label: 'Example', url: 'https://example.com/guide', version: '7.2' }],
   constellations: [],
-  playstyles: [{ id: 'main', name: 'Main', summary: '', teams: [{ name: 'Core', members: [character, 'Bennett'] }],
+  playstyles: [{ id: 'main', name: 'Main', summary: '', teams: [{ name: 'Core', members: [character, 'Bennett', 'Xingqiu', 'Kazuha'] }],
     artifacts: { sets: [], main: {}, subs: { list: [] } }, talents: { order: { list: [] }, targets: [] }, er: [], rotation: [], why: [] }],
 });
 
@@ -127,4 +127,18 @@ test('Guides banners follow the Events calendar and switch at the phase change',
   assert.equal(next.state, 'live');
   assert.deepEqual(next.leads.map(lead => lead.name), ['Mitya', 'Vesna']);
   assert.equal(guideBanners(feed, 'asia', Date.parse('2026-12-14T12:00:00Z')).leads[0].name, 'Zibai');
+});
+
+test('every team needs four different characters', () => {
+  const content = validContent('Linnea');
+  assert.deepEqual(guideProblems(content), []);
+  content.playstyles[0].teams[0].members = ['Linnea', 'Bennett', 'Xingqiu'];
+  assert.match(guideProblems(content).join(' '), /4 different characters/);
+  content.playstyles[0].teams[0].members = ['Linnea', 'Bennett', 'Xingqiu', 'Bennett'];
+  assert.match(guideProblems(content).join(' '), /4 different characters/);
+});
+
+test('the shipped guides use four-member teams', () => {
+  for (const guide of publishedGuides) for (const style of guide.playstyles)
+    for (const team of style.teams) assert.equal(new Set(team.members).size, 4, `${guide.slug} ${team.name}`);
 });

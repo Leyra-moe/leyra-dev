@@ -61,7 +61,7 @@ function fields(list,o,ctx) {
     case 'weapons': return pick('weapons','name','Weapon',o.name)+select('rank','Recommendation',ranks,o.rank)+note(o);
     case 'sets': return pick('artifacts','name','Artifact set',o.name)+select('pieces','Pieces',['2','4'],o.pieces)+select('rank','Recommendation',ranks,o.rank)+note(o);
     case 'constellations': return select('level','Constellation',cons,o.level)+select('rank','Recommendation',ranks,o.rank)+note(o);
-    case 'teams': return field('name','Team name',o.name)+listView('members',o.members,ctx)+listView('alternatives',o.alternatives,ctx)+field('alt','Swap instructions',o.alt,'textarea')+note(o);
+    case 'teams': return field('name','Team name',o.name)+teamSlots(o.members,ctx)+listView('alternatives',o.alternatives,ctx)+field('alt','Swap instructions',o.alt,'textarea')+note(o);
     case 'members': case 'alternatives': return pick('characters','item','Character',o.item);
     case 'substats': return select('item','Substat',[...stats,'HP','ATK','DEF'],o.item);
     case 'order': return select('item','Priority',prior,o.item);
@@ -70,6 +70,14 @@ function fields(list,o,ctx) {
     case 'rotation': case 'why': return field('text',list==='rotation'?'Step':'Note',o.text,'textarea');
     default: return '';
   }
+}
+// A team always has exactly four members, so the editor shows four fixed slots.
+export const teamSize = 4;
+function teamSlots(members=[], ctx) {
+  const slots = Array.from({length:teamSize}, (_, i) => members?.[i] ?? '');
+  return '<fieldset class="guide-edit-list guide-team-slots" data-edit-list="members" data-fixed-slots><legend>Team members (4 required)</legend>'
+    +'<div data-edit-rows>'+slots.map((name,i)=>'<div class="guide-edit-row guide-team-slot" data-edit-row data-base="{}">'
+      +catalogPicker('characters','item','Slot '+(i+1),name,ctx.catalog)+'</div>').join('')+'</div></fieldset>';
 }
 function rowView(list, value, ctx) {
   const o = typeof value === 'string' ? {item:value} : (value ?? {});
