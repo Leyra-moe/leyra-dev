@@ -14,8 +14,8 @@ import { servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-e
 import { fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { guideBanners } from './guide-banners.mjs?v=20261214.guides';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { demoActive, demoAvailable } from './api.mjs?v=20261215.one-version';
-import { demoOwner } from './demo-owner.mjs?v=20261214.dev-owner-auto';
+import { demoAvailable } from './api.mjs?v=20261215.one-version';
+import { canOpenGuideStudio, currentGuideActor, guideReader } from './guide-access.mjs?v=20261217.studio-menu';
 import { publishedGuides } from './guide-data.mjs?v=20261214.guides-no-citations';
 import { can, createGuideStore, guideProblems, roleLabels, slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 
@@ -35,14 +35,8 @@ function guideFacet(name, label, entries) {
 const localArt = { Zibai: 'zibai', Linnea: 'linnea' };
 const storage = name => { try { return globalThis[name]; } catch { return undefined; } };
 const store = createGuideStore({ storage: demoAvailable() ? storage('localStorage') : undefined, seed: publishedGuides });
-const route = (path, params) => '#guides' + (path ? '/' + path : '') + (params && String(params) ? '?' + params : '');
-
-// The existing local Dev demo supplies the only editing identity.
-const guideReader = { id: null, role: 'reader', name: 'Guest' };
-const guideOwner = { id: demoOwner.id, role: 'owner', name: demoOwner.name };
-export function currentActor() {
-  return demoAvailable() && demoActive() ? guideOwner : guideReader;
-}
+const route = (path, params) => (path === 'studio' ? '#guide-studio' : '#guides' + (path ? '/' + path : '')) + (params && String(params) ? '?' + params : '');
+export const currentActor = currentGuideActor;
 
 // ---------- Banner data shared with Events ----------
 function bannerServer() {
@@ -168,7 +162,7 @@ const guideRosterSkeleton = (preview, publishedCount) => Array.from({length:prev
 }).join('');
 const guideBannerSkeleton = () => `<span class="sr-only">Loading current banners…</span><h2 class="guide-banner-title" aria-hidden="true">On the banner now</h2><div class="guide-banner-row" aria-hidden="true">${'<div class="guide-banner-card guide-banner-skeleton"><div class="guide-banner-art"></div><div class="guide-banner-copy"><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span><span class="guide-skeleton-shape"></span></div></div>'.repeat(2)}</div>`;
 export async function showGuidesHome(content, { params, isCurrent }) {
-  const actor = currentActor();
+  const actor = guideReader;
   const clock = bannerClock(params);
   const server = bannerServer();
   // Dev keeps unfinished entries for artwork/editor QA. This opt-in shows the launch roster.
@@ -182,7 +176,6 @@ export async function showGuidesHome(content, { params, isCurrent }) {
       <div class="guides-hero-head">
         <div><p class="guide-eyebrow">Genshin Impact</p><h1 id="guides-title">Guides</h1>
         <p>Builds, teams and rotations for your characters.</p></div>
-        ${studioLinks(actor)}
       </div>
       <div class="guides-banners" data-guide-banners aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</div>
 
@@ -561,15 +554,9 @@ export async function showGuide(content, slug, { params, isCurrent, rerender }) 
     return;
   }
   const guide = published ?? { character: known.name, slug, tagline: 'No guide has been published for this character yet.' };
-  const mine = store.drafts(actor).find(draft => draft.slug === slug && draft.authorId === actor.id);
-  const actions = can.create(actor) ? `<p class="guide-actions">${mine
-    ? can.edit(actor, mine)
-      ? `<a class="button" href="${route('studio', 'edit=' + mine.id)}">${icon('pencil', 14)} Continue your draft</a>`
-      : `<a class="button" href="${route(slug, 'draft=' + mine.id)}">View your draft</a>`
-    : `<a class="button" href="${route('studio', 'new=1&character=' + encodeURIComponent(guide.character))}">${icon('pencil', 14)} ${published ? 'Suggest a revision' : 'Write this guide'}</a>`}</p>` : '';
   const archiveCharacter = await guideArchiveCharacter(catalogue, guide.character);
   if (!isCurrent()) return;
-  const disconnect = renderGuide(content, guide, { params, catalogue, archiveCharacter, actions, empty: !published });
+  const disconnect = renderGuide(content, guide, { params, catalogue, archiveCharacter, empty: !published });
   document.title = `Leyra | ${guide.character} Guide`;
   return disconnect;
 }
@@ -954,9 +941,9 @@ function connectEditor(content, form, draft, ctx, actor) {
 export async function showStudio(content, { params, isCurrent }) {
   const actor = currentActor();
   const back = `<a class="back" href="#guides">${icon('spark', 14)} Guides</a>`;
-  if (!can.create(actor) && !can.review(actor)) {
+  if (!canOpenGuideStudio(actor)) {
     content.innerHTML = `<div class="guide-page">${back}<section class="empty-state"><h1>Guide Studio</h1>
-      <p>Guide Studio is available in the active Dev demo. Published guides stay open to everyone.</p>
+      <p>This workspace is only available to Guide Creators, Reviewers and the Owner. Published guides stay open to everyone.</p>
       </section></div>`;
     return;
   }
@@ -1056,6 +1043,5 @@ export async function showStudio(content, { params, isCurrent }) {
 
 export async function showGuides(content, rawId, options) {
   if (!rawId) return showGuidesHome(content, options);
-  if (rawId === 'studio') return showStudio(content, options);
   return showGuide(content, rawId, options);
 }

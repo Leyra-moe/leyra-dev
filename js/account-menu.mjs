@@ -46,13 +46,14 @@ function renderAvatar(target, avatar) {
   image.src = avatar;
 }
 
-export function connectAccountMenu({ signOut, mobile, loadProfiles, loadProfileAvatar }) {
+export function connectAccountMenu({ signOut, mobile, loadProfiles, loadProfileAvatar, canUseGuideStudio = () => false }) {
   const nav = document.querySelector('#account-nav');
   const login = nav.querySelector('#discord-account');
   const guestSettings = document.querySelector('#guest-settings');
   const controls = nav.querySelector('.account-controls');
   const toggle = nav.querySelector('#account-toggle');
   const menu = nav.querySelector('#account-menu');
+  const guideStudio = menu.querySelector('#guide-studio-menu-entry');
   const logout = menu.querySelector('#account-sign-out');
   const guestToggle = document.querySelector('#desktop-guest-menu');
   const guestActions = menu.querySelector('.desktop-guest-actions');
@@ -195,10 +196,11 @@ export function connectAccountMenu({ signOut, mobile, loadProfiles, loadProfileA
   });
 
   window.addEventListener('leyra:ownership', resetPicker);
-  const destinations = { settings: 'settings/account', support: 'support', admin: 'admin/dashboard' };
+  const destinations = { settings: 'settings/account', support: 'support', admin: 'admin/dashboard', 'guide-studio': 'guide-studio' };
   for (const link of menu.querySelectorAll('[data-account-view]:not([data-account-view="profile"])')) {
     link.addEventListener('click', () => {
-      if (user) openView(destinations[link.dataset.accountView]);
+      const view = link.dataset.accountView;
+      if (user && (view !== 'guide-studio' || canUseGuideStudio())) openView(destinations[view]);
     });
   }
   logout.addEventListener('click', () => {
@@ -219,6 +221,7 @@ export function connectAccountMenu({ signOut, mobile, loadProfiles, loadProfileA
     if (guestToggle) guestToggle.hidden = Boolean(user);
     if (guestActions) guestActions.hidden = Boolean(user);
     if (userActions) userActions.hidden = !user;
+    if (guideStudio) guideStudio.hidden = !user || !canUseGuideStudio();
     if (identityLabel) identityLabel.hidden = !user;
     if (profileUsername) {
       const handle = user && /^[a-z0-9][a-z0-9_]{2,23}$/.test(username ?? '') ? '@' + username : '';

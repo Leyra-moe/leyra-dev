@@ -6,7 +6,7 @@ const sections = new Set([
   'home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements',
   'build-score', 'tier-list', 'leaderboards', 'about', 'builds', 'saved',
   'users', 'myprofile', 'profileedit', 'settings', 'announcements', 'changelog',
-  'admin', 'support', 'my-collection', 'tools', 'events', 'guides',
+  'admin', 'support', 'my-collection', 'tools', 'events', 'guides', 'guide-studio',
 ]);
 
 const pagesRoot = '/leyra-dev';
@@ -18,6 +18,7 @@ const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/
 const favoritesPath = 'showcase/favourites';
 function routeKey(value) {
   const part = leaderboardRouteKey(cleanRoute(value))
+  .replace(/^guides\/studio(?=\?|$)/, 'guide-studio')
   .replace(/^showcase(?=\/|\?|$)/, 'players')
   .replace(/^profile(?=\/|\?|$)/, 'users')
   .replace(/^progress\/collection(?=\?|$)/, 'my-collection')
