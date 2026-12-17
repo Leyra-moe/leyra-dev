@@ -26,7 +26,10 @@ test('The working Studio stays in the account menu and not in public Guides', as
   assert.match(overview,/const actor = guideReader/);
   assert.doesNotMatch(overview,/studioLinks\(actor\)/);
   assert.doesNotMatch(view,/Write this guide|Suggest a revision|Continue your draft/);
+  assert.match(view,/<h1>Studio<\/h1>/);
+  assert.doesNotMatch(view,/\bGuide Studio\b/);
   assert.match(view,/if \(!canOpenGuideStudio\(actor\)\)/);
   const html = await readFile(new URL('../index.html',import.meta.url),'utf8');
+  assert.match(html,/<\/svg>Studio<\/button>/);
   assert.match(html,/<li id="guide-studio-menu-entry" hidden><button type="button" data-account-view="guide-studio"/);
 });

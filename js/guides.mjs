@@ -98,7 +98,7 @@ function studioLinks(actor) {
   if (can.create(actor)) links.push(`<a class="button primary" href="${route('studio', 'new=1')}">${icon('pencil', 16)}<span>Create Guide</span></a>`);
   if (can.create(actor) || can.review(actor)) {
     const queue = store.reviewQueue(actor).length;
-    links.push(`<a class="button" href="${route('studio')}">${icon('notes', 16)}<span>Guide Studio</span>${queue ? `<span class="guide-count" aria-label="${queue} waiting for review">${queue}</span>` : ''}</a>`);
+    links.push(`<a class="button" href="${route('studio')}">${icon('notes', 16)}<span>Studio</span>${queue ? `<span class="guide-count" aria-label="${queue} waiting for review">${queue}</span>` : ''}</a>`);
   }
   return links.length ? `<div class="guide-studio-links">${links.join('')}</div>` : '';
 }
@@ -942,7 +942,7 @@ export async function showStudio(content, { params, isCurrent }) {
   const actor = currentActor();
   const back = `<a class="back" href="#guides">${icon('spark', 14)} Guides</a>`;
   if (!canOpenGuideStudio(actor)) {
-    content.innerHTML = `<div class="guide-page">${back}<section class="empty-state"><h1>Guide Studio</h1>
+    content.innerHTML = `<div class="guide-page">${back}<section class="empty-state"><h1>Studio</h1>
       <p>This workspace is only available to Guide Creators, Reviewers and the Owner. Published guides stay open to everyone.</p>
       </section></div>`;
     return;
@@ -957,7 +957,7 @@ export async function showStudio(content, { params, isCurrent }) {
     const preset = params.get('character');
     if (preset && byName.has(preset)) { openDraftFor(actor, preset); return; }
     content.innerHTML = `<div class="guide-page studio">${back}
-      <header class="studio-head"><div class="studio-head-copy"><p class="studio-eyebrow">Guide Studio</p><h1>Create Guide</h1>
+      <header class="studio-head"><div class="studio-head-copy"><p class="studio-eyebrow">Studio</p><h1>Create Guide</h1>
         <p>Pick a character. If a guide is already published you start a revision, and the current version stays live until it is approved.</p></div></header>
       <div class="studio-pick-tools">
         <label class="guide-search">${icon('search', 16)}<span class="sr-only">Search characters</span><input type="search" data-pick-search placeholder="Search characters" autocomplete="off"></label>
@@ -1025,7 +1025,7 @@ export async function showStudio(content, { params, isCurrent }) {
     : `<p class="studio-empty">${empty}</p>`;
   content.innerHTML = `<div class="guide-page studio">${back}
     <header class="studio-head studio-home-head">
-      <div class="studio-head-copy"><p class="studio-eyebrow">${e(roleLabels[actor.role])} · ${e(actor.name)}</p><h1>Guide Studio</h1>
+      <div class="studio-head-copy"><p class="studio-eyebrow">${e(roleLabels[actor.role])} · ${e(actor.name)}</p><h1>Studio</h1>
         <p>Write guides, send them for review and publish them. Drafts stay in this browser on Dev.</p></div>
       ${can.create(actor) ? `<a class="button primary studio-cta" href="${route('studio', 'new=1')}">${icon('pencil', 16)} Create Guide</a>` : ''}
     </header>
