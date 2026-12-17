@@ -19,7 +19,7 @@ import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261208.beta-main';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261217.studio-menu';
+import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261217.studio-hub';
 import { api, setApiSessionProvider } from './api.mjs?v=20261215.one-version';
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
@@ -34,7 +34,7 @@ import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261217.studio-name');
+const consoleModule = () => import('./administration.mjs?v=20261217.studio-hub');
 const settingsModule = () => import('./settings.mjs?v=20261209.inline-showcase-save');
 const achievementsModule = () => import('./achievements.mjs?v=20261209.local-achievements');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261214.menu-width';
@@ -386,7 +386,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const reuseAdminStatus = switchAdminTab && availabilityCheckedUser === currentUser &&
     Date.now() - availabilityCheckedAt < consoleAccessTtl;
   const holdContent = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
-  const standaloneOverview = ['settings','admin','users','myprofile'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || ['guides','guide-studio'].includes(section) || section === 'tier-list' || section === 'database' ||
+  const standaloneOverview = ['settings','admin','users','myprofile'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || ['guides','studio','guide-studio'].includes(section) || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
@@ -510,11 +510,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (section === 'events') {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
-    } else if (section === 'guides' || section === 'guide-studio') {
-      const { showGuides, showStudio } = await import('./guides.mjs?v=20261217.studio-name');
+    } else if (['guides','studio','guide-studio'].includes(section)) {
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261217.studio-hub');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
-        const disconnect = await (section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
+        const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
         if (isCurrent()) disconnectTooltips = disconnect;
         else disconnect?.();
       }

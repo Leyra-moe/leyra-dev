@@ -6,7 +6,7 @@ const sections = new Set([
   'home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements',
   'build-score', 'tier-list', 'leaderboards', 'about', 'builds', 'saved',
   'users', 'myprofile', 'profileedit', 'settings', 'announcements', 'changelog',
-  'admin', 'support', 'my-collection', 'tools', 'events', 'guides', 'guide-studio',
+  'admin', 'support', 'my-collection', 'tools', 'events', 'guides', 'studio', 'guide-studio',
 ]);
 
 const pagesRoot = '/leyra-dev';
@@ -18,7 +18,8 @@ const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/
 const favoritesPath = 'showcase/favourites';
 function routeKey(value) {
   const part = leaderboardRouteKey(cleanRoute(value))
-  .replace(/^guides\/studio(?=\?|$)/, 'guide-studio')
+  .replace(/^(?:guides\/studio|studio\/guide|guide-studio)\/?(?=\?|$)/, 'guide-studio')
+  .replace(/^studio\/(?=\?|$)/, 'studio')
   .replace(/^showcase(?=\/|\?|$)/, 'players')
   .replace(/^profile(?=\/|\?|$)/, 'users')
   .replace(/^progress\/collection(?=\?|$)/, 'my-collection')
@@ -37,6 +38,8 @@ function routeKey(value) {
 }
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
 const publicRoute = part => {
+  if (/^guide-studio(?=\?|$)/.test(part)) return part.replace(/^guide-studio/, 'studio/guide/');
+  if (/^studio(?=\?|$)/.test(part)) return part.replace(/^studio/, 'studio/');
   if (/^users\/[^/?]+(?:\?|$)/.test(part)) return part.replace(/^users\//, 'profile/');
   if (part.startsWith('players?')) {
     const params = new URLSearchParams(part.slice('players?'.length));

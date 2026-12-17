@@ -9,7 +9,10 @@ const devOrigin = 'https://leyra-org.github.io';
 const url = path => new URL(devOrigin + '/leyra-dev' + path);
 test('Studio has a separate route and old Studio links preserve editor state', () => {
   globalThis.location = url('/');
-  assert.equal(routeHref('#guide-studio?new=1'), '/leyra-dev/guide-studio?new=1');
+  assert.equal(routeHref('#guide-studio?new=1'), '/leyra-dev/studio/guide/?new=1');
+  assert.equal(routeHref('#studio'), '/leyra-dev/studio/');
+  assert.equal(currentRoute(url('/studio/guide/?edit=draft-1')), '#guide-studio?edit=draft-1');
+  assert.equal(currentRoute(url('/studio/')), '#studio');
   assert.equal(currentRoute(url('/guides/studio?edit=draft-1')), '#guide-studio?edit=draft-1');
   assert.equal(currentRoute(url('/#guides/studio?edit=draft-1')), '#guide-studio?edit=draft-1');
   assert.equal(currentRoute(url('/guides/anastasya')), '#guides/anastasya');
@@ -44,4 +47,13 @@ test('The clean Studio deep link has its own GitHub Pages entry, not a 404 redir
   assert.equal(target, '/leyra-dev/#guide-studio?edit=draft-1');
   assert.match(page, /<a href="\/leyra-dev\/#guide-studio">Open Studio<\/a>/);
   assert.match(page, /noindex, nofollow/);
+});
+
+test('Studio and its Guides subpage have separate GitHub Pages entries', async () => {
+  for (const [file, hash] of [['studio/index.html','studio'],['studio/guide/index.html','guide-studio']]) {
+    const page = await readFile(new URL('../' + file, import.meta.url), 'utf8');
+    let target;
+    runInNewContext(page.match(/<script>([\s\S]*?)<\/script>/)?.[1], { location:{search:'?new=1',replace:v=>{target=v;}} });
+    assert.equal(target, '/leyra-dev/#' + hash + '?new=1');
+  }
 });

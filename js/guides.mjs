@@ -98,7 +98,7 @@ function studioLinks(actor) {
   if (can.create(actor)) links.push(`<a class="button primary" href="${route('studio', 'new=1')}">${icon('pencil', 16)}<span>Create Guide</span></a>`);
   if (can.create(actor) || can.review(actor)) {
     const queue = store.reviewQueue(actor).length;
-    links.push(`<a class="button" href="${route('studio')}">${icon('notes', 16)}<span>Studio</span>${queue ? `<span class="guide-count" aria-label="${queue} waiting for review">${queue}</span>` : ''}</a>`);
+    links.push(`<a class="button" href="${route('studio')}">${icon('notes', 16)}<span>Studio Guides</span>${queue ? `<span class="guide-count" aria-label="${queue} waiting for review">${queue}</span>` : ''}</a>`);
   }
   return links.length ? `<div class="guide-studio-links">${links.join('')}</div>` : '';
 }
@@ -938,9 +938,23 @@ function connectEditor(content, form, draft, ctx, actor) {
   refresh();
 }
 
+export function showStudioHome(content) {
+  const actor = currentActor();
+  const allowed = canOpenGuideStudio(actor);
+  content.innerHTML = `<div class="guide-page studio">
+    <header class="studio-head"><div class="studio-head-copy"><h1>Studio</h1>
+      <p>${allowed ? 'Your workspace for creating and managing Leyra content.' : 'This workspace requires a Studio role.'}</p>
+    </div></header>
+    ${allowed ? `<section class="studio-section"><h2>Guides</h2>
+      <p>Create character guides and manage drafts or reviews.</p>
+      <a class="button primary" href="${route('studio')}">${icon('notes', 16)} Open Guides</a></section>`
+      : '<p><a class="button" href="#guides">Browse public Guides</a></p>'}
+  </div>`;
+}
+
 export async function showStudio(content, { params, isCurrent }) {
   const actor = currentActor();
-  const back = `<a class="back" href="#guides">${icon('spark', 14)} Guides</a>`;
+  const back = `<a class="back" href="#studio">${icon('spark', 14)} Studio</a>`;
   if (!canOpenGuideStudio(actor)) {
     content.innerHTML = `<div class="guide-page">${back}<section class="empty-state"><h1>Studio</h1>
       <p>This workspace is only available to Guide Creators, Reviewers and the Owner. Published guides stay open to everyone.</p>
@@ -1025,7 +1039,7 @@ export async function showStudio(content, { params, isCurrent }) {
     : `<p class="studio-empty">${empty}</p>`;
   content.innerHTML = `<div class="guide-page studio">${back}
     <header class="studio-head studio-home-head">
-      <div class="studio-head-copy"><p class="studio-eyebrow">${e(roleLabels[actor.role])} · ${e(actor.name)}</p><h1>Studio</h1>
+      <div class="studio-head-copy"><p class="studio-eyebrow">${e(roleLabels[actor.role])} · ${e(actor.name)}</p><h1>Guides</h1>
         <p>Write guides, send them for review and publish them. Drafts stay in this browser on Dev.</p></div>
       ${can.create(actor) ? `<a class="button primary studio-cta" href="${route('studio', 'new=1')}">${icon('pencil', 16)} Create Guide</a>` : ''}
     </header>
