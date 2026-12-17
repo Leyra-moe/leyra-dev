@@ -4,7 +4,7 @@ import { slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { publishedGameDetail } from './game-details.mjs';
-import { mergePilotRows, pilotItem, pilotMatches, pilotSource, pilotVersion, pilotWithSnapshot } from './catalogue-73-pilot.mjs?v=20261218.catalogue-pilot';
+import { mergePilotRows, pilotItem, pilotMatches, pilotSource, pilotVersion, pilotWeaponSource, pilotWithSnapshot, requiresRemoteCatalogue } from './catalogue-73-pilot.mjs?v=20261218.catalogue-expansion';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261215.one-version';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
@@ -79,6 +79,7 @@ async function localRows(category,{query='',sort='name',region='',effect=''}={},
     if(pilot) return pilotMatches(pilot,{query,region,effect},groups);
     return item.groupedTraveler || (
     (!needle||localKey(item.name).includes(needle)||String(item.id)===needle) &&
+    (!region || localKey(item.region)===localKey(region)) &&
     groups.every(([key,selected])=>!selected.length || (
       key==='rarity' ? (item.rarities??[item.rarity]).some(value=>selected.includes(String(value)))
         : selected.includes(item[key])
@@ -99,7 +100,8 @@ async function localRows(category,{query='',sort='name',region='',effect=''}={},
 }
 async function localDirectory(category,base,groups,offset){
   const rows=await localRows(category,base,groups,true);
-  return {rows:rows.slice(offset,offset+24),hasMore:offset+24<rows.length,local:true};
+  const regions=category==='characters' ? [...new Set((await publishedCatalogue('characters')).map(row=>row.region).filter(Boolean))] : [];
+  return {rows:rows.slice(offset,offset+24),hasMore:offset+24<rows.length,local:true,facets:{regions}};
 }
 async function localItem(category,id){
   const rows=(await publishedCatalogue(category))??[];
@@ -193,7 +195,7 @@ function fieldsFor(category){
  const element=category==='characters'?gameFacet('element','Elements',values(toolbarElements)):'';
  let extra='';
  if(category==='characters')extra=field('region','Region',[],'All regions');
- if(category==='weapons')extra=field('secondary','Secondary stat',[],'All stats');
+ if(category==='weapons')extra=field('secondary','Secondary stat',values(['ATK','CRIT DMG','CRIT Rate','DEF','Elemental Mastery','Energy Recharge','HP','Physical DMG Bonus']),'All stats');
  if(category==='artifacts')extra=`<label class="game-filter"><span>Set bonus</span><input type="search" name="effect" maxlength="80" placeholder="Search bonus text…"></label>`;
  const order=[['name','Name A–Z'],['rarity','Highest rarity']];
  if(category==='characters')order.unshift(['element','Element']);
@@ -263,22 +265,10 @@ export function gameDirectory(root,category,params,active){
   syncFacetButtons();
   let serial=0,offset=0,timer,afterLoad,usingLocal=false,pageQuery;
   const renderedIds=new Set();
-  const configureLocalControls=local=>{
-    for(const name of ['region','secondary','effect']){
-      const control=form.elements[name];
-      if(!control)continue;
-      control.disabled=local;
-      const label=control.closest('label');
-      if(label)label.hidden=local;
-    }
-    const select=form.elements.sort;
-    for(const option of select.options)option.disabled=local&&(option.value==='attack'||category!=='characters'&&['release','release_old'].includes(option.value));
-    if(local&&select.selectedOptions[0]?.disabled)select.value='name';
-  };
   const facets=(select,items)=>{
-    if(!select)return;
+    if(!select || !Array.isArray(items) || !items.length)return;
     const value=select.value;
-    select.replaceChildren(select.options[0],...items.sort().map(item=>new Option(item,item)));
+    select.replaceChildren(select.options[0],...[...items].sort().map(item=>new Option(item,item)));
     select.value=value;
   };
   async function load(append=false){
@@ -297,27 +287,36 @@ export function gameDirectory(root,category,params,active){
       const {base,groups}=pageQuery;
       let queries=[base];
       for(const [key,vals] of groups)if(vals.length>1)queries=queries.flatMap(q=>vals.map(value=>({...q,[key]:value})));
+      const advanced=requiresRemoteCatalogue(category,base);
       let result;
       let replace=false;
-      try{
-        if(append&&usingLocal)result=await localDirectory(category,base,groups,offset);
-        else {
-          const results=await Promise.all(queries.map(q=>directoryData({category,offset,...q})));
-          if(!results.every(r=>Array.isArray(r?.rows)))throw new Error('The game database is unavailable.');
-          const hasMore=results.some(r=>r.hasMore);
-          const rows=[...new Map(results.flatMap(r=>r.rows).map(x=>[String(x.id),x])).values()];
-          result={...results[0],rows:mergePilotRows(category,rows,{base,groups,offset,hasMore}),hasMore};
-        }
+      const preferLocal=!advanced && (!append || usingLocal);
+      if(preferLocal){
+        try{result=await localDirectory(category,base,groups,offset);}
+        catch(error){if(append)throw error;}
+      }
+      if(!result)try{
+        const results=await Promise.all(queries.map(q=>directoryData({category,offset,...q})));
+        if(!results.every(r=>Array.isArray(r?.rows)))throw new Error('The game database is unavailable.');
+        const hasMore=results.some(r=>r.hasMore);
+        const rows=[...new Map(results.flatMap(r=>r.rows).map(x=>[String(x.id),x])).values()];
+        result={...results[0],rows:mergePilotRows(category,rows,{base,groups,offset,hasMore}),hasMore};
       }catch(error){
-        if(append&&usingLocal)throw error;
-        // An outage between pages requires starting over to avoid mixing page boundaries.
-        if(append)replace=true;
-        result=await localDirectory(category,base,groups,replace?0:offset);
+        if(advanced){
+          // Do not present an unfiltered old snapshot as an advanced result.
+          const rows=base.effect && !append ? mergePilotRows(category,[],{base,groups}) : [];
+          if(!rows.length)throw new Error('This advanced filter is temporarily unavailable. Clear it to browse the bundled catalogue.');
+          result={rows,hasMore:false,partial:true};
+        }else{
+          if(preferLocal)throw error;
+          // An outage between pages requires starting over to avoid mixing page boundaries.
+          if(append)replace=true;
+          result=await localDirectory(category,base,groups,replace?0:offset);
+        }
       }
       if(!active()||attempt!==serial)return;
       if(replace)offset=0;
       usingLocal=Boolean(result.local);
-      configureLocalControls(usingLocal);
       if(result.facets){facets(form.elements.region,result.facets.regions);facets(form.elements.secondary,result.facets.secondary);}
       const rows=category==='characters' && !result.local ? archiveTravelerRows(result.rows,base,groups,!append || replace) : result.rows;
       if(!append || replace)renderedIds.clear();
@@ -329,11 +328,12 @@ export function gameDirectory(root,category,params,active){
       }).map(item=>tile(category,item)).join('');
       if(append&&!replace)grid.insertAdjacentHTML('beforeend',items);
       else grid.innerHTML=items;
-      status.textContent=[grid.querySelector('a') || result.hasMore?'':'No matching items.',usingLocal?'Showing the bundled catalogue. Advanced data and filters are temporarily unavailable.':''].filter(Boolean).join(' ');
+      status.textContent=[grid.querySelector('a') || result.hasMore?'':'No matching items.',result.partial?'Showing verified 7.3 matches only. Earlier set bonuses are temporarily unavailable.':''].filter(Boolean).join(' ');
       more.hidden=!result.hasMore;
     }catch(error){
       if(active()&&attempt===serial){
         grid.querySelectorAll('.db-loading').forEach(tile=>tile.remove());
+        if(!append && requiresRemoteCatalogue(category,pageQuery?.base))grid.replaceChildren();
         status.textContent=error.message;
         if(append){offset-=24;more.hidden=false;}
       }
@@ -515,7 +515,7 @@ export async function gameDetail(root,category,id,active){
     ${category==='weapons'?refine(d)+costGroups('Ascension',d.ascension)+(d.story?`<section class="game-section"><details><summary>Weapon story</summary>${text(d.story)}</details></section>`:''):''}
     ${category==='artifacts'?entries('Set bonuses',(d.bonuses??[]).map(x=>({...x,name:x.pieces+'-Piece Bonus'})),()=> '')+entries('Set pieces',d.pieces,x=>x.slot):''}
     ${Array.isArray(d.sources)&&d.sources.length?`<section class="game-section"><h2>Sources</h2><ul>${d.sources.map(source=>`<li>${e(source)}</li>`).join('')}</ul></section>`:''}
-    ${result.pilot ? `<p class="game-source">Leyra-GenshinDB · Version ${e(result.version)} · <a href="${pilotSource}">Official patch notes</a>${category==='characters' ? ' · Talent values and materials not yet verified.' : ''}</p>` : `<p class="game-source">Game data from <a href="https://github.com/theBowja/genshin-db">Genshin-DB</a> · ${e(result.version)}</p>`}</div>`;
+    ${result.pilot ? `<p class="game-source">Leyra-GenshinDB · Version ${e(result.version)} · <a href="${pilotSource}">Official patch notes</a>${category==='characters' ? ' · Talent values and materials not yet verified.' : category==='weapons' ? ` · <a href="${pilotWeaponSource}">Official weapon overview</a> · Exact refinement values and materials not yet verified.` : ''}</p>` : `<p class="game-source">Game data from <a href="https://github.com/theBowja/genshin-db">Genshin-DB</a> · ${e(result.version)}</p>`}</div>`;
   for (const img of root.querySelectorAll('.traveler-profile-switch .game-filter-icon')) {
     img.addEventListener('error',()=>recoverFilterIcon(img));
     if (img.complete && !img.naturalWidth) recoverFilterIcon(img);
