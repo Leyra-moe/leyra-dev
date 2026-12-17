@@ -2,6 +2,8 @@
 
 **Status:** design only. Nothing here is deployed. Leyra Dev simulates the workflow in the browser (`js/guide-store.mjs`, localStorage, demo roles). Production, the production database and real sign-in are unchanged.
 
+The Dev frontend puts Guide Studio in the Account menu and routes it separately from the public Guides directory. The menu and direct route use the same local `canOpenGuideStudio` check (Creator, Reviewer, Owner). The public directory does not show writing or review shortcuts, even in the demo. This is not a real allowlist: the browser's Dev demo owner is not a verified account. For a live launch, return verified studio capabilities from the authenticated backend, authorize each draft/read/review request there, and never grant Console access just for having a Studio role.
+
 The Dev demo already checks every action in its data layer, not only by hiding buttons. A live backend must enforce the same rules on the server, because anything in the browser can be bypassed.
 
 ## Roles

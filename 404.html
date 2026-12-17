@@ -19,7 +19,7 @@
 <script>
   const root = '/leyra-dev/';
   const path = location.pathname.startsWith(root) ? location.pathname.slice(root.length).replace(/\/+$/, '') : '';
-  const pages = new Set(["home","players","characters","weapons","artifacts","achievements","build-score","tier-list","leaderboards","about","database","progress","events","collection","builds","saved","users","profile","myprofile","profileedit","settings","announcements","changelog","admin","support","showcase","my-collection","tools","guides"]);
+  const pages = new Set(["home","players","characters","weapons","artifacts","achievements","build-score","tier-list","leaderboards","about","database","progress","events","collection","builds","saved","users","profile","myprofile","profileedit","settings","announcements","changelog","admin","support","showcase","my-collection","tools","guides","guide-studio"]);
   if (path === 'profileedit') {
     location.replace(root + location.search + '#settings/account?section=profile');
   } else if (pages.has(path.split('/')[0])) {
