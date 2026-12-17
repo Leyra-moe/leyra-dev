@@ -57,3 +57,12 @@ test('Studio and its Guides subpage have separate GitHub Pages entries', async (
     assert.equal(target, '/leyra-dev/#' + hash + '?new=1');
   }
 });
+
+test('Studio home uses a dedicated Guides tool link without a full-width primary button', async () => {
+  const view = await readFile(new URL('../js/guides.mjs', import.meta.url), 'utf8');
+  const home = view.slice(view.indexOf('export function showStudioHome'), view.indexOf('export async function showStudio('));
+  assert.match(home, /allowed \? `<ul class="studio-hub-tools"/);
+  assert.match(home, /<a class="studio-hub-tool" href="\$\{routeHref\(route\('studio'\)\)\}"/);
+  assert.match(home, /Drafts &amp; reviews/);
+  assert.doesNotMatch(home, /studio-head|button primary/);
+});

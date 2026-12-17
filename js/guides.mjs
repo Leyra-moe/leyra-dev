@@ -941,16 +941,20 @@ function connectEditor(content, form, draft, ctx, actor) {
 export function showStudioHome(content) {
   const actor = currentActor();
   const allowed = canOpenGuideStudio(actor);
-  content.innerHTML = `<div class="guide-page studio">
-    <header class="studio-head"><div class="studio-head-copy"><h1>Studio</h1>
+  content.innerHTML = `<div class="guide-page studio studio-hub">
+    <header class="studio-hub-heading"><h1>Studio</h1>
       <p>${allowed ? 'Your workspace for creating and managing Leyra content.' : 'This workspace requires a Studio role.'}</p>
-    </div></header>
-    ${allowed ? `<section class="studio-section"><h2>Guides</h2>
-      <p>Create character guides and manage drafts or reviews.</p>
-      <a class="button primary" href="${route('studio')}">${icon('notes', 16)} Open Guides</a></section>`
-      : '<p><a class="button" href="#guides">Browse public Guides</a></p>'}
+    </header>
+    ${allowed ? `<ul class="studio-hub-tools" aria-label="Studio tools">
+      <li><a class="studio-hub-tool" href="${routeHref(route('studio'))}">
+        <span class="studio-hub-icon" aria-hidden="true">${icon('nav-book', 23)}</span>
+        <span class="studio-hub-tool-copy"><strong>Guides</strong><span>Drafts &amp; reviews</span></span>
+        <svg class="studio-hub-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </a></li>
+    </ul>` : '<p><a class="button" href="#guides">Browse public Guides</a></p>'}
   </div>`;
 }
+
 
 export async function showStudio(content, { params, isCurrent }) {
   const actor = currentActor();

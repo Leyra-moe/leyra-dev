@@ -591,3 +591,24 @@ a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
 @media (max-width: 760px) { .guide-team-slots > [data-edit-rows] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* The step bar already jumps around the editor; keep Submit unobstructed. */
 body:has(.studio-editor) #back-to-top { display: none !important; }
+
+.studio-hub { gap: clamp(20px, 3vw, 32px); }
+.studio-hub-heading { display: grid; gap: 7px; }
+.studio-hub-heading h1 { margin: 0; font-size: clamp(2rem, 3vw, 2.65rem); line-height: 1.08; letter-spacing: -.035em; }
+.studio-hub-heading p { max-width: 46ch; margin: 0; color: var(--muted); line-height: 1.5; }
+.studio-hub-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; width: min(100%, 690px); padding: 0; margin: 0; list-style: none; }
+.studio-hub-tool {
+  display: grid; grid-template-columns: 46px minmax(0, 1fr) 18px; align-items: center; gap: 13px;
+  min-height: 84px; padding: 14px; border: 1px solid #443452; border-radius: 15px;
+  background: linear-gradient(135deg, #21182e, var(--studio-card)); color: var(--text); text-decoration: none;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.studio-hub-tool:is(:hover, :focus-visible) { border-color: #b38de8; color: var(--text); text-decoration: none; }
+.studio-hub-tool:focus-visible { outline: 2px solid #c9abff; outline-offset: 3px; }
+.studio-hub-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #c9abff18; color: #d3baff; }
+.studio-hub-tool-copy { display: grid; gap: 3px; }
+.studio-hub-tool-copy strong { font-size: 1rem; line-height: 1.18; }
+.studio-hub-tool-copy > span { color: #c4b5d3; font-size: .82rem; line-height: 1.35; }
+.studio-hub-arrow { color: #bd9fe4; transition: transform .18s ease; }
+@media (hover: hover) { .studio-hub-tool:hover .studio-hub-arrow { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .studio-hub-tool, .studio-hub-arrow { transition: none; } }
