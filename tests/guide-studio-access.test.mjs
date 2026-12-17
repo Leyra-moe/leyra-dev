@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { currentGuideActor, canOpenGuideStudio } from '../js/guide-access.mjs';
 import { currentRoute, routeHref } from '../js/routes.mjs';
@@ -32,4 +33,15 @@ test('The working Studio stays in the account menu and not in public Guides', as
   const html = await readFile(new URL('../index.html',import.meta.url),'utf8');
   assert.match(html,/<\/svg>Studio<\/button>/);
   assert.match(html,/<li id="guide-studio-menu-entry" hidden><button type="button" data-account-view="guide-studio"/);
+});
+
+test('The clean Studio deep link has its own GitHub Pages entry, not a 404 redirect', async () => {
+  const page = await readFile(new URL('../guide-studio/index.html',import.meta.url), 'utf8');
+  const redirect = page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(redirect);
+  let target;
+  runInNewContext(redirect, { location:{ search:'?edit=draft-1', replace:value=>{target=value;} } });
+  assert.equal(target, '/leyra-dev/#guide-studio?edit=draft-1');
+  assert.match(page, /<a href="\/leyra-dev\/#guide-studio">Open Studio<\/a>/);
+  assert.match(page, /noindex, nofollow/);
 });
