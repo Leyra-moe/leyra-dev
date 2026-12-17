@@ -1,4 +1,4 @@
-# Leyra's 7.3 catalogue pilot (Dev)
+# Leyra-GenshinDB 7.3 pilot (Dev)
 
 The existing bundled Genshin-DB snapshot remains the base. This experiment supplies
 only two missing public Archive records/details from our own versioned module:

@@ -515,7 +515,7 @@ export async function gameDetail(root,category,id,active){
     ${category==='weapons'?refine(d)+costGroups('Ascension',d.ascension)+(d.story?`<section class="game-section"><details><summary>Weapon story</summary>${text(d.story)}</details></section>`:''):''}
     ${category==='artifacts'?entries('Set bonuses',(d.bonuses??[]).map(x=>({...x,name:x.pieces+'-Piece Bonus'})),()=> '')+entries('Set pieces',d.pieces,x=>x.slot):''}
     ${Array.isArray(d.sources)&&d.sources.length?`<section class="game-section"><h2>Sources</h2><ul>${d.sources.map(source=>`<li>${e(source)}</li>`).join('')}</ul></section>`:''}
-    ${result.pilot ? `<p class="game-source">Leyra catalogue · Version ${e(result.version)} · <a href="${pilotSource}">Official patch notes</a>${category==='characters' ? ' · Talent values and materials not yet verified.' : ''}</p>` : `<p class="game-source">Game data from <a href="https://github.com/theBowja/genshin-db">Genshin-DB</a> · ${e(result.version)}</p>`}</div>`;
+    ${result.pilot ? `<p class="game-source">Leyra-GenshinDB · Version ${e(result.version)} · <a href="${pilotSource}">Official patch notes</a>${category==='characters' ? ' · Talent values and materials not yet verified.' : ''}</p>` : `<p class="game-source">Game data from <a href="https://github.com/theBowja/genshin-db">Genshin-DB</a> · ${e(result.version)}</p>`}</div>`;
   for (const img of root.querySelectorAll('.traveler-profile-switch .game-filter-icon')) {
     img.addEventListener('error',()=>recoverFilterIcon(img));
     if (img.complete && !img.naturalWidth) recoverFilterIcon(img);
