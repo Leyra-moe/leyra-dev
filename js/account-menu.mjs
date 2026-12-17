@@ -196,7 +196,7 @@ export function connectAccountMenu({ signOut, mobile, loadProfiles, loadProfileA
   });
 
   window.addEventListener('leyra:ownership', resetPicker);
-  const destinations = { settings: 'settings/account', support: 'support', admin: 'admin/dashboard', 'guide-studio': 'guide-studio' };
+  const destinations = { settings: 'settings/account', support: 'support', admin: 'admin/dashboard', 'guide-studio': 'studio' };
   for (const link of menu.querySelectorAll('[data-account-view]:not([data-account-view="profile"])')) {
     link.addEventListener('click', () => {
       const view = link.dataset.accountView;
