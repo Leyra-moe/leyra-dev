@@ -105,6 +105,8 @@ test('PNG keeps the same artifact placement and fade as the Showcase card', () =
   const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
   assert.match(css, /:is\(#content, #leyra-export-frame\) \.personal-card img\.card-artifact-icon \{[^}]*--artifact-art-fade:[^}]*mask-image: linear-gradient\(to right, var\(--artifact-art-fade\)\)/);
   assert.doesNotMatch(css, /^\s*#leyra-export-frame \.personal-card img\.card-artifact-icon\s*\{/m);
+  const ratios = [...css.matchAll(/grid-template-columns: minmax\(0, (53\.684%)\) minmax\(0, 1fr\)/g)].map(match=>match[1]);
+  assert.deepEqual(ratios, ['53.684%', '53.684%']);
   const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
   assert.match(card, /\.map\(image => rasterizeArtifactFade\(image, (?:2|scale)\)\)/);
 });

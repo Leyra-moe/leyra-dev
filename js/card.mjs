@@ -75,6 +75,8 @@ async function inlineLogo(response) {
 }
 
 async function inlineImage(image) {
+  const importantArtwork = image.matches('.card-splash, .card-skill img');
+  const timeout = importantArtwork ? 6500 : 3000;
   if (image.classList.contains('card-splash--custom') && /^data:image\/(?:png|jpeg|webp);base64,/i.test(image.getAttribute('src') ?? '')) return;
   if (image.classList.contains('card-footer-brand')) return;
   if (image.getAttribute('src') === 'assets/leyra.svg') {
@@ -90,7 +92,7 @@ async function inlineImage(image) {
   const sources = [original, image.dataset.gameIconFallback, ...(image.dataset.portraitFallback ?? '').split(' ')];
   for (const source of new Set(sources.filter(source => isGameAsset(source) || source === compact && source !== original))) {
     try {
-      const response = await fetch(source, { signal: AbortSignal.timeout(3000), referrerPolicy: 'no-referrer' });
+      const response = await fetch(source, { signal: AbortSignal.timeout(source === image.getAttribute('src') ? timeout : 2600), referrerPolicy: 'no-referrer' });
       if (!response.ok || !/^image\/(?:png|jpeg|webp)\b/i.test(response.headers.get('content-type') ?? '')) continue;
       image.src = await dataUrl(await response.blob());
       if (source !== original && image.classList.contains('card-splash')) image.classList.add('card-portrait-fallback');

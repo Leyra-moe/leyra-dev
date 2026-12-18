@@ -1217,3 +1217,26 @@
   width: 100%;
   margin-top: .3rem;
 }
+
+/* The Showcase desktop and fixed-width PNG use the same wide loadout split.
+   Only the web card gets the centered outer margins. */
+@media (min-width: 1051px) and (hover: hover) and (pointer: fine) {
+  @container leyra-wide-card (min-width: 821px) {
+    #content #build-card-view > .build-card-frame > .personal-card {
+      width: 95%;
+      margin-inline: auto;
+    }
+  }
+}
+@container leyra-wide-card (min-width: 821px) {
+  #leyra-export-frame .personal-card {
+    grid-template-columns: minmax(0, 53.684%) minmax(0, 1fr);
+  }
+}
+@media (min-width: 1051px) and (hover: hover) and (pointer: fine) {
+  @container leyra-wide-card (min-width: 821px) {
+    #content #build-card-view > .build-card-frame > .personal-card {
+      grid-template-columns: minmax(0, 53.684%) minmax(0, 1fr);
+    }
+  }
+}
