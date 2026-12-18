@@ -774,3 +774,87 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-category-icon{grid-row:1 / 4}
   .guide-category :is(h2,p,.guide-category-action){grid-column:2}
 }
+
+/* ---------- Guide hub and talent priority: Genshin-menu details in Leyra's palette ---------- */
+.guide-hub, .guide-editorial { --gi-gold: #d9bf8c; --gi-gold-line: rgba(217, 191, 140, .26); --gi-gold-faint: rgba(217, 191, 140, .12); }
+
+/* Compact hero: title, intro and the landscape only. */
+.guide-hub .guide-hub-hero { padding: clamp(18px, 2.6vw, 30px) clamp(18px, 3vw, 34px); gap: 0; border-color: var(--gi-gold-faint); }
+.guide-hub .guide-hub-hero .guide-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #d8c9ab; }
+.guide-hub .guide-hub-hero .guide-eyebrow::before { content: ""; width: 5px; height: 5px; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
+.guide-hub .guide-hub-hero h1 { margin-top: 2px; }
+
+/* Category block: its own row under the hero, outer edges flush with it. */
+.guide-hub .guide-category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.guide-hub .guide-category {
+  --category-color: #e3cf9f; position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; row-gap: 12px; align-items: start;
+  min-width: 0; padding: 18px 18px 14px; border: 1px solid var(--gi-gold-faint); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .008));
+  color: var(--text); text-decoration: none; transition: border-color .18s ease, background-color .18s ease;
+}
+.guide-hub .guide-category[data-category="onslaught"] { --category-color: #eeb28c; }
+.guide-hub .guide-category[data-category="abyss"] { --category-color: #a6c6f6; }
+.guide-hub .guide-category::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--category-color) 12%, transparent), transparent 62%);
+}
+.guide-hub .guide-category-mark { position: absolute; right: -18px; bottom: -26px; z-index: -1; color: var(--category-color); opacity: .07; pointer-events: none; transition: opacity .18s ease; }
+.guide-hub .guide-category-icon {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; color: var(--category-color);
+  background: radial-gradient(circle at 50% 35%, #241d30, #110e17); border: 1px solid var(--gi-gold-line);
+  box-shadow: inset 0 0 0 3px #110e17, inset 0 0 0 4px var(--gi-gold-faint);
+}
+.guide-hub .guide-category-text { display: grid; gap: 4px; min-width: 0; align-self: center; }
+.guide-hub .guide-category h2 { margin: 0; font-size: clamp(1.02rem, 1.5vw, 1.18rem); line-height: 1.2; letter-spacing: -.01em; }
+.guide-hub .guide-category p { margin: 0; color: #b8adc6; font-size: .86rem; line-height: 1.45; }
+.guide-hub .guide-category-action {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 0; padding-top: 11px;
+  border-top: 1px solid var(--gi-gold-faint); color: var(--category-color); font-size: .78rem; font-weight: 700; letter-spacing: .02em;
+}
+.guide-hub .guide-category-action::before { content: ""; flex: none; width: 5px; height: 5px; border: 1px solid currentColor; transform: rotate(45deg); opacity: .8; }
+.guide-hub article.guide-category .guide-category-action { color: #988da6; font-weight: 650; }
+.guide-hub article.guide-category { cursor: default; }
+.guide-hub a.guide-category:hover { border-color: var(--gi-gold-line); background-color: rgba(217, 191, 140, .035); }
+.guide-hub a.guide-category:hover .guide-category-mark { opacity: .11; }
+.guide-hub a.guide-category:focus-visible { outline: 2px solid var(--gi-gold); outline-offset: 3px; }
+@media (max-width: 680px) {
+  .guide-hub .guide-category-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .guide-hub .guide-category { padding: 14px 14px 12px; column-gap: 12px; row-gap: 10px; grid-template-columns: 44px minmax(0, 1fr); }
+  .guide-hub .guide-category-icon { width: 44px; height: 44px; }
+  .guide-hub .guide-category-action { padding-top: 9px; }
+  .guide-hub .guide-category-mark { right: -24px; bottom: -34px; }
+}
+
+/* Talent priority: in-game icons in small dark frames, gold arrows show the order. */
+.guide-talent-order { list-style: none; margin: 0 0 4px; padding: 0; display: flex; align-items: flex-start; justify-content: flex-start; gap: 6px; }
+.guide-talent { display: grid; justify-items: center; align-content: start; gap: 7px; flex: 0 1 92px; min-width: 0; text-align: center; }
+.guide-talent-icon {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px;
+  background: radial-gradient(circle at 50% 35%, #2a2238, #110e17); border: 1px solid var(--gi-gold-line, rgba(217, 191, 140, .26));
+  box-shadow: inset 0 0 0 3px #110e17, inset 0 0 0 4px rgba(217, 191, 140, .1);
+}
+.guide-talent-icon img { display: block; width: 38px; height: 38px; object-fit: contain; }
+.guide-talent-label { color: #ece4f4; font-size: .78rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.guide-talent.is-plain .guide-talent-label { padding: 4px 10px; border: 1px solid rgba(217, 191, 140, .22); border-radius: 999px; background: rgba(255, 255, 255, .03); }
+.guide-talent-arrow { flex: none; align-self: flex-start; margin-top: 21px; color: var(--gi-gold, #d9bf8c); opacity: .85; }
+.guide-talent-order:not(:has(.guide-talent-icon)) .guide-talent-arrow { margin-top: 6px; }
+.guide-talent-arrow svg { display: block; }
+@media (max-width: 400px) {
+  .guide-talent-order { gap: 3px; }
+  .guide-talent-icon { width: 46px; height: 46px; }
+  .guide-talent-icon img { width: 34px; height: 34px; }
+  .guide-talent-arrow { margin-top: 18px; }
+  .guide-talent-arrow svg { width: 16px; }
+  .guide-talent-label { font-size: .72rem; }
+}
+/* Same divider height on every category card, whatever the copy length. */
+.guide-hub .guide-category { grid-template-rows: 1fr auto; align-items: stretch; }
+.guide-hub .guide-category-icon { align-self: start; }
+.guide-hub .guide-category-text { align-self: start; padding-top: 2px; }
+.guide-hub .guide-category-action { align-self: end; }
+@media (max-width: 680px) {
+  .guide-hub .guide-category-icon { grid-row: auto; }
+  .guide-hub .guide-category-text { grid-column: auto; }
+}
+@media (min-width: 401px) { .guide-talent { flex-basis: 108px; } }

@@ -511,7 +511,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261218.guide-hub');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261218.guide-hub');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261218.genshin-menu');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));

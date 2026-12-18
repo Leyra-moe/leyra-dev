@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { talentIconName, talentKey } from '../js/guide-talent-icons.mjs';
+
+const shard = id => JSON.parse(gunzipSync(readFileSync(new URL(`../assets/data/game-details/5.2.15/characters/${id % 16}.json.gz`, import.meta.url))).toString());
+const character = id => shard(id).items[String(id)];
+
+test('priority labels map to the combat talent keys', () => {
+  assert.equal(talentKey('Normal Attack'), 'combat1');
+  assert.equal(talentKey(' elemental  skill '), 'combat2');
+  assert.equal(talentKey('Elemental Burst'), 'combat3');
+  assert.equal(talentKey('Character Level 90'), '');
+});
+
+test('Zibai uses her own Skill and Burst icons', () => {
+  const zibai = character(10000126);
+  assert.equal(talentIconName(zibai, 'Elemental Skill'), 'Skill_S_Zibai_01');
+  assert.equal(talentIconName(zibai, 'Elemental Burst'), 'Skill_E_Zibai_01_HD');
+  assert.equal(talentIconName(zibai, 'Normal Attack'), 'Skill_A_01');
+});
+
+test('icons follow talent keys, not list position, for characters with extra talents', () => {
+  // Ayaka and Mona list an alternate sprint, Ororon an extra jump, before their Burst.
+  assert.equal(talentIconName(character(10000002), 'Elemental Burst'), 'Skill_E_Ayaka_HD');
+  assert.equal(talentIconName(character(10000041), 'Elemental Burst'), 'Skill_E_Mona_01_HD');
+  assert.equal(talentIconName(character(10000105), 'Elemental Burst'), 'Skill_E_Olorun_01_HD');
+});
+
+test('missing or unexpected data gives no icon instead of a guess', () => {
+  assert.equal(talentIconName(undefined, 'Elemental Skill'), '');
+  assert.equal(talentIconName({ detail: { talents: [] } }, 'Elemental Skill'), '');
+  assert.equal(talentIconName({ detail: { talents: [{ key: 'combat2', icon: 'https://evil.example/x.png' }] } }, 'Elemental Skill'), '');
+  assert.equal(talentIconName({ detail: { talents: [{ key: 'combat2', icon: 'Skill_S_Test_01' }] } }, 'Constellations'), '');
+});
+
+test('the guide drops a failed talent icon and keeps the label', () => {
+  const source = readFileSync(new URL('../js/guides.mjs', import.meta.url), 'utf8');
+  assert.match(source, /talentIconName\(archiveCharacter, item\)/);
+  assert.match(source, /img\[data-talent-icon\][\s\S]{0,400}classList\.add\('is-plain'\); image\.parentElement\?\.remove\(\)/);
+  assert.doesNotMatch(source.match(/const talentStep = [\s\S]*?\n  };/)[0], /data-fallback/);
+});
+
+test('the Guide hub keeps its category cards outside the hero', () => {
+  const source = readFileSync(new URL('../js/guides.mjs', import.meta.url), 'utf8');
+  const hub = source.slice(source.indexOf('export async function showGuidesHome'), source.indexOf('async function showCharacterGuides'));
+  const hero = hub.indexOf('<section class="guides-hero guide-hub-hero"');
+  const heroEnd = hub.indexOf('</section>', hero);
+  assert.ok(hero > 0 && heroEnd > hero && hub.indexOf('<section class="guide-category-grid"') > heroEnd);
+  assert.match(hub, /category\('characters', 'Character Guides', [^\n]*, characterPath\)/);
+  assert.match(hub, /category\('onslaught', 'Stygian Onslaught', [^\n]*'\)\}/);
+  assert.match(hub, /category\('abyss', 'Spiral Abyss', [^\n]*'\)\}/);
+});

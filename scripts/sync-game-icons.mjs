@@ -7,7 +7,8 @@ import sharp from 'sharp';
 const store = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/';
 const dir = 'assets/game';
 const manifest = 'js/local-game-icons.mjs';
-const iconName = /^UI_(?:AvatarIcon|EquipIcon|RelicIcon|Buff_Element)_[A-Za-z0-9_]+$/;
+// Combat talent icons (Normal Attack, Elemental Skill, Elemental Burst) for guide talent priorities.
+const iconName = /^(?:UI_(?:AvatarIcon|EquipIcon|RelicIcon|Buff_Element)|Skill_[AES])_[A-Za-z0-9_]+$/;
 // Element and weapon-type icons used by filters and pickers.
 const extras = ['Fire','Water','Ice','Electric','Wind','Rock','Grass'].map(e => 'UI_Buff_Element_' + e)
   .concat(['Sword','Claymore','Pole','Catalyst','Bow'].map(w => 'UI_EquipIcon_' + w));

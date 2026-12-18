@@ -3,6 +3,7 @@ import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-f
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.guide-hub';
 import { publishedGameDetail } from './game-details.mjs';
+import { talentIconName } from './guide-talent-icons.mjs?v=20261218.guide-talent-icons';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261218.studio-talent-priority';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
@@ -168,22 +169,29 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   const server = bannerServer();
   const previewRoster = demoAvailable() && params.get('published') !== '1';
   const characterPath = route('characters', params);
-  const category = (kind, glyph, title, copy, href) => {
-    const body = `<span class="guide-category-icon">${icon(glyph, 23)}</span>
-      <h2>${title}</h2><p>${copy}</p>
+  // One line style for all three motifs, so the cards read as a set.
+  const motif = {
+    characters: '<path d="M12 6.4C10.2 5 7.6 4.6 4.5 5v12.6c3.1-.4 5.7 0 7.5 1.4 1.8-1.4 4.4-1.8 7.5-1.4V5c-3.1-.4-5.7 0-7.5 1.4Z"/><path d="M12 6.4V19"/><path d="M7 8.6c1.1-.1 2.1.1 3 .5M7 11.4c1.1-.1 2.1.1 3 .5M14 9.1c.9-.4 1.9-.6 3-.5M14 11.9c.9-.4 1.9-.6 3-.5"/>',
+    onslaught: '<path d="M8.6 7.4C7.1 6.4 6.3 4.9 6.4 3.3c1 .9 2.3 1.6 3.6 1.9M15.4 7.4c1.5-1 2.3-2.5 2.2-4.1-1 .9-2.3 1.6-3.6 1.9"/><path d="M9.1 7.3c.6-.9 1.7-1.5 2.9-1.5s2.3.6 2.9 1.5c.5.8.6 1.8.3 2.7l-.9 2.9H9.7l-.9-2.9c-.3-.9-.2-1.9.3-2.7Z"/><path d="M10.6 9.5h.9M12.5 9.5h.9"/><path d="M4.8 20.5c.4-3.2 2.4-5.5 5-6.4M19.2 20.5c-.4-3.2-2.4-5.5-5-6.4M9.9 13.6 12 15.8l2.1-2.2"/>',
+    abyss: '<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="4.4" stroke-opacity=".6"/><path d="M12 8.6 12.9 11.1 15.4 12 12.9 12.9 12 15.4 11.1 12.9 8.6 12 11.1 11.1Z"/>',
+  };
+  const category = (kind, title, copy, href) => {
+    const svg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${size > 40 ? 0.7 : 1.35}" stroke-linecap="round" stroke-linejoin="round">${motif[kind]}</svg>`;
+    const body = `<span class="guide-category-mark" aria-hidden="true">${svg(132)}</span><span class="guide-category-icon" aria-hidden="true">${svg(26)}</span>
+      <span class="guide-category-text"><h2>${title}</h2><p>${copy}</p></span>
       <span class="guide-category-action">${href ? 'Browse characters <span aria-hidden="true">→</span>' : 'Coming soon'}</span>`;
     return href ? `<a class="guide-category" data-category="${kind}" href="${e(href)}">${body}</a>`
-      : `<article class="guide-category" data-category="${kind}">${body}</article>`;
+      : `<article class="guide-category" data-category="${kind}" aria-disabled="true">${body}</article>`;
   };
   content.innerHTML = `<div class="guides-page guide-hub">
-    <section class="guides-hero" aria-labelledby="guides-title">
+    <section class="guides-hero guide-hub-hero" aria-labelledby="guides-title">
       <div class="guides-hero-head"><div><p class="guide-eyebrow">Genshin Impact</p><h1 id="guides-title">Guides</h1>
         <p>Find a character build or get ready for your next challenge.</p></div></div>
-      <div class="guide-category-grid">
-        ${category('characters', 'users', 'Character Guides', 'Weapons, artifacts, teams and rotations for each character.', characterPath)}
-        ${category('onslaught', 'sword', 'Stygian Onslaught', 'Boss strategies and teams for tougher clears.')}
-        ${category('abyss', 'target', 'Spiral Abyss', 'Floor strategies, team ideas and tips for chamber clears.')}
-      </div>
+    </section>
+    <section class="guide-category-grid" aria-label="Guide categories">
+      ${category('characters', 'Character Guides', 'Weapons, artifacts, teams and rotations for each character.', characterPath)}
+      ${category('onslaught', 'Stygian Onslaught', 'Boss strategies and teams for tougher clears.')}
+      ${category('abyss', 'Spiral Abyss', 'Floor strategies, team ideas and tips for chamber clears.')}
     </section>
     <section class="guide-hub-banners" data-guide-banners aria-label="Current banners" aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</section>
   </div>`;
@@ -466,7 +474,7 @@ function guideStatTargets(goals) {
   </div></details>`;
 }
 
-function guideSections(guide, style, catalogue) {
+function guideSections(guide, style, catalogue, archiveCharacter) {
   const member = name => {
     const character = catalogue.byName.get(name);
     return `<li>${portrait(character, 44)}<span>${e(name)}</span></li>`;
@@ -509,7 +517,12 @@ function guideSections(guide, style, catalogue) {
     ${guideStatTargets(style.statTargets)}`;
   const talents = style.talents ?? {};
   const order = talentOrder(style);
-  const talentBody = `${order.length ? `<p class="guide-order">${order.map(item => `<span>${e(item)}</span>`).join('<span aria-hidden="true">›</span>')}</p>` : ''}
+  const talentStep = item => {
+    const src = gameImage(gameAsset(talentIconName(archiveCharacter, item)));
+    return `<li class="guide-talent${src ? '' : ' is-plain'}">${src ? `<span class="guide-talent-icon"><img src="${e(src)}" alt="" width="40" height="40" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-talent-icon></span>` : ''}<span class="guide-talent-label">${e(item)}</span></li>`;
+  };
+  const talentArrow = '<li class="guide-talent-arrow" aria-hidden="true"><svg viewBox="0 0 24 12" width="22" height="11"><path d="M1 6h19M15 1.5 20.5 6 15 10.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></li>';
+  const talentBody = `${order.length ? `<ol class="guide-talent-order" aria-label="Talent priority, highest first">${order.map(talentStep).join(talentArrow)}</ol>` : ''}
     ${talents.targets?.length ? `<table class="guide-table"><thead><tr><th scope="col">Talent</th><th scope="col">Target</th><th scope="col">Why</th></tr></thead><tbody>
       ${talents.targets.map(row => `<tr><th scope="row">${e(row.talent)}</th><td>${e(row.level)}</td><td>${e(row.note ?? '')}</td></tr>`).join('')}</tbody></table>` : ''}`;
   const er = (style.er ?? []).length ? `<table class="guide-table"><tbody>${style.er.map(row => `<tr><th scope="row">${e(row.label)}</th><td>${e(row.value)}</td></tr>`).join('')}</tbody></table>` : '';
@@ -614,8 +627,14 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
     ${styles.length > 1 ? `<div class="guide-styles" role="group" aria-label="Playstyle"><p>Playstyle</p><div role="group">${styles.map(item =>
       `<button type="button" class="guide-style" data-style="${e(item.id)}" aria-pressed="${item.id === style.id}">${e(item.name)}</button>`).join('')}</div>
       <p class="guide-style-summary">${e(style.summary ?? '')}</p></div>` : style.summary ? `<p class="guide-style-summary">${e(style.summary)}</p>` : ''}
-    <div data-guide-body>${empty ? emptyGuideBody() : quickBuild(guide, style, catalogue) + guideSections(guide, style, catalogue)}</div>
+    <div data-guide-body>${empty ? emptyGuideBody() : quickBuild(guide, style, catalogue) + guideSections(guide, style, catalogue, archiveCharacter)}</div>
   </article>`;
+  // A talent icon that does not load leaves just its label: no broken image, no stand-in from another character.
+  for (const image of content.querySelectorAll('img[data-talent-icon]')) {
+    const drop = () => { image.closest('.guide-talent')?.classList.add('is-plain'); image.parentElement?.remove(); };
+    if (image.complete && !image.naturalWidth) drop();
+    else image.addEventListener('error', drop, { once: true });
+  }
   const disconnectRanking = content.querySelector('[data-ranking-link]') ? connectRankingDetails(content) : null;
   const disconnectOutline = connectGuideOutline(content);
   preview.disconnect=()=>{disconnectOutline();disconnectRanking?.();};
