@@ -1,6 +1,6 @@
 import { demoActive, demoAvailable } from './api.mjs?v=20261215.one-version';
 import { demoOwner } from './demo-owner.mjs?v=20261214.dev-owner-auto';
-import { can } from './guide-store.mjs?v=20261218.owner-guide-edits';
+import { can } from './guide-store.mjs?v=20261218.studio-draft-import';
 
 const demoGuideOwner = Object.freeze({ id: demoOwner.id, role: 'owner', name: demoOwner.name });
 export const guideReader = Object.freeze({ id: null, role: 'reader', name: 'Guest' });
