@@ -711,10 +711,9 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-editorial .guide-weapon-tags{gap:.3rem}
 .guide-character-detail.guide-editorial .guide-set-media{background:color-mix(in srgb,var(--raised) 50%,transparent)}
 .guide-editorial .guide-mainstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
-.guide-editorial .guide-mainstats>.guide-stat-slot{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:.12rem;min-height:3.55rem;padding:.4rem .55rem .4rem 3.55rem;border:1px solid var(--guide-line);border-radius:.62rem;background:var(--guide-wash)}
-.guide-editorial .guide-stat-art{position:absolute;inset-inline-start:.48rem;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:42px;color:var(--guide-ink)}
-.guide-editorial .guide-stat-art img{width:42px;height:42px;object-fit:contain}
-.guide-editorial .guide-stat-slot dt{color:var(--guide-ink);font-size:.64rem}
+.guide-editorial .guide-mainstats>.guide-stat-slot{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:.12rem;min-height:3.55rem;padding:.45rem .55rem;border:1px solid var(--guide-line);border-radius:.62rem;background:var(--guide-wash)}
+.guide-editorial .guide-stat-art{display:inline-flex;flex:none;color:var(--guide-ink);opacity:.62}
+.guide-editorial .guide-stat-slot dt{display:flex;align-items:center;gap:.32rem;color:var(--guide-ink);font-size:.72rem}
 .guide-editorial .guide-stat-slot dd{font-size:.86rem;line-height:1.25;overflow-wrap:anywhere}
 .guide-editorial .guide-team{border:1px solid var(--guide-line);border-radius:.68rem;background:var(--guide-wash)}
 .guide-editorial .guide-steps li::before{background:var(--guide-wash);color:var(--guide-ink);border:1px solid var(--guide-line)}
@@ -727,8 +726,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 }
 @media (max-width: 610px){
   .guide-editorial .guide-mainstats>.guide-stat-slot{grid-template-columns:1fr;justify-items:center;align-content:start;text-align:center;padding:.34rem}
-  .guide-editorial .guide-stat-art{position:static;transform:none;width:32px;height:32px;margin:0 auto .16rem}
-  .guide-editorial .guide-stat-art img{width:32px;height:32px}
   .guide-editorial .guide-stat-slot dd{font-size:.77rem}
 }
 

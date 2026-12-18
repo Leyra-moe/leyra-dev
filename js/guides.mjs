@@ -418,20 +418,14 @@ function guideBuildBlocks(blocks) {
   return (gear.length ? `<section class="guide-build-panel" aria-labelledby="guide-build-title"><h2 id="guide-build-title">Build</h2>${gear.map(guideSectionBlock).join('')}</section>` : '') + other.map(guideSectionBlock).join('');
 }
 
-// Slot suffixes in Enka's released relic icon map: goblet 1, circlet 3, sands 5.
-const guideSlotArtwork = { sands: 5, goblet: 1, circlet: 3 };
+// Set-independent silhouettes for the three configurable artifact slots.
 const guideSlotPaths = {
-  sands:'M7 3h10M7 21h10M8 3v4c0 3 4 4 4 5s-4 2-4 5v4m8-18v4c0 3-4 4-4 5s4 2 4 5v4',
-  goblet:'M6 4h12v4a6 6 0 0 1-12 0V4Zm6 10v6m-4 0h8M6 6H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4',
-  circlet:'m4 8 4 3 4-6 4 6 4-3-2 9H6L4 8Zm2 9h12',
+  sands:'M5 2h14v2h-1c0 3.5-2 5.5-4.4 8 2.4 2.5 4.4 4.5 4.4 8h1v2H5v-2h1c0-3.5 2-5.5 4.4-8C8 9.5 6 7.5 6 4H5V2Zm3 18h8l-4-4.5L8 20Z',
+  goblet:'M8 3h8v2h5v2a5 5 0 0 1-5.5 5A4.2 4.2 0 0 1 13 14v4h3l2 3H6l2-3h3v-4a4.2 4.2 0 0 1-2.5-2A5 5 0 0 1 3 7V5h5V3ZM5 7a3 3 0 0 0 3 3V7H5Zm11 3a3 3 0 0 0 3-3h-3v3Z',
+  circlet:'m12 2 4 7 6-4-2 10a6 6 0 0 1-6 5h-4a6 6 0 0 1-6-5L2 5l6 4 4-7Zm0 7-2 4 2 3 2-3-2-4Z',
 };
-function guideStatSlot(catalogue, firstSet, key, label, value) {
-  const name=guideItem(catalogue,'artifacts',firstSet?.name)?.icon;
-  const family=/(?:^|\/)(UI_RelicIcon_\d+)_\d+(?:\.png)?$/.exec(name ?? '');
-  const img=family ? gameImage(gameAsset(family[1]+'_'+guideSlotArtwork[key])) : null;
-  const local=img?.startsWith(new URL('../assets/game/', import.meta.url).href);
-  const symbol=local ? `<img src="${e(img)}" alt="" width="42" height="42" loading="lazy" decoding="async">`
-    : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${guideSlotPaths[key]}"/></svg>`;
+function guideStatSlot(key, label, value) {
+  const symbol = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" focusable="false"><path d="${guideSlotPaths[key]}"/></svg>`;
   return `<div class="guide-stat-slot" data-slot="${key}"><dt><span class="guide-stat-art" aria-hidden="true">${symbol}</span>${label}</dt><dd>${e(value || '—')}</dd></div>`;
 }
 
@@ -472,7 +466,7 @@ function guideSections(guide, style, catalogue) {
   }).join('');
   const artifactBody = `${setCards ? `<div class="guide-set-grid">${setCards}</div>` : ''}
     ${[main.sands, main.goblet, main.circlet].some(Boolean) ? `<dl class="guide-mainstats">
-      ${guideStatSlot(catalogue, artifacts.sets?.[0], 'sands','Sands',main.sands)}${guideStatSlot(catalogue, artifacts.sets?.[0], 'goblet','Goblet',main.goblet)}${guideStatSlot(catalogue, artifacts.sets?.[0], 'circlet','Circlet',main.circlet)}
+      ${guideStatSlot('sands','Sands',main.sands)}${guideStatSlot('goblet','Goblet',main.goblet)}${guideStatSlot('circlet','Circlet',main.circlet)}
     </dl>${artifacts.mainNote?.text ? `<p class="guide-note">${e(artifacts.mainNote.text)}</p>` : ''}` : ''}
     ${artifacts.subs?.list?.length ? `<p><strong>Substats:</strong> ${e(artifacts.subs.list.join(' > '))}</p>` : ''}`;
   const talents = style.talents ?? {};
