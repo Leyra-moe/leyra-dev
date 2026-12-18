@@ -5,7 +5,7 @@ import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261215.test-fixes';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
-import { routeHref } from './routes.mjs?v=20261214.guides';
+import { routeHref } from './routes.mjs?v=20261218.guide-hub';
 
 function img(file) {
   const local = /^(?:UI_AchievementIcon_[A-Za-z0-9_]+|UI_ItemIcon_201)$/.test(file ?? '');

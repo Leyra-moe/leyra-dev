@@ -745,3 +745,25 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-editorial .guide-stat-targets thead th{color:var(--guide-ink);font-size:.77rem}
 .guide-editorial .guide-stat-targets tbody tr:last-child>*{border-bottom:0}
 .guide-editorial .guide-stat-targets small{display:block;color:var(--muted);margin-top:.15rem}
+
+/* Guide landing categories; not shared with the character or Studio views. */
+.guide-hub .guides-hero{gap:clamp(1rem,2.1vw,1.6rem)}
+.guide-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.65rem,1.2vw,1rem)}
+.guide-category{--category-color:#cdb6f6;display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-width:0;padding:clamp(.85rem,1.6vw,1.2rem);border:1px solid color-mix(in srgb,var(--category-color) 30%,var(--line));border-radius:.9rem;background:linear-gradient(145deg,color-mix(in srgb,var(--category-color) 13%,var(--surface)),var(--surface));color:var(--text);text-decoration:none}
+.guide-category[data-category="onslaught"]{--category-color:#efb89d}
+.guide-category[data-category="abyss"]{--category-color:#a9c8fb}
+.guide-category-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:.72rem;background:color-mix(in srgb,var(--category-color) 14%,transparent);color:var(--category-color)}
+.guide-category h2{margin:0;font-size:clamp(1.02rem,1.6vw,1.3rem);line-height:1.2}
+.guide-category p{flex:1;margin:0;color:var(--muted);font-size:.87rem;line-height:1.45}
+.guide-category-action{margin-top:.15rem;color:var(--category-color);font-size:.76rem;font-weight:750}
+.guide-category:is(a):is(:hover,:focus-visible){border-color:var(--category-color)}
+.guide-category:focus-visible{outline:2px solid var(--category-color);outline-offset:3px}
+.guide-hub-banners:not([hidden]){display:grid;gap:.45rem}
+.guide-category-back{justify-self:start}
+#guides-all{font-size:clamp(1.6rem,3vw,2.25rem);line-height:1.12}
+@media(max-width:680px){
+  .guide-category-grid{grid-template-columns:1fr}
+  .guide-category{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.7rem;row-gap:.2rem}
+  .guide-category-icon{grid-row:1 / 4}
+  .guide-category :is(h2,p,.guide-category-action){grid-column:2}
+}

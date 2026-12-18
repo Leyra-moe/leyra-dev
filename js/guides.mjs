@@ -1,12 +1,12 @@
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
-import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.catalogue-expansion';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.guide-hub';
 import { publishedGameDetail } from './game-details.mjs';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261218.studio-talent-priority';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
+import { navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261215.one-version';
 import { pilotWithSnapshot } from './catalogue-73-pilot.mjs?v=20261218.catalogue-expansion';
@@ -166,6 +166,79 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   const actor = guideReader;
   const clock = bannerClock(params);
   const server = bannerServer();
+  const previewRoster = demoAvailable() && params.get('published') !== '1';
+  const characterPath = route('characters', params);
+  const category = (kind, glyph, title, copy, href) => {
+    const body = `<span class="guide-category-icon">${icon(glyph, 23)}</span>
+      <h2>${title}</h2><p>${copy}</p>
+      <span class="guide-category-action">${href ? 'Browse characters <span aria-hidden="true">→</span>' : 'Coming soon'}</span>`;
+    return href ? `<a class="guide-category" data-category="${kind}" href="${e(href)}">${body}</a>`
+      : `<article class="guide-category" data-category="${kind}">${body}</article>`;
+  };
+  content.innerHTML = `<div class="guides-page guide-hub">
+    <section class="guides-hero" aria-labelledby="guides-title">
+      <div class="guides-hero-head"><div><p class="guide-eyebrow">Genshin Impact</p><h1 id="guides-title">Guides</h1>
+        <p>Find a character build or get ready for your next challenge.</p></div></div>
+      <div class="guide-category-grid">
+        ${category('characters', 'users', 'Character Guides', 'Weapons, artifacts, teams and rotations for each character.', characterPath)}
+        ${category('onslaught', 'sword', 'Stygian Onslaught', 'Boss strategies and teams for tougher clears.')}
+        ${category('abyss', 'target', 'Spiral Abyss', 'Floor strategies, team ideas and tips for chamber clears.')}
+      </div>
+    </section>
+    <section class="guide-hub-banners" data-guide-banners aria-label="Current banners" aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</section>
+  </div>`;
+  const page = content.querySelector('.guide-hub');
+  page.addEventListener('contextmenu', event => { if (event.target.closest?.('.guide-banner-art')) event.preventDefault(); });
+  page.addEventListener('dragstart', event => { if (event.target.matches?.('.guide-banner-art img')) event.preventDefault(); });
+  const characters = await roster().catch(() => []);
+  if (!isCurrent()) return;
+  const byName = new Map(characters.map(character => [character.name, character]));
+  // Banners follow the Events calendar and refresh on their own.
+  const bannerRoot = content.querySelector('[data-guide-banners]');
+  let feed = readCalendarCache(storage('localStorage'));
+  let key;
+  let feedReady = Boolean(feed?.entries?.length);
+  const paintBanners = () => {
+    if (!isCurrent() || !feedReady) return;
+    const now = clock();
+    const { state, leads: banners } = guideBanners(feed?.entries ?? [], server, now);
+    const leads = state === 'live' ? banners.filter(lead => previewRoster || store.published(slugify(lead.name))) : [];
+    const nextKey = state + JSON.stringify(leads.map(lead => [lead.name, lead.target, lead.icon]));
+    if (nextKey === key) {
+      // Update the countdown without replacing a link the reader may be focused on.
+      for (const [index, timer] of [...bannerRoot.querySelectorAll('.guide-timer span')].entries()) {
+        const [days, hours, minutes] = timeLeft(leads.filter(lead => lead.target)[index].target, now);
+        const text = 'Ends in ' + (days ? `${days}d ${hours}h` : `${hours}h ${minutes}m`);
+        if (timer.textContent !== text) timer.textContent = text;
+      }
+      return;
+    }
+    key = nextKey;
+    bannerRoot.hidden = leads.length === 0;
+    bannerRoot.dataset.state = state;
+    bannerRoot.setAttribute('aria-busy','false');
+    bannerRoot.innerHTML = leads.length
+      ? `<div class="guide-banner-head"><h2 class="guide-banner-title">On the banner now</h2><a href="#events" class="guide-banner-calendar" title="Banner times: ${e(servers[server].name)}">Events <span aria-hidden="true">↗</span></a></div>
+         <div class="guide-banner-row">${leads.map(lead => bannerCard(lead, byName.get(lead.name), actor, now)).join('')}</div>`
+      : '';
+  };
+  paintBanners();
+  const controller = new AbortController();
+  let nextFetch = feed ? feed.cachedAt + refreshMs : 0;
+  const refresh = () => {
+    if (!isCurrent()) { clearInterval(timer); controller.abort(); return; }
+    paintBanners();
+    if (Date.now() < nextFetch) return;
+    nextFetch = Date.now() + refreshMs;
+    fetchCalendar(storage('localStorage'), controller.signal).then(result => { feed = result; }).catch(() => {}).finally(() => { feedReady = true; paintBanners(); });
+  };
+  const timer = setInterval(refresh, 30_000);
+  refresh();
+  return () => { clearInterval(timer); controller.abort(); };
+}
+
+async function showCharacterGuides(content, { params, isCurrent }) {
+  const actor = guideReader;
   // Dev keeps unfinished entries for artwork/editor QA. This opt-in shows the launch roster.
   const previewRoster = demoAvailable() && params.get('published') !== '1';
   const publishedCount = store.allPublished().length;
@@ -173,16 +246,9 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   const cached = previousGrid?.key === gridKey ? previousGrid : null;
   previousGrid = null;
   content.innerHTML = `<div class="guides-page">
-    <section class="guides-hero" aria-labelledby="guides-title">
-      <div class="guides-hero-head">
-        <div><p class="guide-eyebrow">Genshin Impact</p><h1 id="guides-title">Guides</h1>
-        <p>Builds, teams and rotations for your characters.</p></div>
-      </div>
-      <div class="guides-banners" data-guide-banners aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</div>
-
-    </section>
+    <a class="back guide-category-back" href="#guides"><span aria-hidden="true">←</span> Guides</a>
     <section class="guides-section" aria-labelledby="guides-all">
-      <div class="guides-section-head"><h2 id="guides-all">Character Guides</h2>
+      <div class="guides-section-head"><h1 id="guides-all">Character Guides</h1>
       <p class="guide-result-count" data-guide-count role="status">Loading characters…</p></div>
       <form class="guide-filters db-toolbar" role="search" data-guide-filters>
         <div class="db-toolbar-top">
@@ -211,7 +277,6 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   let rosterFailed = false;
   try { characters = await roster(); } catch { rosterFailed = true; }
   if (!isCurrent()) return;
-  const byName = new Map(characters.map(character => [character.name, character]));
 
   // All Guides: newest characters first, with search and filters.
   const filters = content.querySelector('[data-guide-filters]');
@@ -311,58 +376,15 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   for (const image of filters.querySelectorAll('img.game-filter-icon')) if (image.complete && !image.naturalWidth) image.remove();
   paint();
 
-  // Banners follow the Events calendar and refresh on their own.
-  const bannerRoot = content.querySelector('[data-guide-banners]');
-  let feed = readCalendarCache(storage('localStorage'));
-  let key;
-  let feedReady = Boolean(feed?.entries?.length);
-  const paintBanners = () => {
-    if (!isCurrent() || !feedReady) return;
-    const now = clock();
-    const { state, leads: banners } = guideBanners(feed?.entries ?? [], server, now);
-    const leads = state === 'live' ? banners.filter(lead => previewRoster || store.published(slugify(lead.name))) : [];
-    const nextKey = state + JSON.stringify(leads.map(lead => [lead.name, lead.target, lead.icon]));
-    if (nextKey === key) {
-      // Update the countdown without replacing a link the reader may be focused on.
-      for (const [index, timer] of [...bannerRoot.querySelectorAll('.guide-timer span')].entries()) {
-        const [days, hours, minutes] = timeLeft(leads.filter(lead => lead.target)[index].target, now);
-        const text = 'Ends in ' + (days ? `${days}d ${hours}h` : `${hours}h ${minutes}m`);
-        if (timer.textContent !== text) timer.textContent = text;
-      }
-      return;
-    }
-    key = nextKey;
-    bannerRoot.hidden = leads.length === 0;
-    bannerRoot.dataset.state = state;
-    bannerRoot.setAttribute('aria-busy','false');
-    bannerRoot.innerHTML = leads.length
-      ? `<div class="guide-banner-head"><h2 class="guide-banner-title">On the banner now</h2><a href="#events" class="guide-banner-calendar" title="Banner times: ${e(servers[server].name)}">Events <span aria-hidden="true">↗</span></a></div>
-         <div class="guide-banner-row">${leads.map(lead => bannerCard(lead, byName.get(lead.name), actor, now)).join('')}</div>`
-      : '';
-  };
-  paintBanners();
-  const controller = new AbortController();
-  let nextFetch = feed ? feed.cachedAt + refreshMs : 0;
-  const refresh = () => {
-    if (!isCurrent()) { clearInterval(timer); controller.abort(); return; }
-    paintBanners();
-    if (Date.now() < nextFetch) return;
-    nextFetch = Date.now() + refreshMs;
-    fetchCalendar(storage('localStorage'), controller.signal).then(result => { feed = result; }).catch(() => {}).finally(() => { feedReady = true; paintBanners(); });
-  };
-  const timer = setInterval(refresh, 30_000);
-  refresh();
   if (cached?.scrollY) requestAnimationFrame(() => {
     if (isCurrent()) window.scrollTo({top: cached.scrollY, behavior:'instant'});
   });
   return () => {
-    clearInterval(timer);
-    controller.abort();
     observer?.disconnect();
     if (rosterFailed) return;
     const values = [...new FormData(filters)];
     previousGrid = {key: gridKey, cards, values, scrollY: window.scrollY};
-    // Release the former page, including its listeners and banner state.
+    // Release the former page, including its listeners.
     list.replaceChildren();
   };
 }
@@ -575,7 +597,7 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
   const meta = [guide.patch && `For Version ${e(guide.patch)}`, guide.updatedAt && `Updated ${e(guide.updatedAt)}`, guide.revision && `Revision ${e(guide.revision)}`].filter(Boolean).join(' · ');
   content.innerHTML = `<article class="guide-page guide-character-detail guide-editorial" data-guide="${e(guide.slug ?? '')}" data-guide-element="${e(String(archiveCharacter.element ?? '').toLowerCase())}">
     <nav class="character-detail-nav" aria-label="Character navigation">
-      <a class="back" href="#guides"><span aria-hidden="true">←</span> Guides</a>
+      <a class="back" href="#guides/characters"><span aria-hidden="true">←</span> Characters</a>
       ${/^\d{1,10}$/.test(String(archiveCharacter.id ?? '')) ? `<a class="back" href="${e(routeHref('#characters/c-' + archiveCharacter.id))}">View Profile</a>` : ''}
     </nav>
     ${banner}
@@ -636,7 +658,7 @@ export async function showGuide(content, slug, { params, isCurrent, rerender }) 
   const known = published ? null : [...catalogue.byName.values()].find(character => character.slug === slug);
   if (!published && !known) {
     content.innerHTML = `<div class="guide-page guide-missing"><a class="back" href="#guides">${icon('spark', 14)} Guides</a>
-      <section class="empty-state"><h1>Character guide not found</h1><a class="button" href="#guides">Browse all guides</a></section></div>`;
+      <section class="empty-state"><h1>Character guide not found</h1><a class="button" href="#guides/characters">Browse character guides</a></section></div>`;
     document.title = 'Leyra | Guide not found';
     return;
   }
@@ -1148,5 +1170,6 @@ export async function showStudio(content, { params, isCurrent }) {
 
 export async function showGuides(content, rawId, options) {
   if (!rawId) return showGuidesHome(content, options);
+  if (rawId === 'characters') return showCharacterGuides(content, options);
   return showGuide(content, rawId, options);
 }

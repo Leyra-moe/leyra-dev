@@ -8,7 +8,7 @@ import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showca
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261207.uid-links';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261208.public-skeleton-parity';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261214.guides';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261218.guide-hub';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261208.beta-main';
@@ -19,14 +19,14 @@ import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261208.beta-main';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261217.studio-hub';
+import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261218.guide-hub';
 import { api, setApiSessionProvider } from './api.mjs?v=20261215.one-version';
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261210.artist-credit';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261218.guide-hub';
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261210.artist-credit';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261210.archive-privacy';
@@ -34,11 +34,11 @@ import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261218.guide-stat-targets');
-const settingsModule = () => import('./settings.mjs?v=20261209.inline-showcase-save');
-const achievementsModule = () => import('./achievements.mjs?v=20261209.local-achievements');
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261214.menu-width';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261208.beta-rollout2';
+const consoleModule = () => import('./administration.mjs?v=20261218.guide-hub');
+const settingsModule = () => import('./settings.mjs?v=20261218.guide-hub');
+const achievementsModule = () => import('./achievements.mjs?v=20261218.guide-hub');
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261218.guide-hub';
 import * as views from './views.mjs?v=20261210.archive-privacy';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
@@ -49,12 +49,12 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.public-skeleton-parity';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261215.tools-label';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261218.catalogue-expansion';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261218.guide-hub';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
 
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261207.profile-wish-release';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261218.guide-hub';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261209.ranking-card-parity';
 
@@ -508,10 +508,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     document.querySelector('#admin-menu-entry').hidden = !isMaintenanceStaff(state, Boolean(viewer));
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261209.local-game-details');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261218.guide-hub');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261218.guide-stat-targets');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261218.guide-hub');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
