@@ -1,10 +1,10 @@
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
-import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.showcase-sharp-splash';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.guide-hub';
 import { publishedGameDetail } from './game-details.mjs';
-import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261218.showcase-sharp-splash';
-import { escapeText as e } from './views.mjs?v=20261218.showcase-sharp-splash';
+import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261218.studio-talent-priority';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';

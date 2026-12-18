@@ -1,4 +1,4 @@
-import { personalCard } from './personal-card.mjs?v=20261218.showcase-sharp-splash';
+import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
 import { paintLocalSplash } from './card-local-splash.mjs?v=20261210.artist-credit';
 
 import { buildCardSkeleton } from './skeleton.mjs?v=20261215.test-fixes';

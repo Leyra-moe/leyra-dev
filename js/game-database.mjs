@@ -8,8 +8,8 @@ import { mergePilotRows, pilotItem, pilotMatches, pilotSource, pilotVersion, pil
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261215.one-version';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { escapeText as e } from './views.mjs?v=20261218.showcase-sharp-splash';
-import { weaponCardStatChips } from './personal-card.mjs?v=20261218.showcase-sharp-splash';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { weaponCardStatChips } from './personal-card.mjs?v=20261215.test-fixes';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';

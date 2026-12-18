@@ -1,6 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261218.showcase-sharp-splash';
+import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261215.test-fixes';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 
 const preferenceKey = 'leyra.current-builds';

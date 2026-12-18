@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261218.showcase-sharp-splash';
+import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
 
