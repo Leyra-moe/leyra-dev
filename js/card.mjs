@@ -1,6 +1,7 @@
+import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { isBuildCardAsset, isBuildCardSplash, personalCard } from './personal-card.mjs?v=20261218.showcase-sharp-splash';
-import { fillBuildCardWeapons } from './game-database.mjs?v=20261218.showcase-sharp-splash';
+import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261218.guide-hub';
 
 import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261210.artist-credit';
 
@@ -85,12 +86,12 @@ async function inlineImage(image) {
     return;
   }
   const sources = [image.getAttribute('src'), ...(image.dataset.portraitFallback ?? '').split(' ')];
-  for (const source of sources.filter(isBuildCardAsset)) {
+  for (const source of sources.filter(isGameAsset)) {
     try {
       const response = await fetch(source, { signal: AbortSignal.timeout(3000), referrerPolicy: 'no-referrer' });
       if (!response.ok || !/^image\/(?:png|jpeg|webp)\b/i.test(response.headers.get('content-type') ?? '')) continue;
       image.src = await dataUrl(await response.blob());
-      if (image.classList.contains('card-splash')) image.classList.toggle('card-portrait-fallback', !isBuildCardSplash(source));
+      if (source !== sources[0]) image.classList.add('card-portrait-fallback');
       return;
     } catch {
       // Continue with the next permitted portrait.
