@@ -662,14 +662,17 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 /* Temporary Dev-only switch. Remove this rule to restore Quick Build unchanged. */
 .guide-character-detail .guide-quick { display: none; }
 
-/* Side-by-side equipment only where both sections have enough room. */
-@media (min-width: 1000px) {
-  .guide-character-detail [data-guide-body]:has(>#guide-weapons):has(>#guide-artifacts) {
-    grid-template-columns:repeat(12,minmax(0,1fr));
-    align-items:start;
-  }
-  .guide-character-detail [data-guide-body]:has(>#guide-weapons):has(>#guide-artifacts)>#guide-weapons { grid-column:span 5; }
-  .guide-character-detail [data-guide-body]:has(>#guide-weapons):has(>#guide-artifacts)>#guide-artifacts { grid-column:span 7; }
-  .guide-character-detail [data-guide-body]:has(>#guide-weapons):has(>#guide-artifacts):has(>#guide-talents):has(>#guide-er)>:is(#guide-talents,#guide-er) { grid-column:span 6; }
-  .guide-character-detail [data-guide-body]:has(>#guide-artifacts)>#guide-weapons .guide-weapons { grid-template-columns:minmax(0,1fr); }
-}
+/* One shared equipment surface on individual character guides. */
+.guide-character-detail .guide-build-panel{display:grid;min-width:0;gap:clamp(.65rem,1.3vw,1.05rem);padding:clamp(.72rem,1.65vw,1.2rem);border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.guide-character-detail .guide-build-panel>h2{font-size:clamp(1.09rem,2vw,1.3rem);line-height:1.2}
+.guide-character-detail .guide-build-panel>.guide-block{padding:0;border:0;border-radius:0;background:transparent}
+.guide-character-detail .guide-build-panel>.guide-block+.guide-block{padding-top:.8rem;border-top:1px solid var(--line)}
+.guide-character-detail .guide-build-panel>.guide-block>h3{display:flex;align-items:center;gap:.45rem;font-size:.95rem;scroll-margin-top:calc(var(--site-header-height,68px) + 10px)}
+.guide-character-detail .guide-build-panel .guide-weapon-card{align-items:flex-start;height:100%;padding:.5rem;gap:.48rem}
+.guide-character-detail .guide-build-panel .guide-weapon-icon{width:3rem;height:3rem;flex-basis:3rem}
+.guide-character-detail .guide-build-panel .guide-weapon-icon img{width:2.55rem;height:2.55rem}
+.guide-character-detail .guide-build-panel .guide-weapon-info{gap:.22rem}
+.guide-character-detail .guide-build-panel .guide-weapon-info h3{font-size:.865rem}
+.guide-character-detail .guide-build-panel .guide-weapon-info p{font-size:.78rem;line-height:1.4}
+.guide-character-detail .guide-build-panel .guide-set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.5rem;min-width:0}
+.guide-character-detail .guide-build-panel .guide-set-media{align-content:start}
