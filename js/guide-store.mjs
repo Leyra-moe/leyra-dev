@@ -99,14 +99,16 @@ export function createGuideStore({ storage, seed = [], now = () => new Date().to
       if (!can.review(actor)) return [];
       return clone(state.drafts.filter(draft => draft.status === 'in_review'));
     },
-    createDraft(actor, { character, slug } = {}) {
+    createDraft(actor, { character, slug, importedContent } = {}) {
       if (!can.create(actor)) deny('Only Guide Creators can create guides.');
       const key = slugify(slug ?? character);
       if (!key) deny('Choose a character.');
       const open = state.drafts.find(draft => draft.slug === key && draft.authorId === actor.id);
+      if (open && importedContent) deny('You already have a draft for this character. The existing draft was not changed.');
       if (open) return clone(open);
+      if (importedContent && importedContent.character !== character) deny('Choose a draft for the selected character.');
       const base = published(key);
-      const content = base ? clone(base) : {
+      const content = importedContent ? clone(importedContent) : base ? clone(base) : {
         character: text(character, 80), tagline: '', patch: '', weapons: [], constellations: [], sources: [],
         playstyles: [{ id: 'main', name: 'Main', summary: '', teams: [], artifacts: { sets: [], main: {}, subs: { list: [] } },
           talents: { order: { list: [] }, targets: [] }, er: [], rotation: [], why: [] }],

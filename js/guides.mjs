@@ -1,7 +1,7 @@
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
-import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.owner-guide-edits';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.studio-draft-import';
 import { publishedGameDetail } from './game-details.mjs';
 import { constellationInfo, localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.constellation-icons';
 import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
@@ -18,9 +18,10 @@ import { fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-fe
 import { guideBanners } from './guide-banners.mjs?v=20261214.guides';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { demoAvailable } from './api.mjs?v=20261215.one-version';
-import { canOpenGuideStudio, currentGuideActor, guideReader } from './guide-access.mjs?v=20261218.owner-guide-edits';
+import { canOpenGuideStudio, currentGuideActor, guideReader } from './guide-access.mjs?v=20261218.studio-draft-import';
 import { publishedGuides } from './guide-data.mjs?v=20261218.guide-stat-targets';
-import { can, createGuideStore, guideProblems, roleLabels, slugify } from './guide-store.mjs?v=20261218.owner-guide-edits';
+import { can, createGuideStore, guideProblems, roleLabels, slugify } from './guide-store.mjs?v=20261218.studio-draft-import';
+import { maxGuideDraftBytes, parseGuideDraft } from './guide-draft-import.mjs?v=20261218.studio-draft-import';
 
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
 const guideFilterElements = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
@@ -1319,8 +1320,11 @@ export async function showStudio(content, { params, isCurrent }) {
     <header class="studio-head studio-home-head">
       <div class="studio-head-copy"><p class="studio-eyebrow">${e(roleLabels[actor.role])} · ${e(actor.name)}</p><h1>Guides</h1>
         <p>Write guides, send them for review and publish them. Drafts stay in this browser on Dev.</p></div>
-      ${can.create(actor) ? `<a class="button primary studio-cta" href="${route('studio', 'new=1')}">${icon('pencil', 16)} Create Guide</a>` : ''}
+      ${can.create(actor) ? `<div class="studio-draft-actions"><a class="button primary studio-cta" href="${route('studio', 'new=1')}">${icon('pencil', 16)} Create Guide</a>
+        <button type="button" class="button" data-import-draft>Import draft</button><input type="file" accept=".json,application/json" data-import-draft-file hidden>
+      </div>` : ''}
     </header>
+    <p class="guide-form-error" data-draft-import-status role="status" hidden></p>
     ${submitted ? `<p class="studio-toast" role="status">${icon('spark', 14)} Sent for review. It appears under Waiting for review.</p>` : ''}
     <dl class="studio-stats">
       <div><dt>Drafts</dt><dd>${writing.length}</dd></div>
@@ -1332,6 +1336,33 @@ export async function showStudio(content, { params, isCurrent }) {
     ${can.review(actor) ? `<section class="studio-section"><h2>Waiting for review</h2>${list(queue, 'review', 'Nothing to review right now.')}</section>`
       : waiting.length ? `<section class="studio-section"><h2>Sent for review</h2>${list(waiting, 'own', '')}</section>` : ''}
   </div>`;
+  if (can.create(actor)) {
+    const button = content.querySelector('[data-import-draft]');
+    const input = content.querySelector('[data-import-draft-file]');
+    const status = content.querySelector('[data-draft-import-status]');
+    button.addEventListener('click',()=>input.click());
+    input.addEventListener('change',async()=>{
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      button.disabled = true;
+      status.hidden = true;
+      status.textContent = '';
+      try {
+        if (file.size > maxGuideDraftBytes) throw new Error('Choose a draft under 64 KB.');
+        const importedContent = parseGuideDraft(await file.text());
+        if (!isCurrent()) return;
+        const character = byName.get(importedContent.character);
+        if (!character) throw new Error('This character is not available in Studio.');
+        const draft = store.createDraft(currentActor(),{character:character.name, importedContent});
+        navigate(route('studio', 'edit=' + draft.id));
+      } catch(error) {
+        if (isCurrent()) { status.hidden = false; status.textContent = error.message; }
+      } finally {
+        if (isCurrent()) button.disabled = false;
+      }
+    });
+  }
 }
 
 export async function showGuides(content, rawId, options) {
