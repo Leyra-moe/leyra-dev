@@ -32,12 +32,13 @@ const toolkit = [
   ['Showcases', 'Public profiles and builds', '#players', 'assets/database-rotation/nahida-icon.webp'],
   ['Leaderboards', 'Best artifact builds', '#build-score', 'assets/event-art/hero-crown.webp'],
   ['Tier List', 'Characters and teams', '#tier-list', 'assets/event-art/spiral-abyss-emblem.webp'],
+  ['Guides', 'Builds, teams and rotations', '#guides', 'assets/home/progress/heros-wit.webp'],
   ['Characters', 'Talents and ascension', '#characters', 'assets/database-category/traveler.webp'],
   ['Weapons', 'Stats and refinements', '#weapons', 'assets/database-category/aquila-favonia.webp'],
   ['Artifacts', 'Set bonuses', '#artifacts', 'assets/database-category/harmonic-whimsy.webp'],
   ['Achievements', 'Track completion', '#achievements', 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],
   ['Wish Counter', 'Pity and history', '#tools/wish', 'assets/currency-icons/wishes/intertwined-fate.webp'],
-  ['Calculator', 'Levels and materials', '#tools/calculator', 'assets/home/progress/heros-wit.webp'],
+  ['Calculator', 'Levels and materials', '#tools/calculator', 'assets/planner-materials/UI_ItemIcon_113093.webp'],
   ['Collection', 'Characters and weapons', '#my-collection', 'assets/home/progress/collection-chest.webp'],
 ];
 const toolLink = ([title, description, href, art]) => `<li><a class="home-menu-item" href="${href}" title="${description}">
@@ -107,6 +108,11 @@ export function home({ enabled, signedIn = false }) {
           <p class="home-ending-more"><a href="#events">Full calendar <span aria-hidden="true">→</span></a></p>
         </section>
       </div>
+    </section>
+    <section class="home-guides" aria-labelledby="home-guides-title" aria-busy="true" data-home-guides>
+      <header class="home-directory-head"><div>${eyebrow('assets/home/progress/heros-wit.webp','Character Guides')}<h2 id="home-guides-title" data-home-guide-title>Character guides</h2></div>
+        <a class="home-text-link" href="#guides">All guides <span aria-hidden="true">→</span></a></header>
+      <ul class="guide-grid home-guide-row" role="list" data-home-guide-list>${placeholders(6,'home-guide-placeholder')}</ul>
     </section>
     ${tierTeaser()}
     <section class="home-toolkit" aria-labelledby="home-toolkit-title">
@@ -249,9 +255,17 @@ export function connectHomepage(root, {api, active, include, signIn}) {
   const disconnectArtwork = connectHeroArtwork(root.querySelector('.home-hero'));
   const disconnectWishes = connectHomeWishes(root.querySelector('.home-featured-tile'));
   const disconnectLive = connectHomeLive(root, {api, active, include});
+  // Guides load once their shelf comes near the screen.
+  const guides = root.querySelector('[data-home-guides]');
+  let guideObserver;
+  const loadGuides = () => { guideObserver?.disconnect(); import('./guides.mjs?v=20261218.home-guides').then(({ renderHomeGuides }) => active() && renderHomeGuides(guides, { isCurrent: active })).catch(() => { if (active()) guides.hidden = true; }); };
+  if (guides && typeof IntersectionObserver !== 'undefined') {
+    guideObserver = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) loadGuides(); }, { rootMargin: '600px 0px' });
+    guideObserver.observe(guides);
+  } else if (guides) loadGuides();
   root.querySelector('[data-home-sign-in]')?.addEventListener('click', () => signIn?.());
   api('announcements').then(({rows})=>{
     if(active()) root.querySelector('#home-news').innerHTML = announcementCard(newestAnnouncement(rows));
   }).catch(()=>{});
-  return () => { disconnectArtwork(); disconnectWishes(); disconnectLive(); };
+  return () => { disconnectArtwork(); disconnectWishes(); disconnectLive(); guideObserver?.disconnect(); };
 }

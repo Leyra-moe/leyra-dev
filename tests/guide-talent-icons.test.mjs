@@ -92,3 +92,13 @@ test('rotation shorthand becomes keys only for standalone N1-N9, E and Q', async
   assert.deepEqual(keys('C0: E, then 4× (N4 E). Replace an N4 with N1 Q.'), ['E', 'N4', 'E', 'N4', 'N1', 'Q']);
   assert.deepEqual(keys('Elemental Energy Quick NA Echo E2 Q-swap'), ['Q']);
 });
+
+test('every home menu icon has a small local copy', async () => {
+  const { readFile, access } = await import('node:fs/promises');
+  const source = await readFile(new URL('../js/home.mjs', import.meta.url), 'utf8');
+  const block = source.slice(source.indexOf('const toolkit = ['), source.indexOf('];', source.indexOf('const toolkit = [')));
+  const arts = [...block.matchAll(/'(assets\/[^']+\.webp)'\]/g)].map(match => match[1].split('/').pop());
+  assert.ok(arts.length >= 11);
+  for (const name of arts) await access(new URL('../assets/home/thumbs/' + name, import.meta.url));
+  assert.match(block, /\['Guides', [^\n]+'#guides'/);
+});

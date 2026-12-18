@@ -1076,3 +1076,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-hub article.guide-category .guide-category-action { padding: 5px 10px; font-size: .72rem; }
   .guide-hub article.guide-category .guide-category-frame { inset: 5px; }
 }
+/* "On banner" tag on guide cards shown on the home page. */
+.guide-card { position: relative; }
+.guide-card-banner { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 8px; border-radius: 999px; background: #ece5d8; color: #3d3846; font-size: .64rem; font-weight: 750; letter-spacing: .02em; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }

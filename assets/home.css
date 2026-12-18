@@ -682,3 +682,20 @@
   .site-footer .footer-layout > .version { justify-self: end; }
   .site-footer .footer-discord-link { grid-column: 1 / -1; }
 }
+
+/* Guides joins the Paimon menu: eleven icons on one row, six per row on phones. */
+.home-menu ul { grid-template-columns:repeat(11,minmax(0,1fr)); }
+@media (max-width:900px) { .home-menu ul { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+@media (max-width:600px) { .home-menu ul { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
+/* Character guide shelf on the home page. */
+.home-guides { display:grid; gap:.8rem; }
+.home-guides[hidden] { display:none; }
+.home-guide-row { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.home-guide-placeholder { min-height:200px; border-radius:14px; }
+@media (max-width:1000px) { .home-guide-row { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:520px) {
+  .home-guide-row { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:132px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:4px; scrollbar-width:none; }
+  .home-guide-row > li { scroll-snap-align:start; }
+  .home-guide-placeholder { min-height:176px; }
+}

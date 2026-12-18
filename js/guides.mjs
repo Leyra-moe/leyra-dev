@@ -276,6 +276,43 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   return () => { clearInterval(timer); controller.abort(); };
 }
 
+// Home page shelf: guides for characters on the current banners first, then the newest guides.
+export async function renderHomeGuides(root, { isCurrent = () => true } = {}) {
+  const list = root.querySelector('[data-home-guide-list]');
+  if (!list) return;
+  const characters = await roster().catch(() => []);
+  if (!isCurrent()) return;
+  const preview = demoAvailable();
+  const hasGuide = character => preview || Boolean(store.published(character.slug));
+  const byName = new Map(characters.map(character => [character.name, character]));
+  let feed = readCalendarCache(storage('localStorage'));
+  if (!feed?.entries?.length) feed = await fetchCalendar(storage('localStorage')).catch(() => null);
+  if (!isCurrent()) return;
+  const { state, leads } = guideBanners(feed?.entries ?? [], bannerServer(), new Date());
+  const onBanner = state === 'live' ? leads.map(lead => byName.get(lead.name)).filter(character => character && hasGuide(character)) : [];
+  const picks = [...new Set([...onBanner, ...characters.filter(hasGuide)])].slice(0, 6);
+  if (!picks.length) { root.hidden = true; return; }
+  const banner = new Set(onBanner);
+  list.innerHTML = picks.map((character, index) => characterCard(character, guideState(character.slug, guideReader), index)
+    .replace('<a class="guide-card"', `<a class="guide-card${banner.has(character) ? ' is-on-banner' : ''}"`)
+    .replace('<span class="guide-card-text">', banner.has(character) ? '<span class="guide-card-banner">On banner</span><span class="guide-card-text">' : '<span class="guide-card-text">')).join('');
+  list.addEventListener('error', event => {
+    const image = event.target;
+    if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
+    else if (image.matches?.('.guide-card-art img')) {
+      const fallback = image.dataset.original || image.dataset.portrait;
+      delete image.dataset.original;
+      if (fallback && image.src !== fallback) { image.src = fallback; return; }
+      image.parentElement.classList.add('is-portrait');
+      image.remove();
+    }
+  }, true);
+  for (const image of list.querySelectorAll('img[data-src]')) { image.src = image.dataset.src; delete image.dataset.src; }
+  const title = root.querySelector('[data-home-guide-title]');
+  if (title) title.textContent = onBanner.length ? 'Build the characters on the banner' : 'Newest character guides';
+  root.setAttribute('aria-busy', 'false');
+}
+
 async function showCharacterGuides(content, { params, isCurrent }) {
   const actor = guideReader;
   // Dev keeps unfinished entries for artwork/editor QA. This opt-in shows the launch roster.
