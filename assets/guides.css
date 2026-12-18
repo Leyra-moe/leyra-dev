@@ -661,3 +661,15 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 
 /* Temporary Dev-only switch. Remove this rule to restore Quick Build unchanged. */
 .guide-character-detail .guide-quick { display: none; }
+
+/* Side-by-side equipment only where both sections have enough room. */
+@media (min-width: 1000px) {
+  .guide-character-detail [data-guide-body]:has(>#guide-weapons):has(>#guide-artifacts) {
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    align-items:start;
+  }
+  .guide-character-detail [data-guide-body]:has(>#guide-weapons):has(>#guide-artifacts)>#guide-weapons { grid-column:span 5; }
+  .guide-character-detail [data-guide-body]:has(>#guide-weapons):has(>#guide-artifacts)>#guide-artifacts { grid-column:span 7; }
+  .guide-character-detail [data-guide-body]:has(>#guide-weapons):has(>#guide-artifacts):has(>#guide-talents):has(>#guide-er)>:is(#guide-talents,#guide-er) { grid-column:span 6; }
+  .guide-character-detail [data-guide-body]:has(>#guide-artifacts)>#guide-weapons .guide-weapons { grid-template-columns:minmax(0,1fr); }
+}
