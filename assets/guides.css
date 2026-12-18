@@ -676,3 +676,60 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-character-detail .guide-build-panel .guide-weapon-info p{font-size:.78rem;line-height:1.4}
 .guide-character-detail .guide-build-panel .guide-set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.5rem;min-width:0}
 .guide-character-detail .guide-build-panel .guide-set-media{align-content:start}
+
+/* Editorial visual system; no styles leak to the Guides index, Archive or Studio. */
+.guide-character-detail.guide-editorial{--guide-ink:var(--accent);--guide-line:color-mix(in srgb,var(--guide-ink) 24%,var(--line));--guide-wash:color-mix(in srgb,var(--guide-ink) 7%,var(--surface));gap:clamp(.65rem,1.8vw,1.4rem)}
+.guide-editorial[data-guide-element=pyro]{--guide-ink:#f5a090}
+.guide-editorial[data-guide-element=hydro]{--guide-ink:#96caff}
+.guide-editorial[data-guide-element=electro]{--guide-ink:#d5acf8}
+.guide-editorial[data-guide-element=dendro]{--guide-ink:#c2df91}
+.guide-editorial[data-guide-element=anemo]{--guide-ink:#a5e0c8}
+.guide-editorial[data-guide-element=cryo]{--guide-ink:#abe2f3}
+.guide-editorial[data-guide-element=geo]{--guide-ink:#f0ce99}
+.guide-editorial .game-banner.game-banner-character{border:1px solid var(--guide-line);border-radius:1.15rem}
+.guide-editorial .game-banner .game-kicker{color:var(--guide-ink)}
+.guide-editorial .game-banner-character:not(.game-banner-compact) .game-facts{margin-top:.65rem}
+.guide-editorial .game-banner-character .game-facts div{border-radius:.5rem;border-color:transparent;background:#100d1880}
+.guide-editorial .guide-archive-extra .guide-meta{color:color-mix(in srgb,var(--guide-ink) 68%,var(--muted))}
+.guide-editorial-layout,.guide-reading-content{min-width:0;display:grid;align-items:start;gap:clamp(.65rem,1.6vw,1.2rem)}
+.guide-character-detail.guide-editorial [data-guide-body]>.guide-editorial-layout{grid-column:1/-1}
+.guide-editorial .guide-jumps{display:grid;min-width:0;gap:.45rem;margin:0;padding:.6rem 0;border-block:1px solid var(--guide-line)}
+.guide-editorial .guide-jumps>p{margin:0;color:var(--guide-ink);font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+.guide-editorial .guide-jump-track{display:flex;gap:.32rem;overflow:auto;scrollbar-width:thin;padding:.17rem .12rem}
+.guide-editorial .guide-jump-link{display:flex;align-items:center;text-align:start;gap:.42rem;flex:none;min-height:40px;padding:.3rem .58rem;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:.52rem;font-size:.81rem;font-weight:680;white-space:nowrap;cursor:pointer}
+.guide-editorial .guide-jump-link svg{color:var(--guide-ink)}
+.guide-editorial .guide-jump-link:hover,.guide-editorial .guide-jump-link[aria-current=location]{border-color:var(--guide-line);color:var(--text);background:var(--guide-wash)}
+.guide-editorial .guide-jump-link:focus-visible{outline-offset:1px;outline-color:var(--guide-ink)}
+.guide-character-detail.guide-editorial .guide-build-panel{gap:.95rem;background:linear-gradient(150deg,var(--guide-wash),transparent 75%),var(--surface);border-color:var(--guide-line);border-radius:.9rem}
+.guide-editorial .guide-build-panel>h2{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--guide-ink)}
+.guide-editorial .guide-build-panel>.guide-block+.guide-block{border-color:var(--guide-line)}
+.guide-character-detail.guide-editorial .guide-block:not(.guide-build-panel>.guide-block){padding:.68rem .08rem .76rem;border:0;border-top:1px solid var(--guide-line);border-radius:0;background:transparent}
+.guide-editorial .guide-section-icon{background:var(--guide-wash);color:var(--guide-ink)}
+.guide-editorial .guide-weapon-card{background:color-mix(in srgb,var(--raised) 45%,transparent);border:1px solid var(--line)}
+.guide-editorial .guide-weapon-card:hover{border-color:var(--weapon-ink)}
+.guide-editorial .guide-weapon-icon,.guide-editorial .guide-weapon-rarity{background:var(--weapon-tint)}
+.guide-editorial .guide-weapon-tags{gap:.3rem}
+.guide-character-detail.guide-editorial .guide-set-media{background:color-mix(in srgb,var(--raised) 50%,transparent)}
+.guide-editorial .guide-mainstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.guide-editorial .guide-mainstats>.guide-stat-slot{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:.12rem;min-height:3.55rem;padding:.4rem .55rem .4rem 3.55rem;border:1px solid var(--guide-line);border-radius:.62rem;background:var(--guide-wash)}
+.guide-editorial .guide-stat-art{position:absolute;inset-inline-start:.48rem;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:42px;color:var(--guide-ink)}
+.guide-editorial .guide-stat-art img{width:42px;height:42px;object-fit:contain}
+.guide-editorial .guide-stat-slot dt{color:var(--guide-ink);font-size:.64rem}
+.guide-editorial .guide-stat-slot dd{font-size:.86rem;line-height:1.25;overflow-wrap:anywhere}
+.guide-editorial .guide-team{border:1px solid var(--guide-line);border-radius:.68rem;background:var(--guide-wash)}
+.guide-editorial .guide-steps li::before{background:var(--guide-wash);color:var(--guide-ink);border:1px solid var(--guide-line)}
+@media (min-width: 1000px){
+  .guide-editorial-layout.has-rail{grid-template-columns:minmax(9.8rem,11rem) minmax(0,1fr);gap:clamp(1rem,2.4vw,2.1rem)}
+  .guide-editorial .guide-jumps{position:sticky;top:calc(var(--site-header-height,68px) + 1rem);align-self:start;padding:.55rem .65rem .6rem 0;border-block:0;border-inline-end:1px solid var(--guide-line)}
+  .guide-editorial .guide-jump-track{display:grid;overflow:visible}
+  .guide-editorial .guide-jump-link{width:100%;min-height:36px;border-color:transparent;white-space:normal}
+  .guide-editorial .guide-reading-content:has(>#guide-talents):has(>#guide-er){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guide-editorial .guide-reading-content>*{grid-column:1/-1}
+  .guide-editorial .guide-reading-content:has(>#guide-talents):has(>#guide-er)>:is(#guide-talents,#guide-er){grid-column:auto}
+}
+@media (max-width: 610px){
+  .guide-editorial .guide-mainstats>.guide-stat-slot{grid-template-columns:1fr;justify-items:center;align-content:start;text-align:center;padding:.34rem}
+  .guide-editorial .guide-stat-art{position:static;transform:none;width:32px;height:32px;margin:0 auto .16rem}
+  .guide-editorial .guide-stat-art img{width:32px;height:32px}
+  .guide-editorial .guide-stat-slot dd{font-size:.77rem}
+}

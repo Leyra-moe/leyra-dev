@@ -418,6 +418,23 @@ function guideBuildBlocks(blocks) {
   return (gear.length ? `<section class="guide-build-panel" aria-labelledby="guide-build-title"><h2 id="guide-build-title">Build</h2>${gear.map(guideSectionBlock).join('')}</section>` : '') + other.map(guideSectionBlock).join('');
 }
 
+// Slot suffixes in Enka's released relic icon map: goblet 1, circlet 3, sands 5.
+const guideSlotArtwork = { sands: 5, goblet: 1, circlet: 3 };
+const guideSlotPaths = {
+  sands:'M7 3h10M7 21h10M8 3v4c0 3 4 4 4 5s-4 2-4 5v4m8-18v4c0 3-4 4-4 5s4 2 4 5v4',
+  goblet:'M6 4h12v4a6 6 0 0 1-12 0V4Zm6 10v6m-4 0h8M6 6H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4',
+  circlet:'m4 8 4 3 4-6 4 6 4-3-2 9H6L4 8Zm2 9h12',
+};
+function guideStatSlot(catalogue, firstSet, key, label, value) {
+  const name=guideItem(catalogue,'artifacts',firstSet?.name)?.icon;
+  const family=/(?:^|\/)(UI_RelicIcon_\d+)_\d+(?:\.png)?$/.exec(name ?? '');
+  const img=family ? gameImage(gameAsset(family[1]+'_'+guideSlotArtwork[key])) : null;
+  const local=img?.startsWith(new URL('../assets/game/', import.meta.url).href);
+  const symbol=local ? `<img src="${e(img)}" alt="" width="42" height="42" loading="lazy" decoding="async">`
+    : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${guideSlotPaths[key]}"/></svg>`;
+  return `<div class="guide-stat-slot" data-slot="${key}"><dt><span class="guide-stat-art" aria-hidden="true">${symbol}</span>${label}</dt><dd>${e(value || '—')}</dd></div>`;
+}
+
 function guideSections(guide, style, catalogue) {
   const member = name => {
     const character = catalogue.byName.get(name);
@@ -455,7 +472,7 @@ function guideSections(guide, style, catalogue) {
   }).join('');
   const artifactBody = `${setCards ? `<div class="guide-set-grid">${setCards}</div>` : ''}
     ${[main.sands, main.goblet, main.circlet].some(Boolean) ? `<dl class="guide-mainstats">
-      <div><dt>Sands</dt><dd>${e(main.sands ?? '—')}</dd></div><div><dt>Goblet</dt><dd>${e(main.goblet ?? '—')}</dd></div><div><dt>Circlet</dt><dd>${e(main.circlet ?? '—')}</dd></div>
+      ${guideStatSlot(catalogue, artifacts.sets?.[0], 'sands','Sands',main.sands)}${guideStatSlot(catalogue, artifacts.sets?.[0], 'goblet','Goblet',main.goblet)}${guideStatSlot(catalogue, artifacts.sets?.[0], 'circlet','Circlet',main.circlet)}
     </dl>${artifacts.mainNote?.text ? `<p class="guide-note">${e(artifacts.mainNote.text)}</p>` : ''}` : ''}
     ${artifacts.subs?.list?.length ? `<p><strong>Substats:</strong> ${e(artifacts.subs.list.join(' > '))}</p>` : ''}`;
   const talents = style.talents ?? {};
@@ -477,8 +494,8 @@ function guideSections(guide, style, catalogue) {
     ['guide-rotation','Rotation','target',rotation ? `<ol class="guide-steps">${rotation}</ol>` : ''],
     ['guide-why','Why it works','notes',why ? `<ul class="guide-why">${why}</ul>` : ''],
   ].filter(([, , , body]) => body);
-  const jumps = blocks.length > 1 ? `<nav class="guide-jumps" aria-label="Guide sections">${blocks.map(([id,title,glyph]) => `<button type="button" class="button" data-guide-jump="${id}">${icon(glyph, 14)}${e(title)}</button>`).join('')}</nav>` : '';
-  return jumps + guideBuildBlocks(blocks);
+  const jumps = blocks.length > 1 ? `<nav class="guide-jumps" aria-label="Guide sections"><p>On this guide</p><div class="guide-jump-track">${blocks.map(([id,title,glyph], index) => `<button type="button" class="guide-jump-link" data-guide-jump="${id}"${index===0 ? ' aria-current="location"' : ''}>${icon(glyph, 15)}<span>${e(title)}</span></button>`).join('')}</div></nav>` : '';
+  return `<div class="guide-editorial-layout${jumps ? ' has-rail' : ''}">${jumps}<div class="guide-reading-content">${guideBuildBlocks(blocks)}</div></div>`;
 }
 
 // Use the same reviewed local equipment supplement as Database. No remote API is required.
@@ -509,6 +526,36 @@ async function guideArchiveCharacter(catalogue, name) {
     return data?.item ? { ...character, ...data.item } : character;
   } catch { return character; }
 }
+function connectGuideOutline(content) {
+  const points=[...content.querySelectorAll('[data-guide-jump]')].map(button=>({button,heading:content.querySelector('#'+CSS.escape(button.dataset.guideJump)+'-title')})).filter(point=>point.heading);
+  if (!points.length) return () => {};
+  let frame=0, active=points[0];
+  const mark = next => {
+    if (active===next) return;
+    active.button.removeAttribute('aria-current');
+    active=next;
+    active.button.setAttribute('aria-current','location');
+  };
+  const track = () => {
+    frame=0;
+    if (!content.contains(points[0].button)) return;
+    const line=(document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0)+65;
+    let next=points[0];
+    for(const point of points) if (point.heading.getBoundingClientRect().top<=line) next=point;
+    mark(next);
+  };
+  const onScroll=()=>{if(!frame) frame=requestAnimationFrame(track);};
+  for (const point of points) point.button.addEventListener('click', () => {
+    mark(point);
+    point.heading.focus({preventScroll:true});
+    point.heading.scrollIntoView({block:'start'});
+  });
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  onScroll();
+  return ()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);if(frame)cancelAnimationFrame(frame);};
+}
+
 function renderGuide(content, guide, { params, catalogue, archiveCharacter, banner = '', actions = '', empty = false, preview = {} }) {
   preview.disconnect?.();
   preview.disconnect = undefined;
@@ -516,7 +563,7 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
   const styleId = styles.some(style => style.id === params.get('style')) ? params.get('style') : styles[0]?.id;
   const style = styles.find(item => item.id === styleId) ?? styles[0] ?? {};
   const meta = [guide.patch && `For Version ${e(guide.patch)}`, guide.updatedAt && `Updated ${e(guide.updatedAt)}`, guide.revision && `Revision ${e(guide.revision)}`].filter(Boolean).join(' · ');
-  content.innerHTML = `<article class="guide-page guide-character-detail" data-guide="${e(guide.slug ?? '')}">
+  content.innerHTML = `<article class="guide-page guide-character-detail guide-editorial" data-guide="${e(guide.slug ?? '')}" data-guide-element="${e(String(archiveCharacter.element ?? '').toLowerCase())}">
     <nav class="character-detail-nav" aria-label="Character navigation">
       <a class="back" href="#guides"><span aria-hidden="true">←</span> Guides</a>
       ${/^\d{1,10}$/.test(String(archiveCharacter.id ?? '')) ? `<a class="back" href="${e(routeHref('#characters/c-' + archiveCharacter.id))}">View Profile</a>` : ''}
@@ -537,13 +584,9 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
       <p class="guide-style-summary">${e(style.summary ?? '')}</p></div>` : style.summary ? `<p class="guide-style-summary">${e(style.summary)}</p>` : ''}
     <div data-guide-body>${empty ? emptyGuideBody() : quickBuild(guide, style, catalogue) + guideSections(guide, style, catalogue)}</div>
   </article>`;
-  if (content.querySelector('[data-ranking-link]')) preview.disconnect = connectRankingDetails(content);
-  for (const jump of content.querySelectorAll('[data-guide-jump]')) jump.addEventListener('click', () => {
-    const heading = content.querySelector('#' + CSS.escape(jump.dataset.guideJump) + '-title');
-    if (!heading) return;
-    heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
-  });
+  const disconnectRanking = content.querySelector('[data-ranking-link]') ? connectRankingDetails(content) : null;
+  const disconnectOutline = connectGuideOutline(content);
+  preview.disconnect=()=>{disconnectOutline();disconnectRanking?.();};
   for (const button of content.querySelectorAll('[data-style]')) {
     button.addEventListener('click', () => {
       const next = new URLSearchParams(params);
