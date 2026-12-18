@@ -174,7 +174,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     onslaught: '<path d="M8.6 7.4C7.1 6.4 6.3 4.9 6.4 3.3c1 .9 2.3 1.6 3.6 1.9M15.4 7.4c1.5-1 2.3-2.5 2.2-4.1-1 .9-2.3 1.6-3.6 1.9"/><path d="M9.1 7.3c.6-.9 1.7-1.5 2.9-1.5s2.3.6 2.9 1.5c.5.8.6 1.8.3 2.7l-.9 2.9H9.7l-.9-2.9c-.3-.9-.2-1.9.3-2.7Z"/><path d="M10.6 9.5h.9M12.5 9.5h.9"/><path d="M4.8 20.5c.4-3.2 2.4-5.5 5-6.4M19.2 20.5c-.4-3.2-2.4-5.5-5-6.4M9.9 13.6 12 15.8l2.1-2.2"/>',
     abyss: '<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="4.4" stroke-opacity=".6"/><path d="M12 8.6 12.9 11.1 15.4 12 12.9 12.9 12 15.4 11.1 12.9 8.6 12 11.1 11.1Z"/>',
   };
-  // Genshin event-menu cards: official artwork, a fine inset frame and the mode emblem.
+  // Genshin event-menu cards: official artwork and the mode emblem.
   const asset = path => new URL('../assets/' + path, import.meta.url).href;
   const art = { characters: 'home/zibai-artwork-600.webp', onslaught: 'event-art/stygian-onslaught.webp', abyss: 'event-art/spiral-abyss.webp' };
   const emblem = { onslaught: 'event-art/stygian-onslaught-emblem.webp', abyss: 'event-art/spiral-abyss-emblem.webp' };
@@ -182,7 +182,6 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     const svg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${motif[kind]}</svg>`;
     const badge = emblem[kind] ? `<img src="${e(asset(emblem[kind]))}" alt="" width="40" height="40" draggable="false" decoding="async">` : svg(36);
     const body = `<span class="guide-category-art" aria-hidden="true"><img src="${e(asset(art[kind]))}" alt="" draggable="false" decoding="async"${kind === 'characters' ? ' fetchpriority="high"' : ''}></span>
-      <span class="guide-category-frame" aria-hidden="true"><i></i><i></i></span>
       <span class="guide-category-icon" aria-hidden="true">${badge}</span>
       <span class="guide-category-text"><h2>${title}</h2><p>${copy}</p></span>
       <span class="guide-category-action">${href ? 'Browse characters <span aria-hidden="true">→</span>' : 'Coming soon'}</span>`;
@@ -193,11 +192,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     <section class="guides-hero guide-hub-hero" aria-labelledby="guides-title">
       <div class="guides-hero-head"><div><p class="guide-eyebrow">Genshin Impact</p><h1 id="guides-title">Guides</h1>
         <p>Find a character build or get ready for your next challenge.</p>
-        <form class="hub-search" role="search">
-          <button type="submit" aria-label="Search character guides">${icon('search', 20)}</button>
-          <input type="search" aria-label="Search characters" name="q" placeholder="Search characters…" list="hub-characters" maxlength="80" autocomplete="off">
-          <datalist id="hub-characters"></datalist>
-        </form></div></div>
+        </div></div>
     </section>
     <section class="guide-category-grid" aria-label="Guide categories">
       ${category('characters', 'Character Guides', 'Weapons, artifacts, teams and rotations for each character.', characterPath)}
@@ -211,15 +206,6 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     </section>
   </div>`;
   const page = content.querySelector('.guide-hub');
-  const search = page.querySelector('.hub-search');
-  search.addEventListener('submit', event => {
-    event.preventDefault();
-    const next = new URLSearchParams(params);
-    const query = search.elements.q.value.trim();
-    if (query) next.set('q', query);
-    else next.delete('q');
-    navigate(route('characters', next));
-  });
   for (const image of page.querySelectorAll('.guide-category img')) image.addEventListener('error', () => image.remove(), { once: true });
   page.addEventListener('contextmenu', event => { if (event.target.closest?.('.guide-banner-art')) event.preventDefault(); });
   page.addEventListener('dragstart', event => { if (event.target.matches?.('.guide-banner-art img')) event.preventDefault(); });
@@ -228,7 +214,6 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   const byName = new Map(characters.map(character => [character.name, character]));
   // A short shelf of the newest guides, so the hub has something to open right away.
   const available = characters.filter(character => previewRoster || store.published(character.slug));
-  search.querySelector('datalist').innerHTML = available.map(character => `<option value="${e(character.name)}"></option>`).join('');
   const latest = available.slice(0, 6);
   const latestRoot = content.querySelector('[data-guide-latest]');
   if (latest.length) {
