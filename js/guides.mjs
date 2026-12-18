@@ -418,14 +418,14 @@ function guideBuildBlocks(blocks) {
   return (gear.length ? `<section class="guide-build-panel" aria-labelledby="guide-build-title"><h2 id="guide-build-title">Build</h2>${gear.map(guideSectionBlock).join('')}</section>` : '') + other.map(guideSectionBlock).join('');
 }
 
-// Set-independent silhouettes for the three configurable artifact slots.
-const guideSlotPaths = {
-  sands:'M5 2h14v2h-1c0 3.5-2 5.5-4.4 8 2.4 2.5 4.4 4.5 4.4 8h1v2H5v-2h1c0-3.5 2-5.5 4.4-8C8 9.5 6 7.5 6 4H5V2Zm3 18h8l-4-4.5L8 20Z',
-  goblet:'M8 3h8v2h5v2a5 5 0 0 1-5.5 5A4.2 4.2 0 0 1 13 14v4h3l2 3H6l2-3h3v-4a4.2 4.2 0 0 1-2.5-2A5 5 0 0 1 3 7V5h5V3ZM5 7a3 3 0 0 0 3 3V7H5Zm11 3a3 3 0 0 0 3-3h-3v3Z',
-  circlet:'m12 2 4 7 6-4-2 10a6 6 0 0 1-6 5h-4a6 6 0 0 1-6-5L2 5l6 4 4-7Zm0 7-2 4 2 3 2-3-2-4Z',
+// The same local icon represents each slot regardless of the recommended set.
+const guideSlotIcons = {
+  sands: new URL('../assets/guide-icons/artifact-sands.png', import.meta.url).href,
+  goblet: new URL('../assets/guide-icons/artifact-goblet.png', import.meta.url).href,
+  circlet: new URL('../assets/guide-icons/artifact-circlet.png', import.meta.url).href,
 };
 function guideStatSlot(key, label, value) {
-  const symbol = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" focusable="false"><path d="${guideSlotPaths[key]}"/></svg>`;
+  const symbol = `<img src="${e(guideSlotIcons[key])}" alt="" width="20" height="20" decoding="async">`;
   return `<div class="guide-stat-slot" data-slot="${key}"><dt><span class="guide-stat-art" aria-hidden="true">${symbol}</span>${label}</dt><dd>${e(value || '—')}</dd></div>`;
 }
 
