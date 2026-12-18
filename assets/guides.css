@@ -716,7 +716,14 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-editorial .guide-stat-art img{width:20px;height:20px;object-fit:contain}
 .guide-editorial .guide-stat-slot dt{display:flex;align-items:center;gap:.32rem;color:var(--guide-ink);font-size:.72rem}
 .guide-editorial .guide-stat-slot dd{font-size:.86rem;line-height:1.25;overflow-wrap:anywhere}
-.guide-editorial .guide-team{border:1px solid var(--guide-line);border-radius:.68rem;background:var(--guide-wash)}
+.guide-editorial .guide-teams{column-gap:clamp(.65rem,1.35vw,1.1rem);row-gap:1.25rem}
+.guide-editorial .guide-team{align-content:start;min-width:0;padding:0;gap:.55rem;border:0;border-radius:0;background:none}
+.guide-editorial .guide-team>h3{margin:0;padding:.48rem .65rem;border:1px solid var(--guide-line);border-radius:.6rem;background:var(--guide-wash);color:var(--guide-ink)}
+.guide-editorial .guide-team-members{padding:.12rem .25rem 0}
+.guide-editorial .guide-team-members li{min-width:0;font-size:.76rem;overflow-wrap:anywhere}
+.guide-editorial .guide-team-members :is(img,.guide-portrait-fallback){display:block;width:min(100%, 64px);height:auto;aspect-ratio:1;border-radius:.72rem}
+.guide-editorial .guide-team-members .guide-portrait-fallback{display:grid;place-items:center}
+.guide-editorial .guide-team>p{margin:0;padding-inline:.25rem;overflow-wrap:anywhere}
 .guide-editorial .guide-steps li::before{background:var(--guide-wash);color:var(--guide-ink);border:1px solid var(--guide-line)}
 @media (min-width: 1000px){
   .guide-editorial .guide-jumps{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.72rem}
