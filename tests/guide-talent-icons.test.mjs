@@ -81,3 +81,14 @@ test('constellation icons and names come from the character data by key', async 
   assert.deepEqual(constellationInfo({}, 'C1'), { name: '', icon: '' });
   assert.deepEqual(constellationInfo({ detail: { constellations: [{ key: 'c1', icon: 'x"><script>' }] } }, 'C1'), { name: '', icon: '' });
 });
+
+test('rotation shorthand becomes keys only for standalone N1-N9, E and Q', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../js/guides.mjs', import.meta.url), 'utf8');
+  const pattern = /const rotationToken = (\/.+\/g);/.exec(source)?.[1];
+  assert.ok(pattern);
+  const token = eval(pattern);
+  const keys = text => [...text.matchAll(token)].map(match => match[2]);
+  assert.deepEqual(keys('C0: E, then 4× (N4 E). Replace an N4 with N1 Q.'), ['E', 'N4', 'E', 'N4', 'N1', 'Q']);
+  assert.deepEqual(keys('Elemental Energy Quick NA Echo E2 Q-swap'), ['Q']);
+});

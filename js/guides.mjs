@@ -570,7 +570,21 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
       <span class="guide-cons-copy">${info.name || row.rank ? `<span class="guide-cons-head">${row.rank ? `<span class="guide-rank" data-rank="${e(row.rank.toLowerCase())}">${e(row.rank)}</span>` : ''}${info.name ? `<span class="guide-cons-name">${e(info.name)}</span>` : ''}</span>` : ''}<span class="guide-cons-note">${e(row.note ?? '')}</span></span>
     </li>`;
   }).join('');
-  const rotation = (style.rotation ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
+  // Rotation shorthand (N4, E, Q) as small keys, with a legend of this character's own talent icons.
+  const rotationToken = /(^|[^A-Za-z0-9])(N[1-9]|E|Q)(?![A-Za-z0-9])/g;
+  const keyLabels = { N: 'Normal Attack', E: 'Elemental Skill', Q: 'Elemental Burst' };
+  const usedKeys = new Set();
+  const rotation = (style.rotation ?? []).map(step => {
+    const text = e(step.text).replace(rotationToken, (match, lead, token) => {
+      usedKeys.add(token[0]);
+      return `${lead}<kbd class="guide-key" title="${keyLabels[token[0]]}${token.length > 1 ? ', ' + token.slice(1) + ' hits' : ''}">${token}</kbd>`;
+    });
+    return `<li><span class="guide-step-text">${text}</span></li>`;
+  }).join('');
+  const rotationLegend = usedKeys.size ? `<ul class="guide-key-legend" aria-label="Rotation shorthand">${['N','E','Q'].filter(key => usedKeys.has(key)).map(key => {
+    const src = gameImage(gameAsset(localTalentIconName(talentIconName(archiveCharacter, keyLabels[key]), name => localGameIcons.has(name))));
+    return `<li><span class="guide-key-icon">${src ? `<img src="${e(src)}" alt="" width="28" height="28" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-key-icon>` : ''}</span><kbd class="guide-key">${key}</kbd><span>${keyLabels[key]}</span></li>`;
+  }).join('')}</ul>` : '';
   const why = (style.why ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
   const blocks = [
     ['guide-weapons','Weapons','sword',weapons ? `<ol class="guide-weapons">${weapons}</ol>` : ''],
@@ -579,7 +593,7 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
     ['guide-er','Energy Recharge','energy',er],
     ['guide-teams','Recommended teams','users',teams ? `<div class="guide-teams">${teams}</div>` : ''],
     ['guide-constellations','Constellations','star',cons ? `<ol class="guide-cons">${cons}</ol>` : ''],
-    ['guide-rotation','Rotation','target',rotation ? `<ol class="guide-steps">${rotation}</ol>` : ''],
+    ['guide-rotation','Rotation','target',rotation ? `${rotationLegend}<ol class="guide-steps">${rotation}</ol>` : ''],
     ['guide-why','Why it works','notes',why ? `<ul class="guide-why">${why}</ul>` : ''],
   ].filter(([, , , body]) => body);
   const jumps = blocks.length > 1 ? `<nav class="guide-jumps" aria-label="Guide sections"><p>On this guide</p><div class="guide-jump-track">${blocks.map(([id,title,glyph], index) => `<button type="button" class="guide-jump-link" data-guide-jump="${id}"${index===0 ? ' aria-current="location"' : ''}>${icon(glyph, 15)}<span>${e(title)}</span></button>`).join('')}</div></nav>` : '';
@@ -678,7 +692,7 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
     if (image.complete && !image.naturalWidth) drop();
     else image.addEventListener('error', drop, { once: true });
   }
-  for (const image of content.querySelectorAll('img[data-cons-icon]')) {
+  for (const image of content.querySelectorAll('img[data-cons-icon], img[data-key-icon]')) {
     const drop = () => image.parentElement?.remove();
     if (image.complete && !image.naturalWidth) drop();
     else image.addEventListener('error', drop, { once: true });

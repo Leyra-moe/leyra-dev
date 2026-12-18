@@ -1017,3 +1017,35 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-cons-icon { width: 44px; height: 44px; }
   .guide-cons-icon img { width: 32px; height: 32px; }
 }
+/* Rotation shorthand: N/E/Q as small gold-framed keys, with a legend of the character's own talent icons. */
+.guide-step-text { min-width: 0; line-height: 1.7; }
+.guide-key { display: inline-grid; place-items: center; min-width: 22px; height: 20px; margin: 0 1px; padding: 0 5px; border: 1px solid rgba(217, 191, 140, .42); border-radius: 5px; background: #1a1524; color: #f1dfb6; font: 700 .74rem/1 inherit; letter-spacing: .02em; vertical-align: 1px; box-shadow: inset 0 -1px 0 rgba(217, 191, 140, .18); }
+.guide-key-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; padding: 0; list-style: none; }
+.guide-key-legend li { display: inline-flex; align-items: center; gap: 7px; color: #cbc1d8; font-size: .82rem; }
+.guide-key-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(217, 191, 140, .3); background: radial-gradient(circle at 50% 35%, #2a2238, #110e17); }
+.guide-key-icon:empty { display: none; }
+.guide-key-icon img { display: block; width: 24px; height: 24px; object-fit: contain; }
+
+/* Guide header art: a namecard-style backdrop in the element colour with faint stars and gold rings. */
+.guide-editorial .game-banner-character > .game-banner-art-frame {
+  background:
+    radial-gradient(circle at 50% 58%, transparent 0 34%, rgba(217, 191, 140, .16) 34.2% 34.5%, transparent 34.8% 49%, rgba(217, 191, 140, .09) 49.2% 49.5%, transparent 49.8%),
+    radial-gradient(1.2px 1.2px at 14% 22%, #fff9, transparent), radial-gradient(1px 1px at 31% 12%, #fff7, transparent),
+    radial-gradient(1.4px 1.4px at 78% 18%, #fffa, transparent), radial-gradient(1px 1px at 88% 44%, #fff6, transparent),
+    radial-gradient(1px 1px at 9% 66%, #fff6, transparent), radial-gradient(1.2px 1.2px at 64% 9%, #fff8, transparent),
+    radial-gradient(ellipse 70% 62% at 50% 62%, color-mix(in srgb, var(--element, #b79cf0) 34%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--element, #b79cf0) 12%, #17121f), #110e17);
+}
+.guide-editorial .game-banner-character .game-banner-art-frame > .game-banner-art { filter: drop-shadow(0 12px 22px rgba(6, 5, 12, .55)); }
+
+/* Phones: the two upcoming modes sit side by side under Character Guides. */
+@media (max-width: 680px) {
+  .guide-hub .guide-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-hub .guide-category[data-category="characters"] { grid-column: 1 / -1; }
+  .guide-hub article.guide-category { min-height: 150px; padding: 14px 13px; gap: 6px; }
+  .guide-hub article.guide-category p { display: none; }
+  .guide-hub article.guide-category h2 { font-size: 1rem; }
+  .guide-hub article.guide-category .guide-category-icon, .guide-hub article.guide-category .guide-category-icon img { width: 32px; height: 32px; }
+  .guide-hub article.guide-category .guide-category-action { padding: 5px 10px; font-size: .72rem; }
+  .guide-hub article.guide-category .guide-category-frame { inset: 5px; }
+}
