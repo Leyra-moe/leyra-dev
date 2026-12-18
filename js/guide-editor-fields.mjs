@@ -25,10 +25,20 @@ const itemLabel = {sands:'main stat', goblet:'main stat', circlet:'main stat',we
 export function catalogueImage(row) {
   return row?.image || (row?.icon ? gameImage(gameAsset(row.icon)) : '') || '';
 }
+export function editorIconSources(row) {
+  const original = gameAsset(row?.icon);
+  const preferred = original && gameImage(original);
+  const onSite = preferred && preferred !== original ? preferred : '';
+  const generic = /^UI_RelicIcon_/.test(row?.icon ?? '') ? new URL('../assets/guide-icons/artifact-sands.png', import.meta.url).href : '';
+  // These legacy sets have no portrait at the catalogue's Enka icon URL.
+  if (!onSite && !row?.image && /^UI_RelicIcon_(?:15004_1|15012_3)$/.test(row?.icon ?? '')) return [generic];
+  return [...new Set([onSite, row?.image, original, generic].filter(Boolean))];
+}
 function picture(row, name='') {
-  const img = catalogueImage(row);
-  return img ? '<img src="'+e(img)+'" alt="" width="34" height="34" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
-    : '<span aria-hidden="true" class="guide-picker-icon">'+e((name || '?').slice(0,1))+'</span>';
+  const [src, ...fallback] = editorIconSources(row);
+  const initial = '<span class="guide-picker-icon">'+e((name || '?').slice(0,1))+'</span>';
+  const img = src ? '<img src="'+e(src)+'" data-studio-icon data-icon-fallbacks="'+e(JSON.stringify(fallback))+'" alt="" width="34" height="34" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '';
+  return '<span class="studio-picker-picture" aria-hidden="true">'+initial+img+'</span>';
 }
 export function catalogPicker(kind, field, label, value='', catalog={}) {
   const row = catalog[kind]?.find(item => item.name === value);
@@ -188,6 +198,21 @@ export function connectGuideFields(form, ctx) {
     +'<label class="guide-field"><span class="sr-only">Search catalogue</span><input type="search" data-catalog-search placeholder="Search…"></label>'
     +'<div class="studio-catalog-grid" data-picker-results></div>';
   form.append(modal);
+  const recover = img => {
+    const next = JSON.parse(img.dataset.iconFallbacks || '[]');
+    if(next.length){
+      img.src = next.shift();
+      img.dataset.iconFallbacks = JSON.stringify(next);
+    }else img.hidden = true;
+  };
+  form.addEventListener('error', event=>{
+    const img = event.target;
+    if(img.matches?.('img[data-studio-icon]') && !img.hidden) recover(img);
+  }, true);
+  // Cached failures may have fired before the editor hooked up its listener.
+  for(const img of form.querySelectorAll('img[data-studio-icon]')) {
+    if(img.complete && !img.naturalWidth) recover(img);
+  }
   const title = modal.querySelector('h2');
   const search = modal.querySelector('[data-catalog-search]');
   const results = modal.querySelector('[data-picker-results]');
@@ -202,8 +227,9 @@ export function connectGuideFields(form, ctx) {
     const needle = normalize(search.value);
     const matches = all.filter(row=>normalize(row.name).includes(needle));
     results.innerHTML = matches.map(row=>
-      '<button type="button" class="studio-catalog-tile" data-pick-name="'+e(row.name)+'" data-rarity="'+e(row.rarity || '')+'">'+picture(row,row.name)
-      +'<span>'+e(row.name)+(row.rarity ? '<small>'+e(row.rarity)+'★</small>':'')+'</span></button>').join('')
+      '<button type="button" class="studio-catalog-tile" title="'+e(row.name)+'" data-pick-name="'+e(row.name)+'" data-rarity="'+e(row.rarity || '')+'">'+picture(row,row.name)
+      +'<span class="studio-catalog-name">'+e(row.name)+'</span>'
+      +(row.rarity ? '<small>'+e(row.rarity)+'★</small>':'<span aria-hidden="true"></span>')+'</button>').join('')
       || '<p>'+(all.length ? 'No matches.' : 'No matching catalogue entries. Existing selections are kept.')+'</p>';
   }
   function openPicker(kind, trigger, apply) {
