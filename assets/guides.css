@@ -1151,15 +1151,24 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .studio-catalog-dialog > .guide-field input { min-height:42px; }
 .studio-catalog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,135px),1fr)); align-content:start; gap:8px; overflow:auto; overscroll-behavior:contain; padding:2px; }
 .studio-catalog-tile {
-  min-height:94px; display:grid; justify-items:center; align-content:center; gap:4px; text-align:center;
-  padding:8px; border-radius:10px; border:1px solid #aa91c43d; color:#f3ecfd; background:linear-gradient(155deg,var(--studio-rarity,#342648),#251a32);
+  box-sizing:border-box; min-inline-size:0; min-block-size:122px; block-size:auto; display:grid;
+  grid-template-rows:38px minmax(0,1fr) 14px; place-items:center; gap:4px; text-align:center; overflow:hidden;
+  padding:7px; border-radius:10px; border:1px solid #aa91c43d; color:#f3ecfd; background:linear-gradient(155deg,var(--studio-rarity,#342648),#251a32);
 }
 .studio-catalog-tile[data-rarity="5"] { --studio-rarity:#68452f; }
 .studio-catalog-tile[data-rarity="4"] { --studio-rarity:#503477; }
 .studio-catalog-tile[data-rarity="3"] { --studio-rarity:#2f4668; }
 .studio-catalog-tile:hover,.studio-catalog-tile:focus-visible { border-color:#e4c9ff; outline:1px solid #e4c9ff; }
-.studio-catalog-tile img { width:42px; height:42px; object-fit:contain; }
-.studio-catalog-tile small { display:block; font-size:.68rem; color:#ead3ab; }
+.studio-editor-next .studio-picker-picture { display:grid; place-items:center; inline-size:34px; block-size:34px; flex:none; position:relative; }
+.studio-editor-next .studio-picker-picture img { width:100%; height:100%; object-fit:contain; grid-area:1 / 1; background:transparent; }
+.studio-editor-next .studio-picker-picture .guide-picker-icon { grid-area:1 / 1; width:100%; height:100%; }
+.studio-editor-next .studio-picker-picture:has(> img:not([hidden])) > .guide-picker-icon { visibility:hidden; }
+.studio-editor-next .studio-picker-picture > img[hidden] { display:none; }
+.studio-editor-next :is([data-list-kind="weapons"],[data-list-kind="sets"]) summary .studio-picker-picture { inline-size:48px; block-size:48px; }
+.studio-editor-next .guide-team-slot summary [data-picked] > .studio-picker-picture { inline-size:42px; block-size:42px; }
+.studio-editor-next .studio-catalog-tile .studio-picker-picture { inline-size:38px; block-size:38px; }
+.studio-catalog-tile > .studio-catalog-name { min-width:0; max-width:100%; font-size:.82rem; line-height:1.15; overflow-wrap:anywhere; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+.studio-catalog-tile small { display:block; line-height:14px; font-size:.68rem; color:#ead3ab; }
 @media (max-width:900px) {
   .studio-editor-next .studio-layout { grid-template-columns:minmax(0,1fr); }
   .studio-editor-next .studio-step { grid-template-columns:15px auto; }

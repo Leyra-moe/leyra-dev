@@ -28,3 +28,14 @@ test('recommendation cards offer both order controls and keep draft values', () 
   assert.match(html,/data-row-down[^>]+aria-label="Move down"/);
   assert.match(html,/data-val="note">On-field/);
 });
+
+test('Studio prefers local icon copies, and legacy artifacts get a local placeholder', async () => {
+  const { editorIconSources } = await import('../js/guide-editor-fields.mjs');
+  const normal = editorIconSources({icon:'UI_RelicIcon_15049_1'});
+  assert.match(normal[0],/assets\/game\/UI_RelicIcon_15049_1\.webp$/);
+  for(const icon of ['UI_RelicIcon_15004_1','UI_RelicIcon_15012_3']) {
+    assert.equal(editorIconSources({icon}).length,1);
+    assert.match(editorIconSources({icon})[0],/assets\/guide-icons\/artifact-sands\.png$/);
+  }
+  assert.ok(normal.some(url=>url.includes('enka.network')));
+});
