@@ -109,12 +109,12 @@ export function home({ enabled, signedIn = false }) {
         </section>
       </div>
     </section>
+    ${tierTeaser()}
     <section class="home-guides" aria-labelledby="home-guides-title" aria-busy="true" data-home-guides>
       <header class="home-directory-head"><div>${eyebrow('assets/home/progress/heros-wit.webp','Character Guides')}<h2 id="home-guides-title" data-home-guide-title>Character guides</h2></div>
         <a class="home-text-link" href="#guides">All guides <span aria-hidden="true">→</span></a></header>
       <ul class="guide-grid home-guide-row" role="list" data-home-guide-list>${placeholders(6,'home-guide-placeholder')}</ul>
     </section>
-    ${tierTeaser()}
     <section class="home-toolkit" aria-labelledby="home-toolkit-title">
       <header class="home-editorial-heading">${eyebrow('assets/currency-icons/shop/masterless-starglitter.webp','Explore Leyra')}<h2 id="home-toolkit-title">Everything in one place</h2></header>
       <nav class="home-menu" aria-labelledby="home-toolkit-title"><ul role="list">${toolkit.map(toolLink).join('')}</ul></nav>
