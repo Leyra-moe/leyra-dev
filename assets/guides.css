@@ -658,3 +658,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-character-detail .guide-quick-stats li{display:grid;justify-content:stretch;gap:0}
   .guide-character-detail .guide-quick-stats strong{text-align:start}
 }
+
+/* Temporary Dev-only switch. Remove this rule to restore Quick Build unchanged. */
+.guide-character-detail .guide-quick { display: none; }
