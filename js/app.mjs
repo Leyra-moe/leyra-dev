@@ -9,11 +9,11 @@ import { connectRecentShowcases, rememberShowcase, recentShowcases } from './sho
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261208.public-skeleton-parity';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261218.guide-hub';
-import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
+import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261208.beta-main';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261218.dev-public-showcase';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261208.leaderboard-square-portraits';
-import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261210.archive-privacy';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261218.dev-public-showcase';
 import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
@@ -21,12 +21,13 @@ import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261218.guide-hub';
 import { api, setApiSessionProvider } from './api.mjs?v=20261215.one-version';
+import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261218.dev-public-showcase';
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261218.guide-hub';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261218.dev-public-showcase';
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261210.artist-credit';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261210.archive-privacy';
@@ -34,22 +35,22 @@ import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261218.guide-hub');
-const settingsModule = () => import('./settings.mjs?v=20261218.guide-hub');
-const achievementsModule = () => import('./achievements.mjs?v=20261218.guide-hub');
+const consoleModule = () => import('./administration.mjs?v=20261218.dev-public-showcase');
+const settingsModule = () => import('./settings.mjs?v=20261218.dev-public-showcase');
+const achievementsModule = () => import('./achievements.mjs?v=20261218.dev-public-showcase');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261218.guide-hub';
-import * as views from './views.mjs?v=20261210.archive-privacy';
+import * as views from './views.mjs?v=20261218.dev-public-showcase';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261209.my-showcase';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261218.dev-public-showcase';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.public-skeleton-parity';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261215.tools-label';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261218.guide-hub';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261218.dev-public-showcase';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
 
@@ -508,10 +509,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     document.querySelector('#admin-menu-entry').hidden = !isMaintenanceStaff(state, Boolean(viewer));
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261218.guide-hub');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261218.dev-public-showcase');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261218.genshin-menu');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261218.dev-public-showcase');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
@@ -521,7 +522,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261208.beta-main');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261218.dev-public-showcase');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -530,7 +531,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261209.wish-settings-export');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261218.dev-public-showcase');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -564,7 +565,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261209.local-collection');
+      const { showCollection } = await import('./collection.mjs?v=20261218.dev-public-showcase');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader,isCurrent)});
@@ -635,8 +636,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const requestedUid = uidProfileRoute(activeHash);
       const cachedId = requestedUid && history.state?.leyraProfileUid === requestedUid && isPublicId(history.state?.leyraProfileId) ?
         history.state.leyraProfileId : '';
-      const resolved = id || cachedId ? await api('profile', { id: id || cachedId, includePrivate:true }) :
-        requestedUid ? await resolveIndexedUid((action, data) => api(action, action === 'profile' ? {...data, includePrivate:true} : data), requestedUid) : null;
+      const resolved = id || cachedId ? await readDevShowcaseProfile(id || cachedId) :
+        requestedUid ? await loadDevShowcaseUid(requestedUid) : null;
       if (!isCurrent()) return;
       const player = requestedUid && resolved?.uid !== requestedUid ? null : resolved;
       if (player) rememberShowcase(player);
@@ -650,20 +651,33 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         activeHistory = { ...history.state, leyraRoute: activeHash, leyraProfileUid: player.uid, leyraProfileId: player.id };
         history.replaceState(activeHistory, '', href);
       }
-      content.innerHTML = views.profile(player, { canLinkAccount: enabled('verification') && !availability.suspended });
+      content.innerHTML = views.profile(player, { canLinkAccount: !player?.devPublicReadOnly && enabled('verification') && !availability.suspended });
       if (player) {
         disconnectFavorites = connectProfileFavorite(content, player);
         connectProfile(player, isCurrent, params.get('tab'));
-        connectProfileLink(content, player.uid, authReady, () => accountSettings, () => { if (isCurrent()) void route(); }, player.name);
-        const refreshForm = content.querySelector('#profile-refresh');
-        if (!enabled('refresh')) refreshForm.hidden = true;
-        else if (player.id === refreshedPlayerId) {
-          requestAnimationFrame(() => {
-            if (isCurrent()) refreshToast.show();
-          });
+        if (player.devPublicReadOnly) {
+          content.querySelector('#profile-refresh')?.remove();
+          content.querySelector('.uid-refresh-control')?.remove();
+          content.querySelector('#request-removal')?.parentElement?.remove();
+          const source = document.createElement('a');
+          source.className = 'button';
+          source.textContent = 'Open on leyra.org ↗';
+          source.href = 'https://leyra.org/showcase/' + encodeURIComponent(uidRegion(player.uid) ? player.uid : player.id);
+          source.target = '_blank';
+          source.rel = 'noopener';
+          content.querySelector('#profile-character-builds')?.before(source);
+        } else {
+          connectProfileLink(content, player.uid, authReady, () => accountSettings, () => { if (isCurrent()) void route(); }, player.name);
+          const refreshForm = content.querySelector('#profile-refresh');
+          if (!enabled('refresh')) refreshForm.hidden = true;
+          else if (player.id === refreshedPlayerId) {
+            requestAnimationFrame(() => {
+              if (isCurrent()) refreshToast.show();
+            });
+          }
+          disconnectBannerActions = connectProfileBannerActions(content);
+          if (openRefreshFor === player.id) focusRefresh();
         }
-        disconnectBannerActions = connectProfileBannerActions(content);
-        if (openRefreshFor === player.id) focusRefresh();
       }
       openRefreshFor = undefined;
     } else if (page === 'home') {
@@ -680,7 +694,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const stopShowcaseEndgame = connectShowcaseEndgame(content, isCurrent);
       const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, false, {recent:true}), {
         loadUid:async id => {
-          const player = await api('profile',{id});
+          const player = await readDevShowcaseProfile(id);
           return player?.id === id ? player.uid : null;
         },
       });
@@ -866,21 +880,15 @@ function connectPlayers(isCurrent, favoritesTab = false) {
       message.textContent = 'Enter a valid Genshin UID.';
       return;
     }
-    if (!enabled('imports')) {
-      message.textContent = 'UID lookup is temporarily unavailable. You can still search by player name or the last four UID digits.';
-      return;
-    }
     lookingUp = true;
     button.disabled = true;
     form.elements.search.readOnly = true;
     message.textContent = 'Searching for this UID…';
     try {
-      // The existing import endpoint returns an indexed profile first and only
-      // contacts Enka for a missing profile. Its rate limits and opt-outs remain in force.
-      const result = await api('import', { uid });
+      const result = await loadDevShowcaseUid(uid);
       if (!isCurrent()) return;
-      if (result?.id) navigate(`players/${result.id}`);
-      else message.textContent = 'This UID is not in the public directory yet.';
+      if (result?.id) navigate(`players/${uid}`);
+      else message.textContent = 'This UID is not in the public directory on leyra.org. Dev does not import or refresh real profiles.';
     } catch (error) {
       if (isCurrent()) message.textContent = error.message;
     } finally {
@@ -923,9 +931,12 @@ function connectPlayers(isCurrent, favoritesTab = false) {
       }
       return false;
     },
-    fetchRows: () => {
+    fetchRows: async () => {
       if (!directoryQuery) return browseDirectory ? discovery.live(page => api('players', { query: '', ...page })) : { rows: [] };
-      return api('players', { query: directoryQuery, sort: 'achievements', offset: 0 });
+      const demo = await api('players', { query: directoryQuery, sort: 'achievements', offset: 0 });
+      if (directoryQuery.length < 2 || demo.rows?.some(row => row.name?.toLowerCase() === directoryQuery.toLowerCase())) return demo;
+      const live = await readPublicDevShowcase('players',{query:directoryQuery});
+      return {...live,rows:[...(demo.rows ?? []),...live.rows]};
     },
     render: result => {
       const knownCards = new Map(recentShowcases().map(player => [player.id, player.namecard]));
@@ -1238,6 +1249,7 @@ function connectProfile(player, isCurrent, initialTab) {
       }
     })();
   }
+  if (player.devPublicReadOnly) return;
   disconnectRefresh = connectProfileRefresh(content.querySelector('#profile-refresh'), player, async () => {
     clearShowcase(player.id);
     await route(false, player.id);

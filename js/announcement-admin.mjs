@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });

@@ -154,7 +154,7 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
       <div class="showcase-hero-main">
         <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
         <h1 id="showcase-directory-title">Showcases</h1>
-        <p>Look up any Traveler’s builds by name or UID.</p></div>
+        <p>Search public profiles on leyra.org by name or UID. Dev does not import or change real profiles.</p></div>
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
       <div class="showcase-search-row">
