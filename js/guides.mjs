@@ -577,8 +577,8 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
     ['guide-artifacts','Artifacts and stats','builds',artifactBody.trim()],
     ['guide-talents','Talent priority','spark',talentBody.trim()],
     ['guide-er','Energy Recharge','energy',er],
-    ['guide-constellations','Constellations','star',cons ? `<ol class="guide-cons">${cons}</ol>` : ''],
     ['guide-teams','Recommended teams','users',teams ? `<div class="guide-teams">${teams}</div>` : ''],
+    ['guide-constellations','Constellations','star',cons ? `<ol class="guide-cons">${cons}</ol>` : ''],
     ['guide-rotation','Rotation','target',rotation ? `<ol class="guide-steps">${rotation}</ol>` : ''],
     ['guide-why','Why it works','notes',why ? `<ul class="guide-why">${why}</ul>` : ''],
   ].filter(([, , , body]) => body);
@@ -599,8 +599,8 @@ async function catalogueHelpers() {
 function emptyGuideBody() {
   const quick = ['Weapon', 'Artifacts', 'Main stats', 'Energy Recharge', 'Talents'];
   const sections = [['weapons','Weapons','sword'], ['artifacts','Artifacts and stats','builds'],
-    ['talents','Talent priority','spark'], ['er','Energy Recharge','energy'], ['constellations','Constellations','star'],
-    ['teams','Recommended teams','users'], ['rotation','Rotation','target'], ['why','Why it works','notes']];
+    ['talents','Talent priority','spark'], ['er','Energy Recharge','energy'], ['teams','Recommended teams','users'],
+    ['constellations','Constellations','star'], ['rotation','Rotation','target'], ['why','Why it works','notes']];
   return `<section class="guide-quick" aria-labelledby="guide-quick-title"><h2 id="guide-quick-title">Quick Build</h2><dl>
     ${quick.map(label => `<div><dt>${label}</dt><dd class="guide-empty">–</dd></div>`).join('')}
   </dl></section>` + guideBuildBlocks(sections.map(([id,label,glyph]) => ['guide-'+id,label,glyph,'<p class="guide-empty">–</p>']));
