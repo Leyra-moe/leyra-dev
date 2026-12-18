@@ -1,3 +1,4 @@
+import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { isDevPreview } from './dev-host.mjs';
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
@@ -29,10 +30,31 @@ export const cardText = value => String(value ?? '—').replace(/[&<>"']/g, char
 const travelerArtwork = /\/UI_(?:Gacha_AvatarImg_|AvatarIcon_(?:Side_)?)(?:PlayerBoy|PlayerGirl)(?:Costume[A-Za-z0-9_]+)?\.png$/;
 const travelerId = /^(?:c-)?1000000[57](?:-\d+)?$/;
 
+const cardArtRoot = new URL('../assets/character-art/', import.meta.url).href;
+function isLocalCardSplash(source) {
+  return typeof source === 'string' && source.startsWith(cardArtRoot)
+    && /^(?:\d+|anastasya|danica|mitya|valeriy)\.webp$/.test(source.slice(cardArtRoot.length));
+}
+export function isBuildCardSplash(source) {
+  return isLocalCardSplash(source) || isGameAsset(source) && /\/UI_Gacha_AvatarImg_/.test(source);
+}
+export function isBuildCardAsset(source) {
+  return isLocalCardSplash(source) || isGameAsset(source);
+}
+
 export function portraitSources(build) {
   const sources = [build.portrait, build.artwork].filter(isGameAsset);
-  const name = sources.map(source => source.match(/\/UI_AvatarIcon_(?:Side_)?([\w]+)\.png$/)?.[1]).find(Boolean);
-  return [...new Set([name && gameAsset(`UI_Gacha_AvatarImg_${name}`), ...sources].filter(Boolean))];
+  const iconName = source => source.match(/\/UI_AvatarIcon_(?:Side_)?([\w]+)\.png$/)?.[1];
+  const portraitName = sources.map(iconName).find(name => name?.includes('Costume')) ?? sources.map(iconName).find(Boolean);
+  const supplied = sources.filter(isBuildCardSplash);
+  const hasCostume = portraitName?.includes('Costume') || supplied.some(src => /Costume/.test(src));
+  // Original costumes and Traveler variants take priority over base character art.
+  const official = !hasCostume && !travelerId.test(String(build.characterId ?? ''))
+    ? officialCharacterVisuals(build.characterId).art : '';
+  const local = isLocalCardSplash(official) ? official : null;
+  const gacha = portraitName && gameAsset(`UI_Gacha_AvatarImg_${portraitName}`);
+  const costumeFirst = hasCostume ? [...supplied, gacha].filter(src => src && /Costume/.test(src)) : [];
+  return [...new Set([...costumeFirst, local, ...supplied, gacha, ...sources].filter(Boolean))];
 }
 
 // Older Enka summaries can store transparent side art as the portrait.
@@ -152,7 +174,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const totalCvValue = `<strong class="card-total-cv-value" data-total-cv-rating="${totalCVRating(data.total)}">${data.total?.toFixed(1) ?? '—'}</strong>`;
   return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
     <div class="card-character card-character--with-meta">
-      ${art.length ? `<img draggable="false" class="card-splash${traveler ? ' card-splash--traveler' : ''}" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
+      ${art.length ? `<img draggable="false" class="card-splash${traveler ? ' card-splash--traveler' : ''}${isBuildCardSplash(art[0]) ? '' : ' card-portrait-fallback'}" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
         src="${cardText(art[0])}" alt="" referrerpolicy="no-referrer">` : ''}
       
       <div class="card-character-info">
