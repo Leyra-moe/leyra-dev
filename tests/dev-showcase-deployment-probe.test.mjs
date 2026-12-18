@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+const api='https://api.leyra.org/functions/v1/leyra';
+const origin='https://leyra-org.github.io';
+const send=(body)=> fetch(api,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(14000)});
+test('Debian permits only anonymous public Dev Showcase reads [one-time deployment probe]', async ()=>{
+  const pre=await fetch(api,{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'},signal:AbortSignal.timeout(12000)});
+  assert.equal(pre.status,204,'Preflight status');
+  assert.equal(pre.headers.get('access-control-allow-origin'),origin,'Dev origin must be explicitly permitted');
+  const res=await send({action:'players',query:'7144',offset:0});
+  assert.equal(res.status,200,'Public search status');
+  assert.equal(res.headers.get('access-control-allow-origin'),origin);
+  const target=(await res.json()).rows?.find(row=>String(row.uid)==='742227144');
+  assert.ok(target?.id,'Known indexed public example must be searchable by UID');
+  const profile=await send({action:'profile',id:target.id});
+  assert.equal(profile.status,200,'Public profile opens');
+  const info=await profile.json();
+  assert.equal(String(info.uid),'742227144','Public profile identity');
+  const blocked=await send({action:'profile',id:target.id,includePrivate:true});
+  assert.equal(blocked.status,403,'Private read must be blocked by Dev guard');
+  assert.equal((await blocked.json()).error,'dev_public_read_only');
+});
