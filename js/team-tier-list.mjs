@@ -5,6 +5,8 @@ import { characters } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { routeHref } from './routes.mjs?v=20261218.guide-hub';
+import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261218.tier-editor';
+import { roles as tierRoles, tiers as tierNames } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const members = new Map(characters.map(({name,asset,element}) => [name,{asset,element}]));
@@ -149,6 +151,8 @@ function teamCard(team, index, skeleton) {
 }
 
 export function teamTierList(root, skeleton = false) {
+  const edit = skeleton ? null : readTierOverrides({ roles: tierRoles, tiers: tierNames })?.teams;
+  const list = orderTeams(ranked, edit);
   root.innerHTML=`${tierListHeading('Team Tier List', 'Ranked by measured team DPS', patch.version, 'Reviewed ' + patch.reviewed)}
     <div class="tier-controls">${tierListSwitch('teams')}${tierElementFilter('Carry element',skeleton)}
       <label class="tier-element-filter tier-toolbar-search"><span class="sr-only">Search teams</span><input type="search" data-team-search aria-label="Search teams" placeholder="Search any character…"></label>
@@ -159,7 +163,7 @@ export function teamTierList(root, skeleton = false) {
       <button type="button" class="button" data-team-prev>Previous</button><span data-team-page></span><button type="button" class="button" data-team-next>Next</button>
     </div>
     <div class="tier-board-meta tier-board-meta-teams">${tierMetaIndex()}</div>
-    <p class="team-tier-benchmark-note"><strong>Dummy DPS, not a C0R0 comparison.</strong> ${ranked.length} characters, one measured team each. Element groups follow the lead character. Weapon investment and constellations vary; untested estimates and extra comparisons are excluded. Alternatives do not share the listed DPS. Tap a portrait for available loadout details and the source. <a href="${e(benchmarkSource)}">Source: Jello Impact</a></p>
+    <p class="team-tier-benchmark-note"><strong>Dummy DPS, not a C0R0 comparison.</strong> ${list.length} characters, one measured team each.${edit ? ' <strong>Dev preview: order edited in the Leyra Console, in this browser only.</strong>' : ''} Element groups follow the lead character. Weapon investment and constellations vary; untested estimates and extra comparisons are excluded. Alternatives do not share the listed DPS. Tap a portrait for available loadout details and the source. <a href="${e(benchmarkSource)}">Source: Jello Impact</a></p>
     <dialog class="team-loadout-dialog" aria-labelledby="team-loadout-title"><div class="team-loadout-dialog-head"><h2 id="team-loadout-title"></h2>
       <form method="dialog"><button class="button" type="submit" autofocus>Close</button></form></div><div data-team-loadout-body></div></dialog>`;
   const dialog=root.querySelector('.team-loadout-dialog');
@@ -173,7 +177,7 @@ export function teamTierList(root, skeleton = false) {
   let opener, page=0, elements=new Set();
   function paint() {
     const query=search.value.trim().toLowerCase();
-    const visible=ranked.map((team,index)=>({team,index})).filter(({team})=>
+    const visible=list.map((team,index)=>({team,index})).filter(({team})=>
       (!elements.size||elements.has(team.element)) &&
       (!query||[team.title,team.tab,...team.members].some(name=>name.toLowerCase().includes(query))));
     const pages = Math.max(1,Math.ceil(visible.length/perPage));
@@ -197,7 +201,7 @@ export function teamTierList(root, skeleton = false) {
   grid.addEventListener('click',event=>{
     const button=event.target.closest('button[data-team-index]');
     if(!button||dialog.open)return;
-    const team=ranked[Number(button.dataset.teamIndex)], slot=Number(button.dataset.teamSlot);
+    const team=list[Number(button.dataset.teamIndex)], slot=Number(button.dataset.teamSlot);
     if(!team||!team.members[slot])return;
     opener=button;
     const entry=testLoadouts[team.loadoutKey]?.[slot]??{};
@@ -213,3 +217,4 @@ export function teamTierList(root, skeleton = false) {
   dialog.addEventListener('close',()=>opener?.isConnected&&opener.focus({preventScroll:true}));
 }
 
+export const teamRanking = () => ranked;

@@ -2,7 +2,8 @@ import { characterRarity } from './tier-rarity.mjs?v=20261204.tier-rarity';
 import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { gameAsset, gameImage, catalogue } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261218.guide-hub';
+import { applyBoard, effectiveBoard, readTierOverrides } from './tier-overrides.mjs?v=20261218.tier-editor';
+import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261218.tier-editor';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleDescriptions={'Main DPS':'On-field damage','Sub-DPS':'Off-field damage',Amplifier:'Buffs & debuffs',Sustain:'Healing & shields'};
 const roleIcons={'Main DPS':'sword','Sub-DPS':'energy',Amplifier:'amplifier',Sustain:'shield'};
@@ -25,8 +26,10 @@ let tierMetadataRequest;
 export function tierList(root,active=()=>true,view,skeleton=false){
  if(view==='teams'||view==='all-teams'){teamTierList(root,skeleton);return;}
  let metadata=cachedTierMetadata??new Map();
- const reviewed=characters.filter(c=>c.tier);
- root.innerHTML=`${tierListHeading('Character Tier List', 'Ranked by character role', '7.2', 'Updated Dec 3, 2026 · Preview')}
+ const edit=skeleton?null:readTierOverrides({roles,tiers});
+ const effective=edit?.characters?applyBoard(characters,effectiveBoard(characters,{roles,tiers},compareWithinTier,edit)):{list:characters,compare:compareWithinTier};
+ const reviewed=effective.list.filter(c=>c.tier);
+ root.innerHTML=`${tierListHeading('Character Tier List', 'Ranked by character role', '7.2', edit?.characters?'Dev preview · Edited in the Leyra Console, this browser only':'Updated Dec 3, 2026 · Preview')}
  <div class="tier-controls">${tierListSwitch('characters')}${tierElementFilter('Character element',skeleton)}${rarityFilter(skeleton)}</div>
  <div data-tier-board class="tier-board"></div>
  <div class="tier-board-meta"><span data-tier-totals><strong>${new Set(reviewed.map(c=>c.name)).size}</strong> characters <span aria-hidden="true">·</span> <strong>${reviewed.length}</strong> role ratings</span>${tierMetaIndex()}</div>
@@ -73,7 +76,7 @@ export function tierList(root,active=()=>true,view,skeleton=false){
   return;
  }
  totals.innerHTML=`<span><strong>${new Set(visible.map(c=>c.name)).size}</strong> characters <span aria-hidden="true">·</span> <strong>${visible.length}</strong> role ratings</span>`;
- board.innerHTML=`<div class="tier-column-head"><span class="tier-column-label">Tier</span>${roles.map(r=>`<div class="tier-role-heading"><span class="tier-role-icon">${icon(roleIcons[r])}</span><div><strong>${r}</strong><small>${roleDescriptions[r]}</small></div></div>`).join('')}</div>`+tiers.filter(t=>visible.some(c=>c.tier===t)).map(t=>`<section class="tier-band tier-band-${tierClass(t)}" aria-label="${t} tier"><div class="tier-rank"><strong>${t}</strong><small>${descriptions[t]}</small></div>${roles.map(r=>{const entries=visible.filter(c=>c.tier===t&&c.role===r).sort(compareWithinTier);return `<div class="tier-role-column"><h3>${icon(roleIcons[r])} ${r}</h3><div class="tier-character-grid">${entries.map(tile).join('')||'<span class="tier-no-role" aria-label="No characters in this tier">—</span>'}</div></div>`;}).join('')}</section>`).join('');
+ board.innerHTML=`<div class="tier-column-head"><span class="tier-column-label">Tier</span>${roles.map(r=>`<div class="tier-role-heading"><span class="tier-role-icon">${icon(roleIcons[r])}</span><div><strong>${r}</strong><small>${roleDescriptions[r]}</small></div></div>`).join('')}</div>`+tiers.filter(t=>visible.some(c=>c.tier===t)).map(t=>`<section class="tier-band tier-band-${tierClass(t)}" aria-label="${t} tier"><div class="tier-rank"><strong>${t}</strong><small>${descriptions[t]}</small></div>${roles.map(r=>{const entries=visible.filter(c=>c.tier===t&&c.role===r).sort(effective.compare);return `<div class="tier-role-column"><h3>${icon(roleIcons[r])} ${r}</h3><div class="tier-character-grid">${entries.map(tile).join('')||'<span class="tier-no-role" aria-label="No characters in this tier">—</span>'}</div></div>`;}).join('')}</section>`).join('');
  }
  paint();
  if(skeleton)return;

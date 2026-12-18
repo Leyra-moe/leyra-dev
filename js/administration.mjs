@@ -24,7 +24,7 @@ const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Mem
 // Roles the Owner can hand out in User Management; Owner itself is never assignable here.
 const assignableRoles = Object.freeze(['Member','Supporter','Developer']);
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
-  data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',guides:'Guides',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
+  data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',guides:'Guides',tiers:'Tier List',leaderboards:'Leaderboards',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
   dashboard: ['nav-tiers','Review recent activity and system health.'],
   users: ['users','Find accounts, review linked profiles and manage roles.'],
@@ -34,6 +34,7 @@ const sectionAppearance = {
   support: ['heart','Find support conversations and requests.'],
   announcements: ['notes','Manage Leyra announcements.'],
   guides: ['nav-book','Create guides, manage drafts and review revisions.'],
+  tiers: ['nav-tiers','Edit the Character and Team Tier Lists.'],
   leaderboards: ['nav-podium','Create rankings and tune how builds are scored.'],
   game: ['nav-book','Review and synchronize the game catalogue.'],
   audit: ['clock','Review recorded administrative actions.'],
@@ -354,11 +355,11 @@ function messageList(ticket) {
 
 const adminGroups = [
   ['Overview',['dashboard']],['Accounts',['users']],['Moderation',['reports','support']],
-  ['Content',['data','announcements','guides','leaderboards','game']],['System',['audit','system']],
+  ['Content',['data','announcements','guides','tiers','leaderboards','game']],['System',['audit','system']],
 ];
 const adminHref = (id,preview) => '#admin/'+id+(preview?'?view=preview':'');
 function adminNavigation(section,preview,owner,guideConsole) {
-  const groups = adminGroups.map(([label,ids])=>[label,ids.filter(id=>(id!=='system'||owner||preview)&&(id!=='guides'||guideConsole))]);
+  const groups = adminGroups.map(([label,ids])=>[label,ids.filter(id=>(id!=='system'||owner||preview)&&((id!=='guides'&&id!=='tiers')||guideConsole))]);
   const group = groups.find(([,ids])=>ids.includes(section)) ?? groups[0];
   return {groups,group};
 }
@@ -633,7 +634,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   }
   if (viewer && !mayReuse) consoleAccess.set(root,{viewer,account,checkedAt:Date.now()});
   const guideConsole=account.role==='Owner' && demoActive();
-  if(section==='guides' && !guideConsole) section='dashboard';
+  if((section==='guides'||section==='tiers') && !guideConsole) section='dashboard';
   mountConsole(root,section,{owner:account.role==='Owner',guideConsole,name:account.name??account.username,role:account.role,accountAvatar:account.avatar},`
     <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
     ${adminSectionHeader(section)}${section==='users'?roleNote:''}
@@ -645,6 +646,12 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
     results.innerHTML=listSkeleton();
     const { renderConsoleGuides } = await import('./guides.mjs?v=20261218.party-icons');
     if(active()) renderConsoleGuides(results);
+    return;
+  }
+  if(section==='tiers') {
+    results.innerHTML=listSkeleton();
+    const { connectTierAdmin } = await import('./tier-admin.mjs?v=20261218.tier-editor');
+    if(active()) connectTierAdmin(results,active);
     return;
   }
   if(section==='announcements') { connectAnnouncementsAdmin(results,api,active);return; }
