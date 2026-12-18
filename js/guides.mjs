@@ -562,8 +562,7 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
   };
   const teams = (style.teams ?? []).map(team => `<article class="guide-team"><h3>${e(team.name)} ${team.difficulty ? `<small> · ${e(team.difficulty)}</small>` : ''}</h3>
     <ul class="guide-team-members">${(team.members ?? []).map(member).join('')}</ul>
-    ${swaps(team)}
-    ${team.alt || team.note ? `<div class="gi-team-notes">${team.alt ? `<p>${e(team.alt)}</p>` : ''}${team.note ? `<p>${e(team.note)}</p>` : ''}</div>` : ''}</article>`).join('');
+    ${swaps(team)}</article>`).join('');
   const weapons = guide.weapons.map((weapon, index) => {
     const value = Number(weapon.rarity ?? catalogue.weaponRarity(weapon.name));
     const rarity = Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
@@ -671,7 +670,7 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
 }
 
 function readerPanels(pages, includeOverview = false) {
-  const tabs = pages.filter(([id])=>id!=='notes');
+  const tabs = pages.filter(([id])=>id!=='notes' && id!=='build');
   if (includeOverview) tabs.unshift(['overview','Overview']);
   const allIds = pages.map(([id])=>'gi-'+id).join(' ');
   return `<nav class="gi-nav" aria-label="Guide sections">${tabs.map(([id,label])=>
