@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261215.one-version';
+import { readDevShowcaseProfile, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261218.dev-public-showcase-rebase';
 
 const builds = new Map();
 const lifetimes = new Map();
@@ -20,12 +20,12 @@ export function loadBuild(id, playerId) {
   if (!playerId) {
     const known = builds.get(id);
     if (known && known.expires > Date.now()) return known.promise;
-    return api('build', { id, includePrivate: true });
+    return readDevShowcaseBuild(id);
   }
   const known = builds.get(id);
   if (known && known.expires > Date.now()) return known.promise;
   const entry = { playerId, expires: Date.now() + freshness };
-  entry.promise = api('build', { id, includePrivate: true }).catch(error => {
+  entry.promise = readDevShowcaseBuild(id).catch(error => {
     if (builds.get(id) === entry) builds.delete(id);
     throw error;
   });
@@ -42,7 +42,7 @@ export async function loadShowcase(build) {
   }
   const entry = { expires: Date.now() + freshness };
   builds.set(build.id, { playerId, expires: entry.expires, promise: Promise.resolve(build) });
-  entry.promise = api('profile', { id: playerId, includePrivate: true }).then(profile => {
+  entry.promise = readDevShowcaseProfile(playerId).then(profile => {
     if (lifetimes.get(playerId) !== entry) return [];
     const showcase = profile.showcase ?? [];
     for (const sibling of showcase.slice(0, 6)) {
