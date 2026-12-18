@@ -18,12 +18,17 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const text = (value, max = 4000) => String(value ?? '').trim().slice(0, max);
 const isRole = role => roles.includes(role);
 
+const ownOpenDraft = (actor, draft) => Boolean(actor?.id) && ['creator', 'owner'].includes(actor.role) &&
+  draft?.authorId === actor.id && ['draft', 'changes_requested'].includes(draft.status);
+
 export const can = {
   readPublished: () => true,
   create: actor => Boolean(actor?.id) && ['creator', 'owner'].includes(actor.role),
   review: actor => Boolean(actor?.id) && ['reviewer', 'owner'].includes(actor.role),
-  edit: (actor, draft) => Boolean(actor?.id) && can.create(actor) && draft?.authorId === actor.id &&
-    ['draft', 'changes_requested'].includes(draft.status),
+  edit: (actor, draft) => ownOpenDraft(actor, draft) ||
+    Boolean(actor?.id && actor.role === 'owner' && statuses.has(draft?.status)),
+  submit: ownOpenDraft,
+  discard: ownOpenDraft,
   view: (actor, draft) => Boolean(actor?.id) && Boolean(draft) && (draft.authorId === actor.id ||
     actor.role === 'owner' || (actor.role === 'reviewer' && draft.status === 'in_review')),
   // Reviewers never approve their own work; only the Owner may.
@@ -110,6 +115,7 @@ export function createGuideStore({ storage, seed = [], now = () => new Date().to
       const draft = {
         id: 'draft-' + (++state.seq), slug: key, authorId: actor.id, authorName: text(actor.name, 80),
         status: 'draft', baseRevision: base?.revision ?? 0, content, feedback: '', createdAt: now(), updatedAt: now(),
+        ...(actor.role === 'owner' && base?.author ? { originalAuthor: base.author } : {}),
       };
       state.drafts.push(draft);
       persist();
@@ -117,7 +123,7 @@ export function createGuideStore({ storage, seed = [], now = () => new Date().to
     },
     updateDraft(actor, id, content) {
       const draft = findDraft(id);
-      if (!can.edit(actor, draft)) deny('You can only edit your own open drafts.');
+      if (!can.edit(actor, draft)) deny('Only the author or Owner can edit this draft.');
       draft.content = clone(content);
       draft.content.character = text(draft.content.character, 80) || draft.content.character;
       draft.updatedAt = now();
@@ -126,7 +132,7 @@ export function createGuideStore({ storage, seed = [], now = () => new Date().to
     },
     submit(actor, id) {
       const draft = findDraft(id);
-      if (!can.edit(actor, draft)) deny('You can only submit your own open drafts.');
+      if (!can.submit(actor, draft)) deny('You can only submit your own open drafts.');
       const problems = guideProblems(draft.content);
       if (problems.length) deny(problems.join(' '));
       draft.status = 'in_review';
@@ -155,7 +161,7 @@ export function createGuideStore({ storage, seed = [], now = () => new Date().to
       if (current) (state.history[draft.slug] ??= []).unshift({ revision: current.revision, updatedAt: current.updatedAt });
       state.published[draft.slug] = {
         ...clone(draft.content), id: 'guide-' + draft.slug, slug: draft.slug,
-        title: `${text(draft.content.character, 80)} Guide`, author: draft.authorName,
+        title: `${text(draft.content.character, 80)} Guide`, author: draft.originalAuthor || draft.authorName,
         reviewedBy: text(actor.name, 80), updatedAt: now().slice(0, 10), revision: (current?.revision ?? 0) + 1,
       };
       state.drafts = state.drafts.filter(item => item.id !== id);
@@ -164,7 +170,7 @@ export function createGuideStore({ storage, seed = [], now = () => new Date().to
     },
     discard(actor, id) {
       const draft = findDraft(id);
-      if (!can.edit(actor, draft)) deny('You can only discard your own open drafts.');
+      if (!can.discard(actor, draft)) deny('You can only discard your own open drafts.');
       state.drafts = state.drafts.filter(item => item.id !== id);
       persist();
     },
