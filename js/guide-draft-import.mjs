@@ -39,7 +39,12 @@ function style(value, index) {
     }} : {}),
     teams:rows(x.teams,item=>{
       const team = record(item);
-      return {name:string(team.name,100,true),difficulty:string(team.difficulty,30),members:names(team.members,4),alternatives:names(team.alternatives),swapSlot:string(team.swapSlot,1),alt:description(team.alt),note:description(team.note)};
+      const slotAlternatives = team.slotAlternatives === undefined ? undefined : Object.fromEntries(
+        Object.entries(record(team.slotAlternatives)).map(([slot,items])=>{
+          if (!['1','2','3','4'].includes(slot)) invalid();
+          return [slot,names(items)];
+        }));
+      return {name:string(team.name,100,true),difficulty:string(team.difficulty,30),members:names(team.members,4),alternatives:names(team.alternatives),swapSlot:string(team.swapSlot,1),...(slotAlternatives === undefined ? {} : {slotAlternatives}),alt:description(team.alt),note:description(team.note)};
     }),
     artifacts:{
       sets:rows(a.sets,item=>pick(item,x=>{

@@ -1,3 +1,4 @@
+import { teamSwapLists, teamSwapSelection } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 
@@ -78,7 +79,7 @@ function fields(list,o,ctx) {
     case 'weapons': return pick('weapons','name','Weapon',o.name)+select('rank','Recommendation',ranks,o.rank)+select('refinement','Refinement',['R1','R2','R3','R4','R5'],o.refinement)+note(o)+benchmarks(o);
     case 'sets': return pick('artifacts','name','Artifact set',o.name)+select('pieces','Pieces',['2','4'],o.pieces)+select('rank','Recommendation',ranks,o.rank)+note(o);
     case 'constellations': return select('level','Constellation',cons,o.level)+select('rank','Recommendation',[...ranks,'S+','S','A','B','C','D'],o.rank)+select('stop','Investment',['Recommended stop'],o.stop)+note(o)+benchmarks(o);
-    case 'teams': return field('name','Team name',o.name)+select('difficulty','Difficulty',['Easy','Moderate','Advanced'],o.difficulty)+teamSlots(o.members,ctx)+listView('alternatives',o.alternatives,ctx)+select('swapSlot','Slot for alternatives',['1','2','3','4'],o.swapSlot)+field('alt','Swap instructions',o.alt,'textarea')+note(o);
+    case 'teams': return field('name','Team name',o.name)+select('difficulty','Difficulty',['Easy','Moderate','Advanced'],o.difficulty)+teamSlots(o,ctx)+field('alt','Swap instructions',o.alt,'textarea')+note(o);
     case 'members': case 'alternatives': return pick('characters','item','Character',o.item);
     case 'substats': return select('item','Substat',[...stats,'HP','ATK','DEF'],o.item);
     case 'order': return select('item','Priority',talents,legacyCharacterLevel(o) ? '' : o.item);
@@ -90,22 +91,27 @@ function fields(list,o,ctx) {
 }
 // A team always has exactly four members, so the editor shows four fixed slots.
 export const teamSize = 4;
-function teamSlots(members=[], ctx) {
-  const slots = Array.from({length:teamSize}, (_, i) => members?.[i] ?? '');
+function teamSlots(team, ctx) {
+  const slots = Array.from({length:teamSize}, (_, i) => team.members?.[i] ?? '');
+  const {bySlot,suggestions} = teamSwapLists(team);
   return '<fieldset class="guide-edit-list guide-team-slots" data-edit-list="members" data-fixed-slots><legend>Team members (4 required)</legend>'
     +'<div data-edit-rows>'+slots.map((name,i)=>'<div class="guide-edit-row guide-team-slot" data-edit-row data-base="{}">'
-      +catalogPicker('characters','item','Slot '+(i+1),name,ctx.catalog)+'</div>').join('')+'</div></fieldset>';
+      +catalogPicker('characters','item','Slot '+(i+1),name,ctx.catalog)
+      +'<div data-slot-alternatives>'
+      +listView('alternatives',bySlot[i+1],ctx,{label:'Slot '+(i+1)+' alternatives',disabled:!name})
+      +'</div></div>').join('')+'</div></fieldset>'
+    +(suggestions.length?'<div data-unassigned-alternatives>'+listView('alternatives',suggestions,ctx,{label:'Unassigned suggestions'})+'</div>':'');
 }
 function rowView(list, value, ctx) {
   const o = typeof value === 'string' ? {item:value} : (value ?? {});
   return '<div class="guide-edit-row" data-edit-row data-list-kind="'+list+'" data-base="'+e(JSON.stringify(o))+'">'+fields(list,o,ctx)
     +'<div class="guide-edit-row-actions"><button type="button" class="button" data-row-up aria-label="Move up">↑</button><button type="button" class="button" data-row-down aria-label="Move down">↓</button><button type="button" class="button" data-row-remove>Remove</button></div></div>';
 }
-export function listView(list, rows=[], ctx={catalog:{}}) {
+export function listView(list, rows=[], ctx={catalog:{}}, {label=titles[list],disabled=false}={}) {
   const entries = list==='order' ? (rows ?? []).filter(entry=>!legacyCharacterLevel(entry)) : (rows ?? []);
-  return '<fieldset class="guide-edit-list" data-edit-list="'+list+'"><legend>'+titles[list]+'</legend>'
+  return '<fieldset class="guide-edit-list" data-edit-list="'+list+'"><legend>'+e(label)+'</legend>'
     +'<div data-edit-rows>' +entries.map(x=>rowView(list,x,ctx)).join('')+'</div>'
-    +'<button type="button" class="button" data-row-add>Add '+itemLabel[list]+'</button></fieldset>';
+    +'<button type="button" class="button" data-row-add'+(disabled?' disabled':'')+'>Add '+itemLabel[list]+'</button></fieldset>';
 }
 export function parseMainStatPriority(value) {
   const tokens=String(value ?? '').split(/\s*([>=])\s*/);
@@ -157,11 +163,19 @@ export function readList(root,kind,ctx) {
       const match=ctx.catalog.weapons?.find(row=>row.name===v.name);
       if(Number.isInteger(match?.rarity)) v.rarity=match.rarity;
     }
-    const result={...Object.fromEntries(Object.entries(base).filter(([k])=>!['name','rank','pieces','level','note','item','relation','talent','alt','members','alternatives','id','label','url','version','checked','value','text','stat','refinement','difficulty','personal','teamDps','basis','stop','swapSlot'].includes(k))),...v};
+    const result={...Object.fromEntries(Object.entries(base).filter(([k])=>!['name','rank','pieces','level','note','item','relation','talent','alt','members','alternatives','id','label','url','version','checked','value','text','stat','refinement','difficulty','personal','teamDps','basis','stop','swapSlot','slotAlternatives'].includes(k))),...v};
     if(kind==='teams') {
       result.members=readList(el,'members',ctx);
-      const alternatives=readList(el,'alternatives',ctx);
-      if(alternatives.length)result.alternatives=alternatives;
+      const fixed = scopedList(el,'members');
+      const slots = [...(fixed?.querySelector(':scope > [data-edit-rows]').children ?? [])];
+      const bySlot = teamSwapSelection(result.members,slots.map(slot=>({
+        original:values(slot).item,
+        alternatives:readList(slot.querySelector('[data-slot-alternatives]') ?? slot,'alternatives',ctx)
+      })));
+      if(Object.keys(bySlot).length)result.slotAlternatives=bySlot;
+      const unassigned = el.querySelector(':scope > [data-unassigned-alternatives]');
+      const suggestions = unassigned ? readList(unassigned,'alternatives',ctx) : [];
+      if(suggestions.length)result.alternatives=suggestions;
     }
     if(kind==='sets' && typeof base.pieces==='number' && String(base.pieces)===v.pieces)result.pieces=base.pieces;
     return result;
@@ -252,6 +266,9 @@ export function connectGuideFields(form, ctx) {
   function pickValue(picker, row) {
     const field = picker.querySelector('input[type="hidden"]');
     field.value = row.name;
+    const slot = picker.parentElement?.matches('.guide-team-slot') ? picker.parentElement : null;
+    const add = slot?.querySelector('[data-slot-alternatives] [data-row-add]');
+    if (add) add.disabled = false;
     picker.querySelector('[data-picked]').innerHTML = picture(row,row.name)+'<span>'+e(row.name)+'</span>';
     picker.querySelector('summary').setAttribute('aria-label',picker.firstElementChild.textContent+': '+row.name);
     field.dispatchEvent(new Event('change', {bubbles:true}));
