@@ -1189,13 +1189,21 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-hub .guide-hub-hero {
   border: 1px solid #e8c78399; border-radius: 16px;
   min-height: clamp(224px, 15vw, 340px); align-content: center;
+  background: linear-gradient(110deg, #100e20, #30204e 65%, #211832);
 }
 .guide-hub .guide-hub-hero::before {
-  background: linear-gradient(90deg, #100e20f5, #17132ad9 23%, transparent 58%),
-    url("home/guide-inazuma.webp") 65% 40% / cover no-repeat;
-  filter: none;
+  left: 24%;
+  background: url("home/official-inazuma.webp") center 15% / cover no-repeat;
+  filter: hue-rotate(36deg) saturate(1.35) brightness(1.25);
+  mask-image: linear-gradient(90deg, transparent, black 35%, #0009 75%, transparent);
 }
-.guide-hub .guide-hub-hero::after { background: none; }
+.guide-hub .guide-hub-hero::after {
+  background:
+    linear-gradient(90deg, #100e2080, #100e2055 41%, transparent 62%),
+    url("character-art/10000052.webp") calc(76% + clamp(182px, 15.2vw, 350px)) 18% / clamp(640px, 53.2vw, 1220px) auto no-repeat,
+    radial-gradient(ellipse at 75% 55%, #ae82ff99, transparent 38%),
+    linear-gradient(0deg, #160f2bb3, transparent 55%);
+}
 .guide-hub .guide-hub-hero h1 { font-size: clamp(2.4rem, 3.6vw, 4rem); }
 .guide-hub .guides-hero-head p:not(.guide-eyebrow) { max-width: min(52ch, 42vw); color: #eee9ff; }
 .hub-search {
@@ -1254,11 +1262,17 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-hub a.guide-category { grid-column: 1 / -1; }
   .guide-hub article.guide-category { min-height: 150px; justify-content: flex-end; }
   .guide-hub .guide-hub-hero { padding: 18px; }
-  .guide-hub .guide-hub-hero::before { background-position: 62% 40%; }
+
   .hub-search { width: min(340px, 100%); }
 }
 @media (max-width: 580px) {
-  .guide-hub .guide-hub-hero::after { background: linear-gradient(90deg, #110d21f2, #110d2188 51%, transparent 72%); }
+  .guide-hub .guide-hub-hero::before { left: 0; opacity: .65; }
+  .guide-hub .guide-hub-hero::after {
+    background-image: linear-gradient(90deg, #110d21f2, #110d21bb 54%, transparent 72%),
+      url("character-art/10000052.webp"), radial-gradient(ellipse at 75% 55%, #ae82ff99, transparent 38%);
+    background-size: auto, 510px auto, auto;
+    background-position: center, calc(79% + 158px) -21px, center;
+  }
   .guide-hub .guides-hero-head p:not(.guide-eyebrow) { font-size: .82rem; max-width: 49vw; }
   .guide-hub .guide-category[data-category="characters"] .guide-category-art { left: 39%; }
   .guide-hub .guide-category[data-category="characters"] .guide-category-art img { object-position: 25% center; }
