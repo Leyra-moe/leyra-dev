@@ -1079,3 +1079,99 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 /* "On banner" tag on guide cards shown on the home page. */
 .guide-card { position: relative; }
 .guide-card-banner { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 8px; border-radius: 999px; background: #ece5d8; color: #3d3846; font-size: .64rem; font-weight: 750; letter-spacing: .02em; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+
+/* Studio workspace: one section at a time; the public guide layout is unchanged. */
+.studio-editor-page { --studio-editor-accent: #d7b6ff; }
+.studio-editor-next[data-studio-element="pyro"] { --studio-editor-accent:#f5a090; }
+.studio-editor-next[data-studio-element="hydro"] { --studio-editor-accent:#9ccfff; }
+.studio-editor-next[data-studio-element="cryo"] { --studio-editor-accent:#ade3ed; }
+.studio-editor-next[data-studio-element="geo"] { --studio-editor-accent:#efc47e; }
+.studio-editor-next[data-studio-element="anemo"] { --studio-editor-accent:#9ce4cc; }
+.studio-editor-next[data-studio-element="dendro"] { --studio-editor-accent:#b3dc89; }
+.studio-editor-next[data-studio-element="electro"] { --studio-editor-accent:#d7b6ff; }
+.studio-editor-next { gap:clamp(10px,1.4vw,16px); min-width:0; }
+.studio-editor-next .studio-editor-head {
+  display:grid; grid-template-columns:auto minmax(0,1fr) minmax(6.6rem,9rem); gap:8px 13px;
+  align-items:center; padding:12px 16px; border-radius:14px;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--studio-editor-accent) 15%,#17121f),#161220 68%);
+}
+.studio-editor-next .studio-avatar { inline-size:58px; block-size:58px; }
+.studio-editor-next .studio-head-copy { gap:2px; }
+.studio-editor-next .studio-head h1 { font-size:clamp(1.2rem,2.4vw,1.8rem); margin:0; }
+.studio-editor-next .studio-progress { max-width:22rem; }
+.studio-editor-next .studio-version { margin:0; }
+.studio-editor-next .studio-version input { width:100%; min-width:0; }
+.studio-editor-next [data-studio-view][hidden], .studio-editor-next [data-studio-group][hidden] { display:none !important; }
+.studio-editor-next .studio-main > [data-studio-view] { scroll-margin-block-start:calc(var(--site-header-height,64px) + 60px); min-inline-size:0; }
+.studio-editor-next .studio-main { align-content:start; }
+.studio-editor-next .studio-layout { grid-template-columns:minmax(155px,198px) minmax(0,1fr); min-width:0; }
+.studio-editor-next .studio-side { min-width:0; }
+.studio-editor-next .studio-check { padding:9px 13px; }
+.studio-editor-next .studio-check summary { cursor:pointer; padding:4px 0; font-size:.82rem; }
+.studio-editor-next .studio-step { grid-template-columns:18px minmax(0,1fr) auto; gap:8px; }
+.studio-editor-next .studio-step[aria-current="true"] { color:var(--studio-editor-accent); background:#ffffff0b; box-shadow:inset 2px 0 currentColor; }
+.studio-editor-next .studio-section-glyph { color:var(--studio-editor-accent); display:flex; }
+.studio-editor-next .studio-step-mark { visibility:hidden; width:12px; height:12px; background-size:9px; }
+.studio-editor-next .studio-step[data-done="true"] .studio-step-mark { visibility:visible; }
+.studio-editor-next .studio-card { padding:clamp(12px,2vw,22px); }
+.studio-editor-next .studio-group { background:none; border:0; padding:0; min-width:0; }
+.studio-editor-next .studio-group > header { display:none; }
+.studio-editor-next .studio-group:has(> .guide-edit-list:only-child) { gap:0; }
+.studio-editor-next .guide-edit-list { min-width:0; }
+.studio-editor-next :is([data-edit-list="weapons"],[data-edit-list="sets"],[data-edit-list="teams"]) > [data-edit-rows] {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:12px;
+}
+.studio-editor-next [data-edit-list="teams"] > [data-edit-rows] { grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr)); }
+.studio-editor-next :is([data-list-kind="weapons"],[data-list-kind="sets"],[data-list-kind="teams"]) {
+  gap:10px; align-content:start; border-color:#c3a7ff2b;
+  background:linear-gradient(160deg,#bb9ae61a,#130f1b 65%);
+}
+.studio-editor-next :is([data-list-kind="weapons"],[data-list-kind="sets"]) summary { min-height:58px; }
+.studio-editor-next :is([data-list-kind="weapons"],[data-list-kind="sets"]) summary img { width:48px; height:48px; object-fit:contain; }
+.studio-editor-next .guide-team-slots > [data-edit-rows] { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.studio-editor-next .guide-team-slot { padding:0; border:0; background:transparent!important; overflow:hidden; }
+.studio-editor-next .guide-team-slot summary { min-height:82px; height:100%; padding:4px; background:linear-gradient(155deg,#302541,#1e172c); }
+.studio-editor-next .guide-team-slot summary [data-picked] { display:grid; justify-items:center; width:100%; gap:2px; font-size:.72rem; text-align:center; }
+.studio-editor-next .guide-team-slot summary [data-picked] > span { width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.studio-editor-next .guide-team-slot summary img { width:42px; height:42px; object-fit:contain; }
+.studio-editor-next .guide-team-slot summary::after { display:none; }
+.studio-editor-next [data-edit-rows] > .guide-edit-row:last-child > .guide-edit-row-actions [data-row-down] { display:none; }
+.studio-editor-next [data-edit-rows] > .guide-edit-row:not(:first-child) > .guide-edit-row-actions [data-row-up] { display:inline-flex; }
+.studio-editor-next .guide-edit-list > [data-row-add] { min-height:42px; }
+.studio-editor-next .studio-bar .guide-form-error:empty { display:none; }
+.studio-editor-next .studio-bar-actions button { min-width:0; }
+.studio-catalog-dialog {
+  box-sizing:border-box; width:min(660px,calc(100vw - 24px)); max-height:min(80dvh,740px); padding:16px; overflow:hidden;
+  color:var(--text); border:1px solid #735b8c; border-radius:18px; background:#1b1425; box-shadow:0 20px 70px #080510ba;
+}
+.studio-catalog-dialog[open] { display:grid; grid-template-rows:auto auto minmax(0,1fr); gap:10px; }
+.studio-catalog-dialog::backdrop { background:#0b0712c2; backdrop-filter:blur(4px); }
+.studio-catalog-dialog > header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.studio-catalog-dialog h2 { font-size:clamp(1.05rem,3vw,1.35rem); }
+.studio-catalog-dialog > .guide-field input { min-height:42px; }
+.studio-catalog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,135px),1fr)); align-content:start; gap:8px; overflow:auto; overscroll-behavior:contain; padding:2px; }
+.studio-catalog-tile {
+  min-height:94px; display:grid; justify-items:center; align-content:center; gap:4px; text-align:center;
+  padding:8px; border-radius:10px; border:1px solid #aa91c43d; color:#f3ecfd; background:linear-gradient(155deg,var(--studio-rarity,#342648),#251a32);
+}
+.studio-catalog-tile[data-rarity="5"] { --studio-rarity:#68452f; }
+.studio-catalog-tile[data-rarity="4"] { --studio-rarity:#503477; }
+.studio-catalog-tile[data-rarity="3"] { --studio-rarity:#2f4668; }
+.studio-catalog-tile:hover,.studio-catalog-tile:focus-visible { border-color:#e4c9ff; outline:1px solid #e4c9ff; }
+.studio-catalog-tile img { width:42px; height:42px; object-fit:contain; }
+.studio-catalog-tile small { display:block; font-size:.68rem; color:#ead3ab; }
+@media (max-width:900px) {
+  .studio-editor-next .studio-layout { grid-template-columns:minmax(0,1fr); }
+  .studio-editor-next .studio-step { grid-template-columns:15px auto; }
+  .studio-editor-next .studio-step-mark { display:none; }
+}
+@media (max-width:520px) {
+  .studio-editor-next .studio-editor-head { grid-template-columns:auto minmax(0,1fr) 6.2rem; padding:8px; gap:7px; }
+  .studio-editor-next .studio-avatar { width:44px; height:44px; }
+  .studio-editor-next .studio-version { font-size:.71rem; }
+  .studio-editor-next .studio-version input { padding:5px 7px; }
+  .studio-editor-next .studio-progress small { font-size:.64rem; }
+  .studio-editor-next .studio-bar { align-items:center; gap:5px 7px; }
+  .studio-editor-next .studio-bar-actions [data-action="preview"] span { display:inline; }
+  .studio-catalog-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

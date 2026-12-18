@@ -5,7 +5,7 @@ import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from '.
 import { publishedGameDetail } from './game-details.mjs';
 import { constellationInfo, localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.constellation-icons';
 import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
-import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261218.dev-public-showcase-rebase';
+import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView, talentView } from './guide-editor-fields.mjs?v=20261218.studio-workspace';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
@@ -828,20 +828,20 @@ const clean = object => Object.fromEntries(Object.entries(object).filter(([, val
 function styleEditor(style, index, ctx, active = index === 0) {
   const a = style.artifacts ?? {};
   const t = style.talents ?? {};
-  const group = (title, hint, body) => `<section class="studio-group"><header><h3>${e(title)}</h3>${hint ? `<p>${e(hint)}</p>` : ''}</header>${body}</section>`;
+  const group = (id, title, hint, body) => `<section class="studio-group" data-studio-group="${id}" hidden><header><h3 tabindex="-1">${e(title)}</h3>${hint ? `<p>${e(hint)}</p>` : ''}</header>${body}</section>`;
   return `<fieldset class="guide-style-editor studio-style" data-style-index="${index}" data-style-base="${e(JSON.stringify(style))}" role="tabpanel"${active ? '' : ' hidden'}>
     <legend class="sr-only">Playstyle ${index + 1}</legend>
     <input type="hidden" name="id" value="${e(style.id ?? 'style-' + (index + 1))}">
-    <div class="studio-style-basics">
+    <div class="studio-style-basics" data-studio-group="studio-playstyles" hidden>
       <label class="guide-field"><span>Playstyle name</span><input name="name" value="${e(style.name ?? '')}" maxlength="60" placeholder="e.g. Triple Geo" data-style-name></label>
       <label class="guide-field"><span>When to play it</span><textarea name="summary" rows="2" placeholder="One or two sentences on when this setup is the right pick.">${e(style.summary ?? '')}</textarea></label>
     </div>
-    ${group('Teams', 'Pick all four members of each team. Add alternatives for players who lack a unit.', listView('teams', style.teams, ctx))}
-    ${group('Artifacts', 'Sets first, then main stats per slot.', listView('sets', a.sets, ctx) + statsView(a, t, ctx))}
-    ${group('Energy Recharge', 'How much ER the character needs in each situation.', listView('er', style.er, ctx))}
-    ${group('Rotation', 'Short steps in the order you press them.', listView('rotation', style.rotation, ctx))}
-    ${group('Why it works', 'Explain the reasoning behind the build in a few points.', listView('why', style.why, ctx))}
-    <div class="studio-style-foot"><button type="button" class="button guide-danger" data-remove-style>${icon('trash', 14)} Remove this playstyle</button></div>
+    ${group('studio-artifacts','Artifacts', 'Pick sets, then add stat priorities for each slot.', listView('sets', a.sets, ctx) + statsView(a, t, ctx, false))}
+    ${group('studio-teams','Teams', 'Build your recommended teams with four character portraits.', listView('teams', style.teams, ctx))}
+    ${group('studio-talents','Talents', 'Set upgrade priorities and recommended levels.', talentView(t, ctx))}
+    ${group('studio-rotation','Rotation', 'List the inputs in order.', listView('rotation', style.rotation, ctx))}
+    ${group('studio-notes','Energy & notes', '', listView('er', style.er, ctx) + listView('why', style.why, ctx))}
+    <div class="studio-style-foot" data-studio-group="studio-playstyles" hidden><button type="button" class="button guide-danger" data-remove-style>${icon('trash', 14)} Remove this playstyle</button></div>
   </fieldset>`;
 }
 
@@ -889,10 +889,19 @@ function studioChecklist(content) {
   if (!problems.length) return `<p class="studio-ready">${icon('spark', 14)} Ready to submit for review.</p>`;
   return `<ul class="studio-problems">${problems.map(problem => `<li><a href="#${problemStep(problem)}" data-step-link="${problemStep(problem)}">${e(problem)}</a></li>`).join('')}</ul>`;
 }
+const studioSections = [
+  ['studio-basics','Overview','nav-book'], ['studio-weapons','Weapons','sword'], ['studio-playstyles','Playstyles','spark'],
+  ['studio-artifacts','Artifacts','builds'], ['studio-teams','Teams','users'], ['studio-talents','Talents','spark'],
+  ['studio-rotation','Rotation','refresh'], ['studio-notes','Energy & notes','notes'], ['studio-constellations','Constellations','spark'],
+];
+const styleSections = new Set(studioSections.slice(2,8).map(([id])=>id));
 function studioStepNav(content) {
-  return studioSteps.map(step => `<a href="#${step.id}" class="studio-step" data-step-link="${step.id}" data-done="${step.done(content)}">
-    <span class="studio-step-mark" aria-hidden="true"></span><span>${e(step.label)}</span>${step.optional ? '<small>Optional</small>' : ''}
-    <span class="sr-only">${step.done(content) ? 'complete' : step.optional ? 'optional' : 'needs work'}</span></a>`).join('');
+  return studioSections.map(([id,label,glyph]) => {
+    const step = studioSteps.find(item=>item.id===id);
+    return `<a href="#${id}" class="studio-step" data-step-link="${id}" data-done="${step?.done(content) === true}">
+      <span class="studio-section-glyph" aria-hidden="true">${icon(glyph,16)}</span><span>${e(label)}</span><span class="studio-step-mark" aria-hidden="true"></span>
+    </a>`;
+  }).join('');
 }
 function styleTabs(styles) {
   return styles.map((style, index) => `<button type="button" role="tab" class="studio-tab" data-style-tab="${index}" aria-selected="${index === 0}">${e(style.name?.trim() || 'Playstyle ' + (index + 1))}</button>`).join('');
@@ -902,7 +911,7 @@ function editorView(draft, ctx, character) {
   const c = draft.content;
   const progress = draftProgress(c);
   const image = character?.image || '';
-  return `<form class="guide-editor studio-editor" data-editor="${e(draft.id)}" novalidate>
+  return `<form class="guide-editor studio-editor studio-editor-next" data-editor="${e(draft.id)}" data-studio-element="${e(character?.element?.toLowerCase() || '')}" novalidate>
     <header class="studio-head studio-editor-head">
       <div class="studio-avatar">${image ? `<img src="${e(image)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ''}</div>
       <div class="studio-head-copy">
@@ -910,34 +919,34 @@ function editorView(draft, ctx, character) {
         <h1>${e(c.character)} Guide</h1>
         <div class="studio-progress" data-progress><span style="--value:${progress.done / progress.total}"></span><small>${progress.done} of ${progress.total} required sections done</small></div>
       </div>
+      <label class="guide-field studio-version"><span>Game version</span><input name="patch" value="${e(c.patch ?? '').replace(/^—$/, '')}" maxlength="12" placeholder="7.3" inputmode="decimal"></label>
     </header>
     ${draft.status === 'changes_requested' && draft.feedback ? `<aside class="guide-feedback studio-feedback" role="note"><strong>Feedback from ${e(draft.reviewerName ?? 'a reviewer')}</strong><p>${e(draft.feedback)}</p></aside>` : ''}
     <div class="studio-layout">
       <aside class="studio-side">
         <nav class="studio-steps" aria-label="Guide sections" data-steps>${studioStepNav(c)}</nav>
-        <div class="studio-check"><h2>Before you submit</h2><div data-checklist>${studioChecklist(c)}</div></div>
+        <details class="studio-check"><summary>Review checklist</summary><div data-checklist>${studioChecklist(c)}</div></details>
       </aside>
       <div class="studio-main">
-        <section class="studio-card" id="studio-basics" aria-labelledby="studio-basics-title">
-          <header><h2 id="studio-basics-title">Basics</h2><p>What readers see first under the character name.</p></header>
+        <section class="studio-card" id="studio-basics" data-studio-view="studio-basics" aria-labelledby="studio-basics-title">
+          <header><h2 id="studio-basics-title" tabindex="-1">Overview</h2><p>Write the one-line summary readers see below the character name.</p></header>
           <label class="guide-field"><span>Summary</span><input name="tagline" value="${e(c.tagline ?? '').replace(/^—$/, '')}" maxlength="160" placeholder="e.g. On-field Geo DPS who turns Hydro teammates into Lunar-Crystallize damage." data-count="160"><small class="studio-count" data-count-for="tagline"></small></label>
-          <label class="guide-field studio-narrow"><span>Game version</span><input name="patch" value="${e(c.patch ?? '').replace(/^—$/, '')}" maxlength="12" placeholder="7.2" inputmode="decimal"></label>
         </section>
-        <section class="studio-card" id="studio-weapons" aria-labelledby="studio-weapons-title">
+        <section class="studio-card" id="studio-weapons" data-studio-view="studio-weapons" aria-labelledby="studio-weapons-title" hidden>
           <header><h2 id="studio-weapons-title">Weapons</h2><p>Best first. Mark cheap options as Budget so free-to-play readers find them.</p></header>
           ${listView('weapons', c.weapons, ctx)}
         </section>
-        <section class="studio-card" id="studio-constellations" aria-labelledby="studio-constellations-title">
+        <section class="studio-card" id="studio-constellations" data-studio-view="studio-constellations" aria-labelledby="studio-constellations-title" hidden>
           <header><h2 id="studio-constellations-title">Constellations <small>Optional</small></h2><p>Only the ones worth pulling for, with a short reason.</p></header>
           ${listView('constellations', c.constellations, ctx)}
         </section>
-        <section class="studio-card" id="studio-playstyles" aria-labelledby="studio-playstyles-title">
-          <header><h2 id="studio-playstyles-title">Playstyles</h2><p>Each playstyle has its own teams, artifacts, talents, ER and rotation. Readers switch between them.</p></header>
+        <section class="studio-card" id="studio-playstyles" data-studio-view="style" aria-labelledby="studio-playstyles-title" hidden>
+          <header><h2 id="studio-playstyles-title" tabindex="-1">Playstyles</h2></header>
           <div class="studio-tabs"><div role="tablist" aria-label="Playstyles" data-style-tabs>${styleTabs(c.playstyles ?? [])}</div>
             <button type="button" class="button studio-add-style" data-add-style>${icon('spark', 14)} Add playstyle</button></div>
           <div data-styles>${(c.playstyles ?? []).map((style, index) => styleEditor(style, index, ctx)).join('')}</div>
         </section>
-        <section class="studio-card studio-danger-zone">
+        <section class="studio-card studio-danger-zone" data-studio-view="studio-basics">
           <header><h2>Discard draft</h2><p>Deletes this draft from this browser. ${draft.baseRevision ? 'The published guide stays as it is.' : ''}</p></header>
           <button class="button guide-danger" type="button" data-discard>${icon('trash', 14)} Discard draft</button>
         </section>
@@ -1034,11 +1043,14 @@ function connectEditor(content, form, draft, ctx, actor) {
   const stylesRoot = form.querySelector('[data-styles]');
   const tabs = form.querySelector('[data-style-tabs]');
   let timer, dirty = false, styleSerial = stylesRoot.children.length;
+  let section = 'studio-basics';
   connectGuideFields(form, ctx);
 
   const refresh = saved => {
     const c = saved?.content ?? readEditor(form, draft, ctx);
-    form.querySelector('[data-steps]').innerHTML = studioStepNav(c);
+    for (const step of studioSteps) {
+      form.querySelector('[data-steps] [data-step-link="' + step.id + '"]').dataset.done = String(step.done(c));
+    }
     form.querySelector('[data-checklist]').innerHTML = studioChecklist(c);
     const progress = draftProgress(c);
     const bar = form.querySelector('[data-progress]');
@@ -1076,7 +1088,8 @@ function connectEditor(content, form, draft, ctx, actor) {
   form.addEventListener('input', event => { if (!event.target.matches('[data-catalog-search]')) schedule(); });
   form.addEventListener('change', event => { if (!event.target.matches('[data-catalog-search]')) schedule(); });
   form.addEventListener('click', event => {
-    if (event.target.closest('[data-row-add],[data-row-remove],[data-row-up],[data-pick-name]')) setTimeout(schedule);
+    const add = event.target.closest('[data-row-add]');
+    if (add && !['weapons','sets','alternatives'].includes(add.closest('[data-edit-list]')?.dataset.editList)) setTimeout(schedule);
   });
 
   // Playstyle tabs.
@@ -1109,6 +1122,7 @@ function connectEditor(content, form, draft, ctx, actor) {
     stylesRoot.insertAdjacentHTML('beforeend', styleEditor({ name: '', id: 'style-' + Date.now() + '-' + styleSerial }, styleSerial++, ctx, false));
     renumber();
     select(panels().length - 1);
+    showSection('studio-playstyles', false);
     panels().at(-1).querySelector('[data-style-name]').focus();
     schedule();
   });
@@ -1125,14 +1139,32 @@ function connectEditor(content, form, draft, ctx, actor) {
     schedule();
   });
 
-  // Jump links from the step list and checklist.
+  function showSection(id, focus = true) {
+    const entry = studioSections.find(([key])=>key===id);
+    if (!entry) return;
+    section = id;
+    const isStyle = styleSections.has(id);
+    for(const panel of form.querySelectorAll('[data-studio-view]')) {
+      panel.hidden = panel.dataset.studioView !== (isStyle ? 'style' : id);
+    }
+    for(const group of form.querySelectorAll('[data-studio-group]')) group.hidden = group.dataset.studioGroup !== id;
+    for(const link of form.querySelectorAll('[data-steps] [data-step-link]')) {
+      if(link.dataset.stepLink===id) link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    }
+    form.querySelector('#studio-playstyles-title').textContent = entry[1];
+    if(focus){
+      const target = form.querySelector('[data-studio-view="' + (isStyle ? 'style' : id) + '"]');
+      const heading = target?.querySelector('h2');
+      if(heading){ heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+      target?.scrollIntoView({block:'start'});
+    }
+  }
   form.addEventListener('click', event => {
     const link = event.target.closest('[data-step-link]');
     if (!link) return;
     event.preventDefault();
-    const target = form.querySelector('#' + CSS.escape(link.dataset.stepLink));
-    target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    target?.querySelector('input:not([type="hidden"]),textarea,select,summary,button')?.focus({ preventScroll: true });
+    showSection(link.dataset.stepLink);
   });
 
   form.querySelector('[data-discard]').addEventListener('click', () => {
@@ -1149,7 +1181,8 @@ function connectEditor(content, form, draft, ctx, actor) {
         const problems = guideProblems(saved.content);
         if (problems.length) {
           error.textContent = 'Finish these first: ' + problems.join(' ');
-          form.querySelector('.studio-check')?.scrollIntoView({ block: 'nearest' });
+          form.querySelector('.studio-check').open = true;
+          showSection(problemStep(problems[0]));
           return;
         }
         store.submit(actor, saved.id);
@@ -1162,6 +1195,7 @@ function connectEditor(content, form, draft, ctx, actor) {
   const listeners = new AbortController();
   addEventListener('pagehide', flush, { signal: listeners.signal });
   addEventListener('leyra:routechange', () => { flush(); listeners.abort(); }, { signal: listeners.signal });
+  showSection(section, false);
   refresh();
 }
 
@@ -1253,8 +1287,9 @@ export async function showStudio(content, { params, isCurrent }) {
     }
     const [weapons, artifacts] = await Promise.all(['weapons', 'artifacts'].map(guideEquipmentCatalogue));
     if (!isCurrent()) return;
-    const ctx = buildEditorContext({ characters, weapons, artifacts });
-    content.innerHTML = `<div class="guide-page studio">${back}${editorView(draft, ctx, byName.get(draft.content.character))}</div>`;
+    const character = byName.get(draft.content.character);
+    const ctx = { ...buildEditorContext({ characters, weapons, artifacts }), weaponType: character?.weapon };
+    content.innerHTML = `<div class="guide-page studio studio-editor-page">${back}${editorView(draft, ctx, character)}</div>`;
     connectEditor(content, content.querySelector('[data-editor]'), draft, ctx, actor);
     return;
   }
