@@ -2,8 +2,8 @@ import { characterRarity } from './tier-rarity.mjs?v=20261204.tier-rarity';
 import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { gameAsset, gameImage, catalogue } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { applyBoard, effectiveBoard, readTierOverrides } from './tier-overrides.mjs?v=20261218.team-editor';
-import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261218.team-editor';
+import { applyBoard, effectiveBoard, readTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
+import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261218.not-ranked';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleDescriptions={'Main DPS':'On-field damage','Sub-DPS':'Off-field damage',Amplifier:'Buffs & debuffs',Sustain:'Healing & shields'};
 const roleIcons={'Main DPS':'sword','Sub-DPS':'energy',Amplifier:'amplifier',Sustain:'shield'};
@@ -27,9 +27,9 @@ export function tierList(root,active=()=>true,view,skeleton=false){
  if(view==='teams'||view==='all-teams'){teamTierList(root,skeleton);return;}
  let metadata=cachedTierMetadata??new Map();
  const edit=skeleton?null:readTierOverrides({roles,tiers});
- const effective=edit?.characters?applyBoard(characters,effectiveBoard(characters,{roles,tiers},compareWithinTier,edit)):{list:characters,compare:compareWithinTier};
+ const effective=edit?.characters||edit?.removed?applyBoard(characters,effectiveBoard(characters,{roles,tiers},compareWithinTier,edit),edit.people):{list:characters,compare:compareWithinTier};
  const reviewed=effective.list.filter(c=>c.tier);
- root.innerHTML=`${tierListHeading('Character Tier List', 'Ranked by character role', '7.2', edit?.characters?'Dev preview · Edited in the Leyra Console, this browser only':'Updated Dec 3, 2026 · Preview')}
+ root.innerHTML=`${tierListHeading('Character Tier List', 'Ranked by character role', '7.2', edit?.characters||edit?.removed?'Dev preview · Edited in the Leyra Console, this browser only':'Updated Dec 3, 2026 · Preview')}
  <div class="tier-controls">${tierListSwitch('characters')}${tierElementFilter('Character element',skeleton)}${rarityFilter(skeleton)}</div>
  <div data-tier-board class="tier-board"></div>
  <div class="tier-board-meta"><span data-tier-totals><strong>${new Set(reviewed.map(c=>c.name)).size}</strong> characters <span aria-hidden="true">·</span> <strong>${reviewed.length}</strong> role ratings</span>${tierMetaIndex()}</div>
@@ -53,8 +53,8 @@ export function tierList(root,active=()=>true,view,skeleton=false){
  function tile(c){
  const m=metadata.get(c.name.toLowerCase()+'|'+c.element)||metadata.get(c.name.toLowerCase()),art=m?.portrait||gameAsset('UI_AvatarIcon_'+c.asset),id=m?.id?.replace(/^c-/,'');
  const href=!skeleton&&/^\d+(?:-\d+)?$/.test(id??'')?'#characters/'+id:'';
- const label=`${c.name} · ${c.element} · C${c.constellation} · ${c.role} · ${c.tier}`;
- const content=`<span class="tier-avatar">${skeleton?'<span class="skeleton-shape tier-avatar-placeholder"></span>':`<img src="${e(gameImage(art))}" alt="" width="68" height="68" loading="lazy" data-fallback referrerpolicy="no-referrer">`}<small class="tier-constellation">C${c.constellation}</small></span><strong class="tier-character-name">${e(c.name)}</strong>`;
+ const label=`${c.name} · ${c.element}${Number.isInteger(c.constellation)?' · C'+c.constellation:''} · ${c.role} · ${c.tier}`;
+ const content=`<span class="tier-avatar">${skeleton?'<span class="skeleton-shape tier-avatar-placeholder"></span>':`<img src="${e(gameImage(art))}" alt="" width="68" height="68" loading="lazy" data-fallback referrerpolicy="no-referrer">`}${Number.isInteger(c.constellation)?`<small class="tier-constellation">C${c.constellation}</small>`:''}</span><strong class="tier-character-name">${e(c.name)}</strong>`;
  const team=c.role==='Main DPS'&&Object.hasOwn(synergyNotes,c.name)?synergyNotes[c.name]:null;
  const synergy=!skeleton&&team
   ? `<div class="tier-synergy-overlay"><button class="tier-synergy-trigger" type="button" data-tier-synergy="${e(c.name)}" aria-haspopup="dialog" aria-controls="tier-synergy" aria-label="${e('Team synergy: '+c.name+' + '+team.partner)}"><span class="tier-synergy-chip" aria-hidden="true"><img src="${e(partnerArt(team.partner))}" width="24" height="24" alt="" loading="lazy" referrerpolicy="no-referrer"></span></button></div>`:'';

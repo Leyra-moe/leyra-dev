@@ -5,7 +5,7 @@ import { characters } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { routeHref } from './routes.mjs?v=20261218.guide-hub';
-import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261218.team-editor';
+import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
 import { roles as tierRoles, tiers as tierNames } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -152,7 +152,9 @@ function teamCard(team, index, skeleton) {
 }
 
 export function teamTierList(root, skeleton = false) {
-  const edit = skeleton ? null : readTierOverrides({ roles: tierRoles, tiers: tierNames })?.teams;
+  const overrides = skeleton ? null : readTierOverrides({ roles: tierRoles, tiers: tierNames });
+  const edit = overrides?.teams;
+  for (const [name, person] of Object.entries(overrides?.people ?? {})) if (!members.has(name)) members.set(name, person);
   const list = orderTeams(ranked, edit, teamMemberElement);
   root.innerHTML=`${tierListHeading('Team Tier List', 'Ranked by measured team DPS', patch.version, 'Reviewed ' + patch.reviewed)}
     <div class="tier-controls">${tierListSwitch('teams')}${tierElementFilter('Carry element',skeleton)}

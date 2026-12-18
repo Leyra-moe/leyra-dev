@@ -370,3 +370,17 @@ details.admin-role-note > p { margin:.45rem 0 0; }
 .tier-team-dialog input,.tier-team-dialog textarea{min-height:40px;padding:8px 11px;border:1px solid #ffffff26;border-radius:9px;background:#0f0c15;color:inherit;font:inherit;font-size:.92rem;font-weight:500}
 .tier-team-dialog textarea{resize:vertical}
 .tier-team-dialog input:focus-visible,.tier-team-dialog textarea:focus-visible{outline:2px solid #c8acfa;outline-offset:1px;border-color:transparent}
+.tier-edit-pool{display:grid;gap:8px;padding:12px;border:1px dashed #e3cf9f55;border-radius:12px;background:#ffffff05}
+.tier-edit-pool-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.tier-edit-pool-head h3{margin:0;font-size:1rem}
+.tier-edit-pool-head h3 small{margin-left:4px;color:var(--muted,#aaa);font-size:.78rem;font-weight:600}
+.tier-edit-pool-head p{margin:3px 0 0;color:var(--muted,#aaa);font-size:.8rem}
+.tier-edit-pool-add{display:flex;gap:6px}
+.tier-edit-pool-add input{width:200px;min-height:36px;padding:6px 10px;border:1px solid #ffffff26;border-radius:9px;background:#0f0c15;color:inherit;font:inherit;font-size:.86rem}
+.tier-edit-pool-items{min-height:70px}
+.tier-edit-chip button{position:relative}
+.tier-edit-chip em{position:absolute;top:-6px;right:-4px;padding:1px 6px;border-radius:999px;background:#ece5d8;color:#3d3846;font-size:.58rem;font-style:normal;font-weight:750}
+.tier-edit-place{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;color:var(--muted,#aaa);font-size:.8rem}
+.tier-edit-place .button{min-width:38px;padding-inline:8px}
+@media(max-width:620px){.tier-edit-pool-add{width:100%}.tier-edit-pool-add input{flex:1;width:auto}.tier-edit-place .button{flex:0 0 auto}}
+.tier-editor:has(.tier-edit-tools:not([hidden])){padding-bottom:150px}

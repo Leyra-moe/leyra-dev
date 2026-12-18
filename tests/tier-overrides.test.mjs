@@ -66,3 +66,20 @@ test('new and edited teams are cleaned, merged and ordered', async () => {
   assert.equal(list[2].edited, true);
   assert.equal(list[2].loadoutKey, undefined, 'changed members drop the measured loadout');
 });
+
+test('hidden characters leave a role and new characters can join one', () => {
+  const edit = cleanTierOverrides({
+    characters: { 'Main DPS': { SS: ['New', 'A'], S: ['C'], A: [] } },
+    removed: { 'Main DPS': ['B'], Healer: ['A'] },
+    people: { New: { element: 'Cryo', asset: 'New_01' }, Bad: { element: 'Fire', asset: 'x' } },
+  }, shape);
+  assert.deepEqual(Object.keys(edit.removed), ['Main DPS']);
+  assert.deepEqual(Object.keys(edit.people), ['New']);
+  const board = effectiveBoard(characters, shape, compare, edit);
+  assert.deepEqual(board['Main DPS'], { SS: ['New', 'A'], S: ['C'], A: [] });
+  const { list } = applyBoard(characters, board, edit.people);
+  assert.equal(list.some(c => c.name === 'B' && c.role === 'Main DPS'), false);
+  assert.deepEqual(list.find(c => c.name === 'New'), { name: 'New', element: 'Cryo', role: 'Main DPS', tier: 'SS', score: 0, constellation: null, asset: 'New_01', added: true });
+  const onlyRemoved = effectiveBoard(characters, shape, compare, cleanTierOverrides({ removed: { 'Main DPS': ['A'] } }, shape));
+  assert.deepEqual(onlyRemoved['Main DPS'].SS, ['B']);
+});

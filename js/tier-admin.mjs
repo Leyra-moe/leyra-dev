@@ -1,7 +1,7 @@
 // Leyra Console: edit the Character and Team Tier Lists (Dev preview, saved in this browser).
 import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
-import { teamMemberElement, teamMemberNames, teamRanking } from './team-tier-list.mjs?v=20261218.team-editor';
-import { buildTeams, cleanTeam, effectiveBoard, publishedBoard, readTierOverrides, writeTierOverrides } from './tier-overrides.mjs?v=20261218.team-editor';
+import { teamMemberElement, teamMemberNames, teamRanking } from './team-tier-list.mjs?v=20261218.not-ranked';
+import { buildTeams, cleanTeam, effectiveBoard, publishedBoard, readTierOverrides, writeTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { routeHref } from './routes.mjs?v=20261218.guide-hub';
 
@@ -9,6 +9,17 @@ const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&
 const shape = { roles, tiers };
 const tierClass = tier => tier.replace('+', 'plus').toLowerCase();
 const assets = new Map(characters.map(c => [c.name, c]));
+const publishedNames = new Set(characters.map(c => c.name));
+// Released characters from the local catalogue; Traveler and Miliastra avatars are left out.
+async function loadCatalogue() {
+  try {
+    const data = await (await fetch(new URL('../assets/data/collection-catalogue.json', import.meta.url))).json();
+    return (data.characters ?? []).flatMap(c => {
+      const asset = /^UI_AvatarIcon_([A-Za-z0-9_]{1,60})$/.exec(c.icon ?? '')?.[1];
+      return asset && c.element && !/^(Traveler|Aether|Lumine|Manekina?)$/.test(c.name) ? [{ name: c.name, element: c.element, asset }] : [];
+    });
+  } catch { return []; }
+}
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export function connectTierAdmin(root, active = () => true) {
@@ -16,6 +27,13 @@ export function connectTierAdmin(root, active = () => true) {
   const ranked = teamRanking();
   const saved = readTierOverrides(shape);
   let board = effectiveBoard(characters, shape, compareWithinTier, saved);
+  let removed = structuredClone(saved?.removed ?? {});
+  let people = { ...(saved?.people ?? {}) };
+  let newcomers = [];
+  const extraPool = Object.fromEntries(roles.map(r => [r, []]));
+  const person = name => assets.get(name) ?? people[name] ?? newcomers.find(c => c.name === name);
+  const onBoard = (r, name) => tiers.some(tier => board[r][tier].includes(name));
+  const pool = r => [...new Set([...(removed[r] ?? []), ...extraPool[r], ...newcomers.map(c => c.name)])].filter(name => !onBoard(r, name));
   const publishedKeys = ranked.map(t => t.title);
   const blankTeams = () => ({ order: [...publishedKeys], hidden: [], edits: {}, added: [] });
   let teams = saved?.teams ? { ...blankTeams(), ...saved.teams } : blankTeams();
@@ -26,17 +44,23 @@ export function connectTierAdmin(root, active = () => true) {
   let view = 'characters', role = roles[0], selected = '', status = '';
 
   const teamsChanged = () => !same(teams.order, publishedKeys) || teams.hidden.length > 0 || Object.keys(teams.edits).length > 0 || teams.added.length > 0;
-  const edited = () => !same(board, published) || teamsChanged();
+  const hasRemoved = () => Object.values(removed).some(list => list.length);
+  const edited = () => !same(board, published) || hasRemoved() || teamsChanged();
   function save(message) {
     const characterEdit = same(board, published) ? undefined : board;
     const teamEdit = teamsChanged() ? teams : undefined;
-    writeTierOverrides(characterEdit || teamEdit ? { characters: characterEdit, teams: teamEdit } : null);
+    // Keep element and icon for every character that is not in the published data yet.
+    const used = new Set([...roles.flatMap(r => tiers.flatMap(tier => board[r][tier])), ...teams.added.flatMap(t => t.members), ...Object.values(teams.edits).flatMap(t => t.members)]);
+    const keep = Object.fromEntries([...used].filter(name => !publishedNames.has(name)).flatMap(name => { const p = person(name); return p ? [[name, { element: p.element, asset: p.asset }]] : []; }));
+    const removedEdit = hasRemoved() ? removed : undefined;
+    const peopleEdit = Object.keys(keep).length ? keep : undefined;
+    writeTierOverrides(characterEdit || teamEdit || removedEdit ? { characters: characterEdit, teams: teamEdit, removed: removedEdit, people: peopleEdit } : null);
     status = message;
     paint();
   }
 
   const chip = name => {
-    const c = assets.get(name);
+    const c = person(name);
     const art = gameImage(gameAsset('UI_AvatarIcon_' + (c?.asset ?? name)));
     return `<li class="tier-edit-chip ranking-element--${e((c?.element ?? '').toLowerCase())}" draggable="true" data-name="${e(name)}">
       <button type="button" data-select="${e(name)}" aria-pressed="${selected === name}"><img src="${e(art)}" alt="" width="44" height="44" loading="lazy" referrerpolicy="no-referrer" data-fallback><span>${e(name)}</span></button></li>`;
@@ -45,17 +69,29 @@ export function connectTierAdmin(root, active = () => true) {
   function characterView() {
     const where = selected ? tiers.find(tier => board[role][tier].includes(selected)) : '';
     const spot = where ? board[role][where].indexOf(selected) : -1;
+    const waiting = pool(role);
+    const inPool = Boolean(selected) && !where;
+    const fresh = name => newcomers.some(c => c.name === name) && !publishedNames.has(name);
     return `<div class="tier-edit-roles" role="group" aria-label="Role">${roles.map(r => `<button type="button" class="team-element-option" data-role="${e(r)}" aria-pressed="${r === role}">${e(r)}</button>`).join('')}</div>
-      <p class="tier-edit-hint">Drag characters between tiers, or select one and use the buttons. Order inside a tier runs left to right.</p>
+      <p class="tier-edit-hint">Drag characters between tiers, or select one and use the buttons. Order inside a tier runs left to right. Drag a character to Not ranked to hide it from this role.</p>
       <div class="tier-edit-board">${tiers.map(tier => `<section class="tier-edit-row tier-band-${tierClass(tier)}" data-tier="${tier}" aria-label="${tier} tier">
         <div class="tier-edit-label"><strong>${tier}</strong><small>${board[role][tier].length}</small></div>
         <ol class="tier-edit-items" data-drop="${tier}">${board[role][tier].map(chip).join('') || '<li class="tier-edit-empty">Drop here</li>'}</ol></section>`).join('')}</div>
+      <section class="tier-edit-pool" aria-labelledby="tier-pool-title">
+        <div class="tier-edit-pool-head"><div><h3 id="tier-pool-title">Not ranked <small>${waiting.length}</small></h3>
+          <p>New characters land here. Characters you hide from ${e(role)} wait here too and are not shown on the Tier List.</p></div>
+          <form class="tier-edit-pool-add" data-pool-add><label class="sr-only" for="tier-pool-name">Add a character to Not ranked</label>
+            <input id="tier-pool-name" name="name" list="tier-character-names" placeholder="Add any character…" autocomplete="off"><button type="submit" class="button">Add</button></form></div>
+        <ol class="tier-edit-items tier-edit-pool-items" data-drop="pool">${waiting.map(name => chip(name).replace('</span></button>', fresh(name) ? '</span><em>New</em></button>' : '</span></button>')).join('') || '<li class="tier-edit-empty">Nothing waiting. Drop a character here to hide it from this role.</li>'}</ol>
+      </section>
       <div class="tier-edit-tools" ${selected ? '' : 'hidden'}>
-        <strong>${e(selected)}</strong><span>${e(where)} · #${spot + 1}</span>
+        <strong>${e(selected)}</strong><span>${inPool ? 'Not ranked' : e(where) + ' · #' + (spot + 1)}</span>
+        ${inPool ? `<span class="tier-edit-place">Add to ${tiers.map(tier => `<button type="button" class="button" data-place="${tier}">${tier}</button>`).join('')}</span>` : `
         <button type="button" class="button" data-move="up" ${where === tiers[0] ? 'disabled' : ''}>▲ Higher tier</button>
         <button type="button" class="button" data-move="down" ${where === tiers.at(-1) ? 'disabled' : ''}>▼ Lower tier</button>
         <button type="button" class="button" data-move="left" ${spot <= 0 ? 'disabled' : ''}>◀ Earlier</button>
         <button type="button" class="button" data-move="right" ${!where || spot >= board[role][where].length - 1 ? 'disabled' : ''}>Later ▶</button>
+        <button type="button" class="button" data-move="pool">Not ranked</button>`}
         <button type="button" class="button" data-select="">Done</button>
       </div>`;
   }
@@ -137,8 +173,16 @@ export function connectTierAdmin(root, active = () => true) {
         <button type="button" class="button" data-team-cancel>Cancel</button>
         <button type="button" class="button primary" data-team-save>Save team</button>
       </div>
-    </form><datalist id="tier-team-names">${memberNames.map(member => `<option value="${e(member)}"></option>`).join('')}</datalist></dialog>`;
+    </form><datalist id="tier-team-names"></datalist></dialog><datalist id="tier-character-names"></datalist>`;
   const body = root.querySelector('[data-tier-editor-body]');
+  const fillNames = () => {
+    const all = [...new Set([...memberNames, ...newcomers.map(c => c.name), ...Object.keys(people)])].sort((a, b) => a.localeCompare(b));
+    for (const name of all) knownMember.add(name);
+    const options = all.map(name => `<option value="${e(name)}"></option>`).join('');
+    root.querySelector('#tier-team-names').innerHTML = options;
+    root.querySelector('#tier-character-names').innerHTML = options;
+  };
+  fillNames();
   const dialog = root.querySelector('.tier-team-dialog');
 
   function paint() {
@@ -162,6 +206,14 @@ export function connectTierAdmin(root, active = () => true) {
   function moveCharacter(name, tier, index) {
     const list = board[role];
     for (const t of tiers) list[t] = list[t].filter(entry => entry !== name);
+    if (tier === 'pool') {
+      if (tiers.some(t => published[role][t].includes(name))) removed = { ...removed, [role]: [...new Set([...(removed[role] ?? []), name])] };
+      else if (!newcomers.some(c => c.name === name)) extraPool[role] = [...new Set([...extraPool[role], name])];
+      save(`${name} is now not ranked as ${role}.`);
+      return;
+    }
+    removed = { ...removed, [role]: (removed[role] ?? []).filter(entry => entry !== name) };
+    extraPool[role] = extraPool[role].filter(entry => entry !== name);
     const target = list[tier];
     target.splice(Math.max(0, Math.min(index ?? target.length, target.length)), 0, name);
     save(`${name} moved to ${tier}.`);
@@ -175,11 +227,15 @@ export function connectTierAdmin(root, active = () => true) {
     if (target.hasAttribute('data-select')) { selected = selected === target.dataset.select ? '' : target.dataset.select; paint(); return; }
     if (target.hasAttribute('data-reset')) {
       board = structuredClone(published);
+      removed = {};
+      for (const r of roles) extraPool[r] = [];
       teams = blankTeams();
       selected = '';
       save('Reset to the published Tier List.');
       return;
     }
+    if (target.dataset.place && selected) { moveCharacter(selected, target.dataset.place); return; }
+    if (target.dataset.move === 'pool' && selected) { moveCharacter(selected, 'pool'); return; }
     if (target.dataset.move && selected) {
       const where = tiers.find(tier => board[role][tier].includes(selected));
       const spot = board[role][where].indexOf(selected);
@@ -223,6 +279,18 @@ export function connectTierAdmin(root, active = () => true) {
   });
 
   dialog.querySelector('form').addEventListener('submit', event => { event.preventDefault(); submitTeamForm(); });
+  root.addEventListener('submit', event => {
+    const form = event.target.closest('[data-pool-add]');
+    if (!form) return;
+    event.preventDefault();
+    const name = form.elements.name.value.trim();
+    if (!knownMember.has(name) || !person(name)) { status = `${name || 'That name'} is not a known character.`; paint(); return; }
+    if (onBoard(role, name)) { status = `${name} is already ranked as ${role}.`; paint(); return; }
+    extraPool[role] = [...new Set([...extraPool[role], name])];
+    selected = name;
+    status = `${name} added to Not ranked. Pick a tier to place them.`;
+    paint();
+  });
   // Drag and drop on desktop; the buttons cover touch and keyboard.
   let dragged = null;
   root.addEventListener('dragstart', event => {
@@ -244,6 +312,7 @@ export function connectTierAdmin(root, active = () => true) {
     if (dragged.name) {
       const zone = event.target.closest('[data-drop]');
       if (!zone) return;
+      if (zone.dataset.drop === 'pool') { if (onBoard(role, dragged.name)) moveCharacter(dragged.name, 'pool'); return; }
       const before = event.target.closest('[data-name]');
       let index = before ? board[role][zone.dataset.drop].indexOf(before.dataset.name) : undefined;
       const from = board[role][zone.dataset.drop].indexOf(dragged.name);
@@ -260,4 +329,11 @@ export function connectTierAdmin(root, active = () => true) {
   });
 
   paint();
+  loadCatalogue().then(list => {
+    if (!active()) return;
+    newcomers = list.filter(c => !publishedNames.has(c.name));
+    for (const c of list) if (!assets.has(c.name) && !people[c.name]) people[c.name] = { element: c.element, asset: c.asset };
+    fillNames();
+    paint();
+  });
 }

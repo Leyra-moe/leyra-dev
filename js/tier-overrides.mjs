@@ -4,6 +4,7 @@ import { demoAvailable } from './api.mjs?v=20261215.one-version';
 
 export const tierOverrideKey = 'leyra-dev.tier-list.v1';
 export const tierOverrideEvent = 'leyra:tier-overrides';
+const elements = ['Anemo', 'Geo', 'Electro', 'Dendro', 'Hydro', 'Pyro', 'Cryo'];
 const name = value => typeof value === 'string' && value.trim() && value.length <= 80;
 
 function storage() { try { return globalThis.localStorage; } catch { return undefined; } }
@@ -33,6 +34,14 @@ export function cleanTierOverrides(raw, { roles, tiers }) {
         (Array.isArray(groups[tier]) ? groups[tier] : []).filter(entry => name(entry) && !seen.has(entry) && seen.add(entry))]));
     }
   }
+  if (raw.removed && typeof raw.removed === 'object') {
+    result.removed = Object.fromEntries(roles.map(role => [role, Array.isArray(raw.removed[role]) ? [...new Set(raw.removed[role].filter(name))] : []]).filter(([, names]) => names.length));
+  }
+  // Characters that are not in the published data yet (for example a new release): element and icon only.
+  if (raw.people && typeof raw.people === 'object') {
+    result.people = Object.fromEntries(Object.entries(raw.people).flatMap(([key, person]) =>
+      name(key) && elements.includes(person?.element) && /^[A-Za-z0-9_]{1,60}$/.test(person?.asset ?? '') ? [[key, { element: person.element, asset: person.asset }]] : []).slice(0, 300));
+  }
   if (raw.teams && typeof raw.teams === 'object') {
     const order = Array.isArray(raw.teams.order) ? [...new Set(raw.teams.order.filter(name))] : [];
     const hidden = Array.isArray(raw.teams.hidden) ? [...new Set(raw.teams.hidden.filter(name))] : [];
@@ -49,7 +58,7 @@ export function cleanTierOverrides(raw, { roles, tiers }) {
     }).slice(0, 200);
     result.teams = { order, hidden, edits, added };
   }
-  return result.characters || result.teams ? result : null;
+  return result.characters || result.teams || result.removed || result.people ? result : null;
 }
 
 export function readTierOverrides(shape) {
@@ -74,31 +83,43 @@ export function publishedBoard(characters, { roles, tiers }, compare) {
     characters.filter(c => c.role === role && c.tier === tier).sort(compare).map(c => c.name)]))]));
 }
 
-// Edited board on top of the published one. Characters missing from an edit keep their published place.
+// Edited board on top of the published one. Characters missing from an edit keep their published place,
+// unless they were moved to "Not ranked" (removed) for that role.
 export function effectiveBoard(characters, shape, compare, overrides) {
   const board = publishedBoard(characters, shape, compare);
+  const known = new Set([...characters.map(c => c.name), ...Object.keys(overrides?.people ?? {})]);
   for (const role of shape.roles) {
     const edit = overrides?.characters?.[role];
-    if (!edit) continue;
-    const known = new Set(shape.tiers.flatMap(tier => board[role][tier]));
-    const placed = new Set(shape.tiers.flatMap(tier => edit[tier]).filter(entry => known.has(entry)));
+    const removed = new Set(overrides?.removed?.[role] ?? []);
+    if (!edit && !removed.size) continue;
+    const placed = new Set(edit ? shape.tiers.flatMap(tier => edit[tier]).filter(entry => known.has(entry)) : []);
     board[role] = Object.fromEntries(shape.tiers.map(tier => [tier, [
-      ...edit[tier].filter(entry => known.has(entry)),
-      ...board[role][tier].filter(entry => !placed.has(entry)),
+      ...(edit?.[tier] ?? []).filter(entry => known.has(entry) && !removed.has(entry)),
+      ...board[role][tier].filter(entry => !placed.has(entry) && !removed.has(entry)),
     ]]));
   }
   return board;
 }
 
 // Characters with their edited tier, plus a comparator that follows the edited order.
-export function applyBoard(characters, board) {
+// Rows that left the board are dropped; characters placed in a new role get a new row.
+export function applyBoard(characters, board, people = {}) {
   const place = new Map();
   for (const [role, groups] of Object.entries(board))
     for (const [tier, names] of Object.entries(groups)) names.forEach((entry, index) => place.set(role + '|' + entry, { tier, index }));
-  const list = characters.map(c => {
+  const list = characters.flatMap(c => {
+    if (!c.tier) return [c];
     const spot = place.get(c.role + '|' + c.name);
-    return spot && c.tier && spot.tier !== c.tier ? { ...c, tier: spot.tier, edited: true } : c;
+    if (!spot) return [];
+    return [spot.tier !== c.tier ? { ...c, tier: spot.tier, edited: true } : c];
   });
+  const rows = new Set(characters.map(c => c.role + '|' + c.name));
+  for (const [key, { tier }] of place) {
+    if (rows.has(key)) continue;
+    const [role, entry] = [key.slice(0, key.indexOf('|')), key.slice(key.indexOf('|') + 1)];
+    const base = characters.find(c => c.name === entry) ?? people[entry];
+    if (base) list.push({ name: entry, element: base.element, role, tier, score: 0, constellation: null, asset: base.asset, added: true });
+  }
   const compare = (a, b) => (place.get(a.role + '|' + a.name)?.index ?? 1e6) - (place.get(b.role + '|' + b.name)?.index ?? 1e6) || a.name.localeCompare(b.name);
   return { list, compare };
 }
