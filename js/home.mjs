@@ -258,7 +258,7 @@ export function connectHomepage(root, {api, active, include, signIn}) {
   // Guides load once their shelf comes near the screen.
   const guides = root.querySelector('[data-home-guides]');
   let guideObserver;
-  const loadGuides = () => { guideObserver?.disconnect(); import('./guides.mjs?v=20261218.studio-workspace').then(({ renderHomeGuides }) => active() && renderHomeGuides(guides, { isCurrent: active })).catch(() => { if (active()) guides.hidden = true; }); };
+  const loadGuides = () => { guideObserver?.disconnect(); import('./guides.mjs?v=20261218.owner-guide-edits').then(({ renderHomeGuides }) => active() && renderHomeGuides(guides, { isCurrent: active })).catch(() => { if (active()) guides.hidden = true; }); };
   if (guides && typeof IntersectionObserver !== 'undefined') {
     guideObserver = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) loadGuides(); }, { rootMargin: '600px 0px' });
     guideObserver.observe(guides);

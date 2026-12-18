@@ -142,3 +142,38 @@ test('the shipped guides use four-member teams', () => {
   for (const guide of publishedGuides) for (const style of guide.playstyles)
     for (const team of style.teams) assert.equal(new Set(team.members).size, 4, `${guide.slug} ${team.name}`);
 });
+
+
+test('only the Owner can edit another author’s draft and keep its place in review', () => {
+  const store = createGuideStore({ storage: memory() });
+  const teammate = {id:'another-creator',role:'creator',name:'Another creator'};
+  const draft = store.createDraft(creator, {character:'Mavuika'});
+  const content = validContent('Mavuika');
+  for(const actor of [reader, reviewer, teammate, {role:'owner'}]){
+    assert.throws(()=>store.updateDraft(actor,draft.id,content),GuidePermissionError);
+  }
+  assert.equal(store.updateDraft(owner,draft.id,content).authorId,creator.id);
+  assert.throws(()=>store.submit(owner,draft.id),GuidePermissionError);
+  assert.throws(()=>store.discard(owner,draft.id),GuidePermissionError);
+  const submitted = store.submit(creator,draft.id);
+  const revised = store.updateDraft(owner,draft.id,{...content,tagline:'Owner review correction.'});
+  assert.equal(revised.status,'in_review');
+  assert.equal(revised.submittedAt,submitted.submittedAt);
+  assert.equal(revised.authorName,creator.name);
+  assert.throws(()=>store.updateDraft(reviewer,draft.id,content),GuidePermissionError);
+  assert.equal(store.published('mavuika'),null);
+  const published = store.publish(owner,draft.id);
+  assert.equal(published.author,creator.name);
+  assert.equal(published.tagline,'Owner review correction.');
+});
+
+test('owner revision keeps the existing publication and its original credit', () => {
+  const seed = [{...validContent('Mavuika'),slug:'mavuika',author:'Original Writer',revision:2}];
+  const store=createGuideStore({storage:memory(),seed});
+  const draft=store.createDraft(owner,{character:'Mavuika'});
+  store.updateDraft(owner,draft.id,{...draft.content,tagline:'Revised'});
+  store.submit(owner,draft.id);
+  assert.equal(store.published('mavuika').revision,2);
+  assert.equal(store.published('mavuika').tagline,seed[0].tagline);
+  assert.equal(store.publish(owner,draft.id).author,'Original Writer');
+});

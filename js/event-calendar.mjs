@@ -1,7 +1,7 @@
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
-import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261218.dev-public-showcase-rebase';
+import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261218.owner-guide-edits';
 import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.public-skeleton-parity';

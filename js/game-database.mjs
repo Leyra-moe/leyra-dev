@@ -1,6 +1,6 @@
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { travelerBase, travelerBases, travelerElement, travelerElements, travelerForm, travelerId, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
-import { slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
+import { slugify } from './guide-store.mjs?v=20261218.owner-guide-edits';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
 import { publishedGameDetail } from './game-details.mjs';
