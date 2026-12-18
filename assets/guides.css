@@ -1175,3 +1175,90 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .studio-editor-next .studio-bar-actions [data-action="preview"] span { display:inline; }
   .studio-catalog-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* Guides landing page */
+.guide-hub .guide-hub-hero {
+  border: 1px solid #e8c78399; border-radius: 16px;
+  min-height: clamp(224px, 15vw, 340px); align-content: center;
+}
+.guide-hub .guide-hub-hero::before {
+  background: linear-gradient(90deg, #100e20f5, #17132ad9 23%, transparent 58%),
+    url("home/guide-inazuma.webp") 65% 40% / cover no-repeat;
+  filter: none;
+}
+.guide-hub .guide-hub-hero::after { background: none; }
+.guide-hub .guide-hub-hero h1 { font-size: clamp(2.4rem, 3.6vw, 4rem); }
+.guide-hub .guides-hero-head p:not(.guide-eyebrow) { max-width: min(52ch, 42vw); color: #eee9ff; }
+.hub-search {
+  display: flex; align-items: center; width: min(390px, 40vw); margin-top: 16px;
+  border: 1px solid #dfbf85; border-radius: 999px; background: #100e20db;
+}
+.hub-search:focus-within { outline: 2px solid #f6da9e; outline-offset: 3px; }
+.hub-search button { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.hub-search :is(input, button) { color: white; background: none; border: 0; }
+.hub-search input { min-width: 0; flex: 1; padding-right: 15px; font: inherit; outline: none; }
+.hub-search input::placeholder { color: #cec6db; }
+.guide-hub .guide-category {
+  min-height: clamp(202px, 13vw, 280px); border-radius: 14px; border-color: #e8c78399;
+  justify-content: center;
+}
+.guide-hub .guide-category-frame { inset: 2px; border-radius: 12px; border: 0; }
+.guide-hub .guide-category-frame i, .guide-hub .guide-category-frame::before,
+.guide-hub .guide-category-frame::after { border-radius: 10px; width: 24px; height: 24px; }
+.guide-hub .guide-category[data-category="characters"] .guide-category-art { left: 28%; }
+.guide-hub .guide-category[data-category="characters"] .guide-category-art img { object-position: center 12%; }
+.guide-hub .guide-category::after { background: linear-gradient(90deg, #0d0b19eb, #120e1c88 40%, transparent 75%); }
+.guide-hub .guide-category h2 { font-size: clamp(1.15rem, 1.65vw, 1.9rem); }
+.guide-hub .guide-category p { max-width: min(46%, 34ch); }
+.guide-hub article.guide-category .guide-category-art img { filter: none; object-position: 35% center; }
+.guide-hub article.guide-category .guide-category-action {
+  position: absolute; top: 10px; right: 10px; color: #fff3e1; padding: 5px 12px;
+}
+.guide-hub article.guide-category h2 { max-width: 7ch; }
+.guide-hub article.guide-category p, .guide-hub .guide-category-action::before { display: none; }
+.guide-hub .guide-hub-latest .guide-banner-head { align-items: center; gap: 16px; }
+.guide-hub .guide-hub-latest .guide-banner-title {
+  color: white; font-size: clamp(1rem, 1.8vw, 2rem); text-transform: none; letter-spacing: normal;
+}
+.guide-hub .guide-hub-latest .guide-banner-title::before {
+  content: "✦"; color: var(--gi-gold); transform: none; width: auto; height: auto; border: none;
+}
+.guide-hub .guide-hub-latest .guide-banner-head::after {
+  content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, #dfbf85, #dfbf8533);
+}
+.guide-hub .guide-hub-latest .guide-banner-calendar { order: 1; font-size: .9rem; color: #f0d195; }
+.guide-hub .guide-card { min-height: 0; aspect-ratio: 1; width: 100%; }
+.guide-hub .guide-card::before { background: linear-gradient(transparent 48%, #100c19ed); }
+.guide-hub .guide-card-text { inset: 8px; align-content: end; padding: 0; pointer-events: none; }
+.guide-hub .guide-card-text::before { display: none; }
+.guide-hub .guide-card-text strong { font-size: clamp(.95rem, 1.35vw, 1.65rem); padding-bottom: 3px; }
+.guide-hub .guide-card-meta { position: absolute; inset: 0 0 auto; justify-content: space-between; }
+.guide-hub .guide-card-attribute { border-radius: 50%; width: clamp(26px, 2.3vw, 42px); aspect-ratio: 1; }
+.guide-hub .guide-card-attribute-icon { width: 92%; height: 92%; }
+.guide-hub .guide-card-state { top: 30%; }
+@media (min-width: 901px) {
+  .guide-hub .guide-category-grid { grid-template-columns: 1.8fr 1fr 1fr; gap: 16px; }
+  .guide-hub .guide-latest-row { gap: 16px; }
+}
+@media (max-width: 900px) {
+  .guide-hub .guide-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-hub a.guide-category { grid-column: 1 / -1; }
+  .guide-hub article.guide-category { min-height: 150px; justify-content: flex-end; }
+  .guide-hub .guide-hub-hero { padding: 18px; }
+  .guide-hub .guide-hub-hero::before { background-position: 62% 40%; }
+  .hub-search { width: min(340px, 100%); }
+}
+@media (max-width: 580px) {
+  .guide-hub .guide-hub-hero::after { background: linear-gradient(90deg, #110d21f2, #110d2188 51%, transparent 72%); }
+  .guide-hub .guides-hero-head p:not(.guide-eyebrow) { font-size: .82rem; max-width: 49vw; }
+  .guide-hub .guide-category[data-category="characters"] .guide-category-art { left: 39%; }
+  .guide-hub .guide-category[data-category="characters"] .guide-category-art img { object-position: 25% center; }
+  .guide-hub .guide-category p { max-width: 56%; font-size: .8rem; }
+  .guide-hub .guide-hub-latest .guide-banner-head { gap: 5px; }
+  .guide-hub .guide-hub-latest .guide-banner-calendar { font-size: .75rem; }
+  .guide-hub .guide-latest-row { grid-auto-columns: min(43vw, 182px); }
+}
+@media (min-width: 891px) and (max-width: 1040px) {
+  body:has(.guide-hub) .site-header #navigation { gap: 2px; }
+  body:has(.guide-hub) .site-header #navigation :is(a, summary) { font-size: .82rem; padding-inline: .28rem; }
+}
