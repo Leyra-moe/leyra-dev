@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { talentIconName, talentKey } from '../js/guide-talent-icons.mjs';
+import { localTalentIconName, talentIconName, talentKey } from '../js/guide-talent-icons.mjs';
+import { localGameIcons } from '../js/local-game-icons.mjs';
 
 const shard = id => JSON.parse(gunzipSync(readFileSync(new URL(`../assets/data/game-details/5.2.15/characters/${id % 16}.json.gz`, import.meta.url))).toString());
 const character = id => shard(id).items[String(id)];
@@ -51,4 +52,12 @@ test('the Guide hub keeps its category cards outside the hero', () => {
   assert.match(hub, /category\('characters', 'Character Guides', [^\n]*, characterPath\)/);
   assert.match(hub, /category\('onslaught', 'Stygian Onslaught', [^\n]*'\)\}/);
   assert.match(hub, /category\('abyss', 'Spiral Abyss', [^\n]*'\)\}/);
+});
+
+test('local copies are used where they exist, including the standard copy of an _HD burst icon', () => {
+  const has = name => localGameIcons.has(name);
+  assert.equal(localTalentIconName('Skill_E_Zibai_01_HD', has), localGameIcons.has('Skill_E_Zibai_01_HD') ? 'Skill_E_Zibai_01_HD' : 'Skill_E_Zibai_01');
+  assert.equal(localTalentIconName('Skill_S_Zibai_01', has), 'Skill_S_Zibai_01');
+  assert.equal(localTalentIconName('Skill_E_Nobody_01_HD', () => false), 'Skill_E_Nobody_01_HD');
+  assert.equal(localTalentIconName('', has), '');
 });

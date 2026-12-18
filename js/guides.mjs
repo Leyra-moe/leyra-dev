@@ -3,7 +3,8 @@ import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-f
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.guide-hub';
 import { publishedGameDetail } from './game-details.mjs';
-import { talentIconName } from './guide-talent-icons.mjs?v=20261218.guide-talent-icons';
+import { localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.local-talent-icons';
+import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261218.studio-talent-priority';
 import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
 import { icon } from './icons.mjs?v=20261206.release-v2';
@@ -518,7 +519,7 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
   const talents = style.talents ?? {};
   const order = talentOrder(style);
   const talentStep = item => {
-    const src = gameImage(gameAsset(talentIconName(archiveCharacter, item)));
+    const src = gameImage(gameAsset(localTalentIconName(talentIconName(archiveCharacter, item), name => localGameIcons.has(name))));
     return `<li class="guide-talent${src ? '' : ' is-plain'}">${src ? `<span class="guide-talent-icon"><img src="${e(src)}" alt="" width="40" height="40" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-talent-icon></span>` : ''}<span class="guide-talent-label">${e(item)}</span></li>`;
   };
   const talentArrow = '<li class="guide-talent-arrow" aria-hidden="true"><svg viewBox="0 0 24 12" width="22" height="11"><path d="M1 6h19M15 1.5 20.5 6 15 10.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></li>';

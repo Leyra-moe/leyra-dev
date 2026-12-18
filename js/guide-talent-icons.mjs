@@ -22,3 +22,12 @@ export function talentIconName(character, label) {
   const name = typeof talent?.icon === 'string' ? talent.icon.replace(/^\/ui\//, '').replace(/\.png$/i, '') : '';
   return iconName.test(name) ? name : '';
 }
+
+// Burst icons are named "..._HD" in the game data, while the local copy of the same icon drops "_HD".
+// Prefer whichever local copy exists; otherwise keep the original name for the remote image.
+export function localTalentIconName(name, hasLocal) {
+  if (!name) return '';
+  if (hasLocal(name)) return name;
+  const standard = name.replace(/_HD$/, '');
+  return standard !== name && hasLocal(standard) ? standard : name;
+}
