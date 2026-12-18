@@ -27,6 +27,7 @@ import { maxGuideDraftBytes, parseGuideDraft } from './guide-draft-import.mjs?v=
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
 const guideFilterElements = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
 const guideFilterWeapons = { Sword:'Sword', Claymore:'Claymore', Polearm:'Pole', Bow:'Bow', Catalyst:'Catalyst' };
+const guideElementIcon = element => guideFilterElements[element] && gameImage(gameAsset('UI_Buff_Element_' + guideFilterElements[element]));
 const guideWeaponIcon = weapon => guideFilterWeapons[weapon] ? new URL('../assets/guide-icons/' + guideFilterWeapons[weapon] + '.webp', import.meta.url).href : '';
 function guideFacet(name, label, entries) {
   return `<fieldset class="game-chip-group game-facet-${name}">
@@ -144,7 +145,7 @@ function characterCard(character, state, index) {
     <span class="guide-card-text">
       <strong>${e(character.name)}</strong>
       <span class="guide-card-meta">
-          ${cardAttributeIcon(character.element, guideFilterElements[character.element] && gameImage(gameAsset('UI_Buff_Element_' + guideFilterElements[character.element])))}
+          ${cardAttributeIcon(character.element, guideElementIcon(character.element))}
           ${cardAttributeIcon(character.weapon, guideWeaponIcon(character.weapon))}
       </span>
     </span>
@@ -491,32 +492,6 @@ function guideDatabaseLink(item, category, label, content) {
   return attrs ? `<a class="guide-db-link"${attrs}>${content}</a>` : content;
 }
 const talentOrder = style => (style.talents?.order?.list ?? []).filter(item => String(item).trim().toLowerCase() !== 'character level 90');
-function quickBuild(guide, style, catalogue) {
-  const weapons = guide.weapons ?? [];
-  const weapon = weapons[0];
-  const set = style.artifacts?.sets?.[0];
-  const main = style.artifacts?.main ?? {};
-  const er = style.er?.find(row => /every rotation/i.test(row.label)) ?? style.er?.[0];
-  const order = talentOrder(style);
-  const cheap = weapons.find(item => item.rank === 'Budget');
-  const equipment = (entry, kind, pieces = '') => {
-    if (!entry) return '';
-    const item = guideItem(catalogue, kind, entry.name);
-    const picture = guideItemImage(item, 38);
-    return guideDatabaseLink(item, kind, entry.name, `${picture ? `<span class="guide-quick-art">${picture}</span>` : ''}<span>${pieces}${e(entry.name)}</span>`);
-  };
-  const stats = [['Sands', main.sands], ['Goblet', main.goblet], ['Circlet', main.circlet]].filter(([, value]) => value);
-  const tile = (key, glyph, label, value, extra = '') => value ? `<div class="guide-quick-tile" data-quick="${key}"><dt>${icon(glyph, 15)}${e(label)}</dt><dd>${value}${extra}</dd></div>` : '';
-  const tiles = [
-    tile('weapon', 'sword', 'Weapon', equipment(weapon, 'weapons'), cheap && cheap !== weapon ? `<small>Budget: ${guideDatabaseLink(guideItem(catalogue, 'weapons', cheap.name), 'weapons', cheap.name, e(cheap.name))}</small>` : ''),
-    tile('artifacts', 'builds', 'Artifacts', equipment(set, 'artifacts', set?.pieces ? e(set.pieces) + 'pc ' : '')),
-    tile('stats', 'target', 'Main stats', stats.length ? `<ul class="guide-quick-stats">${stats.map(([slot, value]) => `<li><span>${slot}</span><strong>${e(value)}</strong></li>`).join('')}</ul>` : ''),
-    tile('energy', 'energy', 'Energy Recharge', er ? e(er.value) : '', er ? `<small>${e(er.label)}</small>` : ''),
-    tile('talents', 'spark', 'Talents', order.length ? e(order.join(' › ')) : ''),
-  ].join('');
-  return tiles ? `<section class="guide-quick" aria-labelledby="guide-quick-title"><h2 id="guide-quick-title">Quick Build</h2><dl>${tiles}</dl></section>` : '';
-}
-
 const buildSections = new Set(['guide-weapons','guide-artifacts']);
 function guideSectionBlock([id, title, glyph, body]) {
   const level = buildSections.has(id) ? 'h3' : 'h2';
@@ -570,7 +545,11 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
   const member = name => {
     const character = catalogue.byName.get(name);
     const role = character?.roles?.[0] || character?.element || '';
-    return `<li>${portrait(character, 72)}<span>${e(name)}</span><small>${e(role)}</small></li>`;
+    const element = character?.element;
+    const mark = guideElementIcon(element);
+    return `<li data-element="${e(element || '')}">
+      <span class="gi-portrait">${portrait(character,108)}${mark ? `<img class="gi-element" alt="${e(element)}" src="${e(mark)}" width="24" height="24">` : ''}</span>
+      <strong>${e(name)}</strong><small>${e(role)}</small></li>`;
   };
   const swaps = team => {
     if (!team.alternatives?.length) return '';
@@ -578,13 +557,13 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
     const original = team.members?.[index];
     if (!original) return `<ul class="guide-team-members guide-team-alternatives" aria-label="Alternative characters">${team.alternatives.map(member).join('')}</ul>`;
     const options = [original, ...team.alternatives.filter(name=>!team.members.includes(name))];
-    return `<div class="gi-filter" data-slot-index="${index}" role="group" aria-label="Slot ${index+1}">${options.map((name,i)=>
+    return `<div class="gi-filter" data-slot-index="${index}" role="group" aria-label="Slot ${index+1}"><span>Slot ${index+1}</span>${options.map((name,i)=>
       `<button type="button" aria-pressed="${i===0}" data-swap>${e(name)}</button><template>${member(name)}</template>`).join('')}</div>`;
   };
   const teams = (style.teams ?? []).map(team => `<article class="guide-team"><h3>${e(team.name)} ${team.difficulty ? `<small> · ${e(team.difficulty)}</small>` : ''}</h3>
     <ul class="guide-team-members">${(team.members ?? []).map(member).join('')}</ul>
     ${swaps(team)}
-    ${team.alt ? `<p><strong>Alternative:</strong> ${e(team.alt)}</p>` : ''}${team.note ? `<p>${e(team.note)}</p>` : ''}</article>`).join('');
+    ${team.alt || team.note ? `<div class="gi-team-notes">${team.alt ? `<p>${e(team.alt)}</p>` : ''}${team.note ? `<p>${e(team.note)}</p>` : ''}</div>` : ''}</article>`).join('');
   const weapons = guide.weapons.map((weapon, index) => {
     const value = Number(weapon.rarity ?? catalogue.weaponRarity(weapon.name));
     const rarity = Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
@@ -636,24 +615,31 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
     </li>`;
   }).join('');
   // Rotation shorthand (N4, E, Q) as small keys, with a legend of this character's own talent icons.
-  const rotationToken = /(^|[^A-Za-z0-9])(N[1-9]|E|Q)(?![A-Za-z0-9])/g;
+  const rotationToken = /(^|[^A-Za-z0-9])(N[1-9]?|[th]?E|Q)(?![A-Za-z0-9])/g;
   const keyLabels = { N: 'Normal Attack', E: 'Elemental Skill', Q: 'Elemental Burst' };
   const usedKeys = new Set();
+  const keycap = token => {
+    const key = token.endsWith('E') ? 'E' : token[0];
+    const action = token==='hE' ? 'Hold ' : token==='tE' ? 'Tap ' : '';
+    const hits = key==='N' && token.length>1 ? ' × '+token[1] : '';
+    const label = action+keyLabels[key]+hits;
+    usedKeys.add(key);
+    return `<kbd class="guide-key" data-action-key="${key}" aria-label="${label}" title="${label}">${token}</kbd>`;
+  };
   const names = new Set((style.teams ?? []).flatMap(team=>team.members ?? []));
   const rotation = (style.rotation ?? []).map(step => {
-    const text = e(step.text).replace(rotationToken, (match, lead, token) => {
-      usedKeys.add(token[0]);
-      return `${lead}<kbd class="guide-key" title="${keyLabels[token[0]]}${token.length > 1 ? ', ' + token.slice(1) + ' hits' : ''}">${token}</kbd>`;
-    });
+    const text = e(step.text).replace(rotationToken, (_,lead,token)=>lead+keycap(token));
     const sequence = text.split('→').map(part=>{
       const name = [...names].find(name=>part.trim().startsWith(e(name)+' ') || part.includes(': '+e(name)+' '));
-      return name ? part.replace(e(name),()=>`<span class="gi-actor">${portrait(catalogue.byName.get(name),24)}${e(name)}</span>`) : part;
+      if (!name) return part;
+      const start = part.indexOf(e(name));
+      return part.slice(0,start)+`<span class="gi-move"><span class="gi-actor">${portrait(catalogue.byName.get(name),28)}${e(name)}</span>${part.slice(start+e(name).length).trim()}</span>`;
     }).join(' → ');
     return `<li><span class="guide-step-text">${sequence}</span></li>`;
   }).join('');
   const rotationLegend = usedKeys.size ? `<ul class="guide-key-legend" aria-label="Rotation shorthand">${['N','E','Q'].filter(key => usedKeys.has(key)).map(key => {
     const src = gameImage(gameAsset(localTalentIconName(talentIconName(archiveCharacter, keyLabels[key]), name => localGameIcons.has(name))));
-    return `<li><span class="guide-key-icon">${src ? `<img src="${e(src)}" alt="" width="28" height="28" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-key-icon>` : ''}</span><kbd class="guide-key">${key}</kbd><span>${keyLabels[key]}</span></li>`;
+    return `<li><span class="guide-key-icon">${src ? `<img src="${e(src)}" alt="" width="28" height="28" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-key-icon>` : ''}</span>${keycap(key)}<span>${keyLabels[key]}</span></li>`;
   }).join('')}</ul>` : '';
   const why = (style.why ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
   const budget = guide.weapons.some(row=>row.rank==='Budget');
@@ -670,23 +656,26 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
   const citations = (guide.sources ?? []).filter(source=>/^https:\/\//.test(source.url));
   const sources = citations.length ? `<details class="gi-sources"><summary>Sources &amp; versions</summary>${citations.map(source=>
     `<p><a target="_blank" rel="noopener noreferrer" href="${e(source.url)}">${e(source.label)} ↗</a> · ${e(source.version)}</p>`).join('')}</details>` : '';
-  const overview = quickBuild(guide,style,catalogue) + section('guide-why','Why it works','notes',why && `<ul class="guide-why">${why}</ul>`);
+  const overview = section('guide-why','Why it works','notes',why && `<ul class="guide-why">${why}</ul>`);
   const teamView = section('guide-teams','Recommended teams','users',teams && `<div class="guide-teams">${teams}</div>`) +
     section('guide-rotation','Rotation','target',rotation && `${rotationLegend}<ol class="guide-steps">${rotation}</ol>`);
   const pages = [
-    ['overview','Overview',overview+sources],
     ['build','Build',guideBuildBlocks(gear)],
     ['teams','Teams & rotation',teamView],
     ['constellations','Constellations',section('guide-constellations','Constellations','star',cons && `<ol class="guide-cons">${cons}</ol>`)],
+    ['notes','Guide notes',overview+sources],
     ['statistics','Statistics',section('guide-statistics','Public build statistics','builds','<div data-usage></div>')],
     ['compare','Compare my build',section('guide-compare','Compare my build','target',compareForm)],
   ].filter(row=>row[2]);
-  return readerPanels(pages);
+  return readerPanels(pages,true);
 }
 
-function readerPanels(pages) {
-  return `<nav class="gi-nav" aria-label="Guide sections">${pages.map(([id,label])=>
-    `<button type="button" data-panel="${id}" aria-controls="gi-${id}">${label}</button>`).join('')}</nav>
+function readerPanels(pages, includeOverview = false) {
+  const tabs = pages.filter(([id])=>id!=='notes');
+  if (includeOverview) tabs.unshift(['overview','Overview']);
+  const allIds = pages.map(([id])=>'gi-'+id).join(' ');
+  return `<nav class="gi-nav" aria-label="Guide sections">${tabs.map(([id,label])=>
+    `<button type="button" data-panel="${id}" aria-controls="${id==='overview' ? allIds : 'gi-'+id}">${label}</button>`).join('')}</nav>
     ${pages.map(([id,label,html])=>`<section class="guide-reading-content" aria-label="${label}" id="gi-${id}" hidden>${html}</section>`).join('')}`;
 }
 
@@ -718,13 +707,21 @@ function connectReader(content, guide, style, params, preview) {
   if (!tabs.length) return;
   const stats = connectInsights(content,guide,style,preview);
   content.querySelector('[data-load-usage]')?.addEventListener('click',event=>{event.currentTarget.remove();stats();});
-  const show = (button,user) => {
-    for (const tab of tabs) {
-      tab.setAttribute('aria-pressed',String(tab===button));
-      content.querySelector('#'+tab.getAttribute('aria-controls')).hidden = tab!==button;
+  const panels = content.querySelectorAll('[data-guide-body] > .guide-reading-content');
+  const usage = content.querySelector('[data-usage]');
+  const observer = usage && typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(entries=>{
+    if (entries.some(entry=>entry.isIntersecting)) {
+      observer.disconnect();
+      stats();
     }
+  },{rootMargin:'320px'}) : null;
+  const show = (button,user) => {
     const key = button.dataset.panel;
-    if (key==='statistics' && !content.querySelector('[data-load-usage]')) stats();
+    for (const tab of tabs) tab.setAttribute('aria-pressed',String(tab===button));
+    for (const panel of panels) panel.hidden = key!=='overview' && panel.id!=='gi-'+key;
+    observer?.disconnect();
+    if (key==='overview' && observer) observer.observe(usage);
+    else if ((key==='statistics' || key==='overview') && !content.querySelector('[data-load-usage]')) stats();
     if (user) {
       params.set('section',key);
       history.replaceState(history.state,'',routeHref(route(guide.slug,params)));
@@ -755,6 +752,7 @@ function connectReader(content, guide, style, params, preview) {
     for (const other of button.parentElement.children) other.setAttribute('aria-pressed',String(other===button));
     for (const row of content.querySelectorAll('[data-budget]')) row.hidden = button.dataset.filter==='budget' && row.dataset.budget!=='true';
   });
+  return () => observer?.disconnect();
 }
 
 function renderGuide(content, guide, { params, catalogue, archiveCharacter, banner = '', actions = '', empty = false, preview = {} }) {
@@ -786,6 +784,19 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
       <p class="guide-style-summary">${e(style.summary ?? '')}</p></div>` : style.summary ? `<p class="guide-style-summary">${e(style.summary)}</p>` : ''}
     <div data-guide-body>${empty ? emptyGuideBody() : guideSections(selected, style, catalogue, archiveCharacter)}</div>
   </article>`;
+  // Keep the shared database header intact. Only decorate the two guide facts.
+  for (const value of content.querySelectorAll('.game-banner .game-facts dd')) {
+    const label = value.previousElementSibling?.textContent;
+    const src = label === 'Element' ? guideElementIcon(value.textContent)
+      : label === 'Weapon type' ? guideWeaponIcon(value.textContent) : '';
+    if (!src) continue;
+    const img = new Image(22,22);
+    img.alt = '';
+    img.className = 'gi-fact-icon';
+    img.addEventListener('error',()=>img.remove(),{once:true});
+    img.src = src;
+    value.prepend(img);
+  }
   // A talent icon that does not load leaves just its label: no broken image, no stand-in from another character.
   for (const image of content.querySelectorAll('img[data-talent-icon]')) {
     const drop = () => { image.closest('.guide-talent')?.classList.add('is-plain'); image.parentElement?.remove(); };
@@ -798,8 +809,8 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
     else image.addEventListener('error', drop, { once: true });
   }
   const disconnectRanking = content.querySelector('[data-ranking-link]') ? connectRankingDetails(content) : null;
-  connectReader(content, selected, style, params, preview);
-  preview.disconnect=()=>{disconnectRanking?.();};
+  const disconnectReader = connectReader(content, selected, style, params, preview);
+  preview.disconnect=()=>{disconnectReader?.();disconnectRanking?.();};
   for (const button of content.querySelectorAll('[data-style]')) {
     button.addEventListener('click', () => {
       const next = new URLSearchParams(params);
