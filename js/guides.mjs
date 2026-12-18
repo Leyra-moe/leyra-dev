@@ -145,7 +145,6 @@ function characterCard(character, state, index) {
           ${cardAttributeIcon(character.element, guideFilterElements[character.element] && gameImage(gameAsset('UI_Buff_Element_' + guideFilterElements[character.element])))}
           ${cardAttributeIcon(character.weapon, guideWeaponIcon(character.weapon))}
       </span>
-      ${character.roles.length ? `<small class="guide-card-roles">${character.roles.map(role => `<span class="guide-card-role">${e(role)}</span>`).join('')}</small>` : ''}
     </span>
   </a></li>`;
 }
@@ -159,7 +158,6 @@ const guideRosterSkeleton = (preview, publishedCount) => Array.from({length:prev
     ${art?.startsWith(guideArtworkDirectory) ? `<span class="guide-card-art"${guideArtPosition(id)}><img src="${e(thumbnail(id))}" alt="" draggable="false" loading="eager"${index < 2 ? ' fetchpriority="high"' : ''} decoding="async"></span>` : ''}
     <span class="guide-card-text"><span class="guide-skeleton-shape"></span>
       <span class="guide-card-meta"><span class="guide-card-attribute"></span><span class="guide-card-attribute"></span></span>
-      <span class="guide-skeleton-shape"></span>
     </span>
   </li>`;
 }).join('');
@@ -176,9 +174,16 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     onslaught: '<path d="M8.6 7.4C7.1 6.4 6.3 4.9 6.4 3.3c1 .9 2.3 1.6 3.6 1.9M15.4 7.4c1.5-1 2.3-2.5 2.2-4.1-1 .9-2.3 1.6-3.6 1.9"/><path d="M9.1 7.3c.6-.9 1.7-1.5 2.9-1.5s2.3.6 2.9 1.5c.5.8.6 1.8.3 2.7l-.9 2.9H9.7l-.9-2.9c-.3-.9-.2-1.9.3-2.7Z"/><path d="M10.6 9.5h.9M12.5 9.5h.9"/><path d="M4.8 20.5c.4-3.2 2.4-5.5 5-6.4M19.2 20.5c-.4-3.2-2.4-5.5-5-6.4M9.9 13.6 12 15.8l2.1-2.2"/>',
     abyss: '<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="4.4" stroke-opacity=".6"/><path d="M12 8.6 12.9 11.1 15.4 12 12.9 12.9 12 15.4 11.1 12.9 8.6 12 11.1 11.1Z"/>',
   };
+  // Genshin event-menu cards: official artwork, a fine inset frame and the mode emblem.
+  const asset = path => new URL('../assets/' + path, import.meta.url).href;
+  const art = { characters: 'home/zibai-artwork-600.webp', onslaught: 'event-art/stygian-onslaught.webp', abyss: 'event-art/spiral-abyss.webp' };
+  const emblem = { onslaught: 'event-art/stygian-onslaught-emblem.webp', abyss: 'event-art/spiral-abyss-emblem.webp' };
   const category = (kind, title, copy, href) => {
-    const svg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${size > 40 ? 0.7 : 1.35}" stroke-linecap="round" stroke-linejoin="round">${motif[kind]}</svg>`;
-    const body = `<span class="guide-category-mark" aria-hidden="true">${svg(132)}</span><span class="guide-category-icon" aria-hidden="true">${svg(26)}</span>
+    const svg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${motif[kind]}</svg>`;
+    const badge = emblem[kind] ? `<img src="${e(asset(emblem[kind]))}" alt="" width="40" height="40" draggable="false" decoding="async">` : svg(24);
+    const body = `<span class="guide-category-art" aria-hidden="true"><img src="${e(asset(art[kind]))}" alt="" draggable="false" decoding="async"${kind === 'characters' ? ' fetchpriority="high"' : ''}></span>
+      <span class="guide-category-frame" aria-hidden="true"><i></i><i></i></span>
+      <span class="guide-category-icon" aria-hidden="true">${badge}</span>
       <span class="guide-category-text"><h2>${title}</h2><p>${copy}</p></span>
       <span class="guide-category-action">${href ? 'Browse characters <span aria-hidden="true">→</span>' : 'Coming soon'}</span>`;
     return href ? `<a class="guide-category" data-category="${kind}" href="${e(href)}">${body}</a>`
@@ -195,13 +200,38 @@ export async function showGuidesHome(content, { params, isCurrent }) {
       ${category('abyss', 'Spiral Abyss', 'Floor strategies, team ideas and tips for chamber clears.')}
     </section>
     <section class="guide-hub-banners" data-guide-banners aria-label="Current banners" aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</section>
+    <section class="guide-hub-latest" data-guide-latest aria-labelledby="guide-latest-title" hidden>
+      <div class="guide-banner-head"><h2 class="guide-banner-title" id="guide-latest-title">Newest character guides</h2><a href="${e(characterPath)}" class="guide-banner-calendar">All characters <span aria-hidden="true">→</span></a></div>
+      <ul class="guide-grid guide-latest-row" data-guide-latest-list></ul>
+    </section>
   </div>`;
   const page = content.querySelector('.guide-hub');
+  for (const image of page.querySelectorAll('.guide-category img')) image.addEventListener('error', () => image.remove(), { once: true });
   page.addEventListener('contextmenu', event => { if (event.target.closest?.('.guide-banner-art')) event.preventDefault(); });
   page.addEventListener('dragstart', event => { if (event.target.matches?.('.guide-banner-art img')) event.preventDefault(); });
   const characters = await roster().catch(() => []);
   if (!isCurrent()) return;
   const byName = new Map(characters.map(character => [character.name, character]));
+  // A short shelf of the newest guides, so the hub has something to open right away.
+  const latest = characters.filter(character => previewRoster || store.published(character.slug)).slice(0, 6);
+  const latestRoot = content.querySelector('[data-guide-latest]');
+  if (latest.length) {
+    const list = latestRoot.querySelector('[data-guide-latest-list]');
+    list.innerHTML = latest.map((character, index) => characterCard(character, guideState(character.slug, actor), index)).join('');
+    list.addEventListener('error', event => {
+      const image = event.target;
+      if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
+      else if (image.matches?.('.guide-card-art img')) {
+        const fallback = image.dataset.original || image.dataset.portrait;
+        delete image.dataset.original;
+        if (fallback && image.src !== fallback) { image.src = fallback; return; }
+        image.parentElement.classList.add('is-portrait');
+        image.remove();
+      }
+    }, true);
+    for (const image of list.querySelectorAll('img[data-src]')) { image.src = image.dataset.src; delete image.dataset.src; }
+    latestRoot.hidden = false;
+  }
   // Banners follow the Events calendar and refresh on their own.
   const bannerRoot = content.querySelector('[data-guide-banners]');
   let feed = readCalendarCache(storage('localStorage'));
@@ -516,16 +546,14 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
     </dl>${artifacts.mainNote?.text ? `<p class="guide-note">${e(artifacts.mainNote.text)}</p>` : ''}` : ''}
     ${artifacts.subs?.list?.length ? `<p><strong>Substats:</strong> ${e(artifacts.subs.list.join(' > '))}</p>` : ''}
     ${guideStatTargets(style.statTargets)}`;
-  const talents = style.talents ?? {};
   const order = talentOrder(style);
   const talentStep = item => {
     const src = gameImage(gameAsset(localTalentIconName(talentIconName(archiveCharacter, item), name => localGameIcons.has(name))));
     return `<li class="guide-talent${src ? '' : ' is-plain'}">${src ? `<span class="guide-talent-icon"><img src="${e(src)}" alt="" width="40" height="40" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-talent-icon></span>` : ''}<span class="guide-talent-label">${e(item)}</span></li>`;
   };
   const talentArrow = '<li class="guide-talent-arrow" aria-hidden="true"><svg viewBox="0 0 24 12" width="22" height="11"><path d="M1 6h19M15 1.5 20.5 6 15 10.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></li>';
-  const talentBody = `${order.length ? `<ol class="guide-talent-order" aria-label="Talent priority, highest first">${order.map(talentStep).join(talentArrow)}</ol>` : ''}
-    ${talents.targets?.length ? `<table class="guide-table"><thead><tr><th scope="col">Talent</th><th scope="col">Target</th><th scope="col">Why</th></tr></thead><tbody>
-      ${talents.targets.map(row => `<tr><th scope="row">${e(row.talent)}</th><td>${e(row.level)}</td><td>${e(row.note ?? '')}</td></tr>`).join('')}</tbody></table>` : ''}`;
+  // The guide page shows the priority only; level targets stay in the guide data.
+  const talentBody = order.length ? `<ol class="guide-talent-order" aria-label="Talent priority, highest first">${order.map(talentStep).join(talentArrow)}</ol>` : '';
   const er = (style.er ?? []).length ? `<table class="guide-table"><tbody>${style.er.map(row => `<tr><th scope="row">${e(row.label)}</th><td>${e(row.value)}</td></tr>`).join('')}</tbody></table>` : '';
   const cons = (guide.constellations ?? []).map(row => `<li><strong>${e(row.level)}</strong><span>${row.rank ? `<span class="guide-rank" data-rank="${e(row.rank.toLowerCase())}">${e(row.rank)}</span> ` : ''}${e(row.note ?? '')}</span></li>`).join('');
   const rotation = (style.rotation ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
@@ -1097,6 +1125,26 @@ export async function showStudio(content, { params, isCurrent }) {
   const characters = await roster().catch(() => []);
   if (!isCurrent()) return;
   const byName = new Map(characters.map(character => [character.name, character]));
+  // A short shelf of the newest guides, so the hub has something to open right away.
+  const latest = characters.filter(character => previewRoster || store.published(character.slug)).slice(0, 6);
+  const latestRoot = content.querySelector('[data-guide-latest]');
+  if (latest.length) {
+    const list = latestRoot.querySelector('[data-guide-latest-list]');
+    list.innerHTML = latest.map((character, index) => characterCard(character, guideState(character.slug, actor), index)).join('');
+    list.addEventListener('error', event => {
+      const image = event.target;
+      if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
+      else if (image.matches?.('.guide-card-art img')) {
+        const fallback = image.dataset.original || image.dataset.portrait;
+        delete image.dataset.original;
+        if (fallback && image.src !== fallback) { image.src = fallback; return; }
+        image.parentElement.classList.add('is-portrait');
+        image.remove();
+      }
+    }, true);
+    for (const image of list.querySelectorAll('img[data-src]')) { image.src = image.dataset.src; delete image.dataset.src; }
+    latestRoot.hidden = false;
+  }
 
   // New guide: a searchable portrait grid; one tap opens the editor.
   if (params.get('new')) {
