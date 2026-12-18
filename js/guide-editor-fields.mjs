@@ -81,8 +81,8 @@ function teamSlots(members=[], ctx) {
 }
 function rowView(list, value, ctx) {
   const o = typeof value === 'string' ? {item:value} : (value ?? {});
-  return '<div class="guide-edit-row" data-edit-row data-base="'+e(JSON.stringify(o))+'">'+fields(list,o,ctx)
-    +'<div class="guide-edit-row-actions"><button type="button" class="button" data-row-up>↑ <span>Move up</span></button><button type="button" class="button" data-row-remove>Remove</button></div></div>';
+  return '<div class="guide-edit-row" data-edit-row data-list-kind="'+list+'" data-base="'+e(JSON.stringify(o))+'">'+fields(list,o,ctx)
+    +'<div class="guide-edit-row-actions"><button type="button" class="button" data-row-up aria-label="Move up">↑</button><button type="button" class="button" data-row-down aria-label="Move down">↓</button><button type="button" class="button" data-row-remove>Remove</button></div></div>';
 }
 export function listView(list, rows=[], ctx={catalog:{}}) {
   const entries = list==='order' ? (rows ?? []).filter(entry=>!legacyCharacterLevel(entry)) : (rows ?? []);
@@ -99,14 +99,17 @@ export function formatMainStatPriority(rows) {
     ? result + (row.relation==='=' ? ' = ' : ' > ') + row.item
     : row.item, '');
 }
-export function statsView(artifacts={},talent={},ctx) {
+export function statsView(artifacts={},talent={},ctx, includeTalents = true) {
   const main=artifacts.main??{};
   const statsFor = slot => parseMainStatPriority(main[slot]);
   return '<fieldset class="guide-edit-list"><legend>Main stats</legend>'
     +'<small>List options in order. From the second option on, choose lower priority (&gt;) or the same priority (=).</small>'
     +mainStatSlots.map(slot=>listView(slot,statsFor(slot),ctx)).join('')+'</fieldset>'
     +'<fieldset class="guide-edit-list" data-sub-fields><legend>Substats</legend>'+listView('substats',artifacts.subs?.list,ctx)+'</fieldset>'
-    +'<fieldset class="guide-edit-list" data-priority-fields><legend>Talent build</legend>'+listView('order',talent.order?.list,ctx)+listView('targets',talent.targets,ctx)+'</fieldset>';
+    +(includeTalents ? talentView(talent,ctx) : '');
+}
+export function talentView(talent={},ctx) {
+  return '<fieldset class="guide-edit-list" data-priority-fields><legend>Talent build</legend>'+listView('order',talent.order?.list,ctx)+listView('targets',talent.targets,ctx)+'</fieldset>';
 }
 function values(root) {
   const result={};
@@ -169,45 +172,78 @@ export function readCatalogField(root, field) {
 export function buildEditorContext(catalog) {
   return {catalog:Object.fromEntries(imageKinds.map(k=>[k,[...(catalog[k]??[])].sort((a,b)=>a.name.localeCompare(b.name))]))};
 }
+// The same catalogue stays available to read old drafts. The picker only offers usable weapons.
+export function studioCatalogueChoices(ctx, kind) {
+  const all = ctx.catalog[kind] ?? [];
+  if (kind !== 'weapons' || !ctx.weaponType) return all;
+  const normalize = value => String(value ?? '').toLowerCase().replace(/^weapon_/, '').replace(/[\s_-]/g, '');
+  return all.filter(row => normalize(row.type || row.weaponType || row.weapon) === normalize(ctx.weaponType));
+}
+
 export function connectGuideFields(form, ctx) {
-  function renderResults(picker) {
-    const input=picker.querySelector('[data-catalog-search]');
-    const normalized = value => String(value).normalize('NFKD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
-    const needle=normalized(input.value);
-    const all=ctx.catalog[picker.dataset.catalogPicker]??[];
-    const matches=all.filter(row=>normalized(row.name).includes(needle));
-    picker.querySelector('[data-picker-results]').innerHTML=matches.slice(0,20).map(row=>
-      '<button type="button" class="button" data-pick-name="'+e(row.name)+'">'+picture(row,row.name)
+  const modal = document.createElement('dialog');
+  modal.className = 'studio-catalog-dialog';
+  modal.setAttribute('aria-labelledby', 'studio-catalog-title');
+  modal.innerHTML = '<header><h2 id="studio-catalog-title"></h2><button class="button" type="button" data-studio-pick-close aria-label="Close picker">✕</button></header>'
+    +'<label class="guide-field"><span class="sr-only">Search catalogue</span><input type="search" data-catalog-search placeholder="Search…"></label>'
+    +'<div class="studio-catalog-grid" data-picker-results></div>';
+  form.append(modal);
+  const title = modal.querySelector('h2');
+  const search = modal.querySelector('[data-catalog-search]');
+  const results = modal.querySelector('[data-picker-results]');
+  const normalize = value => String(value).normalize('NFKD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+  const labels = { weapons:'weapon', artifacts:'artifact set', characters:'character' };
+  const addKind = {weapons:'weapons', sets:'artifacts', alternatives:'characters'};
+  let target;
+
+  function renderResults() {
+    if (!target) return;
+    const all = studioCatalogueChoices(ctx, target.kind);
+    const needle = normalize(search.value);
+    const matches = all.filter(row=>normalize(row.name).includes(needle));
+    results.innerHTML = matches.map(row=>
+      '<button type="button" class="studio-catalog-tile" data-pick-name="'+e(row.name)+'" data-rarity="'+e(row.rarity || '')+'">'+picture(row,row.name)
       +'<span>'+e(row.name)+(row.rarity ? '<small>'+e(row.rarity)+'★</small>':'')+'</span></button>').join('')
-      +(matches.length ? (matches.length>20?'<small>Type to narrow the results.</small>':'')
-        : '<p>'+(!all.length?'Catalogue unavailable. Existing selections are kept.':'No matches.')+'</p>');
+      || '<p>'+(all.length ? 'No matches.' : 'No matching catalogue entries. Existing selections are kept.')+'</p>';
   }
-  form.addEventListener('toggle',event=>{
-    const picker=event.target.closest?.('[data-catalog-picker]');
-    if(picker && event.target.open)renderResults(picker);
-  },true);
-  form.addEventListener('input',event=>{
-    const field=event.target;
-    if(field.matches('[data-catalog-search]'))renderResults(field.closest('[data-catalog-picker]'));
-  });
-  form.addEventListener('keydown',event=>{
-    if(event.key==='Enter' && event.target.matches('[data-catalog-search]'))event.preventDefault();
-  });
+  function openPicker(kind, trigger, apply) {
+    target = {kind,trigger,apply};
+    title.textContent = 'Select '+labels[kind]+(kind==='weapons' && ctx.weaponType ? ' · '+ctx.weaponType : '');
+    search.value = '';
+    renderResults();
+    results.scrollTop = 0;
+    modal.showModal();
+    search.focus();
+  }
+  function pickValue(picker, row) {
+    const field = picker.querySelector('input[type="hidden"]');
+    field.value = row.name;
+    picker.querySelector('[data-picked]').innerHTML = picture(row,row.name)+'<span>'+e(row.name)+'</span>';
+    picker.querySelector('summary').setAttribute('aria-label',picker.firstElementChild.textContent+': '+row.name);
+    field.dispatchEvent(new Event('change', {bubbles:true}));
+  }
+  search.addEventListener('input',renderResults);
+  search.addEventListener('keydown',event=>{ if(event.key==='Enter') event.preventDefault(); });
+  modal.querySelector('[data-studio-pick-close]').addEventListener('click',()=>modal.close());
+  modal.addEventListener('click',event=>{ if(event.target===modal) modal.close(); });
+  modal.addEventListener('close',()=>{ target?.trigger?.focus(); target=undefined; });
+
   form.addEventListener('click',event=>{
+    const summary=event.target.closest('summary');
+    const picker=summary?.closest('[data-catalog-picker]');
+    if(picker) {
+      event.preventDefault();
+      openPicker(picker.dataset.catalogPicker, summary, row=>{pickValue(picker,row);return summary;});
+      return;
+    }
     const button=event.target.closest('button');
     if(!button)return;
     const pick=button.closest('[data-pick-name]');
-    if(pick){
-      const picker=pick.closest('[data-catalog-picker]');
-      const name=pick.dataset.pickName, row=ctx.catalog[picker.dataset.catalogPicker]?.find(x=>x.name===name);
+    if(pick && target && modal.contains(pick)){
+      const row=studioCatalogueChoices(ctx,target.kind).find(x=>x.name===pick.dataset.pickName);
       if(!row)return;
-      picker.querySelector('input[type="hidden"]').value=name;
-      picker.querySelector('[data-picked]').innerHTML=picture(row,name)+'<span>'+e(name)+'</span>';
-      const label=picker.firstElementChild.textContent;
-      const summary=picker.querySelector('summary');
-      summary.setAttribute('aria-label',label+': '+name);
-      picker.querySelector('details').open=false;
-      summary.focus();
+      target.trigger=target.apply(row) || target.trigger;
+      modal.close();
       return;
     }
     if(button.matches('[data-row-add]')) {
@@ -215,26 +251,39 @@ export function connectGuideFields(form, ctx) {
       const container=list.querySelector(':scope > [data-edit-rows]');
       const type=list.dataset.editList;
       if(container.children.length >= (cap[type]??40)) return;
-      container.insertAdjacentHTML('beforeend',rowView(type,{},ctx));
-      container.lastElementChild.querySelector('summary,input:not([type="hidden"]),select,textarea')?.focus();
+      if(addKind[type]){
+        openPicker(addKind[type],button,row=>{
+          container.insertAdjacentHTML('beforeend',rowView(type,{},ctx));
+          const card=container.lastElementChild;
+          pickValue(card.querySelector('[data-catalog-picker]'),row);
+          return card.querySelector('[data-val="rank"]') || card.querySelector('summary');
+        });
+      }else{
+        container.insertAdjacentHTML('beforeend',rowView(type,{},ctx));
+        container.lastElementChild.querySelector('summary,input:not([type="hidden"]),select,textarea')?.focus();
+      }
       return;
     }
-    if(button.matches('[data-row-up],[data-row-remove]')) {
+    if(button.matches('[data-row-up],[data-row-down],[data-row-remove]')) {
       const row=button.closest('[data-edit-row]');
       const list=row.closest('[data-edit-list]');
       if(button.hasAttribute('data-row-remove')) {
         row.remove();
         list.querySelector(':scope > [data-row-add]')?.focus();
-      } else if(row.previousElementSibling) {
-        const previous=row.previousElementSibling;
+      } else {
+        const up = button.hasAttribute('data-row-up');
+        const other = up ? row.previousElementSibling : row.nextElementSibling;
+        if(!other)return;
         if(mainStatSlots.includes(list.dataset.editList)) {
           const currentRelation=row.querySelector('[data-val="relation"]');
-          const previousRelation=previous.querySelector('[data-val="relation"]');
-          [currentRelation.value, previousRelation.value]=[previousRelation.value, currentRelation.value];
+          const otherRelation=other.querySelector('[data-val="relation"]');
+          [currentRelation.value, otherRelation.value]=[otherRelation.value, currentRelation.value];
         }
-        row.parentNode.insertBefore(row,previous);
-        button.focus();
+        row.parentNode.insertBefore(up ? row : other, up ? other : row);
+        const nextControl = (up ? row.previousElementSibling : row.nextElementSibling) ? button : row.querySelector(up ? '[data-row-down]' : '[data-row-up]');
+        nextControl?.focus();
       }
+      form.dispatchEvent(new Event('change', {bubbles:true}));
     }
   });
 }
