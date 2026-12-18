@@ -124,13 +124,6 @@
 .guide-style[aria-pressed="true"] { background: #a77bf733; color: #fff; box-shadow: inset 0 0 0 1px #c4a5ff40; }
 .guide-style-summary { color: #d3c8df; }
 [data-guide-body] { display: grid; gap: 16px; }
-.guide-quick { padding: 16px; border: 1px solid #c4a5ff40; border-radius: 18px; background: linear-gradient(135deg, #2a1f3b, #17131f); }
-.guide-quick h2 { margin-bottom: 12px; font-size: 1.05rem; }
-.guide-quick dl { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
-.guide-quick dl > div { padding: 10px 12px; border-radius: 12px; background: #ffffff0a; }
-.guide-quick dt { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a99bb6; }
-.guide-quick dd { margin: 2px 0 0; font-weight: 650; color: #fff; }
-.guide-quick dd small { display: block; font-weight: 500; color: #b3a5c2; font-size: .76rem; }
 .guide-block { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 .guide-block h2 { font-size: 1.12rem; }
 .guide-block p { color: #d3c8df; }
@@ -281,7 +274,7 @@
 
 /* Interactive links to weapon and artifact entries. */
 .guide-weapons > li { display: grid; min-width: 0; }
-.guide-db-link:hover strong, .guide-db-link:hover h3, .guide-quick a.guide-db-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.guide-db-link:hover strong, .guide-db-link:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 a.guide-weapon-card { color: inherit; }
 a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
 .guide-db-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -614,21 +607,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 /* Compact character guide only. The guide index, editor and archive retain their own styles. */
 .guide-character-detail {gap:clamp(.65rem,1.5vw,1.2rem)}
 .guide-character-detail [data-guide-body]{gap:clamp(.6rem,1.2vw,1rem)}
-.guide-character-detail .guide-quick{padding:clamp(.6rem,1.25vw,1rem);border-radius:1rem}
-.guide-character-detail .guide-quick h2{margin-bottom:.55rem}
-.guide-character-detail .guide-quick dl{gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.25rem),1fr))}
-.guide-character-detail .guide-quick-tile{min-width:0;padding:.48rem .64rem;border:1px solid #ffffff0f;border-radius:.72rem}
-.guide-character-detail .guide-quick dt{display:flex;align-items:center;gap:.32rem}
-.guide-character-detail .guide-quick dt svg{color:var(--accent);opacity:.85}
-.guide-character-detail .guide-quick dd{margin-top:.34rem;line-height:1.28;overflow-wrap:anywhere}
-.guide-character-detail .guide-quick dd>.guide-db-link{display:flex;align-items:center;gap:.4rem}
-.guide-character-detail .guide-quick-art{display:grid;place-items:center;flex:none;width:2.55rem;height:2.55rem;border-radius:.45rem;background:linear-gradient(145deg,#b796ff29,#11101a66)}
-.guide-character-detail .guide-quick-art img{width:2.3rem;height:2.3rem;margin:0;object-fit:contain}
-.guide-character-detail .guide-quick dd small{margin-top:.2rem}
-.guide-character-detail .guide-quick-stats{display:grid;gap:.16rem;list-style:none;padding:0;margin:0;font-size:.81rem}
-.guide-character-detail .guide-quick-stats li{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem}
-.guide-character-detail .guide-quick-stats span{color:var(--muted);font-weight:500;flex:none}
-.guide-character-detail .guide-quick-stats strong{text-align:end}
 .guide-character-detail .guide-jumps{display:flex;flex-wrap:wrap;gap:.36rem;margin:0;padding:.12rem 0}
 .guide-character-detail .guide-jumps .button{gap:.3rem;min-height:36px;padding:.3rem .6rem;font-size:.76rem}
 .guide-character-detail .guide-block{gap:.55rem;padding:clamp(.72rem,1.4vw,1rem);border-radius:.9rem}
@@ -636,8 +614,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-character-detail .guide-section-icon{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:.42rem;background:var(--raised);color:var(--accent);flex:none}
 .guide-character-detail .guide-weapons{gap:.55rem}
 .guide-character-detail .guide-weapon-card{padding:.55rem;gap:.56rem}
-.guide-character-detail .guide-team{padding:.62rem;gap:.4rem}
-.guide-character-detail .guide-team-members img,.guide-character-detail .guide-team-members .guide-portrait-fallback{width:50px;height:50px}
 .guide-character-detail .guide-set-media{display:grid;grid-template-columns:1fr;gap:.25rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:.62rem;background:var(--raised)}
 .guide-character-detail .guide-set-title{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.36rem}
 .guide-character-detail .guide-set-title .guide-db-link{display:inline-flex;align-items:center;gap:.42rem;min-width:0}
@@ -650,15 +626,8 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 }
 @media(max-width:580px){
   .guide-character-detail .guide-jumps .button{min-height:42px}
-  .guide-character-detail .guide-quick dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr))}
-  .guide-character-detail .guide-quick-tile[data-quick=stats]{grid-column:1/-1}
-  .guide-character-detail .guide-quick-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.7rem),1fr));gap:.3rem}
-  .guide-character-detail .guide-quick-stats li{display:grid;justify-content:stretch;gap:0}
-  .guide-character-detail .guide-quick-stats strong{text-align:start}
 }
 
-/* Temporary Dev-only switch. Remove this rule to restore Quick Build unchanged. */
-.guide-character-detail .guide-quick { display: none; }
 
 /* One shared equipment surface on individual character guides. */
 .guide-character-detail .guide-build-panel{display:grid;min-width:0;gap:clamp(.65rem,1.3vw,1.05rem);padding:clamp(.72rem,1.65vw,1.2rem);border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
@@ -714,21 +683,10 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-editorial .guide-stat-art img{width:20px;height:20px;object-fit:contain}
 .guide-editorial .guide-stat-slot dt{display:flex;align-items:center;gap:.32rem;color:var(--guide-ink);font-size:.72rem}
 .guide-editorial .guide-stat-slot dd{font-size:.86rem;line-height:1.25;overflow-wrap:anywhere}
-.guide-editorial .guide-teams{column-gap:clamp(.65rem,1.35vw,1.1rem);row-gap:1.25rem}
-.guide-editorial .guide-team{align-content:start;min-width:0;padding:0;gap:.55rem;border:0;border-radius:0;background:none}
-.guide-editorial .guide-team>h3{margin:0;padding:.48rem .65rem;border:1px solid var(--guide-line);border-radius:.6rem;background:var(--guide-wash);color:var(--guide-ink)}
-.guide-editorial .guide-team-members{padding:.12rem .25rem 0}
-.guide-editorial .guide-team-members li{min-width:0;font-size:.76rem;overflow-wrap:anywhere}
-.guide-editorial .guide-team-members :is(img,.guide-portrait-fallback){display:block;width:min(100%, 64px);height:auto;aspect-ratio:1;border-radius:.72rem}
-.guide-editorial .guide-team-members .guide-portrait-fallback{display:grid;place-items:center}
-.guide-editorial .guide-team>p{margin:0;padding-inline:.25rem;overflow-wrap:anywhere}
-.guide-editorial .guide-steps li::before{background:var(--guide-wash);color:var(--guide-ink);border:1px solid var(--guide-line)}
 @media (min-width: 1000px){
   .guide-editorial .guide-jumps{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.72rem}
   .guide-editorial .guide-jump-link{min-height:36px}
-  .guide-editorial .guide-reading-content:has(>#guide-talents):has(>#guide-er){grid-template-columns:repeat(2,minmax(0,1fr))}
   .guide-editorial .guide-reading-content>*{grid-column:1/-1}
-  .guide-editorial .guide-reading-content:has(>#guide-talents):has(>#guide-er)>:is(#guide-talents,#guide-er){grid-column:auto}
 }
 @media (max-width: 610px){
   .guide-editorial .guide-mainstats>.guide-stat-slot{grid-template-columns:1fr;justify-items:center;align-content:start;text-align:center;padding:.34rem}
@@ -896,27 +854,8 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-editorial .guide-cons li { border-color: var(--gi-gold-faint); }
 
 /* Teams. */
-.guide-editorial .guide-team { border-color: var(--gi-gold-faint); background: var(--gi-panel); }
-.guide-editorial .guide-team > h3, .guide-editorial .guide-team h3 { color: var(--gi-ink); }
-.guide-editorial .guide-team-members img { box-shadow: inset 0 0 0 1px var(--gi-gold-faint); }
 
-/* Rotation: numbered diamonds; Why it works: diamond bullets. */
-.guide-editorial .guide-steps li::before {
-  width: 20px; height: 20px; margin: 2px; border-radius: 3px; transform: rotate(45deg); background: #120f19;
-  border: 1px solid var(--gi-gold-line); color: transparent; box-shadow: inset 0 0 0 2px #120f19, inset 0 0 0 3px var(--gi-gold-faint);
-}
-.guide-editorial .guide-steps li { position: relative; }
-.guide-editorial .guide-steps li::after {
-  content: counter(step); position: absolute; left: 0; top: 0; width: 24px; height: 24px; display: grid; place-items: center;
-  color: #e8d3a2; font-size: .72rem; font-weight: 700;
-}
 .guide-editorial .guide-why li::before { width: 6px; height: 6px; border-radius: 0; background: transparent; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
-/* Team titles read like a Genshin party tab: dark plate, gold hairline, diamond marker. */
-.guide-editorial .guide-team > h3 {
-  display: flex; align-items: center; gap: 8px; border-color: var(--gi-gold-faint); border-radius: 6px;
-  background: linear-gradient(90deg, rgba(217, 191, 140, .1), rgba(217, 191, 140, .02) 70%); color: #f1e6cf;
-}
-.guide-editorial .guide-team > h3::before { content: ""; flex: none; width: 5px; height: 5px; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
 .guide-editorial .game-banner dl > div { box-shadow: inset 0 0 0 1px var(--gi-gold-faint); }
 .guide-editorial .game-banner dt { color: #cdbd9c; }
 
@@ -1009,12 +948,7 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-cons-icon { width: 44px; height: 44px; }
   .guide-cons-icon img { width: 32px; height: 32px; }
 }
-/* Rotation shorthand: N/E/Q as small gold-framed keys, with a legend of the character's own talent icons. */
-.guide-step-text { min-width: 0; line-height: 1.7; }
-.guide-key { display: inline-grid; place-items: center; min-width: 22px; height: 20px; margin: 0 1px; padding: 0 5px; border: 1px solid rgba(217, 191, 140, .42); border-radius: 5px; background: #1a1524; color: #f1dfb6; font: 700 .74rem/1 inherit; letter-spacing: .02em; vertical-align: 1px; box-shadow: inset 0 -1px 0 rgba(217, 191, 140, .18); }
-.guide-key-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; padding: 0; list-style: none; }
-.guide-key-legend li { display: inline-flex; align-items: center; gap: 7px; color: #cbc1d8; font-size: .82rem; }
-.guide-key-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(217, 191, 140, .3); background: radial-gradient(circle at 50% 35%, #2a2238, #110e17); }
+
 .guide-key-icon:empty { display: none; }
 .guide-key-icon img { display: block; width: 24px; height: 24px; object-fit: contain; }
 
@@ -1282,9 +1216,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 }
 .gi-nav button:last-child { margin-left:auto; color:#d5bbff; }
 .guide-editorial .guide-reading-content[hidden],.guide-editorial .guide-weapons li[hidden] {display:none}
-.guide-editorial #gi-overview .guide-quick { display:grid; }
-.guide-editorial .guide-quick-tile { padding:14px; border:1px solid #ddc69b33; background:linear-gradient(140deg,#2b243c,#191622); border-radius:12px; }
-.guide-editorial .guide-quick-tile dt { color:#e6c997; }
 .gi-filter,.gi-tools,.gi-compare {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .gi-filter button {padding:6px 12px;font-size:.81rem;border-color:var(--line)}
 .gi-number,.gi-stop { color:#efcf98;font-variant-numeric:tabular-nums }
@@ -1292,10 +1223,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .gi-sub {display:inline-block;background:var(--guide-wash);padding:.26rem .55rem;border-radius:6px;margin-block:3px;color:#ebdafc;font-weight:600}
 .gi-levels {list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:.88rem}
 .gi-levels small,.gi-table small,.guide-team-members small {display:block;color:#b9aecb;line-height:1.45}
-.guide-editorial .guide-teams {grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
-.guide-editorial .guide-team {align-content:start;gap:14px;padding:17px}
-.guide-editorial .guide-team-members li {align-content:start;font-weight:650;color:white}
-.guide-editorial .guide-team-members img {width:min(100%,78px);background:linear-gradient(#423653,#251e33)}
 .gi-compare {align-items:end}
 .gi-compare label {display:grid;gap:6px;font-size:.85rem}
 .gi-compare input,.gi-tools select,.gi-compare button {min-height:44px;padding:8px 14px;border:1px solid #d6c3ef40;border-radius:9px;background:#14111e;color:white;font:inherit;max-width:100%;min-width:0}
@@ -1338,8 +1265,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .gi-benchmark-editor summary {cursor:pointer;color:var(--muted)}
 .gi-metrics [hidden] {display:none}
 @media(max-width:600px){
-  .guide-editorial .guide-quick-tile:is([data-quick=weapon],[data-quick=artifacts]) {grid-column:1/-1}
-  .guide-editorial .guide-quick-tile {padding:10px}
   .guide-editorial .game-banner-character .game-banner-art-frame {min-height:155px}
 }
 .gi-actor {display:inline-flex;align-items:center;gap:4px;color:#f5dcad;font-weight:650;vertical-align:middle}
@@ -1351,3 +1276,87 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .gi-priorities {border-left:3px solid #e8c591;background:#dabe8612;padding:12px 16px;border-radius:4px 10px 10px 4px}
 .gi-priorities h4 {color:#ecd6ac}
 .gi-priorities ul {margin:6px 0 0;padding-left:1rem;font-size:.88rem}
+
+/* Character guide facts */
+.guide-editorial .game-facts dd {display:inline-flex;align-items:center;gap:6px}
+.gi-fact-icon {width:22px;height:22px;object-fit:contain;flex:none}
+
+/* Party cards */
+.guide-editorial .guide-teams {
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,1.3vw,22px);
+}
+.guide-editorial .guide-team {
+  min-width:0;align-content:start;gap:16px;padding:clamp(14px,1.5vw,25px);
+  border:1px solid #d5c1f425;border-radius:16px;
+  background:linear-gradient(130deg,#252033,#191622 75%);
+}
+.guide-editorial .guide-team>h3 {
+  display:flex;align-items:center;gap:10px;font-size:clamp(1rem,1.2vw,1.35rem);
+  margin:0;color:#fff4db;line-height:1.3;overflow-wrap:anywhere;
+}
+.guide-editorial .guide-team>h3::before {
+  content:"";width:4px;height:1em;background:var(--guide-ink);border-radius:8px;flex:none;
+}
+.guide-editorial .guide-team-members {gap:clamp(4px,.75vw,14px)}
+.guide-editorial .guide-team-members li {
+  --party-color:#b392dc;
+  min-width:0;align-content:start;gap:5px;font-size:clamp(.83rem,1vw,1.04rem);
+  color:#faf6ff;overflow-wrap:anywhere;
+}
+.guide-team-members li[data-element=Geo] {--party-color:#e7ad54}
+.guide-team-members li[data-element=Hydro] {--party-color:#60baff}
+.guide-team-members li[data-element=Cryo] {--party-color:#9cdaef}
+.guide-team-members li[data-element=Pyro] {--party-color:#f87c54}
+.guide-team-members li[data-element=Dendro] {--party-color:#a6d25c}
+.guide-team-members li[data-element=Anemo] {--party-color:#62e1bb}
+.guide-team-members small {font-size:.8em;color:#c2b9d1}
+.gi-portrait {
+  position:relative;display:grid;place-items:center;width:min(100%,112px);
+  aspect-ratio:1;border-radius:16%;margin-bottom:5px;
+  border:1px solid color-mix(in srgb,var(--party-color) 45%,transparent);
+  background:radial-gradient(ellipse at 50% 88%,color-mix(in srgb,var(--party-color) 64%,#211b30),#262234);
+}
+.guide-editorial .gi-portrait>:first-child {
+  width:100%;height:auto;aspect-ratio:1;border-radius:inherit;background:none;
+}
+.guide-editorial .gi-portrait .gi-element {
+  position:absolute;bottom:-4px;right:-2px;width:28%;height:auto;aspect-ratio:1;
+  background:#15131f;border-radius:50%;border:1px solid #ffffff36;padding:2px;object-fit:contain;
+}
+.guide-team .gi-filter {gap:6px;padding-top:12px;border-top:1px solid #ffffff12}
+.guide-team .gi-filter span {color:#bcb0ca;font-size:.8rem;margin-right:4px}
+.guide-team .gi-filter button {border-radius:20px}
+.gi-team-notes {display:grid;gap:4px}
+.gi-team-notes p {margin:0;color:#d0c8dd;line-height:1.55;font-size:.9rem;overflow-wrap:anywhere}
+
+/* Rotation legend and matching input keys */
+.guide-key-legend {display:flex;flex-wrap:wrap;gap:10px 24px;list-style:none;padding:0;margin:0 0 8px}
+.guide-key-legend li {display:flex;gap:9px;align-items:center;font-size:.89rem;color:#eee8fa}
+.guide-key-icon {display:grid;place-items:center;width:34px;height:34px;background:#30293e;border-radius:50%}
+.guide-key {
+  --key:#f3d396;
+  display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+  height:28px;min-width:30px;padding:0 7px;box-sizing:border-box;border-radius:7px;
+  font:700 .88rem/1 system-ui,sans-serif;letter-spacing:.015em;
+  color:var(--key);border:1px solid color-mix(in srgb,var(--key) 40%,transparent);
+  background:color-mix(in srgb,var(--key) 12%,#17141f);box-shadow:0 2px 0 #09081088;
+}
+.guide-key[data-action-key=E] {--key:#83dcff}
+.guide-key[data-action-key=Q] {--key:#d2aeff}
+.guide-editorial .guide-steps {gap:0;border-radius:14px;background:#1a1725;border:1px solid #ffffff15}
+.guide-editorial .guide-steps li {align-items:baseline;padding:12px 16px;font-size:.94rem;line-height:2.35;gap:12px}
+.guide-editorial .guide-steps li+li {border-top:1px solid #ffffff12}
+.guide-editorial .guide-steps li::before {content:counter(step,decimal-leading-zero);color:var(--guide-ink);background:none;line-height:1;font-size:.85rem;font-variant-numeric:tabular-nums}
+.guide-step-text {min-width:0;overflow-wrap:anywhere}
+.gi-move {display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;vertical-align:middle;margin-block:3px}
+.gi-move .gi-actor {gap:7px;line-height:1.3}
+@media (max-width:900px) {
+  .guide-editorial .guide-teams {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px) {
+  .guide-editorial .guide-team {gap:12px;padding:12px}
+  .guide-editorial .guide-team-members li {font-size:clamp(.72rem,3.3vw,.84rem)}
+  .guide-editorial .guide-steps li {grid-template-columns:20px minmax(0,1fr);gap:8px;padding:10px;font-size:.88rem}
+  .guide-key-legend {display:grid;gap:8px}
+  .guide-key {height:26px;min-width:27px;font-size:.81rem;padding:0 5px}
+}
