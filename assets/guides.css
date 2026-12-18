@@ -989,3 +989,13 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 }
 .guide-hub .guide-category-mark { display: none; }
 @media (min-width: 681px) { .guides-page .guide-filter-options > summary { display: none; } .guides-page .guide-filter-body { padding-top: 4px; } }
+/* Desktop: larger talent tiles, aligned with the section title text. */
+@media (min-width: 681px) {
+  .guide-talent-order { gap: 12px; padding: 6px 0 4px 38px; }
+  .guide-talent { flex-basis: 128px; gap: 9px; }
+  .guide-talent-icon { width: 66px; height: 66px; border-radius: 14px; }
+  .guide-talent-icon img { width: 48px; height: 48px; }
+  .guide-talent-label { font-size: .86rem; }
+  .guide-talent-arrow { margin-top: 27px; }
+  .guide-talent-arrow svg { width: 26px; height: 13px; }
+}
