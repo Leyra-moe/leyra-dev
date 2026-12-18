@@ -719,10 +719,8 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-editorial .guide-team{border:1px solid var(--guide-line);border-radius:.68rem;background:var(--guide-wash)}
 .guide-editorial .guide-steps li::before{background:var(--guide-wash);color:var(--guide-ink);border:1px solid var(--guide-line)}
 @media (min-width: 1000px){
-  .guide-editorial-layout.has-rail{grid-template-columns:minmax(9.8rem,11rem) minmax(0,1fr);gap:clamp(1rem,2.4vw,2.1rem)}
-  .guide-editorial .guide-jumps{position:sticky;top:calc(var(--site-header-height,68px) + 1rem);align-self:start;padding:.55rem .65rem .6rem 0;border-block:0;border-inline-end:1px solid var(--guide-line)}
-  .guide-editorial .guide-jump-track{display:grid;overflow:visible}
-  .guide-editorial .guide-jump-link{width:100%;min-height:36px;border-color:transparent;white-space:normal}
+  .guide-editorial .guide-jumps{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.72rem}
+  .guide-editorial .guide-jump-link{min-height:36px}
   .guide-editorial .guide-reading-content:has(>#guide-talents):has(>#guide-er){grid-template-columns:repeat(2,minmax(0,1fr))}
   .guide-editorial .guide-reading-content>*{grid-column:1/-1}
   .guide-editorial .guide-reading-content:has(>#guide-talents):has(>#guide-er)>:is(#guide-talents,#guide-er){grid-column:auto}
@@ -733,3 +731,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-editorial .guide-stat-art img{width:32px;height:32px}
   .guide-editorial .guide-stat-slot dd{font-size:.77rem}
 }
+
+/* The page already applies header scroll padding; avoid counting the header twice. */
+.guide-character-detail.guide-editorial .guide-block>:is(h2,h3){scroll-margin-top:.75rem}
