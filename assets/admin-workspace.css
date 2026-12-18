@@ -351,3 +351,22 @@ details.admin-role-note > p { margin:.45rem 0 0; }
   .tier-edit-team-actions{grid-column:1 / -1;justify-content:flex-end}
   .tier-edit-tools .button{flex:1 1 40%}
 }
+.tier-edit-team-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.tier-edit-team-head .tier-edit-hint{flex:1 1 320px}
+.tier-edit-tag{margin-left:6px;padding:1px 7px;border-radius:999px;background:#ece5d8;color:#3d3846;font-size:.66rem;font-style:normal;font-weight:750;vertical-align:2px}
+.tier-team-dialog{width:min(520px,calc(100vw - 24px));padding:0;border:1px solid #ffffff1f;border-radius:16px;background:#17121f;color:inherit}
+.tier-team-dialog::backdrop{background:#07050cb3}
+.tier-team-dialog form{display:grid;gap:12px;padding:20px}
+.tier-team-dialog h2{margin:0;font-size:1.2rem}
+.tier-team-dialog label{display:grid;gap:5px;font-size:.84rem;font-weight:650}
+.tier-team-dialog label small{color:var(--muted,#aaa);font-weight:500}
+.tier-team-dialog input,.tier-team-dialog textarea{width:100%;box-sizing:border-box}
+.tier-team-dialog fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:10px 12px 12px;border:1px solid #ffffff1a;border-radius:12px}
+.tier-team-dialog legend{padding:0 4px;font-size:.84rem;font-weight:650}
+.tier-team-error{min-height:1em;margin:0;color:#ff9c9c;font-size:.82rem}
+.tier-team-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tier-team-actions > span{flex:1}
+@media(max-width:420px){.tier-team-dialog fieldset{grid-template-columns:1fr}}
+.tier-team-dialog input,.tier-team-dialog textarea{min-height:40px;padding:8px 11px;border:1px solid #ffffff26;border-radius:9px;background:#0f0c15;color:inherit;font:inherit;font-size:.92rem;font-weight:500}
+.tier-team-dialog textarea{resize:vertical}
+.tier-team-dialog input:focus-visible,.tier-team-dialog textarea:focus-visible{outline:2px solid #c8acfa;outline-offset:1px;border-color:transparent}

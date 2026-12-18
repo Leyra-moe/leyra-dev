@@ -368,3 +368,5 @@
   .tier-controls .tier-view-switch a { border-radius: 8px; font-size: .84rem; font-weight: 650; }
   .tier-controls .tier-view-switch a[aria-current="page"] { color: var(--accent); }
 }
+.team-edit-chip{padding:2px 8px;border-radius:999px;background:#ece5d8;color:#3d3846;font-size:.68rem;font-weight:750}
+.team-edit-note{margin:8px 2px 0;color:var(--muted,#b9b0c6);font-size:.82rem;line-height:1.45}

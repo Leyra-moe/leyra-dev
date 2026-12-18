@@ -5,7 +5,7 @@ import { characters } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { routeHref } from './routes.mjs?v=20261218.guide-hub';
-import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261218.tier-editor';
+import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261218.team-editor';
 import { roles as tierRoles, tiers as tierNames } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -143,16 +143,17 @@ function teamCard(team, index, skeleton) {
       <div><h2><span class="team-tier-rank">#${index+1}</span> ${e(team.title)}</h2></div>
       <div class="team-tier-card-meta">
         ${team.element ? `<small class="team-element-chip rank-element-${team.element.toLowerCase()}">${e(team.element)}</small>` : ''}
-        <span class="team-tier-score">${formatDps.format(team.dps)}k DPS</span>
+        ${team.custom || team.edited ? `<small class="team-edit-chip">${team.custom ? 'New' : 'Edited'}</small>` : ''}
+        <span class="team-tier-score">${Number.isFinite(team.dps) ? formatDps.format(team.dps) + 'k DPS' : 'DPS not measured'}</span>
       </div>
     </div>
-    <ul class="team-tier-members" role="list" aria-label="Team members">${team.members.map((name,slot)=>testedMember(team,name,index,slot,skeleton)).join('')}</ul>${alternatives(team,skeleton)}
+    <ul class="team-tier-members" role="list" aria-label="Team members">${team.members.map((name,slot)=>testedMember(team,name,index,slot,skeleton)).join('')}</ul>${(team.custom||team.edited)&&team.note?`<p class="team-edit-note">${e(team.note)}</p>`:''}${alternatives(team,skeleton)}
   </article></li>`;
 }
 
 export function teamTierList(root, skeleton = false) {
   const edit = skeleton ? null : readTierOverrides({ roles: tierRoles, tiers: tierNames })?.teams;
-  const list = orderTeams(ranked, edit);
+  const list = orderTeams(ranked, edit, teamMemberElement);
   root.innerHTML=`${tierListHeading('Team Tier List', 'Ranked by measured team DPS', patch.version, 'Reviewed ' + patch.reviewed)}
     <div class="tier-controls">${tierListSwitch('teams')}${tierElementFilter('Carry element',skeleton)}
       <label class="tier-element-filter tier-toolbar-search"><span class="sr-only">Search teams</span><input type="search" data-team-search aria-label="Search teams" placeholder="Search any character…"></label>
@@ -163,7 +164,7 @@ export function teamTierList(root, skeleton = false) {
       <button type="button" class="button" data-team-prev>Previous</button><span data-team-page></span><button type="button" class="button" data-team-next>Next</button>
     </div>
     <div class="tier-board-meta tier-board-meta-teams">${tierMetaIndex()}</div>
-    <p class="team-tier-benchmark-note"><strong>Dummy DPS, not a C0R0 comparison.</strong> ${list.length} characters, one measured team each.${edit ? ' <strong>Dev preview: order edited in the Leyra Console, in this browser only.</strong>' : ''} Element groups follow the lead character. Weapon investment and constellations vary; untested estimates and extra comparisons are excluded. Alternatives do not share the listed DPS. Tap a portrait for available loadout details and the source. <a href="${e(benchmarkSource)}">Source: Jello Impact</a></p>
+    <p class="team-tier-benchmark-note"><strong>Dummy DPS, not a C0R0 comparison.</strong> ${list.length} characters, one measured team each.${edit ? ' <strong>Dev preview: teams edited in the Leyra Console, in this browser only. New and edited teams are not part of the measured benchmark.</strong>' : ''} Element groups follow the lead character. Weapon investment and constellations vary; untested estimates and extra comparisons are excluded. Alternatives do not share the listed DPS. Tap a portrait for available loadout details and the source. <a href="${e(benchmarkSource)}">Source: Jello Impact</a></p>
     <dialog class="team-loadout-dialog" aria-labelledby="team-loadout-title"><div class="team-loadout-dialog-head"><h2 id="team-loadout-title"></h2>
       <form method="dialog"><button class="button" type="submit" autofocus>Close</button></form></div><div data-team-loadout-body></div></dialog>`;
   const dialog=root.querySelector('.team-loadout-dialog');
@@ -179,7 +180,7 @@ export function teamTierList(root, skeleton = false) {
     const query=search.value.trim().toLowerCase();
     const visible=list.map((team,index)=>({team,index})).filter(({team})=>
       (!elements.size||elements.has(team.element)) &&
-      (!query||[team.title,team.tab,...team.members].some(name=>name.toLowerCase().includes(query))));
+      (!query||[team.title,team.tab,...team.members].filter(Boolean).some(name=>name.toLowerCase().includes(query))));
     const pages = Math.max(1,Math.ceil(visible.length/perPage));
     page=Math.max(0,Math.min(page,pages-1));
     count.textContent=visible.length + ' teams';
@@ -210,7 +211,7 @@ export function teamTierList(root, skeleton = false) {
     dialog.querySelector('[data-team-loadout-body]').innerHTML=`<dl class="team-loadout-facts">
       <div><dt>Constellation</dt><dd>${Number.isInteger(entry.constellation)?'C'+entry.constellation:'Not recorded here'}</dd></div>
       <div><dt>Weapon used</dt><dd>${weapon?`${weaponIcon(weapon,36)}<span>${e(weapon[0])}${Number.isInteger(entry.refinement)?' · R'+entry.refinement:''}</span>`:Number.isInteger(entry.refinement)?`<span>R${entry.refinement} · Weapon name not recorded</span>`:'Not recorded here'}</dd></div>
-    </dl>${entry.note?`<p>${e(entry.note)}</p>`:''}${team.cryoFromShorthand&&team.members[slot]==='Cryo Traveler'?'<p>The sheet lists Traveler without an element; shown as Cryo for this Odette lineup.</p>':''}<p><a href="${e(team.source)}" target="_blank" rel="noopener noreferrer">Open Jello Impact’s test sheet</a></p>`;
+    </dl>${entry.note?`<p>${e(entry.note)}</p>`:''}${team.cryoFromShorthand&&team.members[slot]==='Cryo Traveler'?'<p>The sheet lists Traveler without an element; shown as Cryo for this Odette lineup.</p>':''}${team.source?`<p><a href="${e(team.source)}" target="_blank" rel="noopener noreferrer">Open Jello Impact’s test sheet</a></p>`:'<p>Added in the Leyra Console. No test sheet is linked.</p>'}`;
     dialog.showModal();
   });
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
@@ -218,3 +219,4 @@ export function teamTierList(root, skeleton = false) {
 }
 
 export const teamRanking = () => ranked;
+export const teamMemberNames = () => [...members.keys()].sort((a, b) => a.localeCompare(b));

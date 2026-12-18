@@ -8,6 +8,17 @@ const name = value => typeof value === 'string' && value.trim() && value.length 
 
 function storage() { try { return globalThis.localStorage; } catch { return undefined; } }
 
+const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+// One team as typed in the Console: a name, four different characters, optional measured DPS and note.
+export function cleanTeam(team) {
+  if (!team || typeof team !== 'object') return null;
+  const title = text(team.title, 60);
+  const members = Array.isArray(team.members) ? team.members.map(member => text(member, 60)) : [];
+  if (!title || members.length !== 4 || members.some(member => !member) || new Set(members).size !== 4) return null;
+  const dps = team.dps === null || team.dps === undefined || team.dps === '' ? null : Number(team.dps);
+  return { title, reaction: text(team.reaction, 40), members, dps: Number.isFinite(dps) && dps >= 0 && dps <= 9999 ? Math.round(dps * 10) / 10 : null, note: text(team.note, 240) };
+}
+
 // Keep only well-formed entries: known roles and tiers, short names, no duplicates per role.
 export function cleanTierOverrides(raw, { roles, tiers }) {
   if (!raw || typeof raw !== 'object') return null;
@@ -25,7 +36,18 @@ export function cleanTierOverrides(raw, { roles, tiers }) {
   if (raw.teams && typeof raw.teams === 'object') {
     const order = Array.isArray(raw.teams.order) ? [...new Set(raw.teams.order.filter(name))] : [];
     const hidden = Array.isArray(raw.teams.hidden) ? [...new Set(raw.teams.hidden.filter(name))] : [];
-    result.teams = { order, hidden };
+    const edits = {};
+    for (const [key, team] of Object.entries(raw.teams.edits && typeof raw.teams.edits === 'object' ? raw.teams.edits : {})) {
+      const clean = cleanTeam(team);
+      if (name(key) && clean) edits[key] = clean;
+    }
+    const ids = new Set();
+    const added = (Array.isArray(raw.teams.added) ? raw.teams.added : []).flatMap(team => {
+      const clean = cleanTeam(team);
+      const id = typeof team?.id === 'string' && /^[a-z0-9]{4,24}$/.test(team.id) ? team.id : '';
+      return clean && id && !ids.has(id) && ids.add(id) ? [{ id, ...clean }] : [];
+    }).slice(0, 200);
+    result.teams = { order, hidden, edits, added };
   }
   return result.characters || result.teams ? result : null;
 }
@@ -81,12 +103,26 @@ export function applyBoard(characters, board) {
   return { list, compare };
 }
 
-// Teams in edited order; teams added later keep their measured position at the end of the edit.
-export function orderTeams(ranked, edit) {
-  if (!edit) return ranked;
-  const byTitle = new Map(ranked.map(team => [team.title, team]));
-  const hidden = new Set(edit.hidden);
-  const ordered = edit.order.map(title => byTitle.get(title)).filter(Boolean);
-  const rest = ranked.filter(team => !edit.order.includes(team.title));
-  return [...ordered, ...rest].filter(team => !hidden.has(team.title));
+// Published teams with Console edits applied, plus new teams, in edited order.
+// Each team keeps a stable key: its published title, or custom:<id> for a new team.
+export function buildTeams(ranked, edit, elementOf = () => undefined, { includeHidden = false } = {}) {
+  const base = ranked.map(team => ({ ...team, key: team.key ?? team.title }));
+  if (!edit) return base;
+  const changed = base.map(team => {
+    const change = edit.edits?.[team.key];
+    if (!change) return team;
+    const sameMembers = change.members.join('|') === team.members.join('|');
+    return { ...team, ...change, element: elementOf(change.members[0]) ?? team.element, edited: true,
+      loadoutKey: sameMembers ? team.loadoutKey : undefined, alternatives: sameMembers ? team.alternatives : [], cryoFromShorthand: sameMembers && team.cryoFromShorthand };
+  });
+  const added = (edit.added ?? []).map(team => ({ ...team, key: 'custom:' + team.id, custom: true, element: elementOf(team.members[0]), alternatives: [], source: '' }));
+  const all = [...changed, ...added];
+  const byKey = new Map(all.map(team => [team.key, team]));
+  const order = (edit.order ?? []).filter(key => byKey.has(key));
+  const listed = new Set(order);
+  const hidden = new Set(edit.hidden ?? []);
+  return [...order.map(key => byKey.get(key)), ...all.filter(team => !listed.has(team.key))]
+    .map(team => hidden.has(team.key) ? { ...team, hidden: true } : team)
+    .filter(team => includeHidden || !team.hidden);
 }
+export const orderTeams = (ranked, edit, elementOf) => buildTeams(ranked, edit, elementOf);

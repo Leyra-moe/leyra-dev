@@ -1,7 +1,7 @@
 // Leyra Console: edit the Character and Team Tier Lists (Dev preview, saved in this browser).
 import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
-import { teamRanking } from './team-tier-list.mjs?v=20261218.tier-editor';
-import { effectiveBoard, publishedBoard, readTierOverrides, writeTierOverrides } from './tier-overrides.mjs?v=20261218.tier-editor';
+import { teamMemberElement, teamMemberNames, teamRanking } from './team-tier-list.mjs?v=20261218.team-editor';
+import { buildTeams, cleanTeam, effectiveBoard, publishedBoard, readTierOverrides, writeTierOverrides } from './tier-overrides.mjs?v=20261218.team-editor';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { routeHref } from './routes.mjs?v=20261218.guide-hub';
 
@@ -16,13 +16,20 @@ export function connectTierAdmin(root, active = () => true) {
   const ranked = teamRanking();
   const saved = readTierOverrides(shape);
   let board = effectiveBoard(characters, shape, compareWithinTier, saved);
-  let teams = { order: (saved?.teams ? [...saved.teams.order, ...ranked.map(t => t.title).filter(t => !saved.teams.order.includes(t))] : ranked.map(t => t.title)), hidden: saved?.teams?.hidden ?? [] };
+  const publishedKeys = ranked.map(t => t.title);
+  const blankTeams = () => ({ order: [...publishedKeys], hidden: [], edits: {}, added: [] });
+  let teams = saved?.teams ? { ...blankTeams(), ...saved.teams } : blankTeams();
+  teams.order = buildTeams(ranked, teams, teamMemberElement, { includeHidden: true }).map(team => team.key);
+  const memberNames = teamMemberNames();
+  const knownMember = new Set(memberNames);
+  let editing = null;
   let view = 'characters', role = roles[0], selected = '', status = '';
 
-  const edited = () => !same(board, published) || !same(teams.order, ranked.map(t => t.title)) || teams.hidden.length > 0;
+  const teamsChanged = () => !same(teams.order, publishedKeys) || teams.hidden.length > 0 || Object.keys(teams.edits).length > 0 || teams.added.length > 0;
+  const edited = () => !same(board, published) || teamsChanged();
   function save(message) {
     const characterEdit = same(board, published) ? undefined : board;
-    const teamEdit = same(teams.order, ranked.map(t => t.title)) && !teams.hidden.length ? undefined : teams;
+    const teamEdit = teamsChanged() ? teams : undefined;
     writeTierOverrides(characterEdit || teamEdit ? { characters: characterEdit, teams: teamEdit } : null);
     status = message;
     paint();
@@ -54,28 +61,89 @@ export function connectTierAdmin(root, active = () => true) {
   }
 
   function teamView() {
-    const byTitle = new Map(ranked.map(team => [team.title, team]));
-    const hidden = new Set(teams.hidden);
+    const rows = buildTeams(ranked, teams, teamMemberElement, { includeHidden: true });
     let rank = 0;
-    return `<p class="tier-edit-hint">The published order follows measured DPS. Move a team to change its rank, or hide it from the list. The DPS values stay as measured.</p>
-      <ol class="tier-edit-teams">${teams.order.map((title, index) => {
-        const team = byTitle.get(title), off = hidden.has(title);
-        if (!off) rank += 1;
-        return `<li class="tier-edit-team${off ? ' is-hidden' : ''}" draggable="true" data-team="${e(title)}">
-          <span class="tier-edit-rank">${off ? '–' : '#' + rank}</span>
-          <span class="tier-edit-team-name"><strong>${e(title)}</strong><small>${e(team?.members?.join(' · ') ?? '')}</small></span>
-          <span class="tier-edit-dps">${e(team ? team.dps + 'k DPS' : '')}</span>
+    return `<div class="tier-edit-team-head"><p class="tier-edit-hint">Published teams follow measured DPS. You can add teams, edit any team, change the rank or hide a team. New and edited teams are marked on the Tier List.</p>
+      <button type="button" class="button primary" data-team-new>New team</button></div>
+      <ol class="tier-edit-teams">${rows.map((team, index) => {
+        if (!team.hidden) rank += 1;
+        const tag = team.custom ? '<em class="tier-edit-tag">New</em>' : team.edited ? '<em class="tier-edit-tag">Edited</em>' : '';
+        return `<li class="tier-edit-team${team.hidden ? ' is-hidden' : ''}" draggable="true" data-team="${e(team.key)}">
+          <span class="tier-edit-rank">${team.hidden ? '–' : '#' + rank}</span>
+          <span class="tier-edit-team-name"><strong>${e(team.title)} ${tag}</strong><small>${e(team.members.join(' · '))}</small></span>
+          <span class="tier-edit-dps">${Number.isFinite(team.dps) ? e(team.dps + 'k DPS') : 'No DPS'}</span>
           <span class="tier-edit-team-actions">
-            <button type="button" class="button" data-team-move="-1" data-index="${index}" aria-label="Move ${e(title)} up" ${index === 0 ? 'disabled' : ''}>▲</button>
-            <button type="button" class="button" data-team-move="1" data-index="${index}" aria-label="Move ${e(title)} down" ${index === teams.order.length - 1 ? 'disabled' : ''}>▼</button>
-            <button type="button" class="button" data-team-hide="${e(title)}">${off ? 'Show' : 'Hide'}</button>
+            <button type="button" class="button" data-team-move="-1" data-index="${index}" aria-label="Move ${e(team.title)} up" ${index === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="button" data-team-move="1" data-index="${index}" aria-label="Move ${e(team.title)} down" ${index === rows.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" class="button" data-team-edit="${e(team.key)}">Edit</button>
+            <button type="button" class="button" data-team-hide="${e(team.key)}">${team.hidden ? 'Show' : 'Hide'}</button>
           </span></li>`;
       }).join('')}</ol>`;
   }
 
+  // New or edited team in a dialog that stays outside the repainted board.
+  function openTeamForm(key) {
+    const team = key ? buildTeams(ranked, teams, teamMemberElement, { includeHidden: true }).find(item => item.key === key) : null;
+    editing = key ?? '';
+    const form = dialog.querySelector('form');
+    form.reset();
+    dialog.querySelector('h2').textContent = team ? 'Edit team' : 'New team';
+    form.elements.title.value = team?.title ?? '';
+    form.elements.reaction.value = team?.reaction ?? '';
+    for (let slot = 0; slot < 4; slot += 1) form.elements['m' + slot].value = team?.members?.[slot] ?? '';
+    form.elements.dps.value = Number.isFinite(team?.dps) ? team.dps : '';
+    form.elements.note.value = team?.note ?? '';
+    form.querySelector('[data-team-delete]').hidden = !team?.custom;
+    form.querySelector('[data-team-restore]').hidden = !team?.edited;
+    form.querySelector('[data-form-error]').textContent = '';
+    dialog.showModal();
+  }
+  function submitTeamForm() {
+    const form = dialog.querySelector('form');
+    const error = form.querySelector('[data-form-error]');
+    const draft = cleanTeam({ title: form.elements.title.value, reaction: form.elements.reaction.value,
+      members: [0, 1, 2, 3].map(slot => form.elements['m' + slot].value), dps: form.elements.dps.value, note: form.elements.note.value });
+    const members = [0, 1, 2, 3].map(slot => form.elements['m' + slot].value.trim());
+    const unknown = members.find(member => member && !knownMember.has(member));
+    if (unknown) { error.textContent = `${unknown} is not a known character. Pick a name from the list.`; return; }
+    if (!draft) { error.textContent = 'Enter a team name and four different characters.'; return; }
+    const clash = buildTeams(ranked, teams, teamMemberElement, { includeHidden: true }).find(team => team.key !== editing && team.title.toLowerCase() === draft.title.toLowerCase());
+    if (clash) { error.textContent = 'Another team already uses this name.'; return; }
+    if (editing) {
+      const original = ranked.find(team => team.title === editing);
+      if (original) teams = { ...teams, edits: { ...teams.edits, [editing]: draft } };
+      else teams = { ...teams, added: teams.added.map(team => 'custom:' + team.id === editing ? { id: team.id, ...draft } : team) };
+    } else {
+      const id = Math.random().toString(36).slice(2, 10).padEnd(6, '0');
+      teams = { ...teams, added: [...teams.added, { id, ...draft }], order: [...teams.order, 'custom:' + id] };
+    }
+    dialog.close();
+    save(`${draft.title} saved.`);
+  }
+
+  root.innerHTML = `<div data-tier-editor-body></div>
+    <dialog class="tier-team-dialog" aria-labelledby="tier-team-title"><form method="dialog" novalidate>
+      <h2 id="tier-team-title">New team</h2>
+      <label>Team name<input name="title" maxlength="60" required autocomplete="off"></label>
+      <label>Reaction or archetype <small>optional</small><input name="reaction" maxlength="40" autocomplete="off"></label>
+      <fieldset><legend>Members, in order</legend>${[0, 1, 2, 3].map(slot => `<label>Slot ${slot + 1}<input name="m${slot}" list="tier-team-names" required autocomplete="off"></label>`).join('')}</fieldset>
+      <label>Measured DPS in thousands <small>optional, only if you measured it</small><input name="dps" type="number" min="0" max="9999" step="0.1" inputmode="decimal"></label>
+      <label>Note <small>optional</small><textarea name="note" rows="3" maxlength="240"></textarea></label>
+      <p class="tier-team-error" data-form-error role="alert"></p>
+      <div class="tier-team-actions">
+        <button type="button" class="button" data-team-delete hidden>Delete team</button>
+        <button type="button" class="button" data-team-restore hidden>Restore published</button>
+        <span></span>
+        <button type="button" class="button" data-team-cancel>Cancel</button>
+        <button type="button" class="button primary" data-team-save>Save team</button>
+      </div>
+    </form><datalist id="tier-team-names">${memberNames.map(member => `<option value="${e(member)}"></option>`).join('')}</datalist></dialog>`;
+  const body = root.querySelector('[data-tier-editor-body]');
+  const dialog = root.querySelector('.tier-team-dialog');
+
   function paint() {
     if (!active()) return;
-    root.innerHTML = `<div class="tier-editor">
+    body.innerHTML = `<div class="tier-editor">
       <div class="tier-edit-head">
         <div class="tier-edit-views" role="group" aria-label="Tier List">
           <button type="button" class="team-element-option" data-view="characters" aria-pressed="${view === 'characters'}">Character Tier List</button>
@@ -107,7 +175,7 @@ export function connectTierAdmin(root, active = () => true) {
     if (target.hasAttribute('data-select')) { selected = selected === target.dataset.select ? '' : target.dataset.select; paint(); return; }
     if (target.hasAttribute('data-reset')) {
       board = structuredClone(published);
-      teams = { order: ranked.map(t => t.title), hidden: [] };
+      teams = blankTeams();
       selected = '';
       save('Reset to the published Tier List.');
       return;
@@ -121,21 +189,40 @@ export function connectTierAdmin(root, active = () => true) {
       return;
     }
     if (target.dataset.teamMove) {
+      const order = buildTeams(ranked, teams, teamMemberElement, { includeHidden: true }).map(team => team.key);
       const index = Number(target.dataset.index), next = index + Number(target.dataset.teamMove);
-      const order = [...teams.order];
       [order[index], order[next]] = [order[next], order[index]];
       teams = { ...teams, order };
-      save(`${order[next]} moved.`);
+      save('Team order changed.');
       return;
     }
     if (target.dataset.teamHide) {
-      const title = target.dataset.teamHide;
-      const hidden = teams.hidden.includes(title) ? teams.hidden.filter(t => t !== title) : [...teams.hidden, title];
+      const key = target.dataset.teamHide;
+      const hidden = teams.hidden.includes(key) ? teams.hidden.filter(t => t !== key) : [...teams.hidden, key];
       teams = { ...teams, hidden };
-      save(`${title} ${hidden.includes(title) ? 'hidden' : 'shown again'}.`);
+      save(hidden.includes(key) ? 'Team hidden.' : 'Team shown again.');
+      return;
+    }
+    if (target.hasAttribute('data-team-new')) { openTeamForm(null); return; }
+    if (target.dataset.teamEdit) { openTeamForm(target.dataset.teamEdit); return; }
+    if (target.hasAttribute('data-team-cancel')) { dialog.close(); return; }
+    if (target.hasAttribute('data-team-save')) { submitTeamForm(); return; }
+    if (target.hasAttribute('data-team-delete')) {
+      const key = editing;
+      teams = { ...teams, added: teams.added.filter(team => 'custom:' + team.id !== key), order: teams.order.filter(k => k !== key), hidden: teams.hidden.filter(k => k !== key) };
+      dialog.close();
+      save('Team deleted.');
+      return;
+    }
+    if (target.hasAttribute('data-team-restore')) {
+      const { [editing]: _, ...edits } = teams.edits;
+      teams = { ...teams, edits };
+      dialog.close();
+      save('Published team restored.');
     }
   });
 
+  dialog.querySelector('form').addEventListener('submit', event => { event.preventDefault(); submitTeamForm(); });
   // Drag and drop on desktop; the buttons cover touch and keyboard.
   let dragged = null;
   root.addEventListener('dragstart', event => {
@@ -165,10 +252,10 @@ export function connectTierAdmin(root, active = () => true) {
     } else {
       const over = event.target.closest('[data-team]');
       if (!over || over.dataset.team === dragged.team) return;
-      const order = teams.order.filter(title => title !== dragged.team);
+      const order = buildTeams(ranked, teams, teamMemberElement, { includeHidden: true }).map(team => team.key).filter(key => key !== dragged.team);
       order.splice(order.indexOf(over.dataset.team), 0, dragged.team);
       teams = { ...teams, order };
-      save(`${dragged.team} moved.`);
+      save('Team order changed.');
     }
   });
 

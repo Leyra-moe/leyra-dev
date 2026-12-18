@@ -650,7 +650,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   }
   if(section==='tiers') {
     results.innerHTML=listSkeleton();
-    const { connectTierAdmin } = await import('./tier-admin.mjs?v=20261218.tier-editor');
+    const { connectTierAdmin } = await import('./tier-admin.mjs?v=20261218.team-editor');
     if(active()) connectTierAdmin(results,active);
     return;
   }
