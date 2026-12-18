@@ -35,6 +35,9 @@ function mountCollectionIcons(grid) {
   for (const item of collectionIcons.values()) if (!item.isConnected && item.parentNode) item.remove();
 }
 
+// Exclude the Miliastra avatars from Collection without changing saved data.
+const visibleCollectionCharacter = id => !/^(?:c-)?1000011[78](?:-\d+)?$/.test(String(id));
+
 function groupBy(values, key) {
   const groups = new Map();
   for (const value of values) {
@@ -503,9 +506,9 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
   function index() {
     const copies = groupBy(Object.entries(data.collection.weapons), ([, copy]) => copy.weaponId);
     const observations = data.showcase ?? [];
-    const builds = groupBy(observations.filter(build => section === 'characters' || build.weapon?.itemId),
+    const builds = groupBy(observations.filter(build => section === 'characters' ? visibleCollectionCharacter(build.characterId) : build.weapon?.itemId),
       build => section === 'characters' ? travelerIdentity(build.characterId) : String(build.weapon.itemId));
-    const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters).map(travelerIdentity) : [...copies.keys()];
+    const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters).filter(visibleCollectionCharacter).map(travelerIdentity) : [...copies.keys()];
     const items = new Map([...new Set([...fallbackIds, ...builds.keys()])].map(id => {
       const entry = builds.get(id)?.[0];
       return [id, { id, name: (section === 'characters' ? entry?.name : entry?.weapon?.name) ?? id }];
@@ -636,9 +639,11 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     catalogueStatus.textContent = 'Loading game catalogue…';
     if (category === section) render();
     try {
-      catalogues[category] = (await publishedCatalogue(category)).map(item => ({
-        ...item, id: (category === 'characters' ? 'c-' : '') + item.id,
-      }));
+      catalogues[category] = (await publishedCatalogue(category))
+        .filter(item => category !== 'characters' || visibleCollectionCharacter(item.id))
+        .map(item => ({
+          ...item, id: (category === 'characters' ? 'c-' : '') + item.id,
+        }));
       if (isCurrent() && category === section) catalogueStatus.textContent = '';
     } catch (error) {
       if (isCurrent() && category === section) catalogueStatus.textContent = error.message;
