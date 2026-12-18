@@ -1214,13 +1214,3 @@
   width: 100%;
   margin-top: .3rem;
 }
-
-/* Try a narrower on-screen Showcase card without moving the artwork or controls. */
-@media (min-width: 1051px) and (hover: hover) and (pointer: fine) {
-  @container leyra-wide-card (min-width: 821px) {
-    #content #build-card-view > .build-card-frame > .personal-card {
-      width: 95%;
-      grid-template-columns: minmax(0, calc((100cqw - 2px) * .593)) minmax(0, 1fr);
-    }
-  }
-}
