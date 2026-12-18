@@ -1,6 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261206.release-v2';
-import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
+import { escapeText as e } from './views.mjs?v=20261218.artifact-hd';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.build-card-release';

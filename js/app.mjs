@@ -14,7 +14,7 @@ import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261218.dev-public-showcase-rebase';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261208.leaderboard-square-portraits';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261218.dev-public-showcase-rebase';
-import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
+import { personalCard } from './personal-card.mjs?v=20261218.artifact-hd';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261208.beta-main';
@@ -27,7 +27,7 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261218.studio-draft-import';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261218.artifact-hd';
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261210.archive-privacy';
@@ -40,7 +40,7 @@ const settingsModule = () => import('./settings.mjs?v=20261218.clean-card-backdr
 const achievementsModule = () => import('./achievements.mjs?v=20261218.dev-public-showcase-rebase');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261218.guide-hub';
-import * as views from './views.mjs?v=20261218.dev-public-showcase-rebase';
+import * as views from './views.mjs?v=20261218.artifact-hd';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -50,7 +50,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.public-skeleton-parity';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261215.tools-label';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261218.studio-draft-import';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261218.artifact-hd';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
 

@@ -1,13 +1,13 @@
-import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
+import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
-import { fillBuildCardWeapons } from './game-database.mjs?v=20261218.studio-draft-import';
+import { personalCard } from './personal-card.mjs?v=20261218.artifact-hd';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261218.artifact-hd';
 
 import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261218.soft-showcase-blend', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261218.artifact-hd', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -85,13 +85,15 @@ async function inlineImage(image) {
     } catch { image.remove(); } // The Leyra wordmark remains if the icon is unavailable.
     return;
   }
-  const sources = [image.getAttribute('src'), ...(image.dataset.portraitFallback ?? '').split(' ')];
-  for (const source of sources.filter(isGameAsset)) {
+  const original = image.getAttribute('src');
+  const compact = isGameAsset(original) ? gameImage(original) : original;
+  const sources = [original, image.dataset.gameIconFallback, ...(image.dataset.portraitFallback ?? '').split(' ')];
+  for (const source of new Set(sources.filter(source => isGameAsset(source) || source === compact && source !== original))) {
     try {
       const response = await fetch(source, { signal: AbortSignal.timeout(3000), referrerPolicy: 'no-referrer' });
       if (!response.ok || !/^image\/(?:png|jpeg|webp)\b/i.test(response.headers.get('content-type') ?? '')) continue;
       image.src = await dataUrl(await response.blob());
-      if (source !== sources[0]) image.classList.add('card-portrait-fallback');
+      if (source !== original && image.classList.contains('card-splash')) image.classList.add('card-portrait-fallback');
       return;
     } catch {
       // Continue with the next permitted portrait.
@@ -235,7 +237,10 @@ export async function downloadCard(build, settings) {
       const { default: renderCanvas } = await import('./vendor/html2canvas-pro.mjs');
       // Explicit stacking keeps the splash above the card background in the canvas renderer.
       frame.querySelector('.card-character').style.zIndex = '0';
-      await Promise.all([...frame.querySelectorAll('.card-splash')].map(rasterizeSplash));
+      await Promise.all([
+        ...[...frame.querySelectorAll('.card-splash')].map(rasterizeSplash),
+        ...[...frame.querySelectorAll('img.card-artifact-icon')].map(image => rasterizeArtifactFade(image, 2)),
+      ]);
       const canvas = await renderCanvas(frame, {
         width, height, scale: 2, windowWidth: width, backgroundColor: null, logging: false,
       });
@@ -326,6 +331,43 @@ async function rasterizeSplash(image) {
   image.style.maskImage = 'none';
   image.src = canvas.toDataURL('image/png');
   await image.decode();
+}
+
+// Canvas rendering does not support CSS masks. Bake the same desktop fade
+// into the original artwork, preserving its on-card dimensions and position.
+async function rasterizeArtifactFade(image, pixelScale) {
+  if (!image.naturalWidth || !image.naturalHeight) return;
+  const style = getComputedStyle(image);
+  const stops = style.getPropertyValue('--artifact-art-fade').trim();
+  const box = image.getBoundingClientRect();
+  if (!stops || !box.width || !box.height) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(box.width * pixelScale);
+  canvas.height = Math.ceil(box.height * pixelScale);
+  try {
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const fit = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+    const artWidth = image.naturalWidth * fit;
+    const artHeight = image.naturalHeight * fit;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, canvas.height - artHeight, artWidth, artHeight);
+    const mask = context.createLinearGradient(0, 0, canvas.width, 0);
+    for (const stop of stops.split(',')) {
+      const match = stop.trim().match(/^(#[a-f0-9]{3,8})\s+(\d+)%$/i);
+      if (!match) return;
+      mask.addColorStop(Number(match[2]) / 100, match[1]);
+    }
+    context.globalCompositeOperation = 'destination-in';
+    context.fillStyle = mask;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    image.src = canvas.toDataURL('image/png');
+    image.style.maskImage = 'none';
+    image.style.objectFit = 'fill';
+    await image.decode();
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
 }
 
 async function renderSvg(frame, height) {

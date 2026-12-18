@@ -65,3 +65,19 @@ test('Dev Build Cards and PNG markup display Beta right after the Leyra wordmark
     else delete globalThis.location;
   }
 });
+
+test('artifact art prefers the original and keeps a local fallback in Showcase and PNG markup', () => {
+  const original = 'https://enka.network/ui/UI_RelicIcon_15049_4.png';
+  for (const interactive of [true, false]) {
+    const html = personalCard({ ...build, artifacts: { [slots[0]]: { icon: original } } }, {}, interactive);
+    assert.match(html, /class="card-artifact-icon" data-fallback data-game-icon-fallback="[^"]+assets\/game\/UI_RelicIcon_15049_4\.webp" src="https:\/\/enka\.network\/ui\/UI_RelicIcon_15049_4\.png"/);
+  }
+});
+
+test('reports Enka talent boosts once and leaves unreported legacy levels unchanged', () => {
+  const fixture = { ...build, talents:[['Normal Attack',10],['Skill',10,null,1,3],['Burst',8,null,2]] };
+  for (const interactive of [true, false]) {
+    const html = personalCard(fixture, {}, interactive);
+    assert.deepEqual([...html.matchAll(/<b>(\d+)<\/b>/g)].map(match=>Number(match[1])), [10,13,8]);
+  }
+});

@@ -486,7 +486,7 @@
     :is(#content, #leyra-export-frame) .personal-card .card-artifact:has(.card-artifact-body) {
       display: grid;
       grid-template-columns: minmax(0, 9.1cqw) minmax(0, 1fr);
-      overflow: clip;
+      overflow: hidden;
       grid-template-rows: auto minmax(9.1cqw, 1fr);
       align-items: center;
       gap: .28cqw .48cqw;
@@ -509,11 +509,8 @@
       width: calc(16.5cqw + 6px);
       height: calc(16.5cqw + 6px);
       opacity: .96;
-      mask-image: linear-gradient(to right, #000 34%, #000e 55%, #0004 75%, transparent 93%);
-    }
-    /* Correct the artwork placement in the fixed-size PNG, not in the live card. */
-    #leyra-export-frame .personal-card img.card-artifact-icon {
-      inset-block-end: calc(-.85cqw - 36px);
+      --artifact-art-fade: #000 34%, #000e 55%, #0004 75%, #0000 93%;
+      mask-image: linear-gradient(to right, var(--artifact-art-fade));
     }
     :is(#content, #leyra-export-frame) .personal-card .card-artifact-main {
       grid-area: 1 / 1;
