@@ -858,3 +858,118 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-hub .guide-category-text { grid-column: auto; }
 }
 @media (min-width: 401px) { .guide-talent { flex-basis: 108px; } }
+
+/* ======================================================================
+   Genshin-menu pass for all guide pages (hub, character list, character guide).
+   Layouts stay as they are; only lines, frames, accents and type change.
+   ====================================================================== */
+.guides-page, .guide-editorial {
+  --gi-gold: #d9bf8c; --gi-gold-soft: #c9b48a; --gi-gold-line: rgba(217, 191, 140, .26); --gi-gold-faint: rgba(217, 191, 140, .12);
+  --gi-panel: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .008));
+  --gi-ink: #ece4d4; --gi-muted: #b3a9bd; --gi-blue: #9fbfe8;
+}
+/* A small diamond, used as a separator and bullet everywhere below. */
+.guides-page .gi-diamond, .guide-editorial .gi-diamond { display: inline-block; width: 5px; height: 5px; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
+
+/* ---------- Back links and page titles ---------- */
+:is(.guides-page, .guide-editorial) .back { border-color: var(--gi-gold-faint); background: rgba(17, 14, 23, .72); color: var(--gi-ink); }
+:is(.guides-page, .guide-editorial) .back:hover { border-color: var(--gi-gold-line); color: #fff; }
+.guides-page .guides-section-head { position: relative; padding-bottom: 12px; border-bottom: 1px solid var(--gi-gold-faint); }
+.guides-page .guides-section-head::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 5px; height: 5px; border: 1px solid var(--gi-gold); background: #120f19; transform: rotate(45deg); }
+.guides-page .guide-result-count { color: var(--gi-muted); }
+
+/* ---------- Character list: search panel and roster cards ---------- */
+.guides-page .guide-filters.db-toolbar { border-color: var(--gi-gold-faint); background: rgba(17, 14, 23, .78); }
+.guides-page .guide-filters .db-search { border-color: rgba(217, 191, 140, .16); background: #0f0c15; }
+.guides-page .guide-filters .db-search:focus-within { border-color: var(--gi-gold-line); box-shadow: 0 0 0 3px rgba(217, 191, 140, .08); }
+.guides-page .guide-filters .db-reset { border-color: var(--gi-gold-faint); color: var(--gi-ink); }
+.guides-page .guide-card { border-color: rgba(217, 191, 140, .2); box-shadow: inset 0 0 0 2px rgba(10, 8, 14, .55), inset 0 0 0 3px rgba(217, 191, 140, .08); }
+.guides-page .guide-card[data-rarity="5"] { border-color: rgba(226, 187, 118, .34); }
+.guides-page .guide-card[data-rarity="4"] { border-color: rgba(178, 150, 232, .3); }
+.guides-page .guide-card:is(:hover, :focus-visible) { border-color: var(--gi-gold); }
+.guides-page .guide-card-text { padding-top: 7px; }
+.guides-page .guide-card-text::before { content: ""; position: absolute; left: 18%; right: 18%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gi-gold-line), transparent); }
+.guides-page .guide-card-role { border-radius: 3px; background: rgba(17, 14, 23, .62); box-shadow: inset 0 0 0 1px rgba(217, 191, 140, .16); color: #eee5d2; }
+.guides-page .guide-card-attribute { background: rgba(17, 14, 23, .62); box-shadow: inset 0 0 0 1px rgba(217, 191, 140, .14); }
+
+/* ---------- Hub banners ---------- */
+.guides-page .guide-banner-title { display: inline-flex; align-items: center; gap: 8px; color: #d8c9ab; letter-spacing: .14em; }
+.guides-page .guide-banner-title::before { content: ""; width: 5px; height: 5px; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
+.guides-page .guide-banner-card { border-color: var(--gi-gold-faint); }
+.guides-page .guide-banner-card:is(:hover, :focus-within) { border-color: var(--gi-gold-line); }
+
+/* ---------- Character guide: header, playstyles and jump buttons ---------- */
+.guide-editorial .game-banner { border-color: var(--gi-gold-faint); }
+.guide-editorial .game-kicker { color: #d8c9ab; letter-spacing: .14em; }
+.guide-editorial .game-rarity { color: #f0c86e; }
+.guide-editorial .guide-meta { color: var(--gi-muted); }
+.guide-editorial .guide-styles > p:first-child, .guide-editorial .guide-jumps > p {
+  display: inline-flex; align-items: center; gap: 8px; color: #d8c9ab; letter-spacing: .14em;
+}
+.guide-editorial .guide-styles > p:first-child::before, .guide-editorial .guide-jumps > p::before { content: ""; width: 5px; height: 5px; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
+.guide-editorial .guide-styles [role="group"] { border-color: var(--gi-gold-faint); background: rgba(15, 12, 21, .82); }
+.guide-editorial .guide-style { color: var(--gi-muted); }
+.guide-editorial .guide-style:hover { color: var(--gi-ink); }
+.guide-editorial .guide-style[aria-pressed="true"] { background: rgba(217, 191, 140, .12); box-shadow: inset 0 0 0 1px var(--gi-gold-line); color: #f3e8cf; }
+.guide-editorial .guide-jump-link { border-color: var(--gi-gold-faint); background: rgba(15, 12, 21, .7); color: var(--gi-ink); }
+.guide-editorial .guide-jump-link:hover { border-color: var(--gi-gold-line); color: #fff; }
+.guide-editorial .guide-jump-link svg { color: var(--gi-gold-soft); }
+
+/* ---------- Sections: headings with an icon frame and a fading gold rule ---------- */
+.guide-editorial .guide-build-panel { border-color: var(--gi-gold-faint); background: var(--gi-panel); }
+.guide-editorial #guide-build-title { display: inline-flex; align-items: center; gap: 8px; color: #d8c9ab; letter-spacing: .14em; }
+.guide-editorial #guide-build-title::before { content: ""; width: 5px; height: 5px; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
+.guide-editorial .guide-block > :is(h2, h3) { display: flex; align-items: center; gap: 10px; }
+.guide-editorial .guide-block > :is(h2, h3)::after { content: ""; flex: 1; min-width: 24px; height: 1px; background: linear-gradient(90deg, var(--gi-gold-line), transparent 85%); }
+.guide-editorial .guide-section-icon {
+  display: inline-grid; place-items: center; flex: none; border-radius: 9px; color: var(--gi-gold-soft);
+  background: radial-gradient(circle at 50% 35%, #241d30, #110e17); border: 1px solid var(--gi-gold-line);
+}
+.guide-editorial .guide-block { border-color: var(--gi-gold-faint); }
+
+/* Weapons, sets and stats. */
+.guide-editorial .guide-weapon-card, .guide-editorial .guide-set, .guide-editorial .guide-mainstats > div {
+  border-color: var(--gi-gold-faint); background: var(--gi-panel);
+}
+.guide-editorial .guide-weapon-card:hover { border-color: var(--gi-gold-line); }
+.guide-editorial .guide-weapon-icon { box-shadow: inset 0 0 0 1px var(--gi-gold-faint); }
+.guide-editorial .guide-weapon-rarity, .guide-editorial .guide-stars { color: #f0c86e; }
+.guide-editorial .guide-rank { border-radius: 3px; }
+.guide-editorial .guide-rank[data-rank="best"] { background: linear-gradient(180deg, #e8d3a2, #c9ab72); color: #2a2014; }
+.guide-editorial .guide-rank[data-rank="great"] { background: rgba(167, 123, 247, .2); color: #ddd0f6; box-shadow: inset 0 0 0 1px rgba(196, 165, 255, .24); }
+.guide-editorial .guide-rank[data-rank="budget"] { background: rgba(159, 191, 232, .14); color: #c4dafb; box-shadow: inset 0 0 0 1px rgba(159, 191, 232, .24); }
+.guide-editorial .guide-rank[data-rank="alternative"] { background: rgba(255, 255, 255, .05); color: var(--gi-muted); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.guide-editorial .guide-mainstats dt { color: #cdbd9c; }
+
+/* Tables: quiet gold rules, gold header labels. */
+.guide-editorial .guide-table th, .guide-editorial .guide-table td { border-color: var(--gi-gold-faint); }
+.guide-editorial .guide-table thead th { color: #cdbd9c; letter-spacing: .1em; }
+
+/* Constellations: gold level labels. */
+.guide-editorial .guide-cons strong { color: #e8d3a2; }
+.guide-editorial .guide-cons li { border-color: var(--gi-gold-faint); }
+
+/* Teams. */
+.guide-editorial .guide-team { border-color: var(--gi-gold-faint); background: var(--gi-panel); }
+.guide-editorial .guide-team > h3, .guide-editorial .guide-team h3 { color: var(--gi-ink); }
+.guide-editorial .guide-team-members img { box-shadow: inset 0 0 0 1px var(--gi-gold-faint); }
+
+/* Rotation: numbered diamonds; Why it works: diamond bullets. */
+.guide-editorial .guide-steps li::before {
+  width: 20px; height: 20px; margin: 2px; border-radius: 3px; transform: rotate(45deg); background: #120f19;
+  border: 1px solid var(--gi-gold-line); color: transparent; box-shadow: inset 0 0 0 2px #120f19, inset 0 0 0 3px var(--gi-gold-faint);
+}
+.guide-editorial .guide-steps li { position: relative; }
+.guide-editorial .guide-steps li::after {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 24px; height: 24px; display: grid; place-items: center;
+  color: #e8d3a2; font-size: .72rem; font-weight: 700;
+}
+.guide-editorial .guide-why li::before { width: 6px; height: 6px; border-radius: 0; background: transparent; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
+/* Team titles read like a Genshin party tab: dark plate, gold hairline, diamond marker. */
+.guide-editorial .guide-team > h3 {
+  display: flex; align-items: center; gap: 8px; border-color: var(--gi-gold-faint); border-radius: 6px;
+  background: linear-gradient(90deg, rgba(217, 191, 140, .1), rgba(217, 191, 140, .02) 70%); color: #f1e6cf;
+}
+.guide-editorial .guide-team > h3::before { content: ""; flex: none; width: 5px; height: 5px; border: 1px solid var(--gi-gold); transform: rotate(45deg); }
+.guide-editorial .game-banner dl > div { box-shadow: inset 0 0 0 1px var(--gi-gold-faint); }
+.guide-editorial .game-banner dt { color: #cdbd9c; }
