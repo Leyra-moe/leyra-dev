@@ -14,7 +14,7 @@ const mainStatRelations = [
 const mainStatSlots = Object.keys(mainStatChoices);
 const ranks = ['Best', 'Great', 'Budget', 'Alternative', 'Placeholder'];
 const talents = ['Normal Attack', 'Elemental Skill', 'Elemental Burst'];
-const prior = [...talents, 'Character Level 90'];
+const legacyCharacterLevel = entry => String(typeof entry==='string' ? entry : entry?.item ?? '').trim().toLowerCase() === 'character level 90';
 const levels = Array.from({length:15}, (_, i) => String(i + 1));
 const cons = Array.from({length:6}, (_, i) => 'C' + (i + 1));
 const imageKinds = ['characters', 'weapons', 'artifacts'];
@@ -64,7 +64,7 @@ function fields(list,o,ctx) {
     case 'teams': return field('name','Team name',o.name)+teamSlots(o.members,ctx)+listView('alternatives',o.alternatives,ctx)+field('alt','Swap instructions',o.alt,'textarea')+note(o);
     case 'members': case 'alternatives': return pick('characters','item','Character',o.item);
     case 'substats': return select('item','Substat',[...stats,'HP','ATK','DEF'],o.item);
-    case 'order': return select('item','Priority',prior,o.item);
+    case 'order': return select('item','Priority',talents,legacyCharacterLevel(o) ? '' : o.item);
     case 'targets': return select('talent','Talent',talents,o.talent)+select('level','Target level',levels,o.level)+note(o);
     case 'er': return field('label','Situation',o.label)+field('value','ER target or range',o.value);
     case 'rotation': case 'why': return field('text',list==='rotation'?'Step':'Note',o.text,'textarea');
@@ -85,8 +85,9 @@ function rowView(list, value, ctx) {
     +'<div class="guide-edit-row-actions"><button type="button" class="button" data-row-up>↑ <span>Move up</span></button><button type="button" class="button" data-row-remove>Remove</button></div></div>';
 }
 export function listView(list, rows=[], ctx={catalog:{}}) {
+  const entries = list==='order' ? (rows ?? []).filter(entry=>!legacyCharacterLevel(entry)) : (rows ?? []);
   return '<fieldset class="guide-edit-list" data-edit-list="'+list+'"><legend>'+titles[list]+'</legend>'
-    +'<div data-edit-rows>'+(rows ?? []).map(x=>rowView(list,x,ctx)).join('')+'</div>'
+    +'<div data-edit-rows>' +entries.map(x=>rowView(list,x,ctx)).join('')+'</div>'
     +'<button type="button" class="button" data-row-add>Add '+itemLabel[list]+'</button></fieldset>';
 }
 export function parseMainStatPriority(value) {
