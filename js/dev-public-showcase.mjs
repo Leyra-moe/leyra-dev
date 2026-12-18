@@ -2,11 +2,13 @@ import { api } from './api.mjs?v=20261215.one-version';
 import { demoUid } from './demo-owner.mjs?v=20261214.dev-owner-auto';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 
-export const publicDevShowcaseEndpoint = 'https://leyra.org/dev-showcase-search';
+export const publicDevShowcaseEndpoint = 'https://api.leyra.org/functions/v1/leyra';
 export const isDemoShowcaseUid = uid => uid === demoUid;
 const profileId = /^p-[0-9a-f]{32}$/;
 const buildId = /^b-[0-9a-f]{32}$/;
 const demoProfileId = 'p-00000000000000000000000000000001';
+const privateItem = row => row?.archivePrivate === true || row?.private === true || row?.public === false
+  || ['private','hidden','unlisted','removed'].includes(String(row?.visibility ?? '').toLowerCase());
 
 export async function readPublicDevShowcase(action, options = {}, fetcher = globalThis.fetch) {
   let body;
@@ -36,7 +38,13 @@ export async function readPublicDevShowcase(action, options = {}, fetcher = glob
   if (action === 'players') {
     return {rows:Array.isArray(result?.rows) ? result.rows : [],hasMore:result?.hasMore === true};
   }
-  return result?.id === options.id ? {...result,devPublicReadOnly:true} : null;
+  if (!result || result.id !== options.id || privateItem(result)) return null;
+  if (action === 'profile') {
+    const showcase = Array.isArray(result.showcase)
+      ? result.showcase.filter(row => buildId.test(row?.id ?? '') && !privateItem(row)) : [];
+    return {...result,showcase,initialShowcaseBuild:null,devPublicReadOnly:true};
+  }
+  return {...result,devPublicReadOnly:true};
 }
 
 export function readDevShowcaseProfile(id) {
