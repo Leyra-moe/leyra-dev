@@ -1028,7 +1028,7 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 
 /* Guide header art: a namecard-style backdrop in the element colour with faint stars and gold rings. */
 .guide-editorial .game-banner-character > .game-banner-art-frame {
-  background:
+  --guide-cover-backdrop:
     radial-gradient(circle at 50% 58%, transparent 0 34%, rgba(217, 191, 140, .16) 34.2% 34.5%, transparent 34.8% 49%, rgba(217, 191, 140, .09) 49.2% 49.5%, transparent 49.8%),
     radial-gradient(1.2px 1.2px at 14% 22%, #fff9, transparent), radial-gradient(1px 1px at 31% 12%, #fff7, transparent),
     radial-gradient(1.4px 1.4px at 78% 18%, #fffa, transparent), radial-gradient(1px 1px at 88% 44%, #fff6, transparent),
@@ -1037,6 +1037,33 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
     linear-gradient(180deg, color-mix(in srgb, var(--element, #b79cf0) 12%, #17121f), #110e17);
 }
 .guide-editorial .game-banner-character .game-banner-art-frame > .game-banner-art { filter: drop-shadow(0 12px 22px rgba(6, 5, 12, .55)); }
+
+/* Keep the Guide backdrop seamless across the cover and copy columns. */
+.guide-editorial .game-banner-character > .game-banner-art-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--guide-cover-backdrop);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 66%, transparent);
+}
+/* Frame Zibai's wide cutout, so its mask follows the actual artwork edge. */
+.guide-editorial[data-guide="zibai"] .game-banner-character .game-banner-art-frame > .game-banner-art {
+  inset: auto auto 0 50%;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 94%;
+  padding: 0;
+  object-position: center bottom;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 78%, transparent 100%);
+}
+.guide-editorial[data-guide="zibai"] .game-banner-character > .game-banner-art-frame {
+  -webkit-mask-image: linear-gradient(180deg, #000 84%, #000c 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 84%, #000c 92%, transparent 100%);
+}
 
 /* Phones: the two upcoming modes sit side by side under Character Guides. */
 @media (max-width: 680px) {
