@@ -327,7 +327,7 @@ async function normalizeImage(file) {
     const palette = samplePalette(image);
     const blob = await new Promise((resolve, reject) => canvas.toBlob(
       blob => blob ? resolve(blob) : reject(new Error('This image could not be saved.')), 'image/webp', .94));
-    return { blob, palette, color: palette?.[2] ?? null, ...defaultPosition, ...defaultFraming, adaptive: false };
+    return { blob, palette, color: palette?.[2] ?? null, ...defaultPosition, ...defaultFraming, adaptive: true };
   } finally { URL.revokeObjectURL(src); }
 }
 

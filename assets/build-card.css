@@ -161,7 +161,7 @@
 .card-stats dt { font-weight: 500; }
 
 .card-equipment { background: linear-gradient(0deg,#101018f0,#10101855); padding: .25cqw 1cqw .5cqw; gap: .65cqw; }
-.card-artifact { padding: .8cqw; border-radius: .8cqw; background: linear-gradient(150deg,#101019ed,color-mix(in srgb,var(--card-base) 70%,#101019)); }
+.card-artifact { padding: .8cqw; border-radius: .8cqw; background: linear-gradient(150deg,#101019ed,color-mix(in srgb,var(--card-art-base, var(--card-base)) 70%,#101019)); }
 .card-artifact-icon { width: 5.2cqw; height: 5.2cqw; top: .6cqw; left: .45cqw; }
 .card-artifact-top,.card-artifact-main { padding-left: 5cqw; }
 .card-artifact-main { min-height: 3.8cqw; font-size: 1.18cqw; }
@@ -1008,17 +1008,24 @@
 #card-settings .card-local-art [hidden], #card-settings [data-art-status]:empty { display: none; }
 @media (max-width: 380px) { #card-settings .card-art-shortcut { display: none; } }
 
-.personal-card[style*="--card-art-color-top-left"] {
-  --card-art-shade: color-mix(in srgb, var(--card-art-color-top-left) 53%, #171521);
-  --card-art-mid: color-mix(in srgb, var(--card-art-color-mid-left) 38%, #15111e);
-  --card-art-edge: color-mix(in srgb, var(--card-art-color-bottom-right) 38%, #101019);
+/* Keep the element visible around stock artwork, with a calmer base for the stats. */
+.personal-card {
+  --card-element-glow: color-mix(in srgb, var(--card-shade) 82%, var(--card-accent));
+  --card-element-mid: color-mix(in srgb, var(--card-shade) 55%, var(--card-base));
+  --card-element-deep: color-mix(in srgb, var(--card-base) 85%, #171a24);
   background:
-    radial-gradient(ellipse at 92% 18%, color-mix(in srgb, var(--card-art-color-top-right) 42%, #171521), transparent 38%),
-    radial-gradient(ellipse at 66% 52%, color-mix(in srgb, var(--card-art-color-mid-right) 49%, #15111e), transparent 38%),
-    radial-gradient(ellipse at 96% 81%, color-mix(in srgb, var(--card-art-color-bottom-right) 51%, #141121), transparent 45%),
-    radial-gradient(ellipse at 12% 25%, var(--card-art-shade), transparent 50%),
-    radial-gradient(ellipse at 37% 97%, color-mix(in srgb, var(--card-art-color-bottom-left) 47%, #141121), transparent 48%),
-    linear-gradient(155deg, color-mix(in srgb, var(--card-base) 48%, #111520), var(--card-art-mid) 52%, var(--card-art-edge));
+    radial-gradient(ellipse at 18% 33%, var(--card-element-glow), transparent 58%),
+    linear-gradient(112deg, var(--card-base), var(--card-element-mid) 42%, var(--card-element-deep) 87%);
+}
+.personal-card[style*="--card-art-color-top-left"] {
+  /* Draw one broad transition from the artwork edge, then keep the stats dark. */
+  --card-art-shade: color-mix(in srgb, var(--card-art-color-top-left) 45%, #151521);
+  --card-art-mid: color-mix(in srgb, var(--card-art-color-mid-right) 38%, #15111e);
+  --card-art-base: color-mix(in srgb, var(--card-art-color-mid-right) 25%, #11131c);
+  --card-art-edge: color-mix(in srgb, var(--card-art-color-bottom-right) 24%, #101019);
+  background:
+    radial-gradient(ellipse at 29% 42%, var(--card-art-shade), transparent 68%),
+    linear-gradient(110deg, var(--card-art-base), var(--card-art-mid) 49%, var(--card-art-edge) 100%);
 }
 #card-settings .card-art-position { margin-top: 9px; border-top: 1px solid #cdb5ff28; padding-top: 8px; }
 #card-settings .card-art-position h4 { margin: 0; font-size: .85rem; font-weight: 650; }

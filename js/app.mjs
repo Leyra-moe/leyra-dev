@@ -27,8 +27,8 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261218.dev-public-showcase-rebase';
-import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261210.artist-credit';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261218.clean-card-backdrop';
+import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261210.archive-privacy';
 import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210.archive-privacy';
@@ -36,7 +36,7 @@ import { connectRetentionAction, createShowcaseRetention } from './showcase-rete
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
 const consoleModule = () => import('./administration.mjs?v=20261218.role-chips');
-const settingsModule = () => import('./settings.mjs?v=20261218.dev-public-showcase-rebase');
+const settingsModule = () => import('./settings.mjs?v=20261218.clean-card-backdrop');
 const achievementsModule = () => import('./achievements.mjs?v=20261218.dev-public-showcase-rebase');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261218.guide-hub';
