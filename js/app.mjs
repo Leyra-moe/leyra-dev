@@ -35,7 +35,7 @@ import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261218.home-guides');
+const consoleModule = () => import('./administration.mjs?v=20261218.console-avatar-row');
 const settingsModule = () => import('./settings.mjs?v=20261218.clean-card-backdrop');
 const achievementsModule = () => import('./achievements.mjs?v=20261218.dev-public-showcase-rebase');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';

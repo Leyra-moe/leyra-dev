@@ -288,3 +288,20 @@ details.admin-role-note > p { margin:.45rem 0 0; }
 .admin-audit-changes { margin:0; padding:0; list-style:none; display:grid; gap:.15rem; font-size:.84rem; color:var(--muted); }
 .admin-audit-changes span { display:inline-block; min-width:7rem; color:var(--console-muted,var(--muted)); }
 .admin-audit-changes strong { color:var(--text); font-weight:650; }
+
+/* Keep the avatar grid cell even when the image fails to load. */
+.admin-list-row > .admin-list-portrait {
+  position:relative; inline-size:2.1rem; block-size:2.1rem;
+  display:grid; place-items:center; grid-column:1;
+}
+.admin-list-portrait > .avatar {
+  position:absolute; inset:0; inline-size:100%; block-size:100%; margin:0;
+  object-fit:cover; border-radius:50%;
+}
+.admin-list-portrait > .avatar[hidden] { display:none; }
+.admin-list-row > .admin-person-name {
+  grid-column:2; justify-self:stretch; min-inline-size:0; text-align:start;
+}
+.admin-list-row > .admin-person-name > * {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
