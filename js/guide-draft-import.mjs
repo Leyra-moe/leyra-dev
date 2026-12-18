@@ -19,16 +19,27 @@ const description = (value) => string(value, 1200);
 const statements = value => rows(value, item => ({text: string(record(item).text, 1200, true)}));
 function pick(value, title) {
   const x = record(value);
-  return {...title(x),rank:string(x.rank,40),note:description(x.note)};
+  const metrics = {};
+  for (const key of ['personal','teamDps','basis']) if (x[key] !== undefined) metrics[key]=string(x[key],key==='basis'?300:12);
+  return {...title(x),...metrics,rank:string(x.rank,40),note:description(x.note)};
 }
+const weaponList = value => rows(value,item=>pick(item,x=>{
+      if(x.rarity!==undefined && (!Number.isInteger(x.rarity) || x.rarity<1 || x.rarity>5)) invalid();
+      return {name:string(x.name,100,true),refinement:string(x.refinement,2),...(x.rarity===undefined ? {} : {rarity:x.rarity})};
+    }));
 function style(value, index) {
   const x = record(value), a = record(x.artifacts ?? {}), t = record(x.talents ?? {});
   const m = record(a.main ?? {}), s = record(a.subs ?? {}), o = record(t.order ?? {});
   return {
     id:'style-' + (index + 1), name:string(x.name,60,true), summary:description(x.summary),
+    weapons:weaponList(x.weapons),
+    ...(x.statTargets ? {statTargets:{
+      note:description(record(x.statTargets).note),
+      rows:rows(x.statTargets.rows,item=>({stat:string(record(item).stat,60,true),value:string(item.value,80,true),note:description(item.note)}),15),
+    }} : {}),
     teams:rows(x.teams,item=>{
       const team = record(item);
-      return {name:string(team.name,100,true),members:names(team.members,4),alternatives:names(team.alternatives),alt:description(team.alt),note:description(team.note)};
+      return {name:string(team.name,100,true),difficulty:string(team.difficulty,30),members:names(team.members,4),alternatives:names(team.alternatives),swapSlot:string(team.swapSlot,1),alt:description(team.alt),note:description(team.note)};
     }),
     artifacts:{
       sets:rows(a.sets,item=>pick(item,x=>{
@@ -62,14 +73,11 @@ export function parseGuideDraft(raw) {
   if(!playstyles.length) invalid();
   return {
     character:string(x.character,80,true),tagline:string(x.tagline,160),patch:string(x.patch,12),
-    weapons:rows(x.weapons,item=>pick(item,x=>{
-      if(x.rarity!==undefined && (!Number.isInteger(x.rarity) || x.rarity<1 || x.rarity>5)) invalid();
-      return {name:string(x.name,100,true),...(x.rarity===undefined ? {} : {rarity:x.rarity})};
-    })),
+    weapons:weaponList(x.weapons),
     constellations:rows(x.constellations,item=>pick(item,x=>{
       const level=string(x.level,2,true);
       if(!/^C[1-6]$/.test(level)) invalid();
-      return {level};
+      return {level,stop:x.stop === 'Recommended stop' ? x.stop : ''};
     }),6),
     playstyles,sources:[],
   };
