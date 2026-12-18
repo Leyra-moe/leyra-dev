@@ -101,10 +101,14 @@ test('changing Build Card visibility patches only metadata and CV, never the mou
   assert.doesNotMatch(update, /root\.innerHTML|oldArt\.replaceWith|card-splash/);
 });
 
-test('artifact artwork is raised only in the PNG export frame', () => {
+test('PNG keeps the same artifact placement and fade as the Showcase card', () => {
   const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
-  assert.match(css, /:is\(#content, #leyra-export-frame\) \.personal-card img\.card-artifact-icon \{[^}]*inset-block-end: calc\(-\.85cqw - 42px\)/);
-  assert.match(css, /#leyra-export-frame \.personal-card img\.card-artifact-icon \{\s*inset-block-end: calc\(-\.85cqw - 36px\)/);
+  assert.match(css, /:is\(#content, #leyra-export-frame\) \.personal-card img\.card-artifact-icon \{[^}]*--artifact-art-fade:[^}]*mask-image: linear-gradient\(to right, var\(--artifact-art-fade\)\)/);
+  assert.doesNotMatch(css, /^\s*#leyra-export-frame \.personal-card img\.card-artifact-icon\s*\{/m);
+  const ratios = [...css.matchAll(/grid-template-columns: minmax\(0, (53\.684%)\) minmax\(0, 1fr\)/g)].map(match=>match[1]);
+  assert.deepEqual(ratios, ['53.684%', '53.684%']);
+  const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
+  assert.match(card, /\.map\(image => rasterizeArtifactFade\(image, (?:2|scale)\)\)/);
 });
 
 test('frame-relative pan works on both axes with no crop overflow', () => {

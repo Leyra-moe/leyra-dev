@@ -1,4 +1,4 @@
-import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
+import { personalCard } from './personal-card.mjs?v=20261218.artifact-hd';
 import { paintLocalSplash } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
 
 import { buildCardSkeleton } from './skeleton.mjs?v=20261215.test-fixes';

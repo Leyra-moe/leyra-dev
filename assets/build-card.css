@@ -486,7 +486,7 @@
     :is(#content, #leyra-export-frame) .personal-card .card-artifact:has(.card-artifact-body) {
       display: grid;
       grid-template-columns: minmax(0, 9.1cqw) minmax(0, 1fr);
-      overflow: clip;
+      overflow: hidden;
       grid-template-rows: auto minmax(9.1cqw, 1fr);
       align-items: center;
       gap: .28cqw .48cqw;
@@ -509,11 +509,8 @@
       width: calc(16.5cqw + 6px);
       height: calc(16.5cqw + 6px);
       opacity: .96;
-      mask-image: linear-gradient(to right, #000 34%, #000e 55%, #0004 75%, transparent 93%);
-    }
-    /* Correct the artwork placement in the fixed-size PNG, not in the live card. */
-    #leyra-export-frame .personal-card img.card-artifact-icon {
-      inset-block-end: calc(-.85cqw - 36px);
+      --artifact-art-fade: #000 34%, #000e 55%, #0004 75%, #0000 93%;
+      mask-image: linear-gradient(to right, var(--artifact-art-fade));
     }
     :is(#content, #leyra-export-frame) .personal-card .card-artifact-main {
       grid-area: 1 / 1;
@@ -1219,4 +1216,27 @@
   display: block;
   width: 100%;
   margin-top: .3rem;
+}
+
+/* The Showcase desktop and fixed-width PNG use the same wide loadout split.
+   Only the web card gets the centered outer margins. */
+@media (min-width: 1051px) and (hover: hover) and (pointer: fine) {
+  @container leyra-wide-card (min-width: 821px) {
+    #content #build-card-view > .build-card-frame > .personal-card {
+      width: 95%;
+      margin-inline: auto;
+    }
+  }
+}
+@container leyra-wide-card (min-width: 821px) {
+  #leyra-export-frame .personal-card {
+    grid-template-columns: minmax(0, 53.684%) minmax(0, 1fr);
+  }
+}
+@media (min-width: 1051px) and (hover: hover) and (pointer: fine) {
+  @container leyra-wide-card (min-width: 821px) {
+    #content #build-card-view > .build-card-frame > .personal-card {
+      grid-template-columns: minmax(0, 53.684%) minmax(0, 1fr);
+    }
+  }
 }

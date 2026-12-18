@@ -3,7 +3,7 @@ import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261215.test-fixes';
+import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261218.artifact-hd';
 import { leaderboardsEnabled } from './features.mjs';
 import { characterBuildScoreLink } from './build-score.mjs?v=20261208.leaderboard-square-portraits';
 import { regionLabel, regions, uidRegion } from './regions.mjs';

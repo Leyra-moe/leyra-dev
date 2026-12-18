@@ -1,7 +1,7 @@
 import { achievementStorageKey, initializeLinkedAchievements, readAchievementProgress } from './achievement-storage.mjs';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
-import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
+import { escapeText as e } from './views.mjs?v=20261218.artifact-hd';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261215.test-fixes';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';

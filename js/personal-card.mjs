@@ -60,8 +60,10 @@ export function personalCardData(build, settings = {}) {
 }
 
 function asset(source, className) {
+  const compact = className === 'card-artifact-icon' && isGameAsset(source) ? gameImage(source) : source;
+  const fallback = compact !== source ? ` data-game-icon-fallback="${cardText(compact)}"` : '';
   return isGameAsset(source)
-    ? `<img draggable="false" class="${className}" data-fallback src="${cardText(source)}" alt="" referrerpolicy="no-referrer">`
+    ? `<img draggable="false" class="${className}" data-fallback${fallback} src="${cardText(source)}" alt="" referrerpolicy="no-referrer">`
     : `<span class="${className} image-placeholder">${icon('star')}</span>`;
 }
 
@@ -166,8 +168,9 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
       </div>
         ${build.constellationIcons?.length ? `<div class="card-constellations" aria-label="Constellations">${build.constellationIcons.map((src, index) =>
           `<span class="card-skill ${index >= build.constellations ? 'card-locked' : ''}" ${hover('constellation',charId,{'constellation':index+1,unlocked:index<build.constellations},'Constellation '+(index+1)) || `title="Constellation ${index + 1}, ${index < build.constellations ? 'unlocked' : 'locked'}"`}>${asset(src, 'card-icon')}</span>`).join('')}</div>` : ''}
-        ${build.talents?.length ? `<div class="card-talents" aria-label="Talents">${build.talents.map(([name, level, src, index]) =>
-          `<span class="card-skill" ${hover('talents',charId,{level,index,'talent-name':name,'talent-icon':src},name+' details') || `title="${cardText(name)}: level ${cardText(level)}"`}>${asset(src, 'card-icon')}<b>${cardText(level)}</b></span>`).join('')}</div>` : ''}
+        ${build.talents?.length ? `<div class="card-talents" aria-label="Talents">${build.talents.map(([name, baseLevel, src, index, bonus]) => {
+          const level = Number.isInteger(baseLevel) && Number.isInteger(bonus) && bonus > 0 && baseLevel + bonus <= 20 ? baseLevel + bonus : baseLevel;
+          return `<span class="card-skill" ${hover('talents',charId,{level,index,'talent-name':name,'talent-icon':src},name+' details') || `title="${cardText(name)}: level ${cardText(level)}"`}>${asset(src, 'card-icon')}<b>${cardText(level)}</b></span>`; }).join('')}</div>` : ''}
       ${hasCharacterMeta ? `<div class="card-character-meta">
         ${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}
         ${displayUid ? `<span class="card-owner-uid">UID ${cardText(displayUid)}</span>` : ''}
