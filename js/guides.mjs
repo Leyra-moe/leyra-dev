@@ -9,6 +9,7 @@ import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261214.guides';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261215.one-version';
+import { pilotWithSnapshot } from './catalogue-73-pilot.mjs?v=20261218.catalogue-expansion';
 import { characters as tierCharacters, roles as tierRoles } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
@@ -457,8 +458,12 @@ function guideSections(guide, style, catalogue) {
   ].join('');
 }
 
+// Use the same reviewed local equipment supplement as Database. No remote API is required.
+const guideEquipmentCatalogue = category => publishedCatalogue(category).catch(() => [])
+  .then(rows => pilotWithSnapshot(category, rows));
+
 async function catalogueHelpers() {
-  const [characters, weapons, artifacts] = await Promise.all([roster(), publishedCatalogue('weapons').catch(() => []), publishedCatalogue('artifacts').catch(() => [])]);
+  const [characters, weapons, artifacts] = await Promise.all([roster(), guideEquipmentCatalogue('weapons'), guideEquipmentCatalogue('artifacts')]);
   const weaponMap = new Map(weapons.map(row => [itemKey(row.name), row]));
   return { byName: new Map(characters.map(row => [row.name,row])), weapons:weaponMap, artifacts:new Map(artifacts.map(row => [itemKey(row.name), row])), weaponRarity: name => weaponMap.get(itemKey(name))?.rarity ?? 0 };
 }
@@ -1024,7 +1029,7 @@ export async function showStudio(content, { params, isCurrent }) {
         <p>${draft ? 'It is waiting for review or belongs to someone else.' : 'It does not exist or you cannot open it.'}</p><a class="button" href="${route('studio')}">Open Studio</a></section></div>`;
       return;
     }
-    const [weapons, artifacts] = await Promise.all(['weapons', 'artifacts'].map(category => publishedCatalogue(category).catch(() => [])));
+    const [weapons, artifacts] = await Promise.all(['weapons', 'artifacts'].map(guideEquipmentCatalogue));
     if (!isCurrent()) return;
     const ctx = buildEditorContext({ characters, weapons, artifacts });
     content.innerHTML = `<div class="guide-page studio">${back}${editorView(draft, ctx, byName.get(draft.content.character))}</div>`;
