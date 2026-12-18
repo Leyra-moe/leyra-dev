@@ -81,6 +81,16 @@ export const publishedGuides = [
           { name: 'Affordable', members: ['Zibai', 'Illuga', 'Gorou', 'Aino'], alt: 'Yelan instead of Aino.', note: 'Most affordable Triple Geo option.', src: 'kqm' },
         ],
         artifacts: sharedArtifacts,
+        statTargets: {
+          note: 'Example targets for this build, not minimum requirements. Energy needs vary by team; see Energy Recharge for details.',
+          rows: [
+            { stat: 'DEF', value: '2,500+' },
+            { stat: 'CRIT Rate', value: '40–50%', note: 'Before the CRIT Rate bonus from Night of the Sky’s Unveiling.' },
+            { stat: 'CRIT DMG', value: '175%+' },
+            { stat: 'Elemental Mastery', value: '100–200' },
+            { stat: 'Energy Recharge', value: '110–130%', note: 'Example range, not a requirement for every rotation.' },
+          ],
+        },
         talents: sharedTalents,
         er: [
           { label: 'Burst when available', value: '100%', src: 'kqm' },
