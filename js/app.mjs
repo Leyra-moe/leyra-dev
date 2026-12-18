@@ -34,7 +34,7 @@ import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261218.guide-hub');
+const consoleModule = () => import('./administration.mjs?v=20261218.genshin-hub-cards');
 const settingsModule = () => import('./settings.mjs?v=20261218.guide-hub');
 const achievementsModule = () => import('./achievements.mjs?v=20261218.guide-hub');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';
