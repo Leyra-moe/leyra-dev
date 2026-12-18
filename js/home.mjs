@@ -110,10 +110,23 @@ export function home({ enabled, signedIn = false }) {
       </div>
     </section>
     ${tierTeaser()}
-    <section class="home-guides" aria-labelledby="home-guides-title" aria-busy="true" data-home-guides>
-      <header class="home-directory-head"><div>${eyebrow('assets/home/progress/heros-wit.webp','Character Guides')}<h2 id="home-guides-title" data-home-guide-title>Character guides</h2></div>
+    <section class="home-guides" aria-labelledby="home-guides-title">
+      <header class="home-directory-head"><div>${eyebrow('assets/home/progress/heros-wit.webp','Genshin Impact')}<h2 id="home-guides-title">Guides</h2></div>
         <a class="home-text-link" href="#guides">All guides <span aria-hidden="true">→</span></a></header>
-      <ul class="guide-grid home-guide-row" role="list" data-home-guide-list>${placeholders(6,'home-guide-placeholder')}</ul>
+      <div class="home-guide-categories">
+        <a class="home-guide-category" href="#guides/characters">
+          <img src="assets/home/zibai-artwork-600.webp" loading="lazy" decoding="async" alt="">
+          <strong>Character Guides</strong><span>Browse characters →</span>
+        </a>
+        ${[['stygian-onslaught','Stygian Onslaught'],['spiral-abyss','Spiral Abyss']].map(([key,title]) => `<article class="home-guide-category">
+          <img src="assets/event-art/${key}.webp" loading="lazy" decoding="async" alt="">
+          <strong>${title}</strong><span>Coming soon</span>
+        </article>`).join('')}
+      </div>
+      <div data-home-guides aria-busy="true">
+        <h3 data-home-guide-title>Character guides</h3>
+        <ul class="guide-grid home-guide-row" role="list" data-home-guide-list>${placeholders(6,'home-guide-placeholder')}</ul>
+      </div>
     </section>
     <section class="home-toolkit" aria-labelledby="home-toolkit-title">
       <header class="home-editorial-heading">${eyebrow('assets/currency-icons/shop/masterless-starglitter.webp','Explore Leyra')}<h2 id="home-toolkit-title">Everything in one place</h2></header>
