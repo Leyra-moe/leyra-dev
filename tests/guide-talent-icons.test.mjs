@@ -61,3 +61,10 @@ test('local copies are used where they exist, including the standard copy of an 
   assert.equal(localTalentIconName('Skill_E_Nobody_01_HD', () => false), 'Skill_E_Nobody_01_HD');
   assert.equal(localTalentIconName('', has), '');
 });
+
+test('the newest-guides shelf only exists on the hub, not in the Studio', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../js/guides.mjs', import.meta.url), 'utf8');
+  assert.equal(source.split('A short shelf of the newest guides').length, 2);
+  assert.equal(source.split('[data-guide-latest]').length, 2);
+});

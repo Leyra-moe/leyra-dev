@@ -1132,26 +1132,6 @@ export async function showStudio(content, { params, isCurrent }) {
   const characters = await roster().catch(() => []);
   if (!isCurrent()) return;
   const byName = new Map(characters.map(character => [character.name, character]));
-  // A short shelf of the newest guides, so the hub has something to open right away.
-  const latest = characters.filter(character => previewRoster || store.published(character.slug)).slice(0, 6);
-  const latestRoot = content.querySelector('[data-guide-latest]');
-  if (latest.length) {
-    const list = latestRoot.querySelector('[data-guide-latest-list]');
-    list.innerHTML = latest.map((character, index) => characterCard(character, guideState(character.slug, actor), index)).join('');
-    list.addEventListener('error', event => {
-      const image = event.target;
-      if (image.matches?.('img.guide-card-attribute-icon')) image.replaceWith(image.alt);
-      else if (image.matches?.('.guide-card-art img')) {
-        const fallback = image.dataset.original || image.dataset.portrait;
-        delete image.dataset.original;
-        if (fallback && image.src !== fallback) { image.src = fallback; return; }
-        image.parentElement.classList.add('is-portrait');
-        image.remove();
-      }
-    }, true);
-    for (const image of list.querySelectorAll('img[data-src]')) { image.src = image.dataset.src; delete image.dataset.src; }
-    latestRoot.hidden = false;
-  }
 
   // New guide: a searchable portrait grid; one tap opens the editor.
   if (params.get('new')) {
