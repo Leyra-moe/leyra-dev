@@ -1853,7 +1853,7 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
   @container leyra-wide-card (min-width: 821px) {
     #content #build-card-view > .build-card-frame > .personal-card {
       width: 95%;
-      grid-template-columns: minmax(0, calc((100cqw - 2px) * .593)) minmax(0, 1fr);
+      grid-template-columns: minmax(0, calc((100cqw - 2px) * .55)) minmax(0, 1fr);
     }
   }
 }

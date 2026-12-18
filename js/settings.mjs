@@ -3,7 +3,7 @@ import { motionPreference, setReducedMotion, userReducedMotion } from './motion-
 import { linkRoute, navigate } from './routes.mjs?v=20261218.guide-hub';
 import { escapeText } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { connectPrivacy } from './account-privacy.mjs?v=20261209.inline-showcase-save';
-import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261218.dev-public-showcase-rebase';
+import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261218.clean-card-backdrop';
 
 import { icon } from './icons.mjs?v=20261206.release-v2';
 

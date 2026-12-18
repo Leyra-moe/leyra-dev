@@ -10,7 +10,7 @@ import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-c
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { characterSelector, showcasePortrait } from './personal-card.mjs?v=20261215.test-fixes';
 import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261210.archive-privacy';
-import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261208.beta-profile-port';
+import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261218.clean-card-backdrop';
 
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 

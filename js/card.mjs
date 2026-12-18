@@ -3,11 +3,11 @@ import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-wea
 import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
 import { fillBuildCardWeapons } from './game-database.mjs?v=20261218.dev-public-showcase-rebase';
 
-import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261210.artist-credit';
+import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261210.artist-credit', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261218.clean-card-backdrop', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
