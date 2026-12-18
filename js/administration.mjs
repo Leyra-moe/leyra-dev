@@ -174,7 +174,7 @@ function auditEntry(x) {
 function personRow({id,name,tag,avatar:source,discordAvatar,role,state,accounts,note,beta=false,demo=false}) {
   return `<button type="button" class="admin-list-row admin-profile-trigger" aria-haspopup="dialog" data-tone="${e(String(role).toLowerCase())}"
       ${demo?'data-demo-console-user':'data-console-user'}="${e(demo?tag:id)}">
-    ${profilePortrait(name,source,discordAvatar)}
+    ${profilePortrait(name,source,discordAvatar,true)}
     <span class="admin-person-name"><strong>${e(name)}</strong>${tag ? `<small>@${e(tag)}</small>` : '<small>' + (Number(accounts) === 0 ? 'No Genshin UID linked' : 'No Leyra username') + '</small>'}</span>
     <span class="admin-person-role">${icon('shield',13)} ${e(role)}${beta?' · Beta':''}</span>
     <span class="admin-list-meta">${icon('builds',13)} ${e(accounts)} ${Number(accounts)===1?'UID':'UIDs'}</span>
@@ -482,12 +482,13 @@ async function loadAttention(root, api, active) {
   return counts;
 }
 
-function profilePortrait(name, source, discordAvatar) {
+function profilePortrait(name, source, discordAvatar, inList = false) {
   const initials=String(name??'').trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('') || 'L';
   const fallback = discordAvatarUrl(discordAvatar);
   const remote = avatarImageUrl(source) ?? fallback;
-  if (remote) return `<img class="avatar" data-account-avatar data-discord-fallback="${e(fallback ?? '')}" src="${e(remote)}" alt="" referrerpolicy="no-referrer" loading="lazy">`;
-  return avatar(source) || `<span class="admin-person-avatar" aria-hidden="true">${e(initials)}</span>`;
+  const portrait = remote ? `<img class="avatar" data-account-avatar data-discord-fallback="${e(fallback ?? '')}" src="${e(remote)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : avatar(source);
+  const badge = `<span class="admin-person-avatar" aria-hidden="true">${e(initials)}</span>`;
+  return inList ? `<span class="admin-list-portrait" aria-hidden="true">${badge}${portrait}</span>` : portrait || badge;
 }
 
 function consoleProfileActions(section,user,role) {
