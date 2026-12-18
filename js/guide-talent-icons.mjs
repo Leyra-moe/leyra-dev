@@ -31,3 +31,14 @@ export function localTalentIconName(name, hasLocal) {
   const standard = name.replace(/_HD$/, '');
   return standard !== name && hasLocal(standard) ? standard : name;
 }
+
+const constellationIcon = /^UI_Talent_[A-Za-z0-9_]{1,80}$/;
+// The official name and icon of one constellation ("C1"…"C6"), matched by key, never by list position.
+export function constellationInfo(character, level) {
+  const key = /^c([1-6])$/i.exec(String(level ?? '').trim())?.[0].toLowerCase();
+  const list = character?.detail?.constellations;
+  if (!key || !Array.isArray(list)) return { name: '', icon: '' };
+  const row = list.find(item => item?.key === key);
+  const icon = typeof row?.icon === 'string' ? row.icon.replace(/^\/ui\//, '').replace(/\.png$/i, '') : '';
+  return { name: typeof row?.name === 'string' ? row.name.trim().slice(0, 120) : '', icon: constellationIcon.test(icon) ? icon : '' };
+}

@@ -3,7 +3,7 @@ import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-f
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.dev-public-showcase-rebase';
 import { publishedGameDetail } from './game-details.mjs';
-import { localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.local-talent-icons';
+import { constellationInfo, localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.constellation-icons';
 import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView } from './guide-editor-fields.mjs?v=20261218.dev-public-showcase-rebase';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
@@ -562,7 +562,14 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
   // The guide page shows the priority only; level targets stay in the guide data.
   const talentBody = order.length ? `<ol class="guide-talent-order" aria-label="Talent priority, highest first">${order.map(talentStep).join(talentArrow)}</ol>` : '';
   const er = (style.er ?? []).length ? `<table class="guide-table"><tbody>${style.er.map(row => `<tr><th scope="row">${e(row.label)}</th><td>${e(row.value)}</td></tr>`).join('')}</tbody></table>` : '';
-  const cons = (guide.constellations ?? []).map(row => `<li><strong>${e(row.level)}</strong><span>${row.rank ? `<span class="guide-rank" data-rank="${e(row.rank.toLowerCase())}">${e(row.rank)}</span> ` : ''}${e(row.note ?? '')}</span></li>`).join('');
+  const cons = (guide.constellations ?? []).map(row => {
+    const info = constellationInfo(archiveCharacter, row.level);
+    const src = info.icon ? gameImage(gameAsset(info.icon)) : '';
+    return `<li class="guide-cons-row">
+      <span class="guide-cons-badge">${src ? `<span class="guide-cons-icon"><img src="${e(src)}" alt="" width="40" height="40" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-cons-icon></span>` : ''}<strong>${e(row.level)}</strong></span>
+      <span class="guide-cons-copy">${info.name || row.rank ? `<span class="guide-cons-head">${row.rank ? `<span class="guide-rank" data-rank="${e(row.rank.toLowerCase())}">${e(row.rank)}</span>` : ''}${info.name ? `<span class="guide-cons-name">${e(info.name)}</span>` : ''}</span>` : ''}<span class="guide-cons-note">${e(row.note ?? '')}</span></span>
+    </li>`;
+  }).join('');
   const rotation = (style.rotation ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
   const why = (style.why ?? []).map(step => `<li>${e(step.text)}</li>`).join('');
   const blocks = [
@@ -668,6 +675,11 @@ function renderGuide(content, guide, { params, catalogue, archiveCharacter, bann
   // A talent icon that does not load leaves just its label: no broken image, no stand-in from another character.
   for (const image of content.querySelectorAll('img[data-talent-icon]')) {
     const drop = () => { image.closest('.guide-talent')?.classList.add('is-plain'); image.parentElement?.remove(); };
+    if (image.complete && !image.naturalWidth) drop();
+    else image.addEventListener('error', drop, { once: true });
+  }
+  for (const image of content.querySelectorAll('img[data-cons-icon]')) {
+    const drop = () => image.parentElement?.remove();
     if (image.complete && !image.naturalWidth) drop();
     else image.addEventListener('error', drop, { once: true });
   }

@@ -999,3 +999,21 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-talent-arrow { margin-top: 27px; }
   .guide-talent-arrow svg { width: 26px; height: 13px; }
 }
+/* Constellations: in-game icon in a round gold frame, official name next to the rating. */
+.guide-editorial .guide-cons { gap: 0; }
+.guide-editorial .guide-cons .guide-cons-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--gi-gold-faint); }
+.guide-editorial .guide-cons .guide-cons-row:first-child { border-top: 0; padding-top: 4px; }
+.guide-cons-badge { display: grid; justify-items: center; gap: 5px; }
+.guide-cons-icon { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; border: 1px solid rgba(217, 191, 140, .45); background: radial-gradient(circle at 50% 38%, #2d2540, #120f19 72%); box-shadow: inset 0 0 0 3px #120f19, inset 0 0 0 4px rgba(217, 191, 140, .14); }
+.guide-cons-icon img { display: block; width: 36px; height: 36px; object-fit: contain; }
+.guide-editorial .guide-cons-badge strong { color: var(--gi-gold, #d9bf8c); font-size: .78rem; font-weight: 750; letter-spacing: .06em; }
+.guide-cons-badge:not(:has(.guide-cons-icon)) strong { display: grid; place-items: center; min-width: 44px; height: 26px; margin-top: 2px; padding: 0 7px; border: 1px solid rgba(217, 191, 140, .4); border-radius: 999px; background: #16121f; font-size: .74rem; letter-spacing: .02em; white-space: nowrap; }
+.guide-cons-copy { display: grid; gap: 5px; min-width: 0; padding-top: 3px; }
+.guide-cons-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
+.guide-cons-name { color: #eadfc6; font-size: .88rem; font-weight: 650; line-height: 1.3; }
+.guide-cons-note { color: #cbc1d8; font-size: .88rem; line-height: 1.5; }
+@media (max-width: 400px) {
+  .guide-editorial .guide-cons .guide-cons-row { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+  .guide-cons-icon { width: 44px; height: 44px; }
+  .guide-cons-icon img { width: 32px; height: 32px; }
+}

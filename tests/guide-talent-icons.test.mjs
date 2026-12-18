@@ -68,3 +68,16 @@ test('the newest-guides shelf only exists on the hub, not in the Studio', async 
   assert.equal(source.split('A short shelf of the newest guides').length, 2);
   assert.equal(source.split('[data-guide-latest]').length, 2);
 });
+
+test('constellation icons and names come from the character data by key', async () => {
+  const { constellationInfo } = await import('../js/guide-talent-icons.mjs');
+  const character = { detail: { constellations: [
+    { key: 'c2', name: 'Second', icon: 'UI_Talent_S_Zibai_02' },
+    { key: 'c1', name: 'First', icon: '/ui/UI_Talent_S_Zibai_01.png' },
+  ] } };
+  assert.deepEqual(constellationInfo(character, 'C1'), { name: 'First', icon: 'UI_Talent_S_Zibai_01' });
+  assert.deepEqual(constellationInfo(character, 'C2'), { name: 'Second', icon: 'UI_Talent_S_Zibai_02' });
+  assert.deepEqual(constellationInfo(character, 'C6'), { name: '', icon: '' });
+  assert.deepEqual(constellationInfo({}, 'C1'), { name: '', icon: '' });
+  assert.deepEqual(constellationInfo({ detail: { constellations: [{ key: 'c1', icon: 'x"><script>' }] } }, 'C1'), { name: '', icon: '' });
+});
