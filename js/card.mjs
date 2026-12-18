@@ -7,7 +7,7 @@ import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-l
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261218.clean-card-backdrop', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261218.soft-showcase-blend', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
