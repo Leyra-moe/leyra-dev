@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261210.archive-privacy';
+import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 
 const stats = ['HP%', 'ATK%', 'DEF%', 'Elemental Mastery', 'Energy Recharge', 'CRIT Rate', 'CRIT DMG'];
