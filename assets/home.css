@@ -688,18 +688,9 @@
 @media (max-width:900px) { .home-menu ul { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 @media (max-width:600px) { .home-menu ul { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 
-/* Character guide shelf on the home page. */
+/* Guide categories on the home page. */
 .home-guides { min-width:0; grid-template-columns:minmax(0,1fr); display:grid; gap:.8rem; }
 .home-guides[hidden] { display:none; }
-.home-guide-row { grid-template-columns:repeat(6,minmax(0,1fr)); }
-.home-guide-placeholder { min-height:200px; border-radius:14px; }
-@media (max-width:1000px) { .home-guide-row { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (max-width:520px) {
-  .home-guide-row { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:132px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:4px; scrollbar-width:none; }
-  .home-guide-row > li { scroll-snap-align:start; }
-  .home-guide-placeholder { min-height:176px; }
-}
-
 .home-guide-categories { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
 .home-guide-category {
   position:relative; isolation:isolate; overflow:hidden; border-radius:14px;
@@ -716,7 +707,6 @@ a.home-guide-category img { left:36%; width:64%; object-position:center 13%; }
 .home-guide-category span { color:#cbc5db; font-size:.82rem; }
 a.home-guide-category span { color:#ffe4ae; }
 a.home-guide-category:is(:hover,:focus-visible) { outline:2px solid #c5a5ff; outline-offset:2px; }
-.home-guides [data-home-guide-title] { margin:.6rem 0 .8rem; font-size:1.1rem; }
 @media (max-width:760px) {
   .home-guide-categories { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
   a.home-guide-category { grid-column:1/-1; }

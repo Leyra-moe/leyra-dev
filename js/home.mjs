@@ -123,10 +123,6 @@ export function home({ enabled, signedIn = false }) {
           <strong>${title}</strong><span>Coming soon</span>
         </article>`).join('')}
       </div>
-      <div data-home-guides aria-busy="true">
-        <h3 data-home-guide-title>Character guides</h3>
-        <ul class="guide-grid home-guide-row" role="list" data-home-guide-list>${placeholders(6,'home-guide-placeholder')}</ul>
-      </div>
     </section>
     <section class="home-toolkit" aria-labelledby="home-toolkit-title">
       <header class="home-editorial-heading">${eyebrow('assets/currency-icons/shop/masterless-starglitter.webp','Explore Leyra')}<h2 id="home-toolkit-title">Everything in one place</h2></header>
@@ -268,17 +264,9 @@ export function connectHomepage(root, {api, active, include, signIn}) {
   const disconnectArtwork = connectHeroArtwork(root.querySelector('.home-hero'));
   const disconnectWishes = connectHomeWishes(root.querySelector('.home-featured-tile'));
   const disconnectLive = connectHomeLive(root, {api, active, include});
-  // Guides load once their shelf comes near the screen.
-  const guides = root.querySelector('[data-home-guides]');
-  let guideObserver;
-  const loadGuides = () => { guideObserver?.disconnect(); import('./guides.mjs?v=20261218.party-icons').then(({ renderHomeGuides }) => active() && renderHomeGuides(guides, { isCurrent: active })).catch(() => { if (active()) guides.hidden = true; }); };
-  if (guides && typeof IntersectionObserver !== 'undefined') {
-    guideObserver = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) loadGuides(); }, { rootMargin: '600px 0px' });
-    guideObserver.observe(guides);
-  } else if (guides) loadGuides();
   root.querySelector('[data-home-sign-in]')?.addEventListener('click', () => signIn?.());
   api('announcements').then(({rows})=>{
     if(active()) root.querySelector('#home-news').innerHTML = announcementCard(newestAnnouncement(rows));
   }).catch(()=>{});
-  return () => { disconnectArtwork(); disconnectWishes(); disconnectLive(); guideObserver?.disconnect(); };
+  return () => { disconnectArtwork(); disconnectWishes(); disconnectLive(); };
 }
