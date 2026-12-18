@@ -76,9 +76,9 @@ export const publishedGuides = [
         summary: 'Zibai with two Geo and one Hydro unit. Her strongest setup once Illuga or Linnea is available.',
         teams: [
           { name: 'Premium', members: ['Zibai', 'Illuga', 'Linnea', 'Columbina'], note: 'Linnea in Super or Ultimate Mode.', src: 'kqm' },
-          { name: 'Shielded', members: ['Zibai', 'Illuga', 'Zhongli', 'Columbina'], alt: 'Chiori instead of Zhongli for off-field damage.', note: 'Zhongli keeps Harbinger of Dawn active.', src: 'kqm' },
-          { name: 'Linnea core', members: ['Zibai', 'Linnea', 'Gorou', 'Columbina'], alt: 'C2 Xilonen instead of Gorou.', note: 'C6 Gorou is strong here.', src: 'kqm' },
-          { name: 'Affordable', members: ['Zibai', 'Illuga', 'Gorou', 'Aino'], alt: 'Yelan instead of Aino.', note: 'Most affordable Triple Geo option.', src: 'kqm' },
+          { name: 'Shielded', members: ['Zibai', 'Illuga', 'Zhongli', 'Columbina'], swapSlot: '3', alternatives: ['Chiori'], alt: 'Chiori instead of Zhongli for off-field damage.', note: 'Zhongli keeps Harbinger of Dawn active.', src: 'kqm' },
+          { name: 'Linnea core', members: ['Zibai', 'Linnea', 'Gorou', 'Columbina'], swapSlot: '3', alternatives: ['Xilonen'], alt: 'C2 Xilonen instead of Gorou.', note: 'C6 Gorou is strong here.', src: 'kqm' },
+          { name: 'Affordable', members: ['Zibai', 'Illuga', 'Gorou', 'Aino'], swapSlot: '4', alternatives: ['Yelan'], alt: 'Yelan instead of Aino.', note: 'Most affordable Triple Geo option.', src: 'kqm' },
         ],
         artifacts: sharedArtifacts,
         statTargets: {
@@ -111,8 +111,8 @@ export const publishedGuides = [
         name: 'Double Geo',
         summary: 'Zibai with one Geo support and two Hydro or flex units. Better only at C0 without Linnea and with Illuga below C2.',
         teams: [
-          { name: 'Xilonen', members: ['Zibai', 'Xilonen', 'Columbina', 'Furina'], alt: 'Aino instead of Furina.', src: 'kqm' },
-          { name: 'Double Lunar', members: ['Zibai', 'Xilonen', 'Columbina', 'Ineffa'], alt: 'Linnea instead of Xilonen.', note: 'Runs two Lunar reactions; Ineffa also covers sustain.', src: 'kqm' },
+          { name: 'Xilonen', members: ['Zibai', 'Xilonen', 'Columbina', 'Furina'], swapSlot: '4', alternatives: ['Aino'], alt: 'Aino instead of Furina.', src: 'kqm' },
+          { name: 'Double Lunar', members: ['Zibai', 'Xilonen', 'Columbina', 'Ineffa'], swapSlot: '2', alternatives: ['Linnea'], alt: 'Linnea instead of Xilonen.', note: 'Runs two Lunar reactions; Ineffa also covers sustain.', src: 'kqm' },
         ],
         artifacts: sharedArtifacts,
         talents: sharedTalents,

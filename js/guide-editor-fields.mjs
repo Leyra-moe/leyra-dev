@@ -19,8 +19,8 @@ const levels = Array.from({length:15}, (_, i) => String(i + 1));
 const cons = Array.from({length:6}, (_, i) => 'C' + (i + 1));
 const imageKinds = ['characters', 'weapons', 'artifacts'];
 const cap = {sands:8, goblet:8, circlet:8,members:4, alternatives:12, substats:12, order:10};
-const titles = {sands:'Sands', goblet:'Goblet', circlet:'Circlet',weapons:'Weapons', constellations:'Constellations', sets:'Artifact sets', teams:'Teams', members:'Team members', alternatives:'Alternative characters', substats:'Substat priority', order:'Talent priority', targets:'Talent targets', er:'Energy Recharge', rotation:'Rotation', why:'Why it works'};
-const itemLabel = {sands:'main stat', goblet:'main stat', circlet:'main stat',weapons:'weapon', constellations:'constellation', sets:'artifact set', teams:'team', members:'character', alternatives:'alternative', substats:'substat', order:'priority', targets:'talent target', er:'ER target', rotation:'step', why:'note'};
+const titles = {goals:'Stat targets',sands:'Sands', goblet:'Goblet', circlet:'Circlet',weapons:'Weapons', constellations:'Constellations', sets:'Artifact sets', teams:'Teams', members:'Team members', alternatives:'Alternative characters', substats:'Substat priority', order:'Talent priority', targets:'Talent targets', er:'Energy Recharge', rotation:'Rotation', why:'Why it works'};
+const itemLabel = {goals:'target',sands:'main stat', goblet:'main stat', circlet:'main stat',weapons:'weapon', constellations:'constellation', sets:'artifact set', teams:'team', members:'character', alternatives:'alternative', substats:'substat', order:'priority', targets:'talent target', er:'ER target', rotation:'step', why:'note'};
 
 export function catalogueImage(row) {
   return row?.image || (row?.icon ? gameImage(gameAsset(row.icon)) : '') || '';
@@ -60,6 +60,12 @@ function select(key,label,values,value='',labels={}) {
 }
 const note = o => field('note','Note',o?.note,'textarea');
 
+function benchmarks(o) {
+  return '<details class="gi-benchmark-editor"><summary>Optional damage comparison</summary>'
+    +field('personal','Personal DPS (% of baseline)',o.personal)
+    +field('teamDps','Team DPS (% of baseline)',o.teamDps)
+    +field('basis','Source, baseline and assumptions',o.basis)+'</details>';
+}
 function fields(list,o,ctx) {
   const pick = (kind,key,label,value) => catalogPicker(kind,key,label,value,ctx.catalog);
   switch(list) {
@@ -68,10 +74,11 @@ function fields(list,o,ctx) {
       return select('item','Main stat',mainStatChoices[list],o.item)
         +'<div class="guide-main-relation">'+select('relation','Compared with previous',Object.keys(labels),o.relation || '>',labels)+'</div>';
     }
-    case 'weapons': return pick('weapons','name','Weapon',o.name)+select('rank','Recommendation',ranks,o.rank)+note(o);
+    case 'goals': return select('stat','Stat',['HP','ATK','DEF','CRIT Rate','CRIT DMG','Energy Recharge','Elemental Mastery'],o.stat)+field('value','Target or range',o.value)+note(o);
+    case 'weapons': return pick('weapons','name','Weapon',o.name)+select('rank','Recommendation',ranks,o.rank)+select('refinement','Refinement',['R1','R2','R3','R4','R5'],o.refinement)+note(o)+benchmarks(o);
     case 'sets': return pick('artifacts','name','Artifact set',o.name)+select('pieces','Pieces',['2','4'],o.pieces)+select('rank','Recommendation',ranks,o.rank)+note(o);
-    case 'constellations': return select('level','Constellation',cons,o.level)+select('rank','Recommendation',ranks,o.rank)+note(o);
-    case 'teams': return field('name','Team name',o.name)+teamSlots(o.members,ctx)+listView('alternatives',o.alternatives,ctx)+field('alt','Swap instructions',o.alt,'textarea')+note(o);
+    case 'constellations': return select('level','Constellation',cons,o.level)+select('rank','Recommendation',[...ranks,'S+','S','A','B','C','D'],o.rank)+select('stop','Investment',['Recommended stop'],o.stop)+note(o)+benchmarks(o);
+    case 'teams': return field('name','Team name',o.name)+select('difficulty','Difficulty',['Easy','Moderate','Advanced'],o.difficulty)+teamSlots(o.members,ctx)+listView('alternatives',o.alternatives,ctx)+select('swapSlot','Slot for alternatives',['1','2','3','4'],o.swapSlot)+field('alt','Swap instructions',o.alt,'textarea')+note(o);
     case 'members': case 'alternatives': return pick('characters','item','Character',o.item);
     case 'substats': return select('item','Substat',[...stats,'HP','ATK','DEF'],o.item);
     case 'order': return select('item','Priority',talents,legacyCharacterLevel(o) ? '' : o.item);
@@ -150,7 +157,7 @@ export function readList(root,kind,ctx) {
       const match=ctx.catalog.weapons?.find(row=>row.name===v.name);
       if(Number.isInteger(match?.rarity)) v.rarity=match.rarity;
     }
-    const result={...Object.fromEntries(Object.entries(base).filter(([k])=>!['name','rank','pieces','level','note','item','relation','talent','alt','members','alternatives','id','label','url','version','checked','value','text'].includes(k))),...v};
+    const result={...Object.fromEntries(Object.entries(base).filter(([k])=>!['name','rank','pieces','level','note','item','relation','talent','alt','members','alternatives','id','label','url','version','checked','value','text','stat','refinement','difficulty','personal','teamDps','basis','stop','swapSlot'].includes(k))),...v};
     if(kind==='teams') {
       result.members=readList(el,'members',ctx);
       const alternatives=readList(el,'alternatives',ctx);
@@ -161,6 +168,7 @@ export function readList(root,kind,ctx) {
   });
   if(mainStatSlots.includes(kind))return uniqueRows(rows,'item').slice(0,cap[kind]);
   if(kind==='members'||kind==='alternatives'||kind==='substats'||kind==='order')return uniqueRows(rows,'item').slice(0,cap[kind]).map(row=>row.item);
+  if(kind==='goals')return rows.filter(r=>r.stat && r.value);
   if(kind==='constellations')return rows.filter(r=>r.level);
   if(kind==='weapons'||kind==='sets')return rows.filter(r=>r.name);
   if(kind==='targets')return rows.filter(r=>r.talent && r.level);
