@@ -17,7 +17,7 @@ import { guideBanners } from './guide-banners.mjs?v=20261214.guides';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { demoAvailable } from './api.mjs?v=20261215.one-version';
 import { canOpenGuideStudio, currentGuideActor, guideReader } from './guide-access.mjs?v=20261217.studio-menu';
-import { publishedGuides } from './guide-data.mjs?v=20261214.guides-no-citations';
+import { publishedGuides } from './guide-data.mjs?v=20261218.guide-stat-targets';
 import { can, createGuideStore, guideProblems, roleLabels, slugify } from './guide-store.mjs?v=20261214.guide-no-sources';
 
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
@@ -429,6 +429,21 @@ function guideStatSlot(key, label, value) {
   return `<div class="guide-stat-slot" data-slot="${key}"><dt><span class="guide-stat-art" aria-hidden="true">${symbol}</span>${label}</dt><dd>${e(value || '—')}</dd></div>`;
 }
 
+function guideStatTargets(goals) {
+  const clean = value => typeof value === 'string' ? value.trim() : '';
+  const rows = Array.isArray(goals?.rows)
+    ? goals.rows.filter(row => clean(row?.stat) && clean(row?.value))
+    : [];
+  if (!rows.length) return '';
+  const note = clean(goals.note);
+  return `<details class="guide-stat-targets"><summary>Stat targets</summary><div class="guide-stat-targets-content">
+    ${note ? `<p>${e(note)}</p>` : ''}
+    <table aria-label="Stat targets"><thead><tr><th scope="col">Stat</th><th scope="col">Target</th></tr></thead><tbody>
+      ${rows.map(row => `<tr><th scope="row">${e(clean(row.stat))}</th><td>${e(clean(row.value))}${clean(row.note) ? `<small>${e(clean(row.note))}</small>` : ''}</td></tr>`).join('')}
+    </tbody></table>
+  </div></details>`;
+}
+
 function guideSections(guide, style, catalogue) {
   const member = name => {
     const character = catalogue.byName.get(name);
@@ -468,7 +483,8 @@ function guideSections(guide, style, catalogue) {
     ${[main.sands, main.goblet, main.circlet].some(Boolean) ? `<dl class="guide-mainstats">
       ${guideStatSlot('sands','Sands',main.sands)}${guideStatSlot('goblet','Goblet',main.goblet)}${guideStatSlot('circlet','Circlet',main.circlet)}
     </dl>${artifacts.mainNote?.text ? `<p class="guide-note">${e(artifacts.mainNote.text)}</p>` : ''}` : ''}
-    ${artifacts.subs?.list?.length ? `<p><strong>Substats:</strong> ${e(artifacts.subs.list.join(' > '))}</p>` : ''}`;
+    ${artifacts.subs?.list?.length ? `<p><strong>Substats:</strong> ${e(artifacts.subs.list.join(' > '))}</p>` : ''}
+    ${guideStatTargets(style.statTargets)}`;
   const talents = style.talents ?? {};
   const order = talentOrder(style);
   const talentBody = `${order.length ? `<p class="guide-order">${order.map(item => `<span>${e(item)}</span>`).join('<span aria-hidden="true">›</span>')}</p>` : ''}

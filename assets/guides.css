@@ -732,3 +732,16 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 
 /* The page already applies header scroll padding; avoid counting the header twice. */
 .guide-character-detail.guide-editorial .guide-block>:is(h2,h3){scroll-margin-top:.75rem}
+
+/* Optional build benchmarks, hidden until expanded by the reader. */
+.guide-editorial .guide-stat-targets{margin-top:.7rem;border:1px solid var(--guide-line);border-radius:.62rem;background:var(--guide-wash);min-width:0}
+.guide-editorial .guide-stat-targets summary{padding:.68rem .85rem;color:var(--guide-ink);font-weight:750;cursor:pointer}
+.guide-editorial .guide-stat-targets summary:focus-visible{outline:2px solid var(--guide-ink);outline-offset:2px}
+.guide-editorial .guide-stat-targets-content{padding:0 .85rem .75rem;overflow-wrap:anywhere}
+.guide-editorial .guide-stat-targets-content>p{margin:0 0 .45rem;font-size:.81rem}
+.guide-editorial .guide-stat-targets table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:start}
+.guide-editorial .guide-stat-targets :is(th,td){padding:.55rem .32rem;border-bottom:1px solid var(--guide-line);text-align:start;vertical-align:top}
+.guide-editorial .guide-stat-targets th:first-child{width:42%}
+.guide-editorial .guide-stat-targets thead th{color:var(--guide-ink);font-size:.77rem}
+.guide-editorial .guide-stat-targets tbody tr:last-child>*{border-bottom:0}
+.guide-editorial .guide-stat-targets small{display:block;color:var(--muted);margin-top:.15rem}
