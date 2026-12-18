@@ -612,3 +612,49 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .studio-hub-arrow { color: #bd9fe4; transition: transform .18s ease; }
 @media (hover: hover) { .studio-hub-tool:hover .studio-hub-arrow { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .studio-hub-tool, .studio-hub-arrow { transition: none; } }
+
+/* Compact character guide only. The guide index, editor and archive retain their own styles. */
+.guide-character-detail {gap:clamp(.65rem,1.5vw,1.2rem)}
+.guide-character-detail [data-guide-body]{gap:clamp(.6rem,1.2vw,1rem)}
+.guide-character-detail .guide-quick{padding:clamp(.6rem,1.25vw,1rem);border-radius:1rem}
+.guide-character-detail .guide-quick h2{margin-bottom:.55rem}
+.guide-character-detail .guide-quick dl{gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.25rem),1fr))}
+.guide-character-detail .guide-quick-tile{min-width:0;padding:.48rem .64rem;border:1px solid #ffffff0f;border-radius:.72rem}
+.guide-character-detail .guide-quick dt{display:flex;align-items:center;gap:.32rem}
+.guide-character-detail .guide-quick dt svg{color:var(--accent);opacity:.85}
+.guide-character-detail .guide-quick dd{margin-top:.34rem;line-height:1.28;overflow-wrap:anywhere}
+.guide-character-detail .guide-quick dd>.guide-db-link{display:flex;align-items:center;gap:.4rem}
+.guide-character-detail .guide-quick-art{display:grid;place-items:center;flex:none;width:2.55rem;height:2.55rem;border-radius:.45rem;background:linear-gradient(145deg,#b796ff29,#11101a66)}
+.guide-character-detail .guide-quick-art img{width:2.3rem;height:2.3rem;margin:0;object-fit:contain}
+.guide-character-detail .guide-quick dd small{margin-top:.2rem}
+.guide-character-detail .guide-quick-stats{display:grid;gap:.16rem;list-style:none;padding:0;margin:0;font-size:.81rem}
+.guide-character-detail .guide-quick-stats li{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem}
+.guide-character-detail .guide-quick-stats span{color:var(--muted);font-weight:500;flex:none}
+.guide-character-detail .guide-quick-stats strong{text-align:end}
+.guide-character-detail .guide-jumps{display:flex;flex-wrap:wrap;gap:.36rem;margin:0;padding:.12rem 0}
+.guide-character-detail .guide-jumps .button{gap:.3rem;min-height:36px;padding:.3rem .6rem;font-size:.76rem}
+.guide-character-detail .guide-block{gap:.55rem;padding:clamp(.72rem,1.4vw,1rem);border-radius:.9rem}
+.guide-character-detail .guide-block h2{display:flex;align-items:center;gap:.5rem;scroll-margin-top:calc(var(--site-header-height,68px) + 10px)}
+.guide-character-detail .guide-section-icon{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:.42rem;background:var(--raised);color:var(--accent);flex:none}
+.guide-character-detail .guide-weapons{gap:.55rem}
+.guide-character-detail .guide-weapon-card{padding:.55rem;gap:.56rem}
+.guide-character-detail .guide-team{padding:.62rem;gap:.4rem}
+.guide-character-detail .guide-team-members img,.guide-character-detail .guide-team-members .guide-portrait-fallback{width:50px;height:50px}
+.guide-character-detail .guide-set-media{display:grid;grid-template-columns:1fr;gap:.25rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:.62rem;background:var(--raised)}
+.guide-character-detail .guide-set-title{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.36rem}
+.guide-character-detail .guide-set-title .guide-db-link{display:inline-flex;align-items:center;gap:.42rem;min-width:0}
+.guide-character-detail .guide-set-title .guide-item-icon{width:40px;height:40px;margin:0;object-fit:contain}
+.guide-character-detail .guide-set-media p{font-size:.84rem;margin:0}
+@media(min-width:950px){
+  .guide-character-detail [data-guide-body]:has(#guide-talents):has(#guide-er){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .guide-character-detail [data-guide-body]>*{grid-column:1/-1}
+  .guide-character-detail [data-guide-body]:has(#guide-talents):has(#guide-er)>:is(#guide-talents,#guide-er){grid-column:auto}
+}
+@media(max-width:580px){
+  .guide-character-detail .guide-jumps .button{min-height:42px}
+  .guide-character-detail .guide-quick dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr))}
+  .guide-character-detail .guide-quick-tile[data-quick=stats]{grid-column:1/-1}
+  .guide-character-detail .guide-quick-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.7rem),1fr));gap:.3rem}
+  .guide-character-detail .guide-quick-stats li{display:grid;justify-content:stretch;gap:0}
+  .guide-character-detail .guide-quick-stats strong{text-align:start}
+}
