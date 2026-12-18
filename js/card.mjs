@@ -1,6 +1,6 @@
-import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
+import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261218.artifact-hd';
+import { cardSkillImage, localAnastasyaSplash, personalCard } from './personal-card.mjs?v=20261218.artifact-hd';
 import { fillBuildCardWeapons } from './game-database.mjs?v=20261218.artifact-hd';
 
 import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
@@ -88,14 +88,16 @@ async function inlineImage(image) {
     return;
   }
   const original = image.getAttribute('src');
-  const compact = isGameAsset(original) ? gameImage(original) : original;
+  const fallback = image.dataset.gameIconFallback;
+  const remote = isGameAsset(original) ? original : isGameAsset(fallback) ? fallback : null;
+  const compact = remote ? cardSkillImage(remote) : null;
   const sources = [original, image.dataset.gameIconFallback, ...(image.dataset.portraitFallback ?? '').split(' ')];
-  for (const source of new Set(sources.filter(source => isGameAsset(source) || source === compact && source !== original))) {
+  for (const source of new Set(sources.filter(source => isGameAsset(source) || Boolean(source && (source === compact || source === localAnastasyaSplash))))) {
     try {
       const response = await fetch(source, { signal: AbortSignal.timeout(source === image.getAttribute('src') ? timeout : 2600), referrerPolicy: 'no-referrer' });
       if (!response.ok || !/^image\/(?:png|jpeg|webp)\b/i.test(response.headers.get('content-type') ?? '')) continue;
       image.src = await dataUrl(await response.blob());
-      if (source !== original && image.classList.contains('card-splash')) image.classList.add('card-portrait-fallback');
+      if (image.classList.contains('card-splash')) image.classList.toggle('card-portrait-fallback', source !== localAnastasyaSplash && !source.includes('UI_Gacha_AvatarImg_'));
       return;
     } catch {
       // Continue with the next permitted portrait.
