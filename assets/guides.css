@@ -1223,7 +1223,7 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, #dfbf85, #dfbf8533);
 }
 .guide-hub .guide-hub-latest .guide-banner-calendar { order: 1; font-size: .9rem; color: #f0d195; }
-.guide-hub .guide-card { min-height: 0; aspect-ratio: 1; width: 100%; }
+.guide-hub .guide-card { min-height: 0; width: 100%; }
 .guide-hub .guide-card::before { background: linear-gradient(transparent 48%, #100c19ed); }
 .guide-hub .guide-card-text { inset: 8px; align-content: end; padding: 0; pointer-events: none; }
 .guide-hub .guide-card-text::before { display: none; }
