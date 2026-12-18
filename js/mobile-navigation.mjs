@@ -1,7 +1,7 @@
-import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261214.guides';
+import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
-import { navigationGroups } from './desktop-navigation.mjs?v=20261208.beta-rollout2';
+import { navigationGroups } from './desktop-navigation.mjs?v=20261218.guide-hub';
 
 export function connectMobileNavigation({ nav }) {
   const breakpoint = matchMedia('(max-width: 890px)');

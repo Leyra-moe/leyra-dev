@@ -3,7 +3,7 @@ import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup,
 import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261215.test-fixes';
 import { createDriveSync, driveFingerprint, driveSyncDecision, manualSyncCooldown, usesDriveAutoSync } from './settings-drive-sync.mjs?v=20261207.drive-conflict';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261208.wish-names';
-import { currentRoute } from './routes.mjs?v=20261214.guides';
+import { currentRoute } from './routes.mjs?v=20261218.guide-hub';
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208.wish-names';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';

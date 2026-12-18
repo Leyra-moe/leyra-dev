@@ -19,6 +19,10 @@ const favoritesPath = 'showcase/favourites';
 function routeKey(value) {
   const part = leaderboardRouteKey(cleanRoute(value))
   .replace(/^(?:guides\/studio|studio\/guide|guide-studio)\/?(?=\?|$)/, 'guide-studio')
+  .replace(/^guide\/characters\/([^/?]+)\/?(?=\?|$)/, 'guides/$1')
+  .replace(/^guide(?=\/|\?|$)/, 'guides')
+  .replace(/^guides\/?(?=\?|$)/, 'guides')
+  .replace(/^guides\/characters\/(?=\?|$)/, 'guides/characters')
   .replace(/^studio\/(?=\?|$)/, 'studio')
   .replace(/^showcase(?=\/|\?|$)/, 'players')
   .replace(/^profile(?=\/|\?|$)/, 'users')
@@ -38,6 +42,9 @@ function routeKey(value) {
 }
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
 const publicRoute = part => {
+  if (/^guides(?:\?|$)/.test(part)) return part.replace(/^guides/, 'guide');
+  if (/^guides\/characters(?:\?|$)/.test(part)) return part.replace(/^guides/, 'guide');
+  if (part.startsWith('guides/')) return part.replace(/^guides\//, 'guide/characters/');
   if (/^guide-studio(?=\?|$)/.test(part)) return part.replace(/^guide-studio/, 'studio/guide/');
   if (/^studio(?=\?|$)/.test(part)) return part.replace(/^studio/, 'studio/');
   if (/^users\/[^/?]+(?:\?|$)/.test(part)) return part.replace(/^users\//, 'profile/');
