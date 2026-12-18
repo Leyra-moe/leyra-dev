@@ -740,7 +740,7 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-editorial .guide-stat-targets-content{padding:0 .85rem .75rem;overflow-wrap:anywhere}
 .guide-editorial .guide-stat-targets-content>p{margin:0 0 .45rem;font-size:.81rem}
 .guide-editorial .guide-stat-targets table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:start}
-.guide-editorial .guide-stat-targets :is(th,td){padding:.55rem .32rem;border-bottom:1px solid var(--guide-line);text-align:start;vertical-align:top}
+.guide-editorial .guide-stat-targets :is(th,td){padding:.55rem .32rem;border-bottom:1px solid var(--guide-line);text-align:start;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
 .guide-editorial .guide-stat-targets th:first-child{width:42%}
 .guide-editorial .guide-stat-targets thead th{color:var(--guide-ink);font-size:.77rem}
 .guide-editorial .guide-stat-targets tbody tr:last-child>*{border-bottom:0}
