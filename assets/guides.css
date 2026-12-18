@@ -1368,3 +1368,12 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-key-legend {display:grid;gap:8px}
   .guide-key {height:26px;min-width:27px;font-size:.81rem;padding:0 5px}
 }
+
+/* Alternatives belong to the character slot directly above them. */
+.studio-editor-next .guide-team-slots > [data-edit-rows] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.studio-editor .guide-team-slots [data-slot-alternatives] { margin-top:.4rem; min-width:0; }
+.studio-editor .guide-team-slots [data-slot-alternatives] > fieldset > legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.studio-editor .guide-team-slots [data-slot-alternatives] > fieldset > [data-row-add] { min-height:44px; margin:0; }
+.studio-editor .guide-team-slots [data-slot-alternatives] > fieldset > [data-edit-rows]:empty { display:none; }
+.studio-editor-next .guide-team-slot [data-slot-alternatives] summary { min-height:44px; }
+.guide-team > [data-slot-index] { margin-top:.4rem; }

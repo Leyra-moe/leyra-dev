@@ -1,3 +1,4 @@
+import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.reader';
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
@@ -6,7 +7,7 @@ import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from '.
 import { publishedGameDetail } from './game-details.mjs';
 import { constellationInfo, localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.constellation-icons';
 import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
-import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView, talentView } from './guide-editor-fields.mjs?v=20261218.reader';
+import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView, talentView } from './guide-editor-fields.mjs?v=20261218.slot-alternatives';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
@@ -22,7 +23,7 @@ import { demoAvailable } from './api.mjs?v=20261215.one-version';
 import { canOpenGuideStudio, currentGuideActor, guideReader } from './guide-access.mjs?v=20261218.studio-draft-import';
 import { publishedGuides } from './guide-data.mjs?v=20261218.reader';
 import { can, createGuideStore, guideProblems, roleLabels, slugify } from './guide-store.mjs?v=20261218.studio-draft-import';
-import { maxGuideDraftBytes, parseGuideDraft } from './guide-draft-import.mjs?v=20261218.reader';
+import { maxGuideDraftBytes, parseGuideDraft } from './guide-draft-import.mjs?v=20261218.slot-alternatives';
 
 const elements = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro', 'Cryo', 'Geo'];
 const guideFilterElements = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
@@ -515,13 +516,14 @@ function guideSections(guide, style, catalogue, archiveCharacter) {
       <strong>${e(name)}</strong><small>${e(role)}</small></li>`;
   };
   const swaps = team => {
-    if (!team.alternatives?.length) return '';
-    const index = Number(team.swapSlot)-1;
-    const original = team.members?.[index];
-    if (!original) return `<ul class="guide-team-members guide-team-alternatives" aria-label="Alternative characters">${team.alternatives.map(member).join('')}</ul>`;
-    const options = [original, ...team.alternatives.filter(name=>!team.members.includes(name))];
-    return `<div class="gi-filter" data-slot-index="${index}" role="group" aria-label="Slot ${index+1}"><span>Slot ${index+1}</span>${options.map((name,i)=>
-      `<button type="button" aria-pressed="${i===0}" data-swap>${e(name)}</button><template>${member(name)}</template>`).join('')}</div>`;
+    const {bySlot,suggestions} = teamSwapLists(team);
+    const groups = Object.entries(bySlot).map(([slot, alternatives])=>{
+      const index = Number(slot)-1;
+      const original = team.members[index];
+      return `<div class="gi-filter" data-slot-index="${index}" role="group" aria-label="Replace ${e(original)}"><span>Replace ${e(original)}</span>${[original,...alternatives].map((name,i)=>
+        `<button type="button" aria-pressed="${i===0}" data-swap>${e(name)}</button><template>${member(name)}</template>`).join('')}</div>`;
+    }).join('');
+    return groups+(suggestions.length?`<ul class="guide-team-members guide-team-alternatives" aria-label="Alternative characters">${suggestions.map(member).join('')}</ul>`:'');
   };
   const teams = (style.teams ?? []).map(team => `<article class="guide-team"><h3>${e(team.name)} ${team.difficulty ? `<small> · ${e(team.difficulty)}</small>` : ''}</h3>
     <ul class="guide-team-members">${(team.members ?? []).map(member).join('')}</ul>
@@ -700,9 +702,12 @@ function connectReader(content, guide, style, params, preview) {
   show(tabs.find(tab=>tab.dataset.panel===params.get('section')) ?? tabs[0],false);
   for (const swap of content.querySelectorAll('[data-swap]')) swap.addEventListener('click',()=>{
     const choices=swap.parentElement;
+    const roster=choices.closest('.guide-team')?.querySelector(':scope > .guide-team-members');
+    const index=Number(choices.dataset.slotIndex);
+    const target=roster?.children[index];
+    if (!target || [...roster.children].some((slot,i)=>i!==index && slot.querySelector('strong')?.textContent === swap.textContent)) return;
     for (const button of choices.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button===swap));
-    const target=choices.previousElementSibling.children[Number(choices.dataset.slotIndex)];
-    target?.replaceWith(swap.nextElementSibling.content.cloneNode(true));
+    target.replaceWith(swap.nextElementSibling.content.cloneNode(true));
   });
   const metrics = content.querySelectorAll('[data-metric]');
   for (const button of metrics) button.addEventListener('click',()=>{
