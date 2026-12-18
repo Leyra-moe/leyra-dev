@@ -177,10 +177,10 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   // Genshin event-menu cards: official artwork, a fine inset frame and the mode emblem.
   const asset = path => new URL('../assets/' + path, import.meta.url).href;
   const art = { characters: 'home/zibai-artwork-600.webp', onslaught: 'event-art/stygian-onslaught.webp', abyss: 'event-art/spiral-abyss.webp' };
-  const emblem = { characters: 'game/UI_AvatarIcon_Zibai.webp', onslaught: 'event-art/stygian-onslaught-emblem.webp', abyss: 'event-art/spiral-abyss-emblem.webp' };
+  const emblem = { onslaught: 'event-art/stygian-onslaught-emblem.webp', abyss: 'event-art/spiral-abyss-emblem.webp' };
   const category = (kind, title, copy, href) => {
     const svg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${motif[kind]}</svg>`;
-    const badge = emblem[kind] ? `<img src="${e(asset(emblem[kind]))}" alt="" width="40" height="40" draggable="false" decoding="async">` : svg(24);
+    const badge = emblem[kind] ? `<img src="${e(asset(emblem[kind]))}" alt="" width="40" height="40" draggable="false" decoding="async">` : svg(36);
     const body = `<span class="guide-category-art" aria-hidden="true"><img src="${e(asset(art[kind]))}" alt="" draggable="false" decoding="async"${kind === 'characters' ? ' fetchpriority="high"' : ''}></span>
       <span class="guide-category-frame" aria-hidden="true"><i></i><i></i></span>
       <span class="guide-category-icon" aria-hidden="true">${badge}</span>
@@ -192,7 +192,12 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   content.innerHTML = `<div class="guides-page guide-hub">
     <section class="guides-hero guide-hub-hero" aria-labelledby="guides-title">
       <div class="guides-hero-head"><div><p class="guide-eyebrow">Genshin Impact</p><h1 id="guides-title">Guides</h1>
-        <p>Find a character build or get ready for your next challenge.</p></div></div>
+        <p>Find a character build or get ready for your next challenge.</p>
+        <form class="hub-search" role="search">
+          <button type="submit" aria-label="Search character guides">${icon('search', 20)}</button>
+          <input type="search" aria-label="Search characters" name="q" placeholder="Search characters…" list="hub-characters" maxlength="80" autocomplete="off">
+          <datalist id="hub-characters"></datalist>
+        </form></div></div>
     </section>
     <section class="guide-category-grid" aria-label="Guide categories">
       ${category('characters', 'Character Guides', 'Weapons, artifacts, teams and rotations for each character.', characterPath)}
@@ -201,11 +206,20 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     </section>
     <section class="guide-hub-banners" data-guide-banners aria-label="Current banners" aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</section>
     <section class="guide-hub-latest" data-guide-latest aria-labelledby="guide-latest-title" hidden>
-      <div class="guide-banner-head"><h2 class="guide-banner-title" id="guide-latest-title">Newest character guides</h2><a href="${e(characterPath)}" class="guide-banner-calendar">All characters <span aria-hidden="true">→</span></a></div>
+      <div class="guide-banner-head"><h2 class="guide-banner-title" id="guide-latest-title">Latest Character Guides</h2><a href="${e(characterPath)}" class="guide-banner-calendar">View all <span aria-hidden="true">→</span></a></div>
       <ul class="guide-grid guide-latest-row" data-guide-latest-list></ul>
     </section>
   </div>`;
   const page = content.querySelector('.guide-hub');
+  const search = page.querySelector('.hub-search');
+  search.addEventListener('submit', event => {
+    event.preventDefault();
+    const next = new URLSearchParams(params);
+    const query = search.elements.q.value.trim();
+    if (query) next.set('q', query);
+    else next.delete('q');
+    navigate(route('characters', next));
+  });
   for (const image of page.querySelectorAll('.guide-category img')) image.addEventListener('error', () => image.remove(), { once: true });
   page.addEventListener('contextmenu', event => { if (event.target.closest?.('.guide-banner-art')) event.preventDefault(); });
   page.addEventListener('dragstart', event => { if (event.target.matches?.('.guide-banner-art img')) event.preventDefault(); });
@@ -213,7 +227,9 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   if (!isCurrent()) return;
   const byName = new Map(characters.map(character => [character.name, character]));
   // A short shelf of the newest guides, so the hub has something to open right away.
-  const latest = characters.filter(character => previewRoster || store.published(character.slug)).slice(0, 6);
+  const available = characters.filter(character => previewRoster || store.published(character.slug));
+  search.querySelector('datalist').innerHTML = available.map(character => `<option value="${e(character.name)}"></option>`).join('');
+  const latest = available.slice(0, 6);
   const latestRoot = content.querySelector('[data-guide-latest]');
   if (latest.length) {
     const list = latestRoot.querySelector('[data-guide-latest-list]');
@@ -318,7 +334,8 @@ async function showCharacterGuides(content, { params, isCurrent }) {
   // Dev keeps unfinished entries for artwork/editor QA. This opt-in shows the launch roster.
   const previewRoster = demoAvailable() && params.get('published') !== '1';
   const publishedCount = store.allPublished().length;
-  const gridKey = JSON.stringify([actor.id, actor.role, previewRoster]);
+  const initialQuery = (params.get('q') || '').slice(0, 80);
+  const gridKey = JSON.stringify([actor.id, actor.role, previewRoster, initialQuery]);
   const cached = previousGrid?.key === gridKey ? previousGrid : null;
   previousGrid = null;
   content.innerHTML = `<div class="guides-page">
@@ -366,6 +383,7 @@ async function showCharacterGuides(content, { params, isCurrent }) {
   const count = content.querySelector('[data-guide-count]');
   const filterCount = content.querySelector('[data-guide-filter-count]');
   const cards = cached?.cards ?? new Map();
+  filters.elements.namedItem('q').value = initialQuery;
   if (cached?.values) {
     for (const [name, value] of cached.values) filters.elements.namedItem(name).value = value;
   }
