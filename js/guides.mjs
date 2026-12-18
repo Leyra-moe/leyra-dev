@@ -297,11 +297,11 @@ async function showCharacterGuides(content, { params, isCurrent }) {
         <details class="guide-filter-options">
           <summary>Filters<span data-guide-filter-count aria-hidden="true"></span></summary>
           <div class="guide-filter-body">
-          <label class="game-filter"><span>Role</span><select name="role"><option value="">All roles</option>${tierRoles.map(role => `<option>${e(role)}</option>`).join('')}</select></label>
           <div class="db-toolbar-facets">
           ${guideFacet('element','Elements',Object.entries(guideFilterElements).map(([element, asset]) => [element,gameImage(gameAsset('UI_Buff_Element_' + asset))]))}
           ${guideFacet('weapon','Weapon types',Object.keys(guideFilterWeapons).map(weapon => [weapon,guideWeaponIcon(weapon)]))}
           ${guideFacet('rarity','Rarities',[['5','','5★'],['4','','4★']])}
+          ${guideFacet('role','Roles',tierRoles.map(role => [role,'',role]))}
           </div></div>
         </details>
       </form>
@@ -309,13 +309,19 @@ async function showCharacterGuides(content, { params, isCurrent }) {
     </section>
   </div>`;
   const page = content.querySelector('.guides-page');
+  // Desktop always shows the filters; phones keep them folded.
+  const filterPanel = content.querySelector('.guide-filter-options');
+  const wide = globalThis.matchMedia?.('(min-width: 681px)');
+  const syncFilterPanel = () => { if (wide?.matches) filterPanel.open = true; };
+  syncFilterPanel();
+  wide?.addEventListener?.('change', syncFilterPanel);
   const protectedImage = '.guide-card-art, .guide-card-attribute, .guide-filters .game-filter-icon, .guide-banner-art';
   page.addEventListener('contextmenu', event => { if (event.target.closest?.(protectedImage)) event.preventDefault(); });
   page.addEventListener('dragstart', event => { if (event.target.matches?.('img') && event.target.closest(protectedImage)) event.preventDefault(); });
   let characters = [];
   let rosterFailed = false;
   try { characters = await roster(); } catch { rosterFailed = true; }
-  if (!isCurrent()) return;
+  if (!isCurrent()) { wide?.removeEventListener?.('change', syncFilterPanel); return; }
 
   // All Guides: newest characters first, with search and filters.
   const filters = content.querySelector('[data-guide-filters]');
@@ -420,6 +426,7 @@ async function showCharacterGuides(content, { params, isCurrent }) {
   });
   return () => {
     observer?.disconnect();
+    wide?.removeEventListener?.('change', syncFilterPanel);
     if (rosterFailed) return;
     const values = [...new FormData(filters)];
     previousGrid = {key: gridKey, cards, values, scrollY: window.scrollY};

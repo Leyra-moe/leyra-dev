@@ -988,3 +988,4 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-hub .guide-latest-row > li { scroll-snap-align: start; }
 }
 .guide-hub .guide-category-mark { display: none; }
+@media (min-width: 681px) { .guides-page .guide-filter-options > summary { display: none; } .guides-page .guide-filter-body { padding-top: 4px; } }
