@@ -147,7 +147,7 @@
 @container (min-width: 821px) {
 .personal-card { aspect-ratio: 1.95; grid-template: minmax(0,1fr) 17cqw 2cqw / 46% 54%; border: 1px solid color-mix(in srgb,var(--card-accent) 28%,transparent); background: radial-gradient(ellipse at 24% 32%,var(--card-art-shade, var(--card-shade)),transparent 58%),linear-gradient(115deg,var(--card-art-base, var(--card-base)),var(--card-art-edge, #101019) 82%); }
 .card-character { overflow: visible; }
-.card-splash { inset: -18% -22%; width: 144%; height: 140%; object-fit: cover; --splash-fade-start: 58%; --splash-fade-end: 84%; mask-image: linear-gradient(90deg, #000 var(--splash-fade-start), transparent var(--splash-fade-end)); }
+.card-splash { inset: -18% -22%; width: 144%; height: 140%; object-fit: cover; --splash-fade-start: 49%; --splash-fade-end: 93%; mask-image: linear-gradient(90deg, #000 var(--splash-fade-start), transparent var(--splash-fade-end)); }
 .card-character-info { inset: 1.2cqw auto auto 1.5cqw; padding: .6cqw; border-radius: .5cqw; background: linear-gradient(110deg,#090912b0,transparent); }
 .personal-card h2 { font-size: 3cqw; letter-spacing: -.025em; }
 .card-constellations { bottom: .7cqw; gap: .3cqw; }
@@ -913,7 +913,7 @@
 /* Custom artwork keeps Leyra's fade but avoids the game art's overscan. */
 .personal-card .card-character > .card-splash--custom,
 #card-settings .card-art-preview > img {
-  --splash-fade-start: 73%;
+  --splash-fade-start: 65%;
   --splash-fade-end: 98%;
   --splash-right-start: min(90%, calc(var(--splash-fade-start) - var(--splash-pan-x, 0%)));
   --splash-right-end: min(100%, calc(var(--splash-fade-end) - var(--splash-pan-x, 0%)));
@@ -1008,24 +1008,23 @@
 #card-settings .card-local-art [hidden], #card-settings [data-art-status]:empty { display: none; }
 @media (max-width: 380px) { #card-settings .card-art-shortcut { display: none; } }
 
-/* Keep the element visible around stock artwork, with a calmer base for the stats. */
+/* Use one continuous surface: artwork carries the strongest colors, and
+   the same subdued tint fades behind the weapon and stats. */
 .personal-card {
-  --card-element-glow: color-mix(in srgb, var(--card-shade) 82%, var(--card-accent));
-  --card-element-mid: color-mix(in srgb, var(--card-shade) 55%, var(--card-base));
-  --card-element-deep: color-mix(in srgb, var(--card-base) 85%, #171a24);
+  --card-blend-color: var(--card-shade);
+  --card-blend-wash: color-mix(in srgb, var(--card-blend-color) 45%, #20232f);
+  --card-blend-seam: color-mix(in srgb, var(--card-blend-color) 24%, #1b1e29);
+  --card-blend-base: color-mix(in srgb, var(--card-blend-color) 13%, #171a24);
   background:
-    radial-gradient(ellipse at 18% 33%, var(--card-element-glow), transparent 58%),
-    linear-gradient(112deg, var(--card-base), var(--card-element-mid) 42%, var(--card-element-deep) 87%);
+    radial-gradient(ellipse at 37% 27%, var(--card-blend-wash), transparent 68%),
+    linear-gradient(105deg, var(--card-blend-seam), var(--card-blend-base) 82%);
 }
 .personal-card[style*="--card-art-color-top-left"] {
-  /* Draw one broad transition from the artwork edge, then keep the stats dark. */
-  --card-art-shade: color-mix(in srgb, var(--card-art-color-top-left) 45%, #151521);
-  --card-art-mid: color-mix(in srgb, var(--card-art-color-mid-right) 38%, #15111e);
-  --card-art-base: color-mix(in srgb, var(--card-art-color-mid-right) 25%, #11131c);
-  --card-art-edge: color-mix(in srgb, var(--card-art-color-bottom-right) 24%, #101019);
-  background:
-    radial-gradient(ellipse at 29% 42%, var(--card-art-shade), transparent 68%),
-    linear-gradient(110deg, var(--card-art-base), var(--card-art-mid) 49%, var(--card-art-edge) 100%);
+  /* Match the colors nearest the fade, rather than a different hue on the left. */
+  --card-blend-color: color-mix(in srgb, var(--card-art-color-mid-right) 66%,
+    color-mix(in srgb, var(--card-art-color-top-right), var(--card-art-color-bottom-right)));
+  --card-art-shade: var(--card-blend-seam);
+  --card-art-base: var(--card-blend-base);
 }
 #card-settings .card-art-position { margin-top: 9px; border-top: 1px solid #cdb5ff28; padding-top: 8px; }
 #card-settings .card-art-position h4 { margin: 0; font-size: .85rem; font-weight: 650; }
@@ -1084,8 +1083,8 @@
   .personal-card:has(.card-character--wide-art) .card-stats { text-shadow: 0 1px 5px #090711; }
   .personal-card .card-character--wide-art > .card-splash--custom {
     width: 124%;
-    --splash-fade-start: 73%;
-    --splash-fade-end: 93%;
+    --splash-fade-start: 65%;
+    --splash-fade-end: 96%;
   }
   .personal-card .card-character--wide-art > .card-splash--bleed {
     display: block;
