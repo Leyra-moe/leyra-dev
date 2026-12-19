@@ -644,7 +644,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261219.onslaught');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261219.onslaught-clock');
     if(active()) renderConsoleGuides(results);
     return;
   }
