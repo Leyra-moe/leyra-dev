@@ -48,7 +48,7 @@ export const onslaughtRotation = {
 const asset = path => new URL('../assets/onslaught/' + path, import.meta.url).href;
 const hp = new Intl.NumberFormat('en-US');
 
-const difficultyNames = ['Normal', 'Advancing', 'Hard', 'Menacing', 'Fearless', 'Dire'];
+const difficultyNames = ['Menacing', 'Fearless', 'Dire'];
 const serverDate = value => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value + 'Z')) + ' · ' + value.slice(11);
 const countdown = (target, now) => {
   const [days, hours, mins, secs] = timeLeft(target, now);
@@ -94,8 +94,8 @@ export function onslaughtDialog(server = 'europe') {
           <div class="onslaught-boss-intro"><p class="onslaught-kicker">${e(boss.title)}</p><h3 id="onslaught-${boss.id}">${e(boss.name)}</h3>
             <h4>Combat advantages</h4><ul class="onslaught-buffs">${boss.advantages.map(value => `<li>${e(value)}</li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage">${e(boss.disadvantage)} is less effective</li>` : ''}</ul>
             <h4 class="onslaught-hp-title">Boss HP by difficulty</h4>
-            <dl class="onslaught-hp">${[null, null, null, boss.menacingHp, ...boss.hp].map((value, i) => `<div${value === null ? ' data-unknown' : ''}><dt>${difficultyNames[i]}</dt><dd>${value === null ? '<span aria-label="HP not available">—</span>' : hp.format(value)}</dd></div>`).join('')}</dl>
-            <small class="onslaught-note">Preview data · — means HP not available.</small>
+            <dl class="onslaught-hp">${[boss.menacingHp, ...boss.hp].map((value, i) => Number.isFinite(value) && value > 0 ? `<div><dt>${difficultyNames[i]}</dt><dd>${hp.format(value)}</dd></div>` : '').join('')}</dl>
+            <small class="onslaught-note">Preview data · HP may change at launch.</small>
           </div>
         </div>
         <div class="onslaught-mechanics"><h4>Ley Line Disturbances</h4>

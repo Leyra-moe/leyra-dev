@@ -1,4 +1,4 @@
-import { connectOnslaught, onslaughtDialog } from './guide-onslaught.mjs?v=20261219.onslaught-clock';
+import { connectOnslaught, onslaughtDialog } from './guide-onslaught.mjs?v=20261219.onslaught-hp';
 import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.reader';
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
