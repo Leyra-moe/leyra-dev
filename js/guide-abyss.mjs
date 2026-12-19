@@ -1,6 +1,6 @@
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { calendarTime, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
-import { withElements } from './guide-onslaught.mjs?v=20261219.endgame-icons2';
+import { withElements } from './guide-onslaught.mjs?v=20261219.endgame-leyra2';
 import { endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 
 const heroArt = new URL('../assets/event-art/spiral-abyss.webp', import.meta.url).href;
@@ -10,6 +10,8 @@ const asset = path => new URL('../assets/' + path, import.meta.url).href;
 // published icon show their initial instead of a stand-in picture.
 const enemyIcons = {
   'Chimeric Winged Lion': 'abyss/UI_MonsterIcon_Chimera_Manticore.webp',
+  // The Open-Eyed is archived in game as Watcher: Fallen Vigil.
+  'The Open-Eyed': 'abyss/UI_MonsterIcon_Watcher_Primo_01.webp',
   'Immortal Construct': 'abyss/UI_MonsterIcon_Zharptitsa_02.webp',
   'Battle-Hardened Glacial Wolf': 'onslaught/glacial-wolf-icon.webp',
   'Primo Geovishap (Cryo)': 'abyss/UI_MonsterIcon_Drake_Primo_Rock.webp',
@@ -94,11 +96,10 @@ export function showAbyss(content, { back = '#guides', server = 'europe', now = 
   let stamp = now();
   let reset = abyssStatus(server, stamp).reset;
   content.innerHTML = `<section class="guides-page endgame-page endgame-abyss" aria-labelledby="abyss-title">
-    <a class="endgame-back" href="${e(back)}">← Back to Guides</a>
+    <nav class="character-detail-nav" aria-label="Guide navigation"><a class="back" href="${e(back)}">← Back to Guides</a></nav>
     <div class="endgame-hero abyss-page-hero">
       <img class="endgame-hero-art" src="${e(heroArt)}" alt="" width="780" height="360" decoding="async">
-      <span class="endgame-frame" aria-hidden="true"><i></i><i></i></span>
-      <div class="endgame-hero-copy abyss-page-copy"><img class="endgame-emblem" src="${e(abyssEmblem)}" alt="" width="64" height="64" decoding="async"><p class="onslaught-kicker">Genshin Impact · Endgame</p>
+            <div class="endgame-hero-copy abyss-page-copy"><img class="endgame-emblem" src="${e(abyssEmblem)}" alt="" width="64" height="64" decoding="async"><p class="onslaught-kicker">Genshin Impact · Endgame</p>
         <h1 id="abyss-title">Spiral Abyss</h1>
         <p>Rotation buffs and encounters for the Abyssal Moon Spire.</p>
       </div>

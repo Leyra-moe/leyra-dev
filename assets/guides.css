@@ -1577,3 +1577,28 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .abyss-enemy-icon { position:absolute; left:11px; top:50%; width:44px; height:44px; margin-top:-22px; border:1px solid var(--eg-line); border-radius:50%; object-fit:cover; background:#1c1830; }
 .abyss-half dt,.abyss-half dd { grid-column:2; }
 @media (max-width:900px) { .onslaught-enemy-icon { width:52px; height:52px; } .onslaught-enemies button strong { font-size:.8rem; } }
+
+/* Endgame guides in the shared Leyra look: same back button, rounded cards and neutral borders as the
+   character guides and Events; gold stays an accent (kickers, diamonds, the active choice). */
+.guides-page.endgame-page { --eg-line:var(--line,#302939); --eg-faint:rgba(255,255,255,.07); --eg-panel:var(--surface,#18151f); }
+.endgame-hero { border:1px solid var(--line,#302939); border-radius:14px; }
+.endgame-timer { border:1px solid var(--line,#302939); border-radius:12px; background:linear-gradient(135deg,#1d2036,#161827); box-shadow:none; }
+.endgame-dates { padding:12px 16px; border:1px solid var(--line,#302939); border-radius:12px; background:var(--surface,#18151f); }
+.endgame-panel,.onslaught-boss,.abyss-upcoming { border:1px solid var(--line,#302939); border-radius:14px; }
+.onslaught-enemies button { border:1px solid var(--line,#302939); border-radius:12px; background:var(--surface,#18151f); }
+.onslaught-enemies button:hover { border-color:#4a3f58; }
+.onslaught-enemies button[aria-pressed=true] { border-color:rgba(217,191,140,.55); background:linear-gradient(135deg,color-mix(in srgb,var(--tone) 14%,var(--surface,#18151f)),var(--surface,#18151f)); }
+.onslaught-enemy-icon { border-color:#3d3449; box-shadow:none; }
+.onslaught-boss-hero { background:radial-gradient(ellipse at 24% 46%,var(--boss-glow),transparent 66%),var(--surface,#18151f); }
+.onslaught-buffs li { border-color:#3d3449; border-radius:8px; background:rgba(12,10,18,.7); }
+.onslaught-hp > div { border-color:#3d3449; border-radius:10px; }
+.onslaught-mechanics li { border-top-color:var(--line,#302939); }
+.abyss-blessing { border:1px solid var(--line,#302939); border-radius:14px; background:radial-gradient(ellipse at 10% 0%,#3a3a66,transparent 60%),linear-gradient(135deg,#1f2038,#17151f); }
+.abyss-blessing-emblem { border-color:#4a4466; box-shadow:none; }
+.abyss-bonuses > div { border-top-color:var(--line,#302939); }
+.abyss-floor-mark { border-color:#3d3449; border-radius:10px; background:var(--surface,#18151f); }
+.abyss-chambers > li { border:1px solid var(--line,#302939); border-radius:14px; background:var(--surface,#18151f); box-shadow:none; }
+.abyss-chamber-title > span:last-child { border-color:#3d3449; }
+.abyss-halves > .abyss-half { border-left:0; border-radius:10px; background:rgba(255,255,255,.03); }
+.abyss-half::before,.abyss-enemy-icon { border-color:#3d3449; }
+@media (max-width:620px) { .endgame-dates { padding:10px 12px; } }

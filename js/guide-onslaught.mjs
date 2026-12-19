@@ -76,12 +76,11 @@ const tierMarks = ['menacing', 'fearless', 'dire'];
 export function onslaughtPage(server = 'europe', back = '#guides') {
   const { version, start, end, outbreakEnd, bosses } = onslaughtRotation;
   return `<section class="guides-page endgame-page endgame-onslaught" aria-labelledby="onslaught-title">
-    <a class="endgame-back" href="${e(back)}">← Back to Guides</a>
+    <nav class="character-detail-nav" aria-label="Guide navigation"><a class="back" href="${e(back)}">← Back to Guides</a></nav>
     <div class="onslaught-page" data-onslaught-page>
       <header class="endgame-hero onslaught-header">
         <img class="endgame-hero-art" src="${e(eventArt('stygian-onslaught.webp'))}" alt="" width="780" height="360" decoding="async">
-        <span class="endgame-frame" aria-hidden="true"><i></i><i></i></span>
-        <div class="endgame-hero-copy">
+                <div class="endgame-hero-copy">
           <img class="endgame-emblem" src="${e(eventArt('stygian-onslaught-emblem.webp'))}" alt="" width="64" height="64" decoding="async">
           <p class="onslaught-kicker">ENDGAME INTEL <span aria-hidden="true">◆</span> VERSION ${version}</p>
           <h1 id="onslaught-title">Stygian Onslaught</h1>
