@@ -8,7 +8,7 @@ import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showca
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261207.uid-links';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261208.public-skeleton-parity';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261218.guide-hub';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261219.endgame-pages';
 import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261218.dev-public-showcase-rebase';
@@ -35,7 +35,7 @@ import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261219.onslaught-official-link');
+const consoleModule = () => import('./administration.mjs?v=20261219.endgame-pages');
 const settingsModule = () => import('./settings.mjs?v=20261218.clean-card-backdrop');
 const achievementsModule = () => import('./achievements.mjs?v=20261219.leyra-dev');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';
@@ -512,7 +512,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261219.leyra-dev');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261219.onslaught-official-link');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261219.endgame-pages');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));

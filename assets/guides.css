@@ -1384,25 +1384,25 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-hub button.guide-category:focus-visible { outline:2px solid var(--category-color); outline-offset:3px; }
 .guide-category-heading { font-size:clamp(1.15rem,1.7vw,1.38rem); line-height:1.2; font-weight:750; }
 .guide-category-copy { max-width:34ch; color:#d6cde0; font-size:.86rem; line-height:1.45; }
-.onslaught-dialog {
-  color-scheme:dark; width:min(940px,calc(100% - 32px)); max-width:none; max-height:calc(100dvh - 40px);
-  padding:0; color:#f5edfa; border:1px solid #6d526d; border-radius:20px;
-  background:#17121f; box-shadow:0 24px 96px #000b; overscroll-behavior:contain;
+.guides-page.endgame-page { width:min(1120px,100%); margin-inline:auto; }
+.endgame-back { display:inline-flex; align-items:center; min-height:44px; margin-bottom:.45rem; color:#e7c8e5; }
+.onslaught-page,.abyss-page-hero {
+  color-scheme:dark; color:#f5edfa; border:1px solid #6d526d; border-radius:20px;
+  background:radial-gradient(ellipse at 82% 0%,#47304d,transparent 58%),#17121f;
+  padding:clamp(15px,3vw,30px);
 }
-.onslaught-dialog::backdrop { background:#0b0813cd; backdrop-filter:blur(7px); }
-body:has(.onslaught-dialog[open]) { overflow:hidden; }
-.onslaught-inner { padding:clamp(15px,3vw,30px); background:radial-gradient(ellipse at 82% 0%,#47304d,transparent 55%); }
-.onslaught-header { position:relative; padding-right:52px; }
+.endgame-page :is(button,a):focus-visible { outline:2px solid #f6bde9; outline-offset:3px; }
+.onslaught-header h1,.abyss-page-hero h1 { margin:.18rem 0 .4rem; font-size:clamp(1.65rem,4vw,2.55rem); line-height:1.1; }
 .onslaught-kicker { color:#e4b7df; font-size:.72rem; font-weight:750; letter-spacing:.14em; text-transform:uppercase; }
-.onslaught-header h2 { margin:.18rem 0 .4rem; font-size:clamp(1.65rem,4vw,2.55rem); line-height:1.1; }
-.onslaught-header p { margin:0; }
-.onslaught-header p:last-of-type { color:#d5c6e0; font-size:.91rem; }
-.onslaught-close { position:absolute; inset:0 0 auto auto; border:1px solid #78607f; border-radius:50%; width:44px; height:44px; background:#271d32; color:#f5edfa; font-size:1.6rem; line-height:1; cursor:pointer; }
-.onslaught-dialog :is(button,a):focus-visible { outline:2px solid #f6bde9; outline-offset:3px; }
+.onslaught-header p,.abyss-page-copy p { margin:0; }
+.onslaught-header p:last-of-type,.abyss-page-copy p:last-of-type { color:#d5c6e0; font-size:.91rem; }
+.abyss-page-hero { position:relative; isolation:isolate; overflow:hidden; min-height:clamp(240px,36vw,385px); display:grid; align-items:end; }
+.abyss-page-hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 42%; z-index:-1; }
+.abyss-page-hero::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(0deg,#17121f 1%,#17121fbd 31%,#17121f12 83%); }
 .onslaught-dates,.onslaught-hp { display:flex; flex-wrap:wrap; gap:.65rem; margin:.9rem 0; }
 .onslaught-dates>div,.onslaught-hp>div { border:1px solid #ffffff20; border-radius:10px; background:#110e19a8; padding:.45rem .7rem; }
-.onslaught-dialog dt { color:#cdbbd5; font-size:.73rem; }
-.onslaught-dialog dd { margin:0; font-weight:650; font-size:.9rem; }
+.onslaught-page dt { color:#cdbbd5; font-size:.73rem; }
+.onslaught-page dd { margin:0; font-weight:650; font-size:.9rem; }
 .onslaught-enemies { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:.8rem 0; }
 .onslaught-enemies button { display:flex; align-items:center; min-width:0; text-align:left; gap:.55rem; padding:.35rem .55rem; color:#f5edfa; font:inherit; background:#21192c; border:1px solid #ffffff26; border-radius:12px; cursor:pointer; }
 .onslaught-enemies button:is(:hover,[aria-pressed=true]) { background:#412841; border-color:#d295c6; }
@@ -1431,8 +1431,8 @@ body:has(.onslaught-dialog[open]) { overflow:hidden; }
 }
 .onslaught-boss-intro { grid-column:2; position:relative; z-index:1; padding:1rem 1rem 1rem .4rem; }
 .onslaught-boss .onslaught-kicker { margin:0; color:var(--boss-accent); }
-.onslaught-boss h3 { margin:.25rem 0 .75rem; font-size:clamp(1.18rem,2.8vw,1.85rem); line-height:1.12; }
-.onslaught-boss h4 { margin:0 0 .45rem; color:var(--boss-accent); font-size:.85rem; }
+.onslaught-boss h2 { margin:.25rem 0 .75rem; font-size:clamp(1.18rem,2.8vw,1.85rem); line-height:1.12; }
+.onslaught-boss h3 { margin:0 0 .45rem; color:var(--boss-accent); font-size:.85rem; }
 .onslaught-buffs { display:flex; flex-wrap:wrap; gap:.35rem; padding:0; margin:0; list-style:none; }
 .onslaught-buffs li { border:1px solid color-mix(in srgb,var(--boss-accent) 48%,transparent); border-radius:999px; padding:.22rem .58rem; background:#130f1cb3; color:var(--boss-accent); font-size:.75rem; font-weight:650; }
 .onslaught-hp { margin:.65rem 0 .24rem; }
@@ -1446,7 +1446,7 @@ body:has(.onslaught-dialog[open]) { overflow:hidden; }
 .onslaught-footer { margin-top:.7rem; }
 .onslaught-footer a { color:#f2c4e7; text-decoration:underline; text-underline-offset:.18em; }
 @media (max-width:620px) {
-  .onslaught-dialog { width:calc(100% - 16px); max-height:calc(100dvh - 16px); border-radius:15px; }
+  .onslaught-page,.abyss-page-hero { border-radius:15px; padding:clamp(10px,3.8vw,15px); }
   .onslaught-enemies button { flex-direction:column; justify-content:flex-start; text-align:center; gap:.2rem; padding:.35rem .23rem; min-height:100px; }
   .onslaught-enemies button strong { font-size:.73rem; }
   .onslaught-boss-hero {

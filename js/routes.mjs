@@ -22,7 +22,7 @@ function routeKey(value) {
   .replace(/^guide\/characters\/([^/?]+)\/?(?=\?|$)/, 'guides/$1')
   .replace(/^guide(?=\/|\?|$)/, 'guides')
   .replace(/^guides\/?(?=\?|$)/, 'guides')
-  .replace(/^guides\/characters\/(?=\?|$)/, 'guides/characters')
+  .replace(/^guides\/(characters|stygian-onslaught|spiral-abyss)\/(?=\?|$)/, 'guides/$1')
   .replace(/^studio\/(?=\?|$)/, 'studio')
   .replace(/^showcase(?=\/|\?|$)/, 'players')
   .replace(/^profile(?=\/|\?|$)/, 'users')
@@ -43,7 +43,7 @@ function routeKey(value) {
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
 const publicRoute = part => {
   if (/^guides(?:\?|$)/.test(part)) return part.replace(/^guides/, 'guide');
-  if (/^guides\/characters(?:\?|$)/.test(part)) return part.replace(/^guides/, 'guide');
+  if (/^guides\/(?:characters|stygian-onslaught|spiral-abyss)(?:\?|$)/.test(part)) return part.replace(/^guides/, 'guide');
   if (part.startsWith('guides/')) return part.replace(/^guides\//, 'guide/characters/');
   if (/^guide-studio(?=\?|$)/.test(part)) return part.replace(/^guide-studio/, 'studio/guide/');
   if (/^studio(?=\?|$)/.test(part)) return part.replace(/^studio/, 'studio/');
