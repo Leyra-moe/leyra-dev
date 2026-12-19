@@ -50,8 +50,8 @@ test('the Guide hub keeps its category cards outside the hero', () => {
   const heroEnd = hub.indexOf('</section>', hero);
   assert.ok(hero > 0 && heroEnd > hero && hub.indexOf('<section class="guide-category-grid"') > heroEnd);
   assert.match(hub, /category\('characters', 'Character Guides', [^\n]*, characterPath\)/);
-  assert.match(hub, /category\('onslaught', 'Stygian Onslaught', [^\n]*'\)\}/);
-  assert.match(hub, /category\('abyss', 'Spiral Abyss', [^\n]*'\)\}/);
+  assert.match(hub, /category\('onslaught', 'Stygian Onslaught', [^\n]*', route\('stygian-onslaught', params\)\)\}/);
+  assert.match(hub, /category\('abyss', 'Spiral Abyss', [^\n]*', route\('spiral-abyss', params\)\)\}/);
 });
 
 test('local copies are used where they exist, including the standard copy of an _HD burst icon', () => {

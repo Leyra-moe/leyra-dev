@@ -1,4 +1,4 @@
-import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
+import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261219.endgame-pages';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { navigationGroups } from './desktop-navigation.mjs?v=20261218.guide-hub';

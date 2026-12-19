@@ -1,4 +1,4 @@
-import { navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
+import { navigate, routeHref } from './routes.mjs?v=20261219.endgame-pages';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
