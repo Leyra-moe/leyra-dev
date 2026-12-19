@@ -105,7 +105,7 @@ export function onslaughtDialog(server = 'europe') {
       </section>`).join('')}
       <footer class="onslaught-footer">
         <p><strong>Rewards:</strong> Primogems, Dust of Enlightenment and other rewards from difficulty objectives. During the Outbreak, spend Resin on artifact rewards at Hard or above (Adventure Rank 45+).</p>
-        <p><a href="https://genshin.hoyoverse.com/en/news/detail/168316">Official event preview</a> <span aria-hidden="true">·</span> <a href="https://alioth.wiki/en/gi/stygian">Fearless / Dire data</a> <span aria-hidden="true">·</span> <a href="https://gamesandchill.com/en/end-game/conflagration/?v=7.3">Menacing data</a></p>
+        <p><a href="https://genshin.hoyoverse.com/en/news/detail/168316">Official event preview</a> <span aria-hidden="true">·</span> <a href="https://alioth.wiki/en/gi/stygian">Fearless / Dire data</a></p>
       </footer>
     </div>
   </dialog>`;
