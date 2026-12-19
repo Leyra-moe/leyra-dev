@@ -3,8 +3,8 @@ import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.re
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
-import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.studio-draft-import';
-import { publishedGameDetail } from './game-details.mjs';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261219.leyra-dev';
+import { publishedGameDetail } from './game-details.mjs?v=20261219.leyra-dev';
 import { constellationInfo, localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.constellation-icons';
 import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView, talentView } from './guide-editor-fields.mjs?v=20261218.slot-alternatives';
@@ -12,8 +12,7 @@ import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-reba
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261215.one-version';
-import { pilotWithSnapshot } from './catalogue-73-pilot.mjs?v=20261218.catalogue-expansion';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261219.leyra-dev';
 import { characters as tierCharacters, roles as tierRoles } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
@@ -644,8 +643,7 @@ function readerPanels(pages, includeOverview = false) {
 }
 
 // Use the same reviewed local equipment supplement as Database. No remote API is required.
-const guideEquipmentCatalogue = category => publishedCatalogue(category).catch(() => [])
-  .then(rows => pilotWithSnapshot(category, rows));
+const guideEquipmentCatalogue = category => publishedCatalogue(category).catch(() => []);
 
 async function catalogueHelpers() {
   const [characters, weapons, artifacts] = await Promise.all([roster(), guideEquipmentCatalogue('weapons'), guideEquipmentCatalogue('artifacts')]);

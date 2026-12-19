@@ -1,3 +1,4 @@
+import { readGzipJSON } from './leyra-catalogue-preview.mjs?v=20261219.leyra-dev';
 export const versionCompare = (a,b) => String(a??'0').localeCompare(String(b??'0'),'en',{numeric:true});
 export function achievementStats(rows, completed) {
   return rows.reduce((stats,item)=>{
@@ -36,4 +37,25 @@ export function almostDoneCategories(groups, byGroup, completed) {
     return done && remaining >= 1 && remaining <= 5 ? [{ entry, remaining, total: rows.length }] : [];
   }).sort((a,b) => a.remaining - b.remaining || b.total - a.total ||
     a.entry.name.localeCompare(b.entry.name, 'en')).slice(0, 4);
+}
+
+const localAchievementUrl=new URL('../data/achievements-en.json.gz?v=20261219.leyra-dev',import.meta.url);
+let cataloguePromise;
+export function loadAchievementCatalogue(){
+  if(cataloguePromise)return cataloguePromise;
+  const attempt=fetch(localAchievementUrl,{credentials:'omit',signal:AbortSignal.timeout(10000)})
+    .then(r=>{if(!r.ok)throw Error('Achievement catalogue unavailable.');return readGzipJSON(r);})
+    .then(data=>{
+      if(!data?.groups?.length||!data?.achievements?.length)throw Error('Achievement catalogue unavailable.');
+      const groups=new Set(data.groups.map(x=>x.id));
+      const ids=new Set();
+      for(const row of data.achievements){
+        if(!/^\d+$/.test(row.id)||ids.has(row.id)||!groups.has(row.group))throw Error('Invalid achievement catalogue.');
+        ids.add(row.id);
+      }
+      return data;
+    });
+  cataloguePromise=attempt;
+  void attempt.catch(()=>{if(cataloguePromise===attempt)cataloguePromise=undefined;});
+  return attempt;
 }

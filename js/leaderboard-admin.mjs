@@ -3,7 +3,7 @@
 // Dev preview: writes are disabled, so saves become browser drafts and JSON exports.
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { scoreBuild, rankRows, validateProfile, normalizeProfile, referencePoints, substatNames, mainSlots, mainStatOptions, pieceSlots, defaults } from './scoring-v2.mjs?v=20261206.scoring-v2';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261215.one-version';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261219.leyra-dev';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 const reviewSlugs = new Set(defaultRankingProfiles.filter(entry => entry.review).map(entry => entry.slug));
 
