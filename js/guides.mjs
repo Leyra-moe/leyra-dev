@@ -3,8 +3,8 @@ import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.re
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
-import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261218.studio-draft-import';
-import { publishedGameDetail } from './game-details.mjs';
+import { connectRankingDetails, databasePreviewHref, gameArchiveHeader } from './game-database.mjs?v=20261219.leyra-dev';
+import { publishedGameDetail } from './game-details.mjs?v=20261219.leyra-dev';
 import { constellationInfo, localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.constellation-icons';
 import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView, talentView } from './guide-editor-fields.mjs?v=20261218.slot-alternatives';

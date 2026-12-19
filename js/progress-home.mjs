@@ -1,3 +1,4 @@
+import { loadAchievementCatalogue } from './achievement-data.mjs?v=20261219.leyra-dev';
 import { achievementStorageKey, initializeLinkedAchievements, readAchievementProgress } from './achievement-storage.mjs';
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
@@ -53,7 +54,7 @@ const empty = (text, cta) => `<p class="progress-live-empty">${esc(text)}</p><sp
 export async function achievementsLive({ api, userId, active = () => true,
   storage = globalThis.localStorage, selectionStorage = globalThis.sessionStorage }) {
   const [catalogue, state] = await Promise.all([
-    api('achievements', { operation:'catalogue' }),
+    loadAchievementCatalogue(),
     userId ? api('account', { operation:'state' }).catch(() => null) : null,
   ]);
   const rows = Array.isArray(catalogue?.achievements) ? catalogue.achievements : [];
@@ -128,7 +129,7 @@ async function calculatorLive() {
   let faces = '';
   try {
     const [{ publishedCatalogue }, { gameAsset }] = await Promise.all([
-      import('./collection-catalogue.mjs?v=20261215.one-version'), import('./game.mjs?v=20261207.build-card-release')]);
+      import('./collection-catalogue.mjs?v=20261219.leyra-dev'), import('./game.mjs?v=20261207.build-card-release')]);
     const byId = new Map((await publishedCatalogue('characters')).map(item => ['c-' + item.id, item]));
     faces = [...state.plans.keys()].map(id => byId.get(id)).filter(Boolean).slice(0, 7)
       .map(item => `<img src="${esc(gameAsset(item.icon))}" alt="${esc(item.name)}" title="${esc(item.name)}" width="44" height="44" loading="lazy" referrerpolicy="no-referrer">`).join('');
@@ -143,7 +144,7 @@ async function calculatorLive() {
 
 async function collectionLive({ userId }) {
   const [{ loadScopedCollection, collectionScope }, { publishedCatalogue }] = await Promise.all([
-    import('./collection-accounts.mjs?v=20261205.uid-collections'), import('./collection-catalogue.mjs?v=20261215.one-version')]);
+    import('./collection-accounts.mjs?v=20261205.uid-collections'), import('./collection-catalogue.mjs?v=20261219.leyra-dev')]);
   let scope = '';
   if (userId) {
     try {

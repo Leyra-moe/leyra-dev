@@ -37,7 +37,7 @@ import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-rou
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
 const consoleModule = () => import('./administration.mjs?v=20261218.slot-alternatives');
 const settingsModule = () => import('./settings.mjs?v=20261218.clean-card-backdrop');
-const achievementsModule = () => import('./achievements.mjs?v=20261218.dev-public-showcase-rebase');
+const achievementsModule = () => import('./achievements.mjs?v=20261219.leyra-dev');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261218.guide-hub';
 import * as views from './views.mjs?v=20261218.dev-public-showcase-rebase';
@@ -49,8 +49,8 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.public-skeleton-parity';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261215.tools-label';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261218.studio-draft-import';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261219.leyra-dev';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261219.leyra-dev';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
 

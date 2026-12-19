@@ -4,7 +4,7 @@ import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261215.test-fixes';
-import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
+import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories, loadAchievementCatalogue } from './achievement-data.mjs?v=20261219.leyra-dev';
 import { routeHref } from './routes.mjs?v=20261218.guide-hub';
 
 function img(file) {
@@ -24,15 +24,6 @@ const statusOptions = [['all','All achievements'],['completed','Completed'],['in
 const categoryOptions = [['all','All Categories'],['progress','In Progress'],['completed','Completed'],['new','Not Started']];
 const sorts = [['default','Default'],['high','Highest Progress'],['low','Lowest Progress'],['newest','Newest'],['oldest','Oldest'],['name','Name A–Z']];
 
-let cachedCatalogue;
-function loadCatalogue(request) {
-  if(cachedCatalogue?.until>Date.now())return cachedCatalogue.promise;
-  const entry={until:Date.now()+60_000,promise:request('catalogue')};
-  cachedCatalogue=entry;
-  entry.promise.catch(()=>{if(cachedCatalogue===entry)cachedCatalogue=undefined;});
-  return entry.promise;
-}
-
 export async function showAchievements(root, categoryId, {api, userId, active, initialCompletion, preview = false}) {
   root.innerHTML=achievementPageSkeleton(categoryId!==undefined, {guest:!userId, preview});
   const main=root.querySelector('.achievement-content');
@@ -41,7 +32,6 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   const storageKey=(profile=localProfile)=>achievementStorageKey(userId,profile);
   const readLocal=(key=storageKey())=>readAchievementProgress(localStorage,key);
   async function request(operation,data={}){
-    if(operation==='catalogue')return api('achievements',{operation});
     const key=storageKey(data.profile);
     const saved=readLocal(key);
     if(operation==='read')return saved;
@@ -53,7 +43,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   let accounts=[],groups,achievements,accountError;
   try {
     const [data, account] = await Promise.all([
-      loadCatalogue(request),
+      loadAchievementCatalogue(),
       userId ? api('account',{operation:'state'}).catch(error=>{accountError=error.message;}) : null,
     ]);
     if(!active())return;
