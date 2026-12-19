@@ -14,6 +14,29 @@ function show(entry){
     if(typeof row[key]==='string') detail.append(make('h3',heading),make('p',row[key]));
   const raw=make('details','');
   raw.append(make('summary','Inspect export fields'),make('pre',JSON.stringify(row,null,2)));
+  const progress=catalogue?.records.get('progression')?.find(item=>item.row.category===category.value&&String(item.row.id)===String(row.id));
+  const levels=progress?.row.levels;
+  if(Array.isArray(levels)&&levels.length&&levels.length<=120){
+    const select=make('select','');
+    const field=make('label','Level');
+    const values=make('p','');
+    for(const level of levels){
+      const option=make('option',String(level.label));
+      select.append(option);
+    }
+    function renderLevel(){
+      const level=levels[select.selectedIndex];
+      if(!level)return;
+      const stats=[['Base HP',level.hp],['Base ATK',level.atk],['Base DEF',level.def]];
+      values.textContent=stats.filter(([,v])=>Number.isFinite(v)).map(([key,v])=>key+': '+Math.round(v)).join(' · ');
+    }
+    const at90=levels.findIndex(level=>level.label==='90');
+    if(at90>=0)select.selectedIndex=at90;
+    select.addEventListener('change',renderLevel);
+    field.append(select);
+    renderLevel();
+    detail.append(field,values);
+  }
   detail.append(raw);
   detail.hidden=false;
 }
@@ -34,7 +57,7 @@ async function load(files,read){
   try{
     const data=await read(files);if(current!==generation)return;
     catalogue=data;
-    category.replaceChildren(...Array.from(data.records.keys(),kind=>{const el=make('option',labels[kind]??kind);el.value=kind;return el;}));
+    category.replaceChildren(...Array.from(data.records.keys()).filter(kind=>kind!=='progression').map(kind=>{const el=make('option',labels[kind]??kind);el.value=kind;return el;}));
     category.value='characters';search.value='';
     status.textContent='Version '+String(data.manifest.gameVersion)+' · English · '+String(data.manifest.missingTextCount??'?')+' missing text(s)'+(data.manifest.productionReady?'':' · Development export');
     content.hidden=false;render();
