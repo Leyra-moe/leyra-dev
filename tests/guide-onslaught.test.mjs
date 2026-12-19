@@ -10,7 +10,8 @@ test('7.3 displays all three encounters, with bundled icon and art for each', as
   assert.match(markup, /Combat advantages/);
   assert.match(markup, /Boss HP by difficulty/);
   assert.match(markup, /10,281,600/);
-  assert.equal((markup.match(/aria-label="HP not available"/g) ?? []).length, 9);
+  assert.doesNotMatch(markup, /<dt>(Normal|Advancing|Hard)<\/dt>|HP not available/);
+  for (const tier of ['Menacing', 'Fearless', 'Dire']) assert.equal(markup.split(`<dt>${tier}</dt>`).length - 1, 3);
   assert.match(markup, /Advanced stats · Preview/);
   assert.doesNotMatch(markup, /recommended teams|coming soon/i);
   assert.equal(onslaughtRotation.bosses.length, 3);
