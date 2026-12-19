@@ -65,46 +65,59 @@ export function onslaughtCountdown(server, now) {
     outbreak: now < outbreak ? 'Outbreak ends in ' + countdown(outbreak, now) : 'Outbreak ended' };
 }
 
+const eventArt = path => new URL('../assets/event-art/' + path, import.meta.url).href;
+const tierMarks = ['menacing', 'fearless', 'dire'];
+
 export function onslaughtPage(server = 'europe', back = '#guides') {
   const { version, start, end, outbreakEnd, bosses } = onslaughtRotation;
-  return `<section class="guides-page endgame-page" aria-labelledby="onslaught-title">
+  return `<section class="guides-page endgame-page endgame-onslaught" aria-labelledby="onslaught-title">
     <a class="endgame-back" href="${e(back)}">← Back to Guides</a>
     <div class="onslaught-page" data-onslaught-page>
-      <header class="onslaught-header">
-        <p class="onslaught-kicker">ENDGAME INTEL <span aria-hidden="true">◆</span> VERSION ${version}</p>
-        <h1 id="onslaught-title">Stygian Onslaught</h1>
-        <p>Three encounters. Select a boss to see its mechanics and advantages.</p>
+      <header class="endgame-hero onslaught-header">
+        <img class="endgame-hero-art" src="${e(eventArt('stygian-onslaught.webp'))}" alt="" width="780" height="360" decoding="async">
+        <span class="endgame-frame" aria-hidden="true"><i></i><i></i></span>
+        <div class="endgame-hero-copy">
+          <img class="endgame-emblem" src="${e(eventArt('stygian-onslaught-emblem.webp'))}" alt="" width="64" height="64" decoding="async">
+          <p class="onslaught-kicker">ENDGAME INTEL <span aria-hidden="true">◆</span> VERSION ${version}</p>
+          <h1 id="onslaught-title">Stygian Onslaught</h1>
+          <p>Three encounters. Select a boss to see its mechanics and advantages.</p>
+        </div>
+        <div class="onslaught-clock endgame-timer">
+          <p data-onslaught-clock-label>Rotation countdown</p><p data-onslaught-clock-time role="timer" aria-live="off"></p><small data-onslaught-clock-outbreak></small>
+        </div>
       </header>
-      <div class="onslaught-clock">
-        <div><p data-onslaught-clock-label>Rotation countdown</p><p data-onslaught-clock-time role="timer" aria-live="off"></p><small data-onslaught-clock-outbreak></small></div>
-        <dl class="onslaught-dates" aria-label="Rotation dates in server time">
-          <div><dt>Rotation · ${e((servers[server] ?? servers.europe).name)} server</dt><dd>${serverDate(start)} → ${serverDate(end)}</dd></div>
-          <div><dt>Disturbance Outbreak ends</dt><dd>${serverDate(outbreakEnd)}</dd></div>
-        </dl>
-      </div>
-      <div class="onslaught-enemies" role="group" aria-label="Choose an opponent">
-        ${bosses.map((boss, i) => `<button type="button" data-onslaught-boss="${boss.id}" aria-pressed="${i === 0}">
-          <img src="${e(asset(boss.id + '-icon.webp'))}" width="72" height="72" alt="" decoding="async">
-          <span><small>Encounter 0${i + 1}</small><strong>${e(boss.name)}</strong></span>
-        </button>`).join('')}
-      </div>
-      ${bosses.map((boss, i) => `<section class="onslaught-boss" data-onslaught-detail="${boss.id}" data-tone="${boss.tone}" aria-labelledby="onslaught-${boss.id}"${i ? ' hidden' : ''}>
-        <div class="onslaught-boss-hero">
-          <div class="onslaught-portrait"><img src="${e(asset(boss.id + '.webp'))}" width="416" height="416" alt="" loading="lazy" decoding="async"></div>
-          <div class="onslaught-boss-intro"><p class="onslaught-kicker">${e(boss.title)}</p><h2 id="onslaught-${boss.id}">${e(boss.name)}</h2>
-            <h3>Combat advantages</h3><ul class="onslaught-buffs">${boss.advantages.map(value => `<li>${e(value)}</li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage">${e(boss.disadvantage)} is less effective</li>` : ''}</ul>
-            <h3 class="onslaught-hp-title">Boss HP by difficulty</h3>
-            <dl class="onslaught-hp">${[boss.menacingHp, ...boss.hp].map((value, i) => Number.isFinite(value) && value > 0 ? `<div><dt>${difficultyNames[i]}</dt><dd>${hp.format(value)}</dd></div>` : '').join('')}</dl>
-            <small class="onslaught-note">Preview data · HP may change at launch.</small>
+      <dl class="onslaught-dates endgame-dates" aria-label="Rotation dates in server time">
+        <div><dt>Rotation · ${e((servers[server] ?? servers.europe).name)} server</dt><dd>${serverDate(start)} → ${serverDate(end)}</dd></div>
+        <div><dt>Disturbance Outbreak ends</dt><dd>${serverDate(outbreakEnd)}</dd></div>
+      </dl>
+      <div class="onslaught-layout">
+        <div class="onslaught-enemies" role="group" aria-label="Choose an opponent">
+          ${bosses.map((boss, i) => `<button type="button" data-onslaught-boss="${boss.id}" data-tone="${boss.tone}" aria-pressed="${i === 0}">
+            <span class="onslaught-enemy-icon"><img src="${e(asset(boss.id + '-icon.webp'))}" width="72" height="72" alt="" decoding="async"></span>
+            <span><small>Encounter 0${i + 1}</small><strong>${e(boss.name)}</strong></span>
+          </button>`).join('')}
+        </div>
+        <div class="onslaught-stage">
+        ${bosses.map((boss, i) => `<section class="onslaught-boss" data-onslaught-detail="${boss.id}" data-tone="${boss.tone}" aria-labelledby="onslaught-${boss.id}"${i ? ' hidden' : ''}>
+          <div class="onslaught-boss-hero">
+            <div class="onslaught-portrait"><img src="${e(asset(boss.id + '.webp'))}" width="416" height="416" alt="" loading="lazy" decoding="async"></div>
+            <div class="onslaught-boss-intro"><p class="onslaught-kicker">${e(boss.title)}</p><h2 id="onslaught-${boss.id}">${e(boss.name)}</h2>
+              <h3 class="endgame-label">Combat advantages</h3><ul class="onslaught-buffs">${boss.advantages.map(value => `<li>${e(value)}</li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage">${e(boss.disadvantage)} is less effective</li>` : ''}</ul>
+              <h3 class="endgame-label onslaught-hp-title">Boss HP by difficulty</h3>
+              <dl class="onslaught-hp">${[boss.menacingHp, ...boss.hp].map((value, i) => Number.isFinite(value) && value > 0 ? `<div data-tier="${tierMarks[i]}"><dt>${difficultyNames[i]}</dt><dd>${hp.format(value)}</dd></div>` : '').join('')}</dl>
+              <small class="onslaught-note">Preview data · HP may change at launch.</small>
+            </div>
           </div>
+          <div class="onslaught-mechanics"><h3 class="endgame-heading">Ley Line Disturbances</h3>
+            <ol>${boss.mechanics.map(([title, copy]) => `<li><strong>${e(title)}</strong><p>${e(copy)}</p></li>`).join('')}</ol>
+            <details class="onslaught-preview endgame-details"><summary>Advanced stats · Preview</summary><ul>${boss.previewNotes.map(note => `<li>${e(note)}</li>`).join('')}</ul></details>
+          </div>
+        </section>`).join('')}
         </div>
-        <div class="onslaught-mechanics"><h3>Ley Line Disturbances</h3>
-          <ol>${boss.mechanics.map(([title, copy]) => `<li><strong>${e(title)}</strong><p>${e(copy)}</p></li>`).join('')}</ol>
-          <details class="onslaught-preview"><summary>Advanced stats · Preview</summary><ul>${boss.previewNotes.map(note => `<li>${e(note)}</li>`).join('')}</ul></details>
-        </div>
-      </section>`).join('')}
-      <footer class="onslaught-footer">
-        <p><strong>Rewards:</strong> Primogems, Dust of Enlightenment and other rewards from difficulty objectives. During the Outbreak, spend Resin on artifact rewards at Hard or above (Adventure Rank 45+).</p>
+      </div>
+      <footer class="onslaught-footer endgame-panel">
+        <h2 class="endgame-heading">Rewards</h2>
+        <p>Primogems, Dust of Enlightenment and other rewards from difficulty objectives. During the Outbreak, spend Resin on artifact rewards at Hard or above (Adventure Rank 45+).</p>
         <p><a href="https://genshin.hoyoverse.com/en/news/detail/168316">Official event preview</a></p>
       </footer>
     </div>

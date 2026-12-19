@@ -45,31 +45,33 @@ const countdown = (reset, now) => {
   return (d ? d + 'd ' : '') + [h, m, s].map((n, i) => String(n).padStart(2, '0') + 'hms'[i]).join(' ');
 };
 
+const floors = rotation => [['11', 'Floor 11', rotation.floor11], ['12·1', 'Floor 12 · First half', rotation.first], ['12·2', 'Floor 12 · Second half', rotation.second]];
+const bonusList = rotation => `<dl class="abyss-bonuses">${floors(rotation).map(([mark, label, text]) => `<div><span class="abyss-floor-mark" aria-hidden="true">${mark}</span><dt>${label}</dt><dd>${e(text)}</dd></div>`).join('')}</dl>`;
+const stars = '<span class="abyss-stars" aria-hidden="true"><i></i><i></i><i></i></span>';
+
 export function abyssContent(server = 'europe', now = Date.now()) {
   const { current, announced, reset } = abyssStatus(server, now);
   return `<div class="abyss-rotation">
-    <div class="abyss-reset">
+    <div class="abyss-reset endgame-timer">
       <div><p class="onslaught-kicker">Next reset · ${e((servers[server] ?? servers.europe).name)} server</p><p class="abyss-reset-time" data-abyss-countdown role="timer" aria-live="off">${countdown(reset, now)}</p></div>
-      ${current ? `<p>${date(current.start)} → ${date(current.end)}<small>Resets at 04:00 server time</small></p>` : '<p>Resets on the 16th at 04:00 server time.</p>'}
+      ${current ? `<p class="abyss-reset-dates">${date(current.start)} → ${date(current.end)}<small>Resets at 04:00 server time</small></p>` : '<p class="abyss-reset-dates">Resets on the 16th at 04:00 server time.</p>'}
     </div>
     ${current ? `<section class="abyss-blessing" aria-labelledby="abyss-blessing-title">
-      <img src="${e(abyssEmblem)}" width="56" height="56" alt="" decoding="async">
+      <span class="abyss-blessing-emblem"><img src="${e(abyssEmblem)}" width="56" height="56" alt="" decoding="async"></span>
       <div><p class="onslaught-kicker">Blessing of the Abyssal Moon</p><h2 id="abyss-blessing-title">${e(current.blessing)}</h2><p>${e(current.effect)}</p></div>
     </section>
-    <section class="abyss-section" aria-labelledby="abyss-bonuses"><h2 id="abyss-bonuses">Ley Line Disorders</h2>
-      <dl class="abyss-bonuses">
-        ${[['Floor 11', current.floor11], ['Floor 12 · First half', current.first], ['Floor 12 · Second half', current.second]].map(([label, text]) => `<div><dt>${label}</dt><dd>${e(text)}</dd></div>`).join('')}
-      </dl>
+    <section class="abyss-section" aria-labelledby="abyss-bonuses"><h2 class="endgame-heading" id="abyss-bonuses">Ley Line Disorders</h2>
+      ${bonusList(current)}
     </section>
-    <section class="abyss-section" aria-labelledby="abyss-chambers"><h2 id="abyss-chambers">Floor 12 · Chambers</h2>
+    <section class="abyss-section" aria-labelledby="abyss-chambers"><h2 class="endgame-heading" id="abyss-chambers">Floor 12 · Chambers</h2>
       ${current.chambers ? `<ol class="abyss-chambers">${current.chambers.map(([level, first, second], i) => `<li>
-        <div class="abyss-chamber-title"><h3>Chamber ${i + 1}</h3><span>Lv. ${level}</span></div>
+        <div class="abyss-chamber-title"><h3>Chamber ${i + 1}</h3>${stars}<span>Lv. ${level}</span></div>
         <dl class="abyss-halves"><div><dt>First half</dt><dd>${e(first)}</dd></div><div><dt>Second half</dt><dd>${e(second)}</dd></div></dl>
       </li>`).join('')}</ol>` : '<p>The chamber lineup has not been verified yet.</p>'}
     </section>` : '<p class="abyss-section">The active rotation has not been verified yet.</p>'}
-    ${announced ? `<details class="abyss-upcoming"><summary>Next rotation · ${e(announced.blessing)} · ${date(announced.start)}</summary>
+    ${announced ? `<details class="abyss-upcoming endgame-details"><summary>Next rotation · ${e(announced.blessing)} · ${date(announced.start)}</summary>
       <p>${e(announced.effect)}</p>
-      <dl class="abyss-bonuses">${[['Floor 11', announced.floor11], ['Floor 12 · First half', announced.first], ['Floor 12 · Second half', announced.second]].map(([label, text]) => `<div><dt>${label}</dt><dd>${e(text)}</dd></div>`).join('')}</dl>
+      ${bonusList(announced)}
     </details>` : ''}
   </div>`;
 }
@@ -77,11 +79,12 @@ export function abyssContent(server = 'europe', now = Date.now()) {
 export function showAbyss(content, { back = '#guides', server = 'europe', now = Date.now } = {}) {
   let stamp = now();
   let reset = abyssStatus(server, stamp).reset;
-  content.innerHTML = `<section class="guides-page endgame-page" aria-labelledby="abyss-title">
+  content.innerHTML = `<section class="guides-page endgame-page endgame-abyss" aria-labelledby="abyss-title">
     <a class="endgame-back" href="${e(back)}">← Back to Guides</a>
-    <div class="abyss-page-hero">
-      <img src="${e(heroArt)}" alt="" width="780" height="360" decoding="async">
-      <div class="abyss-page-copy"><p class="onslaught-kicker">Genshin Impact · Endgame</p>
+    <div class="endgame-hero abyss-page-hero">
+      <img class="endgame-hero-art" src="${e(heroArt)}" alt="" width="780" height="360" decoding="async">
+      <span class="endgame-frame" aria-hidden="true"><i></i><i></i></span>
+      <div class="endgame-hero-copy abyss-page-copy"><img class="endgame-emblem" src="${e(abyssEmblem)}" alt="" width="64" height="64" decoding="async"><p class="onslaught-kicker">Genshin Impact · Endgame</p>
         <h1 id="abyss-title">Spiral Abyss</h1>
         <p>Rotation buffs and encounters for the Abyssal Moon Spire.</p>
       </div>
