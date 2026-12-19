@@ -181,7 +181,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
   };
   // Genshin event-menu cards: official artwork and the mode emblem.
   const asset = path => new URL('../assets/' + path, import.meta.url).href;
-  const art = { characters: 'home/zibai-artwork-600.webp', onslaught: 'event-art/stygian-onslaught.webp', abyss: 'event-art/spiral-abyss.webp' };
+  const art = { characters: 'home/zibai-artwork.webp', onslaught: 'event-art/stygian-onslaught.webp', abyss: 'event-art/spiral-abyss.webp' };
   const emblem = { onslaught: 'event-art/stygian-onslaught-emblem.webp', abyss: 'event-art/spiral-abyss-emblem.webp' };
   const category = (kind, title, copy, href) => {
     const svg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${motif[kind]}</svg>`;
