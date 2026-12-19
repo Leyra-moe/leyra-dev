@@ -1,3 +1,4 @@
+import { showAbyss } from './guide-abyss.mjs?v=20261219.abyss-rotation';
 import { connectOnslaught, onslaughtPage } from './guide-onslaught.mjs?v=20261219.endgame-pages';
 import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.reader';
@@ -188,7 +189,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     const body = `<span class="guide-category-art" aria-hidden="true"><img src="${e(asset(art[kind]))}" alt="" draggable="false" decoding="async"${kind === 'characters' ? ' fetchpriority="high"' : ''}></span>
       <span class="guide-category-icon" aria-hidden="true">${badge}</span>
       <span class="guide-category-text">${kind === 'onslaught' ? `<span class="guide-category-heading">${title}</span><span class="guide-category-copy">${copy}</span>` : `<h2>${title}</h2><p>${copy}</p>`}</span>
-      <span class="guide-category-action">${kind === 'onslaught' ? 'View rotation <span aria-hidden="true">→</span>' : kind === 'abyss' ? 'Coming soon' : 'Browse characters <span aria-hidden="true">→</span>'}</span>`;
+      <span class="guide-category-action">${kind !== 'characters' ? 'View rotation <span aria-hidden="true">→</span>' : 'Browse characters <span aria-hidden="true">→</span>'}</span>`;
     return href ? `<a class="guide-category" data-category="${kind}" href="${e(href)}">${body}</a>`
       : `<article class="guide-category" data-category="${kind}" aria-disabled="true">${body}</article>`;
   };
@@ -1415,18 +1416,7 @@ export async function showGuides(content, rawId, options) {
   }
   if (rawId === 'spiral-abyss') {
     document.title = 'Leyra | Spiral Abyss';
-    const art = new URL('../assets/event-art/spiral-abyss.webp', import.meta.url).href;
-    content.innerHTML = `<section class="guides-page endgame-page" aria-labelledby="abyss-title">
-      <a class="endgame-back" href="${e(route('', options.params))}">← Back to Guides</a>
-      <div class="abyss-page-hero">
-        <img src="${e(art)}" alt="" width="780" height="360" decoding="async">
-        <div class="abyss-page-copy"><p class="onslaught-kicker">Genshin Impact · Endgame</p>
-          <h1 id="abyss-title">Spiral Abyss</h1>
-          <p>Coming soon. Floor and chamber details will be added here.</p>
-        </div>
-      </div>
-    </section>`;
-    return;
+    return showAbyss(content, { back: route('', options.params), server: bannerServer(), now: bannerClock(options.params) });
   }
   return showGuide(content, rawId, options);
 }

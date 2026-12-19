@@ -1492,3 +1492,39 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 @media (max-width:620px) {
   .onslaught-clock > div { flex-basis:100%; }
 }
+
+/* Spiral Abyss rotation: compact read-only encounter and bonus cards. */
+.abyss-page-hero::before { z-index:0; }
+.abyss-page-copy { position:relative; z-index:1; }
+.abyss-rotation { display:grid; gap:1rem; margin-block:1rem; color:#f0f3ff; }
+.abyss-reset,.abyss-blessing,.abyss-section,.abyss-upcoming {
+  border:1px solid #8494c053; border-radius:15px; padding:clamp(.8rem,2.4vw,1.3rem);
+  background:linear-gradient(125deg,#22293e,#161927 70%);
+}
+.abyss-reset { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem 1rem; }
+.abyss-rotation :is(p,h2,h3,dl,ol) { margin:0; }
+.abyss-rotation .onslaught-kicker,.abyss-reset small,.abyss-rotation dt,.abyss-chamber-title span { color:#b5c8ec; }
+.abyss-reset small { display:block; font-size:.8rem; }
+.abyss-reset-time { font-size:clamp(1.05rem,3vw,1.45rem); font-variant-numeric:tabular-nums; font-weight:750; }
+.abyss-blessing { display:flex; align-items:center; gap:clamp(.7rem,2vw,1.15rem); background:radial-gradient(ellipse at 12% 0%,#3f4670,#1b2033 74%); }
+.abyss-blessing img { flex:none; width:clamp(38px,9vw,56px); height:auto; }
+.abyss-rotation h2 { font-size:clamp(1.13rem,2.8vw,1.45rem); }
+.abyss-rotation h2+p { margin-top:.3rem; }
+.abyss-bonuses,.abyss-halves { display:grid; gap:.55rem; }
+.abyss-bonuses { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:.7rem !important; }
+.abyss-bonuses > div,.abyss-halves > div { background:#151a2a; border:1px solid #8599c52e; border-radius:10px; padding:.55rem .65rem; }
+.abyss-rotation dt { font-size:.78rem; }
+.abyss-rotation dd { margin:.25rem 0 0; overflow-wrap:anywhere; }
+.abyss-chambers { list-style:none; padding:0; margin-top:.65rem !important; display:grid; gap:.6rem; }
+.abyss-chambers > li { background:#1014216b; border:1px solid #8494c034; border-radius:12px; padding:.65rem; }
+.abyss-chamber-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:.45rem; }
+.abyss-chamber-title h3 { font-size:.95rem; }
+.abyss-halves { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.abyss-upcoming summary { cursor:pointer; font-weight:650; }
+.abyss-upcoming summary + p { margin-top:.65rem; }
+@media (max-width:620px) {
+  .abyss-reset,.abyss-blessing,.abyss-section,.abyss-upcoming { border-radius:12px; }
+  .abyss-bonuses { grid-template-columns:1fr; }
+  .abyss-halves > div { padding:.48rem; }
+  .abyss-halves dd { font-size:.86rem; }
+}
