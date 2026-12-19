@@ -1,5 +1,5 @@
-import { showAbyss } from './guide-abyss.mjs?v=20261219.endgame-genshin';
-import { connectOnslaught, onslaughtPage } from './guide-onslaught.mjs?v=20261219.endgame-genshin';
+import { showAbyss } from './guide-abyss.mjs?v=20261219.endgame-icons2';
+import { connectOnslaught, onslaughtPage } from './guide-onslaught.mjs?v=20261219.endgame-icons2';
 import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.reader';
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';

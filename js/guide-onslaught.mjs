@@ -65,6 +65,11 @@ export function onslaughtCountdown(server, now) {
     outbreak: now < outbreak ? 'Outbreak ends in ' + countdown(outbreak, now) : 'Outbreak ended' };
 }
 
+// Element words get the in-game element icon in front of them (chips and mechanics).
+const elementFiles = { Anemo: 'Wind', Geo: 'Rock', Electro: 'Electric', Dendro: 'Grass', Hydro: 'Water', Pyro: 'Fire', Cryo: 'Ice' };
+const elementIcon = name => new URL('../assets/game/UI_Buff_Element_' + elementFiles[name] + '.webp', import.meta.url).href;
+export const withElements = text => e(text).replace(/\b(Anemo|Geo|Electro|Dendro|Hydro|Pyro|Cryo)\b/g,
+  word => `<span class="element-word"><img class="element-icon" src="${e(elementIcon(word))}" alt="" width="18" height="18" decoding="async">${word}</span>`);
 const eventArt = path => new URL('../assets/event-art/' + path, import.meta.url).href;
 const tierMarks = ['menacing', 'fearless', 'dire'];
 
@@ -102,15 +107,15 @@ export function onslaughtPage(server = 'europe', back = '#guides') {
           <div class="onslaught-boss-hero">
             <div class="onslaught-portrait"><img src="${e(asset(boss.id + '.webp'))}" width="416" height="416" alt="" loading="lazy" decoding="async"></div>
             <div class="onslaught-boss-intro"><p class="onslaught-kicker">${e(boss.title)}</p><h2 id="onslaught-${boss.id}">${e(boss.name)}</h2>
-              <h3 class="endgame-label">Combat advantages</h3><ul class="onslaught-buffs">${boss.advantages.map(value => `<li>${e(value)}</li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage">${e(boss.disadvantage)} is less effective</li>` : ''}</ul>
+              <h3 class="endgame-label">Combat advantages</h3><ul class="onslaught-buffs">${boss.advantages.map(value => `<li><span>${withElements(value)}</span></li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage"><span>${withElements(boss.disadvantage)} is less effective</span></li>` : ''}</ul>
               <h3 class="endgame-label onslaught-hp-title">Boss HP by difficulty</h3>
               <dl class="onslaught-hp">${[boss.menacingHp, ...boss.hp].map((value, i) => Number.isFinite(value) && value > 0 ? `<div data-tier="${tierMarks[i]}"><dt>${difficultyNames[i]}</dt><dd>${hp.format(value)}</dd></div>` : '').join('')}</dl>
               <small class="onslaught-note">Preview data · HP may change at launch.</small>
             </div>
           </div>
           <div class="onslaught-mechanics"><h3 class="endgame-heading">Ley Line Disturbances</h3>
-            <ol>${boss.mechanics.map(([title, copy]) => `<li><strong>${e(title)}</strong><p>${e(copy)}</p></li>`).join('')}</ol>
-            <details class="onslaught-preview endgame-details"><summary>Advanced stats · Preview</summary><ul>${boss.previewNotes.map(note => `<li>${e(note)}</li>`).join('')}</ul></details>
+            <ol>${boss.mechanics.map(([title, copy]) => `<li><strong>${e(title)}</strong><p>${withElements(copy)}</p></li>`).join('')}</ol>
+            <details class="onslaught-preview endgame-details"><summary>Advanced stats · Preview</summary><ul>${boss.previewNotes.map(note => `<li>${withElements(note)}</li>`).join('')}</ul></details>
           </div>
         </section>`).join('')}
         </div>

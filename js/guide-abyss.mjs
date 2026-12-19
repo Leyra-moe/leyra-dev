@@ -1,9 +1,23 @@
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { calendarTime, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
+import { withElements } from './guide-onslaught.mjs?v=20261219.endgame-icons2';
 import { endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 
 const heroArt = new URL('../assets/event-art/spiral-abyss.webp', import.meta.url).href;
 const abyssEmblem = new URL('../assets/event-art/spiral-abyss-emblem.webp', import.meta.url).href;
+const asset = path => new URL('../assets/' + path, import.meta.url).href;
+// In-game enemy icons (UI_MonsterIcon, synced to assets/abyss by the asset workflow). Enemies without a
+// published icon show their initial instead of a stand-in picture.
+const enemyIcons = {
+  'Chimeric Winged Lion': 'abyss/UI_MonsterIcon_Chimera_Manticore.webp',
+  'Immortal Construct': 'abyss/UI_MonsterIcon_Zharptitsa_02.webp',
+  'Battle-Hardened Glacial Wolf': 'onslaught/glacial-wolf-icon.webp',
+  'Primo Geovishap (Cryo)': 'abyss/UI_MonsterIcon_Drake_Primo_Rock.webp',
+};
+const half = (label, name) => {
+  const icon = enemyIcons[name];
+  return `<div class="abyss-half" data-initial="${e(name.charAt(0))}">${icon ? `<img class="abyss-enemy-icon" src="${e(asset(icon))}" alt="" width="44" height="44" loading="lazy" decoding="async">` : ''}<dt>${label}</dt><dd>${e(name)}</dd></div>`;
+};
 const localTime = day => day + 'T04:00';
 const rotations = [
   {
@@ -46,7 +60,7 @@ const countdown = (reset, now) => {
 };
 
 const floors = rotation => [['11', 'Floor 11', rotation.floor11], ['12·1', 'Floor 12 · First half', rotation.first], ['12·2', 'Floor 12 · Second half', rotation.second]];
-const bonusList = rotation => `<dl class="abyss-bonuses">${floors(rotation).map(([mark, label, text]) => `<div><span class="abyss-floor-mark" aria-hidden="true">${mark}</span><dt>${label}</dt><dd>${e(text)}</dd></div>`).join('')}</dl>`;
+const bonusList = rotation => `<dl class="abyss-bonuses">${floors(rotation).map(([mark, label, text]) => `<div><span class="abyss-floor-mark" aria-hidden="true">${mark}</span><dt>${label}</dt><dd>${withElements(text)}</dd></div>`).join('')}</dl>`;
 const stars = '<span class="abyss-stars" aria-hidden="true"><i></i><i></i><i></i></span>';
 
 export function abyssContent(server = 'europe', now = Date.now()) {
@@ -58,7 +72,7 @@ export function abyssContent(server = 'europe', now = Date.now()) {
     </div>
     ${current ? `<section class="abyss-blessing" aria-labelledby="abyss-blessing-title">
       <span class="abyss-blessing-emblem"><img src="${e(abyssEmblem)}" width="56" height="56" alt="" decoding="async"></span>
-      <div><p class="onslaught-kicker">Blessing of the Abyssal Moon</p><h2 id="abyss-blessing-title">${e(current.blessing)}</h2><p>${e(current.effect)}</p></div>
+      <div><p class="onslaught-kicker">Blessing of the Abyssal Moon</p><h2 id="abyss-blessing-title">${e(current.blessing)}</h2><p>${withElements(current.effect)}</p></div>
     </section>
     <section class="abyss-section" aria-labelledby="abyss-bonuses"><h2 class="endgame-heading" id="abyss-bonuses">Ley Line Disorders</h2>
       ${bonusList(current)}
@@ -66,11 +80,11 @@ export function abyssContent(server = 'europe', now = Date.now()) {
     <section class="abyss-section" aria-labelledby="abyss-chambers"><h2 class="endgame-heading" id="abyss-chambers">Floor 12 · Chambers</h2>
       ${current.chambers ? `<ol class="abyss-chambers">${current.chambers.map(([level, first, second], i) => `<li>
         <div class="abyss-chamber-title"><h3>Chamber ${i + 1}</h3>${stars}<span>Lv. ${level}</span></div>
-        <dl class="abyss-halves"><div><dt>First half</dt><dd>${e(first)}</dd></div><div><dt>Second half</dt><dd>${e(second)}</dd></div></dl>
+        <dl class="abyss-halves">${half('First half', first)}${half('Second half', second)}</dl>
       </li>`).join('')}</ol>` : '<p>The chamber lineup has not been verified yet.</p>'}
     </section>` : '<p class="abyss-section">The active rotation has not been verified yet.</p>'}
     ${announced ? `<details class="abyss-upcoming endgame-details"><summary>Next rotation · ${e(announced.blessing)} · ${date(announced.start)}</summary>
-      <p>${e(announced.effect)}</p>
+      <p>${withElements(announced.effect)}</p>
       ${bonusList(announced)}
     </details>` : ''}
   </div>`;
@@ -92,6 +106,8 @@ export function showAbyss(content, { back = '#guides', server = 'europe', now = 
     <div data-abyss-body>${abyssContent(server, stamp)}</div>
   </section>`;
   const body = content.querySelector('[data-abyss-body]');
+  // An enemy icon that has not been synced yet falls back to its initial.
+  content.addEventListener?.('error', event => { if (event.target?.matches?.('.abyss-enemy-icon')) event.target.remove(); }, true);
   const timer = setInterval(() => {
     if (!body.isConnected) return clearInterval(timer);
     stamp = now();

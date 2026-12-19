@@ -8,7 +8,8 @@ test('December has the verified six Floor 12 encounters and distinct announced J
   const markup = abyssContent('europe', utc('2026-12-19T13:00:00Z'));
   assert.match(markup, /Glistening Moon/);
   assert.match(markup, /\+75% Stellar Glimmer DMG/);
-  assert.match(markup, /\+75% Anemo DMG for the active character/);
+  // Element names carry an icon, so check the visible text.
+  assert.match(markup.replace(/<[^>]+>/g, ''), /\+75% Anemo DMG for the active character/);
   assert.match(markup, /Next rotation · Crowning Moon/);
   assert.match(markup, /\+200% Superconduct DMG/);
   assert.deepEqual([...markup.matchAll(/<dt>(?:First|Second) half<\/dt><dd>([^<]+)<\/dd>/g)].map(x => x[1]), [

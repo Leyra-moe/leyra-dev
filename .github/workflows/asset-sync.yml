@@ -28,9 +28,11 @@ jobs:
         run: node scripts/sync-game-icons.mjs
       - name: Event banners
         run: node scripts/sync-event-covers.mjs
+      - name: Spiral Abyss enemy icons
+        run: node scripts/sync-monster-icons.mjs
       - name: Commit changes
         run: |
-          git add assets/game assets/event-covers js/local-game-icons.mjs
+          git add assets/game assets/event-covers assets/abyss js/local-game-icons.mjs
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
