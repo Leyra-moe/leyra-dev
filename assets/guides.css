@@ -1447,3 +1447,28 @@ body:has(.onslaught-dialog[open]) { overflow:hidden; }
 .onslaught-preview { margin-top:.68rem; color:#e0d1ea; font-size:.8rem; }
 .onslaught-preview summary { cursor:pointer; font-weight:650; color:var(--boss-accent); }
 .onslaught-preview ul { padding-inline-start:1.15rem; margin:.42rem 0 0; }
+
+.onslaught-clock {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.55rem 1.15rem; margin:.9rem 0;
+  padding:.65rem .82rem; border:1px solid #a477a16b; border-radius:12px;
+  background:linear-gradient(110deg,#35243e,#191320);
+}
+.onslaught-clock > div { flex:0 1 11rem; }
+.onslaught-clock p { margin:0; }
+.onslaught-clock [data-onslaught-clock-label] { color:#e4b7df; font-size:.75rem; font-weight:700; }
+.onslaught-clock [data-onslaught-clock-time] { font-size:clamp(1rem,3vw,1.3rem); color:#fff1fc; font-weight:750; font-variant-numeric:tabular-nums; }
+.onslaught-clock small { color:#e0c7e7; font-size:.73rem; }
+.onslaught-clock :is([data-onslaught-clock-time],small):empty { display:none; }
+.onslaught-clock .onslaught-dates { margin:0; flex:1 1 23rem; gap:.35rem; }
+.onslaught-clock .onslaught-dates > div { padding:.28rem .53rem; }
+.onslaught-clock .onslaught-dates dd { font-size:.8rem; }
+.onslaught-boss .onslaught-hp-title { margin:.75rem 0 .36rem; }
+.onslaught-hp { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.38rem; margin:0 0 .24rem; max-width:27rem; }
+.onslaught-hp > div { min-width:0; padding:.35rem .48rem; }
+.onslaught-hp dd { font-size:.8rem; }
+.onslaught-hp [data-unknown] dd { color:#cebfd6; }
+@media (max-width:620px) {
+  .onslaught-clock > div { flex-basis:100%; }
+  .onslaught-portrait { height:clamp(185px,57vw,242px); margin-bottom:-12px; }
+  .onslaught-portrait img { height:clamp(215px,62vw,260px); max-width:100%; margin:-12px auto 0; }
+}

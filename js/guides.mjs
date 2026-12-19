@@ -1,4 +1,4 @@
-import { connectOnslaught, onslaughtDialog } from './guide-onslaught.mjs?v=20261219.onslaught';
+import { connectOnslaught, onslaughtDialog } from './guide-onslaught.mjs?v=20261219.onslaught-clock';
 import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.reader';
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
@@ -209,10 +209,10 @@ export async function showGuidesHome(content, { params, isCurrent }) {
       <div class="guide-banner-head"><h2 class="guide-banner-title" id="guide-latest-title">Latest Character Guides</h2><a href="${e(characterPath)}" class="guide-banner-calendar">View all <span aria-hidden="true">→</span></a></div>
       <ul class="guide-grid guide-latest-row" data-guide-latest-list></ul>
     </section>
-  ${onslaughtDialog()}
+  ${onslaughtDialog(server)}
   </div>`;
   const page = content.querySelector('.guide-hub');
-  connectOnslaught(page);
+  connectOnslaught(page, { server, now: clock });
   for (const image of page.querySelectorAll('.guide-category img')) image.addEventListener('error', () => image.remove(), { once: true });
   page.addEventListener('contextmenu', event => { if (event.target.closest?.('.guide-banner-art')) event.preventDefault(); });
   page.addEventListener('dragstart', event => { if (event.target.matches?.('.guide-banner-art img')) event.preventDefault(); });

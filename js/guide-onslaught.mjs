@@ -1,14 +1,16 @@
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 
+import { calendarTime, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
+
 export const onslaughtRotation = {
   version: '7.3',
-  start: 'Dec 23, 2026 · 10:00',
-  end: 'Jan 26, 2027 · 03:59',
-  outbreakEnd: 'Jan 2, 2027 · 03:59',
+  start: '2026-12-23T10:00',
+  end: '2027-01-26T03:59',
+  outbreakEnd: '2027-01-02T03:59',
   bosses: [
     {
       id: 'shellspinner', tone: 'amber', name: 'Chimeric Shellspinner', title: 'Immutable Chitin',
-      hp: [12780284, 37738913],
+      menacingHp: 10281600, hp: [12780284, 37738913],
       advantages: ['Cryo damage', 'Stellar Glimmer', 'High-frequency hits'],
       disadvantage: 'Low-frequency damage',
       previewNotes: ['All RES: 130% at the start, then 80% after the first Rage threshold.', 'While exposed: −30% Cryo RES and 10% other RES.'],
@@ -20,7 +22,7 @@ export const onslaughtRotation = {
     },
     {
       id: 'guardian', tone: 'violet', name: 'Guardian Blade of Drifting Snow', title: 'Endless Reverberation',
-      hp: [10335042, 21871490],
+      menacingHp: 5958678, hp: [10335042, 21871490],
       advantages: ['Stellar Glimmer', 'Pyro against the Cryo Ward'],
       previewNotes: ['Breaking the ward drops all RES to −40% for 10 seconds.', 'A surviving ward can restore HP after 20 seconds.'],
       mechanics: [
@@ -31,7 +33,7 @@ export const onslaughtRotation = {
     },
     {
       id: 'glacial-wolf', tone: 'teal', name: 'Battle-Hardened Glacial Wolf', title: 'Glacial Soul',
-      hp: [9996869, 20201855],
+      menacingHp: 5320342, hp: [9996869, 20201855],
       advantages: ['Pyro Swirl', 'Electro Swirl', 'Pyro and Anemo backlash bonus'],
       previewNotes: ['The boss starts immune to damage while the spirit is active.', 'Breaking the ward applies a 13-second resistance debuff in the preview data.'],
       mechanics: [
@@ -46,7 +48,24 @@ export const onslaughtRotation = {
 const asset = path => new URL('../assets/onslaught/' + path, import.meta.url).href;
 const hp = new Intl.NumberFormat('en-US');
 
-export function onslaughtDialog() {
+const difficultyNames = ['Normal', 'Advancing', 'Hard', 'Menacing', 'Fearless', 'Dire'];
+const serverDate = value => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value + 'Z')) + ' · ' + value.slice(11);
+const countdown = (target, now) => {
+  const [days, hours, mins, secs] = timeLeft(target, now);
+  const two = value => String(value).padStart(2, '0');
+  return `${days ? days + 'd ' : ''}${two(hours)}h ${two(mins)}m ${two(secs)}s`;
+};
+
+export function onslaughtCountdown(server, now) {
+  const rotation = eventTiming(onslaughtRotation, server, now);
+  if (rotation.state === 'ended') return { label: 'Rotation ended', time: '', outbreak: '' };
+  if (rotation.state === 'upcoming') return { label: 'Rotation starts in', time: countdown(rotation.target, now), outbreak: '' };
+  const outbreak = calendarTime(onslaughtRotation.outbreakEnd, server) + 60000;
+  return { label: 'Rotation ends in', time: countdown(rotation.target, now),
+    outbreak: now < outbreak ? 'Outbreak ends in ' + countdown(outbreak, now) : 'Outbreak ended' };
+}
+
+export function onslaughtDialog(server = 'europe') {
   const { version, start, end, outbreakEnd, bosses } = onslaughtRotation;
   return `<dialog class="onslaught-dialog" aria-labelledby="onslaught-title">
     <div class="onslaught-inner">
@@ -56,10 +75,13 @@ export function onslaughtDialog() {
         <p>Three encounters. Select a boss to see its mechanics and advantages.</p>
         <form method="dialog"><button class="onslaught-close" type="submit" aria-label="Close Stygian Onslaught" autofocus>×</button></form>
       </header>
-      <dl class="onslaught-dates" aria-label="Rotation dates in server time">
-        <div><dt>Rotation · Server time</dt><dd>${start} → ${end}</dd></div>
-        <div><dt>Disturbance Outbreak ends</dt><dd>${outbreakEnd}</dd></div>
-      </dl>
+      <div class="onslaught-clock">
+        <div><p data-onslaught-clock-label>Rotation countdown</p><p data-onslaught-clock-time role="timer" aria-live="off"></p><small data-onslaught-clock-outbreak></small></div>
+        <dl class="onslaught-dates" aria-label="Rotation dates in server time">
+          <div><dt>Rotation · ${e((servers[server] ?? servers.europe).name)} server</dt><dd>${serverDate(start)} → ${serverDate(end)}</dd></div>
+          <div><dt>Disturbance Outbreak ends</dt><dd>${serverDate(outbreakEnd)}</dd></div>
+        </dl>
+      </div>
       <div class="onslaught-enemies" role="group" aria-label="Choose an opponent">
         ${bosses.map((boss, i) => `<button type="button" data-onslaught-boss="${boss.id}" aria-pressed="${i === 0}">
           <img src="${e(asset(boss.id + '-icon.webp'))}" width="72" height="72" alt="" decoding="async">
@@ -71,7 +93,9 @@ export function onslaughtDialog() {
           <div class="onslaught-portrait"><img src="${e(asset(boss.id + '.webp'))}" width="416" height="416" alt="" loading="lazy" decoding="async"></div>
           <div class="onslaught-boss-intro"><p class="onslaught-kicker">${e(boss.title)}</p><h3 id="onslaught-${boss.id}">${e(boss.name)}</h3>
             <h4>Combat advantages</h4><ul class="onslaught-buffs">${boss.advantages.map(value => `<li>${e(value)}</li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage">${e(boss.disadvantage)} is less effective</li>` : ''}</ul>
-            <dl class="onslaught-hp"><div><dt>Fearless HP</dt><dd>${hp.format(boss.hp[0])}</dd></div><div><dt>Dire HP</dt><dd>${hp.format(boss.hp[1])}</dd></div></dl><small class="onslaught-note">Preview data · exact values may change at launch.</small>
+            <h4 class="onslaught-hp-title">Boss HP by difficulty</h4>
+            <dl class="onslaught-hp">${[null, null, null, boss.menacingHp, ...boss.hp].map((value, i) => `<div${value === null ? ' data-unknown' : ''}><dt>${difficultyNames[i]}</dt><dd>${value === null ? '<span aria-label="HP not available">—</span>' : hp.format(value)}</dd></div>`).join('')}</dl>
+            <small class="onslaught-note">Preview data · — means HP not available.</small>
           </div>
         </div>
         <div class="onslaught-mechanics"><h4>Ley Line Disturbances</h4>
@@ -81,18 +105,39 @@ export function onslaughtDialog() {
       </section>`).join('')}
       <footer class="onslaught-footer">
         <p><strong>Rewards:</strong> Primogems, Dust of Enlightenment and other rewards from difficulty objectives. During the Outbreak, spend Resin on artifact rewards at Hard or above (Adventure Rank 45+).</p>
-        <p><a href="https://genshin.hoyoverse.com/en/news/detail/168316">Official event preview</a> <span aria-hidden="true">·</span> <a href="https://alioth.wiki/en/gi/stygian">Boss data reference</a></p>
+        <p><a href="https://genshin.hoyoverse.com/en/news/detail/168316">Official event preview</a> <span aria-hidden="true">·</span> <a href="https://alioth.wiki/en/gi/stygian">Fearless / Dire data</a> <span aria-hidden="true">·</span> <a href="https://gamesandchill.com/en/end-game/conflagration/?v=7.3">Menacing data</a></p>
       </footer>
     </div>
   </dialog>`;
 }
 
-export function connectOnslaught(page) {
+export function connectOnslaught(page, { server = 'europe', now = Date.now } = {}) {
   const opener = page.querySelector('[data-open-onslaught]');
   const dialog = page.querySelector('.onslaught-dialog');
   if (!opener || !dialog) return;
-  opener.addEventListener('click', () => { if (!dialog.open) dialog.showModal(); });
-  dialog.addEventListener('close', () => { if (opener.isConnected) opener.focus({ preventScroll: true }); });
+  const label = dialog.querySelector('[data-onslaught-clock-label]');
+  const time = dialog.querySelector('[data-onslaught-clock-time]');
+  const outbreak = dialog.querySelector('[data-onslaught-clock-outbreak]');
+  let timer;
+  const stop = () => { clearInterval(timer); timer = undefined; };
+  const update = () => {
+    if (!dialog.open || !opener.isConnected) return stop();
+    const status = onslaughtCountdown(server, now());
+    if (label.textContent !== status.label) label.textContent = status.label;
+    if (time.textContent !== status.time) time.textContent = status.time;
+    if (outbreak.textContent !== status.outbreak) outbreak.textContent = status.outbreak;
+    if (!status.time) stop();
+  };
+  opener.addEventListener('click', () => {
+    if (dialog.open) return;
+    dialog.showModal();
+    timer = setInterval(update, 1000);
+    update();
+  });
+  dialog.addEventListener('close', () => {
+    stop();
+    if (opener.isConnected) opener.focus({ preventScroll: true });
+  });
   const buttons = [...dialog.querySelectorAll('[data-onslaught-boss]')];
   const details = [...dialog.querySelectorAll('[data-onslaught-detail]')];
   for (const button of buttons) button.addEventListener('click', () => {
