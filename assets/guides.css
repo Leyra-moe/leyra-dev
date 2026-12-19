@@ -1387,7 +1387,7 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 /* Endgame guides (Stygian Onslaught, Spiral Abyss) in the Genshin menu look:
    official art and emblems, fine gold lines, diamond markers, dark panels and cream accents. */
 .guides-page.endgame-page { --eg-gold:#d9bf8c; --eg-line:rgba(217,191,140,.32); --eg-faint:rgba(217,191,140,.14); --eg-panel:#15111d; --eg-ink:#f3ecdf; --eg-muted:#c9bfd4; --eg-accent:#e7a6c9;
-  width:100%; display:grid; gap:16px; color:var(--eg-ink); }
+  width:min(1320px,100%); margin-inline:auto; display:grid; gap:16px; color:var(--eg-ink); }
 .guides-page.endgame-abyss { --eg-accent:#aeb8f4; }
 .endgame-page :is(p,h1,h2,h3,dl,dd,ol,ul) { margin:0; }
 .endgame-page :is(button,a,summary):focus-visible { outline:2px solid var(--eg-gold); outline-offset:3px; }
