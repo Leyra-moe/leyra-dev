@@ -7,7 +7,7 @@ import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
 import { connectGameAdmin } from './game-admin.mjs?v=20261218.dev-public-showcase-rebase';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261218.dev-public-showcase-rebase';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261218.dev-public-showcase-rebase';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261219.leyra-dev';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { showcasePortrait } from './personal-card.mjs?v=20261215.test-fixes';
@@ -644,7 +644,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261218.slot-alternatives');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261219.leyra-dev');
     if(active()) renderConsoleGuides(results);
     return;
   }
