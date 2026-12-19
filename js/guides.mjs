@@ -1,3 +1,4 @@
+import { connectOnslaught, onslaughtDialog } from './guide-onslaught.mjs?v=20261219.onslaught';
 import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.reader';
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
@@ -186,8 +187,9 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     const badge = emblem[kind] ? `<img src="${e(asset(emblem[kind]))}" alt="" width="40" height="40" draggable="false" decoding="async">` : svg(36);
     const body = `<span class="guide-category-art" aria-hidden="true"><img src="${e(asset(art[kind]))}" alt="" draggable="false" decoding="async"${kind === 'characters' ? ' fetchpriority="high"' : ''}></span>
       <span class="guide-category-icon" aria-hidden="true">${badge}</span>
-      <span class="guide-category-text"><h2>${title}</h2><p>${copy}</p></span>
-      <span class="guide-category-action">${href ? 'Browse characters <span aria-hidden="true">→</span>' : 'Coming soon'}</span>`;
+      <span class="guide-category-text">${kind === 'onslaught' ? `<span class="guide-category-heading">${title}</span><span class="guide-category-copy">${copy}</span>` : `<h2>${title}</h2><p>${copy}</p>`}</span>
+      <span class="guide-category-action">${kind === 'onslaught' ? 'View rotation <span aria-hidden="true">↗</span>' : href ? 'Browse characters <span aria-hidden="true">→</span>' : 'Coming soon'}</span>`;
+    if (kind === 'onslaught') return `<button type="button" class="guide-category" data-category="onslaught" data-open-onslaught aria-haspopup="dialog">${body}</button>`;
     return href ? `<a class="guide-category" data-category="${kind}" href="${e(href)}">${body}</a>`
       : `<article class="guide-category" data-category="${kind}" aria-disabled="true">${body}</article>`;
   };
@@ -199,7 +201,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     </section>
     <section class="guide-category-grid" aria-label="Guide categories">
       ${category('characters', 'Character Guides', 'Weapons, artifacts, teams and rotations for each character.', characterPath)}
-      ${category('onslaught', 'Stygian Onslaught', 'Boss strategies and teams for tougher clears.')}
+      ${category('onslaught', 'Stygian Onslaught', 'Check the rotation, enemy mechanics and combat advantages.')}
       ${category('abyss', 'Spiral Abyss', 'Floor strategies, team ideas and tips for chamber clears.')}
     </section>
     <section class="guide-hub-banners" data-guide-banners aria-label="Current banners" aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</section>
@@ -207,8 +209,10 @@ export async function showGuidesHome(content, { params, isCurrent }) {
       <div class="guide-banner-head"><h2 class="guide-banner-title" id="guide-latest-title">Latest Character Guides</h2><a href="${e(characterPath)}" class="guide-banner-calendar">View all <span aria-hidden="true">→</span></a></div>
       <ul class="guide-grid guide-latest-row" data-guide-latest-list></ul>
     </section>
+  ${onslaughtDialog()}
   </div>`;
   const page = content.querySelector('.guide-hub');
+  connectOnslaught(page);
   for (const image of page.querySelectorAll('.guide-category img')) image.addEventListener('error', () => image.remove(), { once: true });
   page.addEventListener('contextmenu', event => { if (event.target.closest?.('.guide-banner-art')) event.preventDefault(); });
   page.addEventListener('dragstart', event => { if (event.target.matches?.('.guide-banner-art img')) event.preventDefault(); });

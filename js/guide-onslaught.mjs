@@ -1,0 +1,103 @@
+import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
+
+export const onslaughtRotation = {
+  version: '7.3',
+  start: 'Dec 23, 2026 · 10:00',
+  end: 'Jan 26, 2027 · 03:59',
+  outbreakEnd: 'Jan 2, 2027 · 03:59',
+  bosses: [
+    {
+      id: 'shellspinner', tone: 'amber', name: 'Chimeric Shellspinner', title: 'Immutable Chitin',
+      hp: [12780284, 37738913],
+      advantages: ['Cryo damage', 'Stellar Glimmer', 'High-frequency hits'],
+      disadvantage: 'Low-frequency damage',
+      previewNotes: ['All RES: 130% at the start, then 80% after the first Rage threshold.', 'While exposed: −30% Cryo RES and 10% other RES.'],
+      mechanics: [
+        ['Hardened shell', 'The boss starts with very high resistance. Hits build Rage, with Cryo damage and Cryo Stellar Glimmer building it faster. Slow, infrequent hits take longer to open the shell.'],
+        ['Interrupt the spin', 'The second Rage buildup triggers a spinning attack. Stellar Glimmer can cut it short, cause backlash damage and force the boss to expose its underside early.'],
+        ['Damage window', 'The boss loses the shell’s resistance bonus while enraged and becomes especially vulnerable to Cryo. The shell closes again as Rage drains.'],
+      ],
+    },
+    {
+      id: 'guardian', tone: 'violet', name: 'Guardian Blade of Drifting Snow', title: 'Endless Reverberation',
+      hp: [10335042, 21871490],
+      advantages: ['Stellar Glimmer', 'Pyro against the Cryo Ward'],
+      previewNotes: ['Breaking the ward drops all RES to −40% for 10 seconds.', 'A surviving ward can restore HP after 20 seconds.'],
+      mechanics: [
+        ['Ice Coffin', 'The boss retreats into an Ice Coffin guarded by a Cryo Ward. While protected, it sends out icy storms. If the coffin survives, the boss heals and retaliates.'],
+        ['Convert the Ward', 'Stellar Glimmer transforms the Cryo Ward into a damage-absorbing barrier. Breaking that barrier inflicts additional backlash damage.'],
+        ['Damage window', 'Destroying the coffin weakens the boss and deals backlash damage. Prepare for a second coffin after the first one breaks.'],
+      ],
+    },
+    {
+      id: 'glacial-wolf', tone: 'teal', name: 'Battle-Hardened Glacial Wolf', title: 'Glacial Soul',
+      hp: [9996869, 20201855],
+      advantages: ['Pyro Swirl', 'Electro Swirl', 'Pyro and Anemo backlash bonus'],
+      previewNotes: ['The boss starts immune to damage while the spirit is active.', 'Breaking the ward applies a 13-second resistance debuff in the preview data.'],
+      mechanics: [
+        ['Ancestral Wolf Spirit', 'The spirit appears at the start and makes the boss invulnerable. Its special Cryo Ward can be depleted with Pyro or Electro Swirl.'],
+        ['Break the Ward', 'Breaking it dispels the spirit, temporarily stuns the boss and deals backlash damage.'],
+        ['Backlash bonus', 'More damage absorbed during the spirit phase increases the backlash. Absorbed Pyro and Anemo damage contribute more than other damage types.'],
+      ],
+    },
+  ],
+};
+
+const asset = path => new URL('../assets/onslaught/' + path, import.meta.url).href;
+const hp = new Intl.NumberFormat('en-US');
+
+export function onslaughtDialog() {
+  const { version, start, end, outbreakEnd, bosses } = onslaughtRotation;
+  return `<dialog class="onslaught-dialog" aria-labelledby="onslaught-title">
+    <div class="onslaught-inner">
+      <header class="onslaught-header">
+        <p class="onslaught-kicker">ENDGAME INTEL <span aria-hidden="true">◆</span> VERSION ${version}</p>
+        <h2 id="onslaught-title">Stygian Onslaught</h2>
+        <p>Three encounters. Select a boss to see its mechanics and advantages.</p>
+        <form method="dialog"><button class="onslaught-close" type="submit" aria-label="Close Stygian Onslaught" autofocus>×</button></form>
+      </header>
+      <dl class="onslaught-dates" aria-label="Rotation dates in server time">
+        <div><dt>Rotation · Server time</dt><dd>${start} → ${end}</dd></div>
+        <div><dt>Disturbance Outbreak ends</dt><dd>${outbreakEnd}</dd></div>
+      </dl>
+      <div class="onslaught-enemies" role="group" aria-label="Choose an opponent">
+        ${bosses.map((boss, i) => `<button type="button" data-onslaught-boss="${boss.id}" aria-pressed="${i === 0}">
+          <img src="${e(asset(boss.id + '-icon.webp'))}" width="72" height="72" alt="" decoding="async">
+          <span><small>Encounter 0${i + 1}</small><strong>${e(boss.name)}</strong></span>
+        </button>`).join('')}
+      </div>
+      ${bosses.map((boss, i) => `<section class="onslaught-boss" data-onslaught-detail="${boss.id}" data-tone="${boss.tone}" aria-labelledby="onslaught-${boss.id}"${i ? ' hidden' : ''}>
+        <div class="onslaught-boss-hero">
+          <div class="onslaught-portrait"><img src="${e(asset(boss.id + '.webp'))}" width="416" height="416" alt="" loading="lazy" decoding="async"></div>
+          <div class="onslaught-boss-intro"><p class="onslaught-kicker">${e(boss.title)}</p><h3 id="onslaught-${boss.id}">${e(boss.name)}</h3>
+            <h4>Combat advantages</h4><ul class="onslaught-buffs">${boss.advantages.map(value => `<li>${e(value)}</li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage">${e(boss.disadvantage)} is less effective</li>` : ''}</ul>
+            <dl class="onslaught-hp"><div><dt>Fearless HP</dt><dd>${hp.format(boss.hp[0])}</dd></div><div><dt>Dire HP</dt><dd>${hp.format(boss.hp[1])}</dd></div></dl><small class="onslaught-note">Preview data · exact values may change at launch.</small>
+          </div>
+        </div>
+        <div class="onslaught-mechanics"><h4>Ley Line Disturbances</h4>
+          <ol>${boss.mechanics.map(([title, copy]) => `<li><strong>${e(title)}</strong><p>${e(copy)}</p></li>`).join('')}</ol>
+          <details class="onslaught-preview"><summary>Advanced stats · Preview</summary><ul>${boss.previewNotes.map(note => `<li>${e(note)}</li>`).join('')}</ul></details>
+        </div>
+      </section>`).join('')}
+      <footer class="onslaught-footer">
+        <p><strong>Rewards:</strong> Primogems, Dust of Enlightenment and other rewards from difficulty objectives. During the Outbreak, spend Resin on artifact rewards at Hard or above (Adventure Rank 45+).</p>
+        <p><a href="https://genshin.hoyoverse.com/en/news/detail/168316">Official event preview</a> <span aria-hidden="true">·</span> <a href="https://alioth.wiki/en/gi/stygian">Boss data reference</a></p>
+      </footer>
+    </div>
+  </dialog>`;
+}
+
+export function connectOnslaught(page) {
+  const opener = page.querySelector('[data-open-onslaught]');
+  const dialog = page.querySelector('.onslaught-dialog');
+  if (!opener || !dialog) return;
+  opener.addEventListener('click', () => { if (!dialog.open) dialog.showModal(); });
+  dialog.addEventListener('close', () => { if (opener.isConnected) opener.focus({ preventScroll: true }); });
+  const buttons = [...dialog.querySelectorAll('[data-onslaught-boss]')];
+  const details = [...dialog.querySelectorAll('[data-onslaught-detail]')];
+  for (const button of buttons) button.addEventListener('click', () => {
+    const id = button.dataset.onslaughtBoss;
+    for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
+    for (const detail of details) detail.hidden = detail.dataset.onslaughtDetail !== id;
+  });
+}
