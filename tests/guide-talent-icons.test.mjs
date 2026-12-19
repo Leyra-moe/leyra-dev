@@ -46,6 +46,7 @@ test('the guide drops a failed talent icon and keeps the label', () => {
 test('the Guide hub keeps its category cards outside the hero', () => {
   const source = readFileSync(new URL('../js/guides.mjs', import.meta.url), 'utf8');
   const hub = source.slice(source.indexOf('export async function showGuidesHome'), source.indexOf('async function showCharacterGuides'));
+  assert.match(hub, /characters: 'home\/zibai-artwork\.webp'/);
   const hero = hub.indexOf('<section class="guides-hero guide-hub-hero"');
   const heroEnd = hub.indexOf('</section>', hero);
   assert.ok(hero > 0 && heroEnd > hero && hub.indexOf('<section class="guide-category-grid"') > heroEnd);
