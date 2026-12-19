@@ -13,6 +13,8 @@ test('7.3 displays all three encounters, with bundled icon and art for each', as
   assert.doesNotMatch(markup, /<dt>(Normal|Advancing|Hard)<\/dt>|HP not available/);
   for (const tier of ['Menacing', 'Fearless', 'Dire']) assert.equal(markup.split(`<dt>${tier}</dt>`).length - 1, 3);
   assert.match(markup, /Advanced stats · Preview/);
+  assert.match(markup, /Official event preview/);
+  assert.doesNotMatch(markup, /Fearless \/ Dire data|alioth\.wiki/i);
   assert.match(markup, /Preview data · HP may change at launch/);
   assert.doesNotMatch(markup, /gamesandchill\.com/i);
   assert.doesNotMatch(markup, /recommended teams|coming soon/i);
