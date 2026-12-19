@@ -1,4 +1,4 @@
-import { connectOnslaught, onslaughtDialog } from './guide-onslaught.mjs?v=20261219.onslaught-official-link';
+import { connectOnslaught, onslaughtPage } from './guide-onslaught.mjs?v=20261219.endgame-pages';
 import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.reader';
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
@@ -11,7 +11,7 @@ import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-rel
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView, talentView } from './guide-editor-fields.mjs?v=20261218.slot-alternatives';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { navigate, routeHref } from './routes.mjs?v=20261218.guide-hub';
+import { navigate, routeHref } from './routes.mjs?v=20261219.endgame-pages';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261219.leyra-dev';
 import { characters as tierCharacters, roles as tierRoles } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
@@ -188,8 +188,7 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     const body = `<span class="guide-category-art" aria-hidden="true"><img src="${e(asset(art[kind]))}" alt="" draggable="false" decoding="async"${kind === 'characters' ? ' fetchpriority="high"' : ''}></span>
       <span class="guide-category-icon" aria-hidden="true">${badge}</span>
       <span class="guide-category-text">${kind === 'onslaught' ? `<span class="guide-category-heading">${title}</span><span class="guide-category-copy">${copy}</span>` : `<h2>${title}</h2><p>${copy}</p>`}</span>
-      <span class="guide-category-action">${kind === 'onslaught' ? 'View rotation <span aria-hidden="true">↗</span>' : href ? 'Browse characters <span aria-hidden="true">→</span>' : 'Coming soon'}</span>`;
-    if (kind === 'onslaught') return `<button type="button" class="guide-category" data-category="onslaught" data-open-onslaught aria-haspopup="dialog">${body}</button>`;
+      <span class="guide-category-action">${kind === 'onslaught' ? 'View rotation <span aria-hidden="true">→</span>' : kind === 'abyss' ? 'Coming soon' : 'Browse characters <span aria-hidden="true">→</span>'}</span>`;
     return href ? `<a class="guide-category" data-category="${kind}" href="${e(href)}">${body}</a>`
       : `<article class="guide-category" data-category="${kind}" aria-disabled="true">${body}</article>`;
   };
@@ -201,18 +200,16 @@ export async function showGuidesHome(content, { params, isCurrent }) {
     </section>
     <section class="guide-category-grid" aria-label="Guide categories">
       ${category('characters', 'Character Guides', 'Weapons, artifacts, teams and rotations for each character.', characterPath)}
-      ${category('onslaught', 'Stygian Onslaught', 'Check the rotation, enemy mechanics and combat advantages.')}
-      ${category('abyss', 'Spiral Abyss', 'Floor strategies, team ideas and tips for chamber clears.')}
+      ${category('onslaught', 'Stygian Onslaught', 'Check the rotation, enemy mechanics and combat advantages.', route('stygian-onslaught', params))}
+      ${category('abyss', 'Spiral Abyss', 'Floor strategies and tips for chamber clears.', route('spiral-abyss', params))}
     </section>
     <section class="guide-hub-banners" data-guide-banners aria-label="Current banners" aria-live="polite" aria-busy="true">${guideBannerSkeleton()}</section>
     <section class="guide-hub-latest" data-guide-latest aria-labelledby="guide-latest-title" hidden>
       <div class="guide-banner-head"><h2 class="guide-banner-title" id="guide-latest-title">Latest Character Guides</h2><a href="${e(characterPath)}" class="guide-banner-calendar">View all <span aria-hidden="true">→</span></a></div>
       <ul class="guide-grid guide-latest-row" data-guide-latest-list></ul>
     </section>
-  ${onslaughtDialog(server)}
   </div>`;
   const page = content.querySelector('.guide-hub');
-  connectOnslaught(page, { server, now: clock });
   for (const image of page.querySelectorAll('.guide-category img')) image.addEventListener('error', () => image.remove(), { once: true });
   page.addEventListener('contextmenu', event => { if (event.target.closest?.('.guide-banner-art')) event.preventDefault(); });
   page.addEventListener('dragstart', event => { if (event.target.matches?.('.guide-banner-art img')) event.preventDefault(); });
@@ -1410,5 +1407,26 @@ export async function showStudio(content, { params, isCurrent }) {
 export async function showGuides(content, rawId, options) {
   if (!rawId) return showGuidesHome(content, options);
   if (rawId === 'characters') return showCharacterGuides(content, options);
+  if (rawId === 'stygian-onslaught') {
+    const server = bannerServer();
+    document.title = 'Leyra | Stygian Onslaught';
+    content.innerHTML = onslaughtPage(server, route('', options.params));
+    return connectOnslaught(content, { server, now: bannerClock(options.params) });
+  }
+  if (rawId === 'spiral-abyss') {
+    document.title = 'Leyra | Spiral Abyss';
+    const art = new URL('../assets/event-art/spiral-abyss.webp', import.meta.url).href;
+    content.innerHTML = `<section class="guides-page endgame-page" aria-labelledby="abyss-title">
+      <a class="endgame-back" href="${e(route('', options.params))}">← Back to Guides</a>
+      <div class="abyss-page-hero">
+        <img src="${e(art)}" alt="" width="780" height="360" decoding="async">
+        <div class="abyss-page-copy"><p class="onslaught-kicker">Genshin Impact · Endgame</p>
+          <h1 id="abyss-title">Spiral Abyss</h1>
+          <p>Coming soon. Floor and chamber details will be added here.</p>
+        </div>
+      </div>
+    </section>`;
+    return;
+  }
   return showGuide(content, rawId, options);
 }

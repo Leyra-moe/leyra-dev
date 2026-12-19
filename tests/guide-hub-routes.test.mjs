@@ -9,6 +9,8 @@ test('guide routes separate the hub, roster and character guides and preserve le
   globalThis.location=new URL(root+'/');
   const cases=[
     ['/guide','#guides','/guide'],
+    ['/guide/stygian-onslaught/','#guides/stygian-onslaught','/guide/stygian-onslaught'],
+    ['/guide/spiral-abyss?published=1','#guides/spiral-abyss?published=1','/guide/spiral-abyss?published=1'],
     ['/guide/characters/','#guides/characters','/guide/characters'],
     ['/guide/characters/zibai?style=double-geo','#guides/zibai?style=double-geo','/guide/characters/zibai?style=double-geo'],
     ['/guides/zibai?style=double-geo','#guides/zibai?style=double-geo','/guide/characters/zibai?style=double-geo'],
@@ -21,7 +23,7 @@ test('guide routes separate the hub, roster and character guides and preserve le
   }
 });
 test('hub and roster have static entries; direct character URLs still work',async()=>{
-  for (const [file,key] of [['guide/index.html','guides'],['guide/characters/index.html','guides/characters']]) {
+  for (const [file,key] of [['guide/index.html','guides'],['guide/characters/index.html','guides/characters'],['guide/stygian-onslaught/index.html','guides/stygian-onslaught'],['guide/spiral-abyss/index.html','guides/spiral-abyss']]) {
     const source=await readFile(new URL('../'+file,import.meta.url),'utf8');
     let target;
     runInNewContext(source.match(/<script>([\s\S]*?)<\/script>/)[1],{location:{search:'?published=1',replace:v=>{target=v}}});

@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { connectOnslaught, onslaughtCountdown, onslaughtDialog, onslaughtRotation } from '../js/guide-onslaught.mjs';
+import { connectOnslaught, onslaughtCountdown, onslaughtPage, onslaughtRotation } from '../js/guide-onslaught.mjs';
 
 test('7.3 displays all three encounters, with bundled icon and art for each', async () => {
-  const markup = onslaughtDialog();
+  const markup = onslaughtPage('europe', '#guides?published=1');
+  assert.match(markup, /<h1 id="onslaught-title">Stygian Onslaught/);
+  assert.match(markup, /href="#guides\?published=1">← Back to Guides/);
+  assert.doesNotMatch(markup, /<dialog|aria-haspopup|method="dialog"/);
   assert.equal(onslaughtRotation.version, '7.3');
   assert.match(markup, /Dec 23, 2026.+Jan 26, 2027/);
   assert.match(markup, /Combat advantages/);
@@ -30,28 +33,31 @@ test('7.3 displays all three encounters, with bundled icon and art for each', as
   }
 });
 
-test('hub opens the native dialog and selecting an opponent switches only its detail', async () => {
+test('standalone page starts the clock, switches opponents and returns a cleanup', async () => {
   const source = await readFile(new URL('../js/guides.mjs', import.meta.url), 'utf8');
-  assert.match(source, /data-open-onslaught aria-haspopup="dialog"/);
-  assert.match(source, /connectOnslaught\(page, \{ server, now: clock \}\)/);
+  assert.match(source, /route\('stygian-onslaught', params\)/);
+  assert.match(source, /route\('spiral-abyss', params\)/);
+  assert.doesNotMatch(source, /data-open-onslaught|onslaughtDialog/);
   const eventTarget = (dataset = {}) => {
     const listeners = new Map(), attrs = new Map();
-    return { dataset, attrs, hidden: false, isConnected: true, addEventListener: (type, f) => listeners.set(type, f),
+    return { dataset, attrs, hidden: false, addEventListener: (type, f) => listeners.set(type, f),
       fire: type => listeners.get(type)(), setAttribute: (k,v) => attrs.set(k,v) };
   };
   const buttons = onslaughtRotation.bosses.map(({id}) => eventTarget({onslaughtBoss:id}));
   const details = onslaughtRotation.bosses.map(({id}) => eventTarget({onslaughtDetail:id}));
-  const opener = { ...eventTarget(), focus: () => { opener.focused = true; } };
-  const dialog = { ...eventTarget(), open: false, showModal: () => { dialog.open = true; },
-    querySelector: () => ({textContent: ''}), querySelectorAll: selector => selector === '[data-onslaught-boss]' ? buttons : details };
-  connectOnslaught({querySelector: selector => selector === '[data-open-onslaught]' ? opener : dialog});
-  opener.fire('click');
-  assert.equal(dialog.open, true);
-  buttons[2].fire('click');
-  assert.deepEqual(buttons.map(b => b.attrs.get('aria-pressed')), ['false','false','true']);
-  assert.deepEqual(details.map(d => d.hidden), [true,true,false]);
-  dialog.fire('close');
-  assert.equal(opener.focused, true);
+  const cells = new Map();
+  const root = { isConnected: true, querySelector: key => {
+    if (!cells.has(key)) cells.set(key,{textContent:''});
+    return cells.get(key);
+  }, querySelectorAll: selector => selector === '[data-onslaught-boss]' ? buttons : details };
+  const cleanup = connectOnslaught({querySelector: selector => selector === '[data-onslaught-page]' ? root : null},
+    {server:'europe', now: () => Date.parse('2026-12-23T08:59:59Z')});
+  try {
+    assert.equal(cells.get('[data-onslaught-clock-time]').textContent, '00h 00m 01s');
+    buttons[2].fire('click');
+    assert.deepEqual(buttons.map(b => b.attrs.get('aria-pressed')), ['false','false','true']);
+    assert.deepEqual(details.map(d => d.hidden), [true,true,false]);
+  } finally { cleanup(); }
 });
 
 test('rotation countdown follows server time and switches from opening to ending to closed', () => {

@@ -65,15 +65,15 @@ export function onslaughtCountdown(server, now) {
     outbreak: now < outbreak ? 'Outbreak ends in ' + countdown(outbreak, now) : 'Outbreak ended' };
 }
 
-export function onslaughtDialog(server = 'europe') {
+export function onslaughtPage(server = 'europe', back = '#guides') {
   const { version, start, end, outbreakEnd, bosses } = onslaughtRotation;
-  return `<dialog class="onslaught-dialog" aria-labelledby="onslaught-title">
-    <div class="onslaught-inner">
+  return `<section class="guides-page endgame-page" aria-labelledby="onslaught-title">
+    <a class="endgame-back" href="${e(back)}">← Back to Guides</a>
+    <div class="onslaught-page" data-onslaught-page>
       <header class="onslaught-header">
         <p class="onslaught-kicker">ENDGAME INTEL <span aria-hidden="true">◆</span> VERSION ${version}</p>
-        <h2 id="onslaught-title">Stygian Onslaught</h2>
+        <h1 id="onslaught-title">Stygian Onslaught</h1>
         <p>Three encounters. Select a boss to see its mechanics and advantages.</p>
-        <form method="dialog"><button class="onslaught-close" type="submit" aria-label="Close Stygian Onslaught" autofocus>×</button></form>
       </header>
       <div class="onslaught-clock">
         <div><p data-onslaught-clock-label>Rotation countdown</p><p data-onslaught-clock-time role="timer" aria-live="off"></p><small data-onslaught-clock-outbreak></small></div>
@@ -91,14 +91,14 @@ export function onslaughtDialog(server = 'europe') {
       ${bosses.map((boss, i) => `<section class="onslaught-boss" data-onslaught-detail="${boss.id}" data-tone="${boss.tone}" aria-labelledby="onslaught-${boss.id}"${i ? ' hidden' : ''}>
         <div class="onslaught-boss-hero">
           <div class="onslaught-portrait"><img src="${e(asset(boss.id + '.webp'))}" width="416" height="416" alt="" loading="lazy" decoding="async"></div>
-          <div class="onslaught-boss-intro"><p class="onslaught-kicker">${e(boss.title)}</p><h3 id="onslaught-${boss.id}">${e(boss.name)}</h3>
-            <h4>Combat advantages</h4><ul class="onslaught-buffs">${boss.advantages.map(value => `<li>${e(value)}</li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage">${e(boss.disadvantage)} is less effective</li>` : ''}</ul>
-            <h4 class="onslaught-hp-title">Boss HP by difficulty</h4>
+          <div class="onslaught-boss-intro"><p class="onslaught-kicker">${e(boss.title)}</p><h2 id="onslaught-${boss.id}">${e(boss.name)}</h2>
+            <h3>Combat advantages</h3><ul class="onslaught-buffs">${boss.advantages.map(value => `<li>${e(value)}</li>`).join('')}${boss.disadvantage ? `<li class="onslaught-disadvantage">${e(boss.disadvantage)} is less effective</li>` : ''}</ul>
+            <h3 class="onslaught-hp-title">Boss HP by difficulty</h3>
             <dl class="onslaught-hp">${[boss.menacingHp, ...boss.hp].map((value, i) => Number.isFinite(value) && value > 0 ? `<div><dt>${difficultyNames[i]}</dt><dd>${hp.format(value)}</dd></div>` : '').join('')}</dl>
             <small class="onslaught-note">Preview data · HP may change at launch.</small>
           </div>
         </div>
-        <div class="onslaught-mechanics"><h4>Ley Line Disturbances</h4>
+        <div class="onslaught-mechanics"><h3>Ley Line Disturbances</h3>
           <ol>${boss.mechanics.map(([title, copy]) => `<li><strong>${e(title)}</strong><p>${e(copy)}</p></li>`).join('')}</ol>
           <details class="onslaught-preview"><summary>Advanced stats · Preview</summary><ul>${boss.previewNotes.map(note => `<li>${e(note)}</li>`).join('')}</ul></details>
         </div>
@@ -108,41 +108,33 @@ export function onslaughtDialog(server = 'europe') {
         <p><a href="https://genshin.hoyoverse.com/en/news/detail/168316">Official event preview</a></p>
       </footer>
     </div>
-  </dialog>`;
+  </section>`;
 }
 
 export function connectOnslaught(page, { server = 'europe', now = Date.now } = {}) {
-  const opener = page.querySelector('[data-open-onslaught]');
-  const dialog = page.querySelector('.onslaught-dialog');
-  if (!opener || !dialog) return;
-  const label = dialog.querySelector('[data-onslaught-clock-label]');
-  const time = dialog.querySelector('[data-onslaught-clock-time]');
-  const outbreak = dialog.querySelector('[data-onslaught-clock-outbreak]');
+  const root = page.querySelector('[data-onslaught-page]');
+  if (!root) return;
+  const label = root.querySelector('[data-onslaught-clock-label]');
+  const time = root.querySelector('[data-onslaught-clock-time]');
+  const outbreak = root.querySelector('[data-onslaught-clock-outbreak]');
   let timer;
   const stop = () => { clearInterval(timer); timer = undefined; };
   const update = () => {
-    if (!dialog.open || !opener.isConnected) return stop();
+    if (!root.isConnected) return stop();
     const status = onslaughtCountdown(server, now());
     if (label.textContent !== status.label) label.textContent = status.label;
     if (time.textContent !== status.time) time.textContent = status.time;
     if (outbreak.textContent !== status.outbreak) outbreak.textContent = status.outbreak;
     if (!status.time) stop();
   };
-  opener.addEventListener('click', () => {
-    if (dialog.open) return;
-    dialog.showModal();
-    timer = setInterval(update, 1000);
-    update();
-  });
-  dialog.addEventListener('close', () => {
-    stop();
-    if (opener.isConnected) opener.focus({ preventScroll: true });
-  });
-  const buttons = [...dialog.querySelectorAll('[data-onslaught-boss]')];
-  const details = [...dialog.querySelectorAll('[data-onslaught-detail]')];
+  timer = setInterval(update, 1000);
+  update();
+  const buttons = [...root.querySelectorAll('[data-onslaught-boss]')];
+  const details = [...root.querySelectorAll('[data-onslaught-detail]')];
   for (const button of buttons) button.addEventListener('click', () => {
     const id = button.dataset.onslaughtBoss;
     for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
     for (const detail of details) detail.hidden = detail.dataset.onslaughtDetail !== id;
   });
+  return stop;
 }

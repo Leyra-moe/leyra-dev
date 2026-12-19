@@ -3,7 +3,7 @@ import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=2
 import { teamMemberElement, teamMemberNames, teamRanking } from './team-tier-list.mjs?v=20261218.not-ranked';
 import { buildTeams, cleanTeam, effectiveBoard, publishedBoard, readTierOverrides, writeTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
-import { routeHref } from './routes.mjs?v=20261218.guide-hub';
+import { routeHref } from './routes.mjs?v=20261219.endgame-pages';
 
 const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shape = { roles, tiers };
