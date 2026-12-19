@@ -5,7 +5,7 @@ import { createTravelerDraft, travelerDraftChanges } from './collection-editor.m
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261215.one-version';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261219.leyra-dev';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries,
   previewCollection } from './collection-data.mjs';
 
