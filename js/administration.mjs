@@ -1,3 +1,4 @@
+import { accountTabMarkup, connectAccountTabs } from './console-account-tabs.mjs?v=20261220.console-account-tabs';
 import { demoActive } from './api.mjs?v=20261215.one-version';
 import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
 import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.mjs?v=20261208.beta-main';
@@ -208,8 +209,7 @@ function row(section,x,role) {
       ${section==='data'?button('view-builds',x.id,'View builds')+button('manage-links',x.id,'Manage linked accounts')+
         '<button type="button" class="button" disabled title="Showcase visibility is not available yet">Hide public showcase</button>'+button('delete-uid-profile',x.id,'Delete UID profile')+button('ban-uid-profile',x.id,'Ban UID profile'):''}
       ${permitted && x.updated_at?button('manual-refresh',x.id,'Manual refresh'):''}
-      ${section==='linked'&&canManage?button('revoke',x.id,'Revoke verification')+button('unlink',x.id,'Unlink UID')+
-        `<a href="#admin/reports?query=${encodeURIComponent(x.user_id)}">Ownership reports</a>`:''}
+      ${section==='linked'&&canManage?`<a href="#admin/reports?query=${encodeURIComponent(x.user_id)}">Ownership reports</a><details class="admin-profile-rare"><summary>Verification and unlinking</summary><div class="admin-profile-actions">${button('revoke',x.id,'Revoke verification')}${button('unlink',x.id,'Unlink UID')}</div></details>`:''}
       ${section==='linked'&&x.role==='Owner'?(role==='Owner'?'<a class="button" href="#settings/linked">Manage your UID in Settings</a>':'<p>The Owner manages their own UID in Settings.</p>'):''}
       ${x.removal&&permitted?button('approve-removal',x.id,'Approve removal')+button('dismiss-removal',x.id,'Dismiss request'):''}</div>`);
   }
@@ -495,16 +495,16 @@ function profilePortrait(name, source, discordAvatar, inList = false) {
 function consoleProfileActions(section,user,role) {
   const review = `<a href="#admin/reports?query=${encodeURIComponent(user.id)}">View reports</a>`;
   const canManage=canManageAccount(role,user.role);
-  const management=canManage
-    ? (role==='Owner' && assignableRoles.includes(user.role)
-        ? button('role',user.id,'Change role',user.role) : '')+
-      (section==='users' ? button(user.suspended?'restore':'suspend',user.id,user.suspended?'Lift suspension':'Suspend account')+
-        (user.username ? button('moderate',user.id,'Moderate profile')+button('hide-profile',user.id,'Hide public profile') : '')+
-        (role==='Owner' && user.role!=='Owner' ? button('delete-account',user.id,'Delete Leyra account') : '') : '')
+  const roleChange=canManage && role==='Owner' && assignableRoles.includes(user.role)
+    ? button('role',user.id,'Change role',user.role) : '';
+  const limited=canManage && section==='users'
+    ? button(user.suspended?'restore':'suspend',user.id,user.suspended?'Lift suspension':'Suspend account')+
+      (user.username ? button('moderate',user.id,'Moderate profile')+button('hide-profile',user.id,'Hide public profile') : '')+
+      (role==='Owner' && user.role!=='Owner' ? button('delete-account',user.id,'Delete Leyra account') : '')
     : '';
   const beta=role==='Owner' && ['Member','Supporter'].includes(user.role) && user.username
     ? button(user.beta_access===true?'beta-revoke':'beta-grant',user.id,user.beta_access===true?'Revoke Beta access':'Grant Beta access',user.username) : '';
-  return {navigation:review, management:management+beta};
+  return {navigation:review, permissions:roleChange+beta, limited};
 }
 
 function profileLinkSettings(id = null) {
@@ -556,7 +556,7 @@ async function connectProfileLinkSettings(root, api, active, id = null) {
   });
 }
 
-function openConsoleProfile(root,user,actions,{preview=false,onAction,extra='',onOpen}={}) {
+function openConsoleProfile(root,user,actions,{preview=false,onAction,genshin='',profileSettings='',onOpen}={}) {
   const name=consoleAccountName(user);
   const displayTag=user.username??user.tag??'';
   const state=preview ? (user.state ?? consoleAccountState(user)) : consoleAccountState(user);
@@ -572,12 +572,13 @@ function openConsoleProfile(root,user,actions,{preview=false,onAction,extra='',o
     </header>
     <div class="admin-profile-dialog-body">
       ${preview?'<p class="admin-profile-preview-note">Fictional account and activity. Actions are shown for preview only.</p>':''}
-      <dl class="admin-profile-facts"><div><dt>Registered</dt><dd>${e(presentDate(user.created_at))}</dd></div>
+      ${accountTabMarkup({overview:`<dl class="admin-profile-facts"><div><dt>Registered</dt><dd>${e(presentDate(user.created_at))}</dd></div>
         <div><dt>Last seen</dt><dd>${e(presentDate(user.last_seen_at))}</dd></div></dl>
-      <section><h3>Account</h3><div class="admin-profile-actions">${actions.navigation||'<p>No account actions are available.</p>'}</div></section>
-      <section><h3>Manage account</h3><div class="admin-profile-actions">${actions.management||'<p>No actions available for your role.</p>'}</div></section>
-      ${extra}
+        <section><h3>Quick actions</h3><div class="admin-profile-actions"><span class="admin-profile-showcase" data-primary-showcase hidden></span>${actions.navigation}</div></section>`,
+        genshin, permissions:`<section><h3>Account permissions</h3>${actions.permissions ? `<div class="admin-profile-actions">${actions.permissions}</div>` : '<p>No role changes available for this account.</p>'}</section>
+        ${profileSettings}${actions.limited ? `<details class="admin-profile-rare"><summary>Account moderation</summary><div class="admin-profile-actions">${actions.limited}</div></details>` : ''}` })}
     </div>`;
+  connectAccountTabs(dialog);
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   dialog.querySelector('[data-console-profile-close]').onclick=()=>dialog.close();
   dialog.addEventListener('click',event=>{
@@ -728,13 +729,11 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
 
     if(trigger.dataset.consoleUser && ['users','roles'].includes(section)){
       const user=data?.rows?.find(item=>item.id===trigger.dataset.consoleUser);
-      const cloud=section==='users' && account.role==='Owner' && canManageAccount(account.role,user?.role)
-        ? `<section><h3>Cloud Wish history</h3><p>Cloud storage is not available yet. This will only affect wishes stored on Leyra.org, never local browser history.</p>
-            <div class="admin-profile-actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div></section>` : '';
       const editProfileLink = section==='users' && account.role==='Owner' && Boolean(user?.username);
       if(user)openConsoleProfile(root,user,consoleProfileActions(section,user,account.role),{
         onAction: action=>{if(active())adminForm(root,action,data,api,load);},
-        extra: section==='users' ? `<section><h3>Linked Genshin accounts (${e(user.accounts)})</h3>${account.role==='Owner' && !user.suspended ? `<div class="admin-profile-actions">${button('link-uid',user.id,'Link Genshin UID',user.username ? '@'+user.username : user.id)}</div>` : ''}<div class="admin-profile-linked" data-linked-results>${Number(user.accounts)===0 ? empty('No linked Genshin accounts.') : '<p>Loading linked accounts…</p>'}</div></section>${editProfileLink ? profileLinkSettings(user.id) : ''}${cloud}` : '',
+        genshin: section==='users' ? `<section><h3>Linked Genshin accounts (${e(user.accounts)})</h3>${account.role==='Owner' && !user.suspended ? `<div class="admin-profile-actions">${button('link-uid',user.id,'Link Genshin UID',user.username ? '@'+user.username : user.id)}</div>` : ''}<div class="admin-profile-linked" data-linked-results>${Number(user.accounts)===0 ? empty('No linked Genshin accounts.') : '<p>Loading linked accounts…</p>'}</div></section>` : '',
+        profileSettings: editProfileLink ? profileLinkSettings(user.id) : '',
         onOpen: section==='users' ? async dialog=>{
           if (editProfileLink) void connectProfileLinkSettings(dialog,api,()=>active()&&dialog.isConnected,user.id);
           if (Number(user.accounts)===0) return;
@@ -742,7 +741,14 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
           try{
             const {rows}=await api('admin',{operation:'read',section:'linked',query:user.id});
             if(!active()||!dialog.isConnected)return;
-            output.innerHTML=rows.filter(entry=>entry.user_id===user.id).map(entry=>row('linked',entry,account.role)).join('')||empty('No linked Genshin accounts.');
+            const linked=rows.filter(entry=>entry.user_id===user.id);
+            output.innerHTML=linked.map(entry=>row('linked',entry,account.role)).join('')||empty('No linked Genshin accounts.');
+            const primary=linked.find(entry=>entry.is_primary && entry.id && entry.updated_at) ?? linked.find(entry=>entry.id && entry.updated_at);
+            if(primary){
+              const shortcut=dialog.querySelector('[data-primary-showcase]');
+              shortcut.innerHTML=link('players',primary.id,'Open showcase');
+              shortcut.hidden=false;
+            }
           }catch(error){if(active()&&dialog.isConnected)output.textContent=error.message;}
         } : undefined,
       });
