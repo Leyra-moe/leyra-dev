@@ -885,7 +885,7 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 }
 .guide-hub .guide-category-icon img { display: block; width: 44px; height: 44px; object-fit: contain; }
 .guide-hub .guide-category[data-category="characters"] .guide-category-icon {
-  overflow: hidden; border: 1px solid rgba(217, 191, 140, .55); border-radius: 50%;
+  overflow: hidden; border: 1px solid transparent; border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #4b3e66, #1d1729); box-shadow: inset 0 0 0 2px rgba(18, 15, 25, .7);
 }
 .guide-hub .guide-category[data-category="characters"] .guide-category-icon img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
@@ -901,10 +901,10 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-hub article.guide-category .guide-category-art img { filter: saturate(.7) brightness(.78); }
 .guide-hub article.guide-category .guide-category-action { background: rgba(18, 15, 25, .72); color: #b6abc4; font-weight: 650; box-shadow: inset 0 0 0 1px rgba(217, 191, 140, .2); }
 .guide-hub article.guide-category .guide-category-action::before { background: none; border: 1px solid currentColor; }
-.guide-hub a.guide-category:hover { border-color: rgba(217, 191, 140, .5); }
+.guide-hub a.guide-category:hover { border-color: transparent; }
 .guide-hub a.guide-category:hover .guide-category-art img { transform: scale(1.04); }
 .guide-hub a.guide-category:hover .guide-category-action { background: #fff8ea; }
-.guide-hub a.guide-category:focus-visible { outline: 2px solid var(--gi-gold); outline-offset: 3px; }
+.guide-hub a.guide-category:focus-visible { border-color: transparent; outline: 2px solid #cdb6f6; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .guide-hub .guide-category-art img { transition: none; } .guide-hub a.guide-category:hover .guide-category-art img { transform: none; } }
 @media (max-width: 680px) {
   .guide-hub .guide-category-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -1115,7 +1115,7 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 
 /* Guides landing page */
 .guide-hub .guide-hub-hero {
-  border: 1px solid #e8c78399; border-radius: 16px;
+  border: 1px solid transparent; border-radius: 16px;
   min-height: clamp(224px, 15vw, 340px); align-content: center;
   background: linear-gradient(110deg, #100e20, #30204e 65%, #211832);
 }
@@ -1135,7 +1135,7 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guide-hub .guide-hub-hero h1 { font-size: clamp(2.4rem, 3.6vw, 4rem); }
 .guide-hub .guides-hero-head p:not(.guide-eyebrow) { max-width: min(52ch, 42vw); color: #eee9ff; }
 .guide-hub .guide-category {
-  min-height: clamp(202px, 13vw, 280px); border-radius: 14px; border-color: #e8c78399;
+  min-height: clamp(202px, 13vw, 280px); border-radius: 14px; border-color: transparent;
   justify-content: center;
 }
 .guide-hub .guide-category[data-category="characters"] .guide-category-art { left: 28%; }
@@ -1380,8 +1380,8 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 
 /* Onslaught field notes: retain the Guide hub backdrop behind a native dialog. */
 .guide-hub button.guide-category { width:100%; text-align:left; font:inherit; cursor:pointer; }
-.guide-hub button.guide-category:hover { border-color:var(--category-color); }
-.guide-hub button.guide-category:focus-visible { outline:2px solid var(--category-color); outline-offset:3px; }
+.guide-hub button.guide-category:hover { border-color:transparent; }
+.guide-hub button.guide-category:focus-visible { outline:2px solid #cdb6f6; outline-offset:3px; }
 .guide-category-heading { font-size:clamp(1.15rem,1.7vw,1.38rem); line-height:1.2; font-weight:750; }
 .guide-category-copy { max-width:34ch; color:#d6cde0; font-size:.86rem; line-height:1.45; }
 /* Endgame guides (Stygian Onslaught, Spiral Abyss) in the Genshin menu look:
