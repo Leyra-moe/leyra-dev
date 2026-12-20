@@ -1,3 +1,4 @@
+import { collectionCharacterProgress, collectionRosterIds } from './collection-roster.mjs?v=20261220.collection-roster';
 import { loadAchievementCatalogue } from './achievement-data.mjs?v=20261219.leyra-dev';
 import { achievementStorageKey, initializeLinkedAchievements, readAchievementProgress } from './achievement-storage.mjs';
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
@@ -158,17 +159,17 @@ async function collectionLive({ userId }) {
     } catch { scope = ''; }
   }
   const data = loadScopedCollection(scope);
-  const showcase = new Set((data.showcase ?? []).map(build => build.characterId));
-  const characters = Object.entries(data.collection.characters ?? {});
-  const owned = new Set([...characters.filter(([, row]) => row?.owned).map(([id]) => id), ...showcase]);
+  const progress = collectionCharacterProgress(data.collection.characters, data.showcase);
   const weapons = Object.keys(data.collection.weapons ?? {}).length;
-  if (!owned.size && !weapons) return { html: empty('Nothing marked yet.', 'Start your collection') };
-  let total = null;
-  try { total = (await publishedCatalogue('characters')).length; } catch {}
-  const levelled = characters.filter(([, row]) => row?.owned && row.level >= 90).length;
+  let roster = null;
+  try { roster = collectionRosterIds(await publishedCatalogue('characters')); } catch {}
+  const owned = [...(roster ?? progress.knownIds)].filter(progress.owned);
+  const total = roster?.size ?? 0;
+  if (!owned.length && !weapons) return { html: empty('Nothing marked yet.', 'Start your collection') };
+  const levelled = owned.filter(id => progress.level(id) >= 90).length;
   return {
-    html: `${big(owned.size, total ? ` / ${total} characters` : ' characters')}
-      ${total ? bar(owned.size, total, 'mint') : ''}
+    html: `${big(owned.length, total ? ` / ${total} characters` : ' characters')}
+      ${total ? bar(owned.length, total, 'mint') : ''}
       <span class="progress-live-row"><b>${levelled}</b> at level 90 · <b>${weapons}</b> ${weapons === 1 ? 'weapon' : 'weapons'} tracked</span>`,
   };
 }
