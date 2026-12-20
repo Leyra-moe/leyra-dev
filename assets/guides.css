@@ -1638,3 +1638,51 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .abyss-halves dd { font-size:.9rem; }
 }
 .abyss-chambers > li { align-content:start; }
+
+/* Clickable enemy tiles. */
+.abyss-half.has-details { cursor:pointer; transition:background .15s, box-shadow .15s; }
+.abyss-half.has-details:hover { background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px rgba(217,191,140,.35); }
+.abyss-half-open { position:absolute; inset:0; z-index:2; width:100%; height:100%; padding:0; border:0; border-radius:inherit; background:none; cursor:pointer; }
+.abyss-half-open:focus-visible { outline:2px solid var(--eg-gold,#d9bf8c); outline-offset:2px; }
+
+/* Enemy detail window. */
+.abyss-dialog-open { overflow:hidden; }
+.abyss-dialog-layer { position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:20px; background:rgba(8,6,14,.72); backdrop-filter:blur(3px); }
+.abyss-dialog-layer[hidden] { display:none; }
+.abyss-dialog { position:relative; width:min(640px,100%); max-height:min(86vh,820px); overflow:auto; display:grid; gap:18px; padding:24px; border:1px solid var(--line,#302939); border-radius:16px; background:linear-gradient(180deg,#1d1a28,#15121c); color:#f3ecdf; box-shadow:0 20px 60px rgba(0,0,0,.55); }
+.abyss-dialog [data-abyss-dialog-body] { display:grid; gap:18px; }
+.abyss-dialog :is(p,h2,h3,ol,ul) { margin:0; }
+.abyss-dialog-close { position:absolute; top:12px; right:12px; width:36px; height:36px; border:1px solid var(--line,#302939); border-radius:10px; background:#1a1622; color:#eadfc6; font-size:1.3rem; line-height:1; cursor:pointer; }
+.abyss-dialog-close:hover { border-color:#4a3f58; }
+.abyss-dialog-head { display:flex; align-items:center; gap:18px; padding-right:40px; }
+.abyss-dialog-icon { position:relative; flex:none; display:grid; place-items:center; width:120px; height:120px; overflow:hidden; border:1px solid #3d3449; border-radius:18px; background:radial-gradient(circle at 50% 35%,#2d2a4a,#110e17 72%); color:#f1dfb6; font-size:2.4rem; font-weight:800; }
+.abyss-dialog-icon::before { content:attr(data-initial); }
+.abyss-dialog-icon img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.abyss-dialog-head h2 { margin:4px 0; font-size:clamp(1.3rem,3vw,1.7rem); line-height:1.15; }
+.abyss-dialog-muted { color:#b9afc7; font-size:.84rem; line-height:1.5; }
+.abyss-dialog-elements { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px !important; color:#eee5d6; font-weight:650; }
+.abyss-dialog section { display:grid; gap:8px; }
+.abyss-dialog-mechanics { display:grid; gap:0; padding:0; list-style:none; }
+.abyss-dialog-mechanics li { display:grid; gap:2px; padding:9px 0; border-top:1px solid var(--line,#302939); }
+.abyss-dialog-mechanics li:first-child { border-top:0; padding-top:2px; }
+.abyss-dialog-mechanics strong { color:#f3e6c8; font-size:.92rem; }
+.abyss-dialog-mechanics p { color:#d4cadf; font-size:.88rem; line-height:1.5; }
+.abyss-res { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:0; list-style:none; }
+.abyss-res li { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:8px 10px; border:1px solid #3d3449; border-radius:10px; background:rgba(255,255,255,.03); font-size:.82rem; }
+.abyss-res li span { display:inline-flex; align-items:center; gap:4px; color:#cfc5db; }
+.abyss-res li strong { color:#f3ecdf; font-variant-numeric:tabular-nums; }
+.abyss-res li.is-high { border-color:rgba(232,124,132,.45); }
+.abyss-res li.is-high strong { color:#f4b5ba; }
+.abyss-res-phys { width:1.2em; text-align:center; color:#d9bf8c; }
+.abyss-dialog-teams { display:grid; gap:6px; padding:0; list-style:none; }
+.abyss-dialog-teams li { padding:8px 12px; border:1px solid #3d3449; border-radius:10px; background:rgba(255,255,255,.03); font-size:.9rem; }
+.abyss-dialog-sources { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding-top:12px; border-top:1px solid var(--line,#302939); font-size:.78rem; }
+.abyss-dialog-sources span { color:#d9bf8c; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.abyss-dialog-sources a { color:#cdb8f4; }
+@media (max-width:620px) {
+  .abyss-dialog-layer { padding:10px; align-items:end; }
+  .abyss-dialog { max-height:90vh; padding:18px 16px; border-radius:16px 16px 12px 12px; }
+  .abyss-dialog-head { gap:12px; }
+  .abyss-dialog-icon { width:84px; height:84px; border-radius:14px; }
+  .abyss-res { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

@@ -644,7 +644,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261219.endgame-leyra2');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261220.enemy-details');
     if(active()) renderConsoleGuides(results);
     return;
   }

@@ -1,5 +1,6 @@
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { calendarTime, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
+import { abyssEnemies, abyssTeamsSource, challengeTarget, halfTeams, resistanceOrder } from './abyss-enemies.mjs?v=20261220.enemy-details';
 import { withElements } from './guide-onslaught.mjs?v=20261219.endgame-leyra2';
 import { endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 
@@ -16,10 +17,34 @@ const enemyIcons = {
   'Battle-Hardened Glacial Wolf': 'onslaught/glacial-wolf-icon.webp',
   'Primo Geovishap (Cryo)': 'abyss/UI_MonsterIcon_Drake_Primo_Rock.webp',
 };
-const half = (label, name) => {
+const half = (label, name, chamber = 0, level = '') => {
   const icon = enemyIcons[name];
-  return `<div class="abyss-half" data-initial="${e(name.charAt(0))}">${icon ? `<img class="abyss-enemy-icon" src="${e(asset(icon))}" alt="" width="44" height="44" loading="lazy" decoding="async">` : ''}<dt>${label}</dt><dd>${e(name)}</dd></div>`;
+  const open = abyssEnemies[name] ? `<button type="button" class="abyss-half-open" data-abyss-enemy="${e(name)}" data-chamber="${chamber}" data-half="${e(label)}" data-level="${e(level)}" aria-haspopup="dialog"><span class="sr-only">More about ${e(name)}</span></button>` : '';
+  return `<div class="abyss-half${open ? ' has-details' : ''}" data-initial="${e(name.charAt(0))}">${open}${icon ? `<img class="abyss-enemy-icon" src="${e(asset(icon))}" alt="" width="44" height="44" loading="lazy" decoding="async">` : ''}<dt>${label}</dt><dd>${e(name)}</dd></div>`;
 };
+
+// Enemy detail window: game data, mechanics, team ideas for the half and sources.
+const elementGlyph = name => name === 'Physical' ? '<span class="abyss-res-phys" aria-hidden="true">✦</span>' : withElements(name).replace(/>(\w+)<\/span>$/, '></span>');
+export function enemyDetails(name, { chamber, half: halfLabel, level } = {}) {
+  const enemy = abyssEnemies[name];
+  if (!enemy) return '';
+  const icon = enemyIcons[name];
+  const resist = enemy.resistances ? `<ul class="abyss-res">${resistanceOrder.map(key => `<li${enemy.resistances[key] >= 30 ? ' class="is-high"' : ''}><span>${elementGlyph(key)}${key}</span><strong>${enemy.resistances[key]}%</strong></li>`).join('')}</ul>`
+    : '<p class="abyss-dialog-muted">Not published in a source we could verify yet.</p>';
+  const teams = halfTeams[halfLabel];
+  return `<div class="abyss-dialog-head">
+      <span class="abyss-dialog-icon" data-initial="${e(name.charAt(0))}">${icon ? `<img src="${e(asset(icon))}" alt="" width="120" height="120" decoding="async">` : ''}</span>
+      <div><p class="onslaught-kicker">Chamber ${e(chamber)} · ${e(halfLabel)} · Lv. ${e(level)}</p><h2 id="abyss-dialog-title">${e(name)}</h2>
+        ${enemy.alias ? `<p class="abyss-dialog-muted">In-game archive: ${e(enemy.alias)}</p>` : ''}
+        ${enemy.elements?.length ? `<p class="abyss-dialog-elements">${enemy.elements.map(withElements).join(' ')}</p>` : ''}</div>
+    </div>
+    <section><h3 class="endgame-label">Mechanics and tips</h3><ol class="abyss-dialog-mechanics">${enemy.mechanics.map(([title, copy]) => `<li><strong>${e(title)}</strong><p>${withElements(copy)}</p></li>`).join('')}</ol>${enemy.note ? `<p class="abyss-dialog-muted">${e(enemy.note)}</p>` : ''}</section>
+    <section><h3 class="endgame-label">Resistances</h3>${resist}</section>
+    <section><h3 class="endgame-label">HP in the Abyss</h3><p class="abyss-dialog-muted">Not published in a source we could verify yet. Leaked numbers are left out.</p><p class="abyss-dialog-muted">${e(challengeTarget)}</p></section>
+    ${teams ? `<section><h3 class="endgame-label">Team ideas for the ${e(halfLabel.toLowerCase())}</h3><ul class="abyss-dialog-teams">${teams.map(team => `<li>${withElements(team)}</li>`).join('')}</ul></section>` : ''}
+    <footer class="abyss-dialog-sources"><span>Sources</span>${[...enemy.sources, ...(teams ? [abyssTeamsSource] : [])].map(source => `<a href="${e(source.url)}" target="_blank" rel="noopener noreferrer">${e(source.label)}</a>`).join('')}</footer>`;
+}
+
 const localTime = day => day + 'T04:00';
 const rotations = [
   {
@@ -82,7 +107,7 @@ export function abyssContent(server = 'europe', now = Date.now()) {
     <section class="abyss-section" aria-labelledby="abyss-chambers"><h2 class="endgame-heading" id="abyss-chambers">Floor 12 · Chambers</h2>
       ${current.chambers ? `<ol class="abyss-chambers">${current.chambers.map(([level, first, second], i) => `<li>
         <div class="abyss-chamber-title"><h3>Chamber ${i + 1}</h3>${stars}<span>Lv. ${level}</span></div>
-        <dl class="abyss-halves">${half('First half', first)}${half('Second half', second)}</dl>
+        <dl class="abyss-halves">${half('First half', first, i + 1, level)}${half('Second half', second, i + 1, level)}</dl>
       </li>`).join('')}</ol>` : '<p>The chamber lineup has not been verified yet.</p>'}
     </section>` : '<p class="abyss-section">The active rotation has not been verified yet.</p>'}
     ${announced ? `<details class="abyss-upcoming endgame-details"><summary>Next rotation · ${e(announced.blessing)} · ${date(announced.start)}</summary>
@@ -105,12 +130,37 @@ export function showAbyss(content, { back = '#guides', server = 'europe', now = 
       </div>
     </div>
     <div data-abyss-body>${abyssContent(server, stamp)}</div>
+    <div class="abyss-dialog-layer" data-abyss-layer hidden><div class="abyss-dialog" role="dialog" aria-modal="true" aria-labelledby="abyss-dialog-title" tabindex="-1"><button type="button" class="abyss-dialog-close" data-abyss-close aria-label="Close">×</button><div data-abyss-dialog-body></div></div></div>
   </section>`;
   const body = content.querySelector('[data-abyss-body]');
   // An enemy icon that has not been synced yet falls back to its initial.
-  content.addEventListener?.('error', event => { if (event.target?.matches?.('.abyss-enemy-icon')) event.target.remove(); }, true);
+  const page = content.querySelector?.('.endgame-abyss');
+  const layer = content.querySelector?.('[data-abyss-layer]');
+  let opener = null;
+  const close = () => {
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+    globalThis.document?.documentElement.classList.remove('abyss-dialog-open');
+    opener?.focus?.();
+  };
+  const onKey = event => { if (event.key === 'Escape') close(); };
+  page?.addEventListener?.('error', event => { if (event.target?.matches?.('.abyss-enemy-icon, .abyss-dialog-icon img')) event.target.remove(); }, true);
+  page?.addEventListener?.('click', event => {
+    const button = event.target.closest?.('[data-abyss-enemy]');
+    if (button && layer) {
+      opener = button;
+      layer.querySelector('[data-abyss-dialog-body]').innerHTML = enemyDetails(button.dataset.abyssEnemy, { chamber: button.dataset.chamber, half: button.dataset.half, level: button.dataset.level });
+      layer.hidden = false;
+      globalThis.document?.documentElement.classList.add('abyss-dialog-open');
+      layer.querySelector('.abyss-dialog').scrollTop = 0;
+      layer.querySelector('[data-abyss-close]').focus();
+      return;
+    }
+    if (event.target.closest?.('[data-abyss-close]') || event.target === layer) close();
+  });
+  globalThis.addEventListener?.('keydown', onKey);
   const timer = setInterval(() => {
-    if (!body.isConnected) return clearInterval(timer);
+    if (!body.isConnected) { globalThis.removeEventListener?.('keydown', onKey); return clearInterval(timer); }
     stamp = now();
     if (stamp >= reset) {
       reset = abyssStatus(server, stamp).reset;
@@ -121,5 +171,5 @@ export function showAbyss(content, { back = '#guides', server = 'europe', now = 
       if (clock.textContent !== value) clock.textContent = value;
     }
   }, 1000);
-  return () => clearInterval(timer);
+  return () => { clearInterval(timer); globalThis.removeEventListener?.('keydown', onKey); globalThis.document?.documentElement.classList.remove('abyss-dialog-open'); };
 }

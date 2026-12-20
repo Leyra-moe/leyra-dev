@@ -47,3 +47,19 @@ test('standalone page retains its back navigation and returns its timer cleanup'
     assert.doesNotMatch(content.innerHTML, /<dialog/);
   } finally { clean(); }
 });
+
+test('enemy tiles open a detail window with sourced data only', async () => {
+  const { enemyDetails } = await import('../js/guide-abyss.mjs');
+  const { abyssEnemies } = await import('../js/abyss-enemies.mjs');
+  const markup = abyssContent('europe', utc('2026-12-19T13:00:00Z'));
+  for (const name of Object.keys(abyssEnemies)) assert.match(markup, new RegExp(`data-abyss-enemy="${name.replace(/[()]/g, '\\$&')}"`));
+  const lion = enemyDetails('Chimeric Winged Lion', { chamber: '1', half: 'First half', level: '95' });
+  assert.match(lion, /Chamber 1 · First half · Lv\. 95/);
+  assert.match(lion, /Thundercall/);
+  assert.match(lion, /Not published in a source we could verify yet\. Leaked numbers are left out\./);
+  assert.match(lion, /Team ideas for the first half/);
+  const archer = enemyDetails('Battle-Hardened Chimeric Volkodlak Archer', { chamber: '3', half: 'First half', level: '100' });
+  assert.doesNotMatch(archer, /class="abyss-res"/, 'no resistance table without a source');
+  for (const enemy of Object.values(abyssEnemies)) assert.ok(enemy.sources.length > 0);
+  assert.equal(enemyDetails('Unknown'), '');
+});

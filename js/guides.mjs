@@ -1,4 +1,4 @@
-import { showAbyss } from './guide-abyss.mjs?v=20261219.endgame-leyra2';
+import { showAbyss } from './guide-abyss.mjs?v=20261220.enemy-details';
 import { connectOnslaught, onslaughtPage } from './guide-onslaught.mjs?v=20261219.endgame-leyra2';
 import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
 import { compareForm, connectInsights } from './guide-insights.mjs?v=20261218.reader';
