@@ -1,6 +1,6 @@
 // Spiral Abyss enemy details for the guide's enemy window (rotation Dec 16, 2026 – Jan 16, 2027).
 // Resistances and mechanics: in-game enemy data and tutorial tips via Project Amber (gi.yatta.moe).
-// Glacial Wolf: official Stygian Onslaught preview. Volkodlak Archer: guides listed in its sources.
+// Glacial Wolf: official Stygian Onslaught preview. Volkodlak Archer (in-game Voywolf Hunter): wiki stats and guides.
 // Team ideas: genshin-build.com Spiral Abyss page (checked 17 Dec 2026), given per half.
 // Abyss HP is left out until a source that is not a leak publishes it.
 
@@ -59,15 +59,19 @@ export const abyssEnemies = {
     sources: [{ label: 'Official Stygian Onslaught preview', url: 'https://genshin.hoyoverse.com/en/news/detail/168316' }, wiki('Battle-Hardened_Glacial_Wolf')],
   },
   'Battle-Hardened Chimeric Volkodlak Archer': {
+    alias: 'Voywolf Hunter (Local Legend Furiosa)',
+    elements: ['Cryo'],
+    resistances: res([10, -20, 10, 10, 40, 40, 10, 40]),
     mechanics: [
       ['Hindering Roots', 'Creates one root while burrowing, or two roots that set up a rain of arrows.'],
       ['Damage window', 'Destroy the roots quickly to break the pattern and open a damage window. Area damage and fast target switching help.'],
+      ['Arrow Shower', 'Her resistances rise by 150% during the arrow shower. Destroying the roots cancels it and stuns her for 13 seconds.'],
       ['Ranged pressure', 'Strong ranged attacks; dodge them when you can. Stellar Glimmer teams work well here.'],
     ],
     sources: [
       { label: 'The Click · Imaginarium Theater bosses', url: 'https://www.theclick.gg/genshin-imaginarium-theater-october-2026-bosses/' },
       { label: 'Insider Gaming · Spiral Abyss 7.3', url: 'https://insider-gaming.com/genshin-impact-spiral-abyss-7-3-december/' },
-      wiki('Battle-Hardened_Chimeric_Volkodlak_Archer'),
+      wiki('Voywolf_Hunter'),
     ],
   },
   'Primo Geovishap (Cryo)': {

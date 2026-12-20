@@ -1,6 +1,6 @@
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { calendarTime, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
-import { abyssEnemies, abyssTeamsSource, challengeTarget, halfTeams, resistanceOrder } from './abyss-enemies.mjs?v=20261220.enemy-details';
+import { abyssEnemies, abyssTeamsSource, challengeTarget, halfTeams, resistanceOrder } from './abyss-enemies.mjs?v=20261220.archer-icon';
 import { withElements } from './guide-onslaught.mjs?v=20261219.endgame-leyra2';
 import { endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 
@@ -16,6 +16,8 @@ const enemyIcons = {
   'Immortal Construct': 'abyss/UI_MonsterIcon_Zharptitsa_02.webp',
   'Battle-Hardened Glacial Wolf': 'onslaught/glacial-wolf-icon.webp',
   'Primo Geovishap (Cryo)': 'abyss/UI_MonsterIcon_Drake_Primo_Rock.webp',
+  // In game this is the Voywolf Hunter's Local Legend form.
+  'Battle-Hardened Chimeric Volkodlak Archer': 'abyss/UI_MonsterIcon_Volkodlak_Greyhound.webp',
 };
 const half = (label, name, chamber = 0, level = '') => {
   const icon = enemyIcons[name];

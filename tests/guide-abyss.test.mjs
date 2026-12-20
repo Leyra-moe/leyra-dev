@@ -58,8 +58,8 @@ test('enemy tiles open a detail window with sourced data only', async () => {
   assert.match(lion, /Thundercall/);
   assert.match(lion, /Not published in a source we could verify yet\. Leaked numbers are left out\./);
   assert.match(lion, /Team ideas for the first half/);
-  const archer = enemyDetails('Battle-Hardened Chimeric Volkodlak Archer', { chamber: '3', half: 'First half', level: '100' });
-  assert.doesNotMatch(archer, /class="abyss-res"/, 'no resistance table without a source');
+  const wolf = enemyDetails('Battle-Hardened Glacial Wolf', { chamber: '2', half: 'Second half', level: '98' });
+  assert.doesNotMatch(wolf, /class="abyss-res"/, 'no resistance table without a source');
   for (const enemy of Object.values(abyssEnemies)) assert.ok(enemy.sources.length > 0);
   assert.equal(enemyDetails('Unknown'), '');
 });

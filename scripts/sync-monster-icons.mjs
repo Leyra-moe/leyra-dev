@@ -11,6 +11,7 @@ export const monsterIcons = [
   'UI_MonsterIcon_Zharptitsa_02',
   'UI_MonsterIcon_Drake_Primo_Rock',
   'UI_MonsterIcon_Watcher_Primo_01',
+  'UI_MonsterIcon_Volkodlak_Greyhound',
 ];
 
 await mkdir(dir, { recursive: true });
