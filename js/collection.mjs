@@ -1,8 +1,9 @@
+import { collectionCharacterIdentity, collectionCharacterProgress, collectionRosterIds } from './collection-roster.mjs?v=20261220.collection-roster';
 import { collectionGridSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { createTravelerDraft, travelerDraftChanges } from './collection-editor.mjs?v=20261208.public-skeleton-parity';
-import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
+import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261219.leyra-dev';
@@ -34,9 +35,6 @@ function mountCollectionIcons(grid) {
   }
   for (const item of collectionIcons.values()) if (!item.isConnected && item.parentNode) item.remove();
 }
-
-// Exclude the Miliastra avatars from Collection without changing saved data.
-const visibleCollectionCharacter = id => !/^(?:c-)?1000011[78](?:-\d+)?$/.test(String(id));
 
 function groupBy(values, key) {
   const groups = new Map();
@@ -497,18 +495,13 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     if (entry) void syncCollection(entry, scopeVersion);
   });
 
-  function owned(item, copies, builds) {
-    if (section === 'characters' && item.id === travelerId) return true;
-    return section === 'characters' ? data.collection.characters[item.id]?.owned ?? Boolean(builds.length) :
-      Boolean(copies.length || builds.length);
-  }
 
   function index() {
     const copies = groupBy(Object.entries(data.collection.weapons), ([, copy]) => copy.weaponId);
     const observations = data.showcase ?? [];
-    const builds = groupBy(observations.filter(build => section === 'characters' ? visibleCollectionCharacter(build.characterId) : build.weapon?.itemId),
-      build => section === 'characters' ? travelerIdentity(build.characterId) : String(build.weapon.itemId));
-    const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters).filter(visibleCollectionCharacter).map(travelerIdentity) : [...copies.keys()];
+    const builds = groupBy(observations.filter(build => section === 'characters' ? build.characterId : build.weapon?.itemId),
+      build => section === 'characters' ? collectionCharacterIdentity(build.characterId) : String(build.weapon.itemId));
+    const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters).map(collectionCharacterIdentity) : [...copies.keys()];
     const items = new Map([...new Set([...fallbackIds, ...builds.keys()])].map(id => {
       const entry = builds.get(id)?.[0];
       return [id, { id, name: (section === 'characters' ? entry?.name : entry?.weapon?.name) ?? id }];
@@ -527,6 +520,8 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
   function render() {
     if (!isCurrent() || !data) return;
     const { items, builds, copies } = index();
+    const progress = collectionCharacterProgress(data.collection.characters, data.showcase);
+    const owned = (item, copies, builds) => section === 'characters' ? progress.owned(item.id) : Boolean(copies.length || builds.length);
     const search = get('[data-search]').value.trim().toLowerCase();
     const filter = filters[section];
     grid.dataset.collectionSection = section;
@@ -551,12 +546,12 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
       return;
     }
     delete grid.dataset.loadingSkeleton;
-    const catalogueIds = catalogue && [...new Set(catalogue.map(item => section === 'characters' ? travelerIdentity(item.id) : item.id))];
+    const catalogueIds = catalogue && Array.from(section === 'characters' ? collectionRosterIds(catalogue) : new Set(catalogue.map(item => item.id)));
     get('[data-count]').textContent = catalogueIds
       ? `${catalogueIds.filter(id => owned(items.get(id), copies.get(id) ?? [], builds.get(id) ?? [])).length} / ${catalogueIds.length} owned`
       : '';
     const releaseOrder = new Map((catalogue ?? []).map((item, index) =>
-      [section === 'characters' ? travelerIdentity(item.id) : item.id, index]));
+      [section === 'characters' ? collectionCharacterIdentity(item.id) : item.id, index]));
     const rows = [];
     for (const item of [...items.values()].sort((a,b) =>
       Number(a.id === travelerId) - Number(b.id === travelerId) ||
@@ -589,7 +584,7 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
         const selectedTravelerElement = selectedElements.size === 1 ? [...selectedElements][0] : '';
         const shown = isTraveler ? { level:travelerCollectionLevel(data.collection.characters) ?? observed?.level,
           constellation:selectedTravelerElement ? knownTravelerForms.get(selectedTravelerElement) :
-            knownTravelerForms.size === 1 ? knownTravelerForms.values().next().value : undefined } : { ...observed, ...row };
+            knownTravelerForms.size === 1 ? knownTravelerForms.values().next().value : undefined } : { ...observed, ...row, level: row?.level ?? observed?.level ?? progress.level(item.id) };
         const portrait = isTraveler ? travelerPortraitFiles.map((file, i) =>
           `<img draggable="false" class="collection-traveler-half collection-traveler-half--${i}" data-collection-icon="${gameAsset(file)}" alt="" loading="lazy" width="128" height="128">`).join('') :
           image ? `<img draggable="false" data-collection-icon="${image}" alt="" loading="lazy" width="128" height="128">` : '';
@@ -640,7 +635,7 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     if (category === section) render();
     try {
       catalogues[category] = (await publishedCatalogue(category))
-        .filter(item => category !== 'characters' || visibleCollectionCharacter(item.id))
+        .filter(item => category !== 'characters' || !/^1000011[78]-/.test(String(item.id)))
         .map(item => ({
           ...item, id: (category === 'characters' ? 'c-' : '') + item.id,
         }));
