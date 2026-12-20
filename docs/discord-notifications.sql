@@ -27,7 +27,7 @@ begin
     body := jsonb_build_object(
       'username', 'Leyra Console',
       'allowed_mentions', jsonb_build_object('parse', '[]'::jsonb),
-      'content', format('New %s · %s · https://leyra-org.github.io/leyra-dev/admin/%s',
+      'content', format('New %s · %s · https://leyra-moe.github.io/leyra-dev/admin/%s',
         v_kind, coalesce(to_jsonb(new)->>'category', 'Other'), v_section)));
   return new;
 exception when others then

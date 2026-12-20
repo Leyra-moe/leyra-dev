@@ -4,7 +4,7 @@ import { weapons, testLoadouts } from './team-test-loadouts.mjs?v=20261203.signa
 import { characters } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { routeHref } from './routes.mjs?v=20261219.endgame-pages';
+import { routeHref } from './routes.mjs?v=20261220.moe-host';
 import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
 import { roles as tierRoles, tiers as tierNames } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 

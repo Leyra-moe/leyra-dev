@@ -1,5 +1,5 @@
 import { createDemoApi } from './demo-owner.mjs?v=20261214.dev-owner-auto';
-import { isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
+import { isDevWriteLocation } from './dev-supabase.mjs?v=20261220.moe-host';
 
 function storage(name) { try { return globalThis[name]; } catch { return undefined; } }
 // This only selects the local simulator on the exact Dev project URL.

@@ -5,7 +5,7 @@ import { directoryProfiles, openDevShowcaseUid } from '../js/dev-showcase.mjs';
 test('a submitted UID uses the normal import on the isolated Dev site', async () => {
   const calls=[];
   const api=async (...args)=>{calls.push(args);return {id:'p-test'};};
-  await openDevShowcaseUid(api,'700000001',new URL('https://leyra-org.github.io/leyra-dev/showcase'));
+  await openDevShowcaseUid(api,'700000001',new URL('https://leyra-moe.github.io/leyra-dev/showcase'));
   assert.deepEqual(calls,[['import',{uid:'700000001'}]]);
 });
 test('a different host never enters the Dev import flow', async () => {

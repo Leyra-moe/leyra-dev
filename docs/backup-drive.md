@@ -17,7 +17,7 @@ intact and retries with backoff. Older backups outside that folder remain where 
 2. Configure Google Auth Platform branding and audience. While the app is in
    Testing, add the Google accounts that should test it as test users.
 3. Create an OAuth client of type **Web application**. Add
-   `https://leyra-org.github.io` to **Authorized JavaScript origins** (no path).
+   `https://leyra-moe.github.io` to **Authorized JavaScript origins** (no path).
 4. Set `driveClientId` in `js/settings-backup-drive.mjs` to the public client ID
    ending in `.apps.googleusercontent.com`. Do not add a client secret or tokens.
    Bump the Drive module URL in `js/settings-backup.mjs` and refresh the

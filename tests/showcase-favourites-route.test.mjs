@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { currentRoute, linkRoute, normalizeLegacyRoute, routeHref } from '../js/routes.mjs';
 
-const origin = 'https://leyra-org.github.io';
+const origin = 'https://leyra-moe.github.io';
 const prefix = '/leyra-dev';
 const setLocation = path => { globalThis.location = new URL(prefix + path, origin); };
 

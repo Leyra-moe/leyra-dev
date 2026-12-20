@@ -156,8 +156,8 @@ export async function fetchArchiveHistory(signal, fetcher = fetch) {
   const bundled = new URL('../assets/event-archive/history.json', import.meta.url);
   // A scheduled bot commit does not republish branch-based GitHub Pages. On Dev
   // read the durable journal directly, with the deployed snapshot as fallback.
-  const urls = bundled.hostname === 'leyra-org.github.io'
-    ? ['https://raw.githubusercontent.com/Leyra-org/leyra-dev/main/assets/event-archive/history.json', bundled]
+  const urls = ['leyra-moe.github.io', 'leyra-org.github.io'].includes(bundled.hostname)
+    ? ['https://raw.githubusercontent.com/Leyra-moe/leyra-dev/main/assets/event-archive/history.json', bundled]
     : [bundled];
   for (const url of urls) {
     try {

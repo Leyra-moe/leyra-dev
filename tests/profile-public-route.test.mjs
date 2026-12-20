@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { currentRoute, normalizeLegacyRoute, routeHref } from '../js/routes.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const base = 'https://leyra-org.github.io/leyra-dev/';
+const base = 'https://leyra-moe.github.io/leyra-dev/';
 const scripts = path => [...read(path).matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 
 test('new name URLs work on reload and legacy profile URLs normalize without altering the username', () => {

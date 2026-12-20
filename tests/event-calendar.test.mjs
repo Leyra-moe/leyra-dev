@@ -59,11 +59,11 @@ test('feed accepts event covers only from known image hosts', () => {
 });
 
 test('legacy Progress links map to standalone Events with the query retained', async () => {
-  globalThis.location = new URL('https://leyra-org.github.io/leyra-dev/');
+  globalThis.location = new URL('https://leyra-moe.github.io/leyra-dev/');
   const { currentRoute, routeHref } = await import('../js/routes.mjs');
   assert.equal(routeHref('#tools/events?keep=1'),'/leyra-dev/events?keep=1');
   assert.equal(routeHref('#progress/events?keep=1'),'/leyra-dev/events?keep=1');
-  assert.equal(currentRoute(new URL('https://leyra-org.github.io/leyra-dev/events?keep=1')),'#events?keep=1');
+  assert.equal(currentRoute(new URL('https://leyra-moe.github.io/leyra-dev/events?keep=1')),'#events?keep=1');
   assert.equal(routeHref('#tools'),'/leyra-dev/progress');
 });
 

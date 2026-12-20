@@ -2,7 +2,7 @@
 
 Staging front end for Leyra. Production is [leyra.org](https://leyra.org/). GitHub Pages uses a separate Leyra Dev project for account sessions and application data. No production user records are copied. The public game catalogue may still be read from its original public endpoint until Dev has its own catalogue snapshot.
 
-Discord sign-in requires the Discord provider to be configured in the Dev project. The site and return URL are https://leyra-org.github.io/leyra-dev/. The Console requires a signed-in Dev Owner or Developer, just like production. Permissions are enforced by the Dev backend. Fictional player profiles can be viewed separately in Showcase.
+Discord sign-in requires the Discord provider to be configured in the Dev project. The site and return URL are https://leyra-moe.github.io/leyra-dev/. The Console requires a signed-in Dev Owner or Developer, just like production. Permissions are enforced by the Dev backend. Fictional player profiles can be viewed separately in Showcase.
 
 ## Leaderboard scoring v2
 

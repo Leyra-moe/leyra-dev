@@ -1,4 +1,4 @@
-import { isDevWriteLocation } from './dev-supabase.mjs?v=20261206.isolated-dev';
+import { isDevWriteLocation } from './dev-supabase.mjs?v=20261220.moe-host';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 
 // The isolated database keeps these six synthetic profiles for ranking tests.

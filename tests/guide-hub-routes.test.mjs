@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { currentRoute, routeHref } from '../js/routes.mjs';
 
-const root='https://leyra-org.github.io/leyra-dev';
+const root='https://leyra-moe.github.io/leyra-dev';
 test('guide routes separate the hub, roster and character guides and preserve legacy links', () => {
   globalThis.location=new URL(root+'/');
   const cases=[

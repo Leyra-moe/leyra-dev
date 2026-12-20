@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoShelves } from '../js/showcase-demo.mjs';
 
 test('Demo mode is scoped to the Dev Pages project', () => {
-  assert.equal(isShowcaseDemoHost({hostname:'leyra-org.github.io',pathname:'/leyra-dev/showcase'}), true);
+  assert.equal(isShowcaseDemoHost({hostname:'leyra-moe.github.io',pathname:'/leyra-dev/showcase'}), true);
   assert.equal(isShowcaseDemoHost({hostname:'leyraindex.github.io',pathname:'/leyra-dev/showcase'}), true);
-  assert.equal(isShowcaseDemoHost({hostname:'leyra-org.github.io',pathname:'/leyra-dev-other/showcase'}), false);
+  assert.equal(isShowcaseDemoHost({hostname:'leyra-moe.github.io',pathname:'/leyra-dev-other/showcase'}), false);
   assert.equal(isShowcaseDemoHost({hostname:'leyraindex.github.io',pathname:'/leyra-dev-other/showcase'}), false);
   assert.equal(isShowcaseDemoHost({hostname:'leyra.org',pathname:'/showcase'}), false);
 });

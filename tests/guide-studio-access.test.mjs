@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { currentGuideActor, canOpenGuideStudio } from '../js/guide-access.mjs';
 import { currentRoute, routeHref } from '../js/routes.mjs';
 
-const devOrigin = 'https://leyra-org.github.io';
+const devOrigin = 'https://leyra-moe.github.io';
 const url = path => new URL(devOrigin + '/leyra-dev' + path);
 test('Studio has a separate route and old Studio links preserve editor state', () => {
   globalThis.location = url('/');

@@ -96,7 +96,7 @@ test('Dev does not reuse production OAuth on either origin', async ()=>{
     globalThis.location = {origin:'https://leyra.org'};
     let {driveClientId} = await import('../js/settings-backup-drive.mjs?test=main');
     assert.equal(driveClientId,'');
-    globalThis.location = {origin:'https://leyra-org.github.io'};
+    globalThis.location = {origin:'https://leyra-moe.github.io'};
     ({driveClientId} = await import('../js/settings-backup-drive.mjs?test=dev'));
     assert.equal(driveClientId,'');
   } finally { if (previous === undefined) delete globalThis.location; else globalThis.location = previous; }

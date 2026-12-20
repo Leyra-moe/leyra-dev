@@ -1,6 +1,6 @@
 import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261218.guide-hub';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { linkRoute, navigate } from './routes.mjs?v=20261219.endgame-pages';
+import { linkRoute, navigate } from './routes.mjs?v=20261220.moe-host';
 import { escapeText } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { connectPrivacy } from './account-privacy.mjs?v=20261209.inline-showcase-save';
 import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261218.clean-card-backdrop';

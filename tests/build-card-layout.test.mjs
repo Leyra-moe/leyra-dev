@@ -50,13 +50,13 @@ test('Dev Build Cards and PNG markup display Beta right after the Leyra wordmark
   const at = (hostname, pathname) =>
     Object.defineProperty(globalThis, 'location', { configurable: true, value: { hostname, pathname } });
   try {
-    for (const host of ['leyra-org.github.io', 'leyraindex.github.io']) {
+    for (const host of ['leyra-moe.github.io', 'leyraindex.github.io']) {
       at(host, '/leyra-dev/showcase/712345678');
       for (const interactive of [true, false]) {
         assert.match(personalCard(build, {}, interactive), /<span class="card-footer-brand"><img[^>]*> Leyra\.<span class="card-beta-badge">Beta<\/span><\/span>/);
       }
     }
-    for (const [hostname, pathname] of [['leyra.org', '/showcase/712345678'], ['leyra-org.github.io', '/other-site']]) {
+    for (const [hostname, pathname] of [['leyra.org', '/showcase/712345678'], ['leyra-moe.github.io', '/other-site']]) {
       at(hostname, pathname);
       assert.doesNotMatch(personalCard(build, {}), /card-beta-badge/);
     }

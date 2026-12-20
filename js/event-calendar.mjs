@@ -4,7 +4,7 @@ import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.rew
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261219.leyra-dev';
 import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
-import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261208.public-skeleton-parity';
+import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261220.moe-host';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.public-skeleton-parity';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.public-skeleton-parity';
@@ -79,8 +79,8 @@ function coverSource(url, archiveVersion) {
   if (archivePath) {
     const local = new URL('../' + archivePath, import.meta.url);
     // Scheduled commits can reach GitHub before GitHub Pages republishes.
-    const raw = local.hostname === 'leyra-org.github.io' ?
-      'https://raw.githubusercontent.com/Leyra-org/leyra-dev/main/' + archivePath : '';
+    const raw = ['leyra-moe.github.io', 'leyra-org.github.io'].includes(local.hostname) ?
+      'https://raw.githubusercontent.com/Leyra-moe/leyra-dev/main/' + archivePath : '';
     return `src="${esc(local.href)}" data-archive-raw="${esc(raw)}" data-cover-src="${esc(url)}"
       onerror="if(this.dataset.archiveRaw){this.src=this.dataset.archiveRaw;this.dataset.archiveRaw=''}else{this.onerror=null;this.src=this.dataset.coverSrc}"`;
   }

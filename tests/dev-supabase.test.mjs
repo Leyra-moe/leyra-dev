@@ -7,7 +7,7 @@ test('demo is scoped to the exact Dev project path',()=>{
   assert.equal(isDevWriteLocation(new URL(devSite)),true);
   assert.equal(isDevWriteLocation(new URL('./showcase',devSite)),true);
   assert.equal(isDevWriteLocation(new URL('https://leyra.org/leyra-dev/')),false);
-  assert.equal(isDevWriteLocation(new URL('https://leyra-org.github.io/leyra-dev-other/')),false);
+  assert.equal(isDevWriteLocation(new URL('https://leyra-moe.github.io/leyra-dev-other/')),false);
 });
 
 test('owner simulation never sends traffic and does not issue access tokens',async t=>{

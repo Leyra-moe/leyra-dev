@@ -67,4 +67,4 @@ Both call `public_rankings(p_operation, p_data)` (service role only). The old `b
 
 ## 5. Dev preview
 
-`leyra-org.github.io/leyra-dev` never writes. The editor loads `js/ranking-profiles-v2.mjs`, previews 30 fictional builds per ranking, stores drafts in `localStorage` (`leyra:ranking-profile-drafts`) and exports a profile as JSON for production.
+`leyra-moe.github.io/leyra-dev` never writes. The editor loads `js/ranking-profiles-v2.mjs`, previews 30 fictional builds per ranking, stores drafts in `localStorage` (`leyra:ranking-profile-drafts`) and exports a profile as JSON for production.
