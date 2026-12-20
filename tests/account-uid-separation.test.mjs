@@ -13,10 +13,12 @@ test('delete Leyra account is an Owner-only console action even before profile i
    link:()=>'',button:(operation,id)=>operation+':'+id+';',assignableRoles:['Member','Developer'],
    canManageAccount:(actor,target)=>target!=='Owner'&&(actor==='Owner'||target==='Member')
  });
- assert.match(actions('users',{id:'fixture',role:'Member'},'Owner').management,/delete-account:fixture/);
- assert.doesNotMatch(actions('users',{id:'fixture',role:'Member'},'Developer').management,/delete-account/);
- assert.doesNotMatch(actions('users',{id:'fixture',role:'Owner'},'Owner').management,/delete-account/);
- assert.doesNotMatch(actions('roles',{id:'fixture',role:'Member'},'Owner').management,/delete-account/);
+ const owner=actions('users',{id:'fixture',role:'Member'},'Owner');
+ assert.match(owner.limited,/delete-account:fixture/);
+ assert.doesNotMatch(owner.permissions,/delete-account/);
+ assert.doesNotMatch(actions('users',{id:'fixture',role:'Member'},'Developer').limited,/delete-account/);
+ assert.doesNotMatch(actions('users',{id:'fixture',role:'Owner'},'Owner').limited,/delete-account/);
+ assert.doesNotMatch(actions('roles',{id:'fixture',role:'Member'},'Owner').limited,/delete-account/);
 });
 test('self-service and tickets do not offer deletion of a public UID profile',()=>{
  assert.doesNotMatch(read('index.html'),/Also remove my verified public showcases/);
