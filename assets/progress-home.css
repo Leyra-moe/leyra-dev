@@ -1,154 +1,129 @@
-/* Only the Progress overview uses the wide landing layout. */
-#content[data-page="tools"]:has(> .progress-hub) { width:min(var(--leyra-wide-page-max,1800px),calc(100% - 40px)); }
-@media (max-width:1050px) { #content[data-page="tools"]:has(> .progress-hub) { width:calc(100% - 28px); } }
-.progress-hub { --progress-ink:#f7efff; --progress-muted:#cec1db; display:grid; gap:clamp(16px,2.1vw,30px); }
-.progress-hub-kicker { display:inline-flex; align-items:center; gap:.42rem; color:var(--tool-accent,#dfc4ff);
-  font-size:.73rem; font-weight:740; letter-spacing:.11em; text-transform:uppercase; }
-.progress-hub-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,1.35vw,22px); }
-.progress-hub-card { --tool-accent:#d9b7fa; --tool-base:#23192e; --tool-glow:#4b2d62;
-  display:grid; grid-template-rows:1fr auto; min-width:0; overflow:hidden; border-radius:15px;
-  border:1px solid color-mix(in srgb,var(--tool-accent) 32%,#2b2239);
-  background:radial-gradient(ellipse at 92% 38%,var(--tool-glow),transparent 64%),var(--tool-base);
-  color:var(--progress-ink); text-decoration:none; }
-.progress-hub-collection { --tool-accent:#a8e1d7; --tool-base:#19252e; --tool-glow:#244b4f; }
-.progress-hub-calculator { --tool-accent:#f0d7a3; --tool-base:#262024; --tool-glow:#534028; }
-.progress-hub-achievements { --tool-accent:#f1bdd4; --tool-base:#29202e; --tool-glow:#563245; }
+/* Landing only. Individual tools retain their own page layouts. */
+#content[data-page="tools"]:has(> .progress-hub) {
+  width:min(1160px,calc(100% - 32px));
+}
+.progress-hub {
+  --progress-ink:#f7efff;
+  --progress-muted:#cec1db;
+  display:grid;
+  gap:clamp(16px,2.4vw,27px);
+}
+.progress-hub-heading { padding-block:clamp(8px,2vw,20px) 2px; }
+.progress-hub-heading h1 {
+  margin:.16rem 0 .4rem;
+  font-size:clamp(2rem,4vw,3rem);
+  line-height:1.04;
+  letter-spacing:-.04em;
+}
+.progress-hub-heading > p:last-child {
+  margin:0;
+  color:var(--progress-muted);
+  font-size:.96rem;
+}
+.progress-hub-kicker {
+  margin:0;
+  color:#d5b9ef;
+  text-transform:uppercase;
+  font-size:.72rem;
+  letter-spacing:.12em;
+  font-weight:700;
+}
+.progress-hub-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.progress-hub-secondary > h2 { margin:0 0 .6rem; color:var(--progress-ink); font-size:1rem; }
+.progress-hub-card {
+  --tool-accent:#d9b7fa;
+  --tool-base:#221b31;
+  display:grid;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-width:0;
+  border-radius:17px;
+  border:1px solid #d6bded30;
+  background:linear-gradient(112deg,var(--tool-base),#191622);
+  color:var(--progress-ink);
+  text-decoration:none;
+}
+.progress-hub-collection { --tool-accent:#a8e1d7; --tool-base:#1a2931; }
+.progress-hub-calculator { --tool-accent:#f0d7a3; --tool-base:#27202a; }
+.progress-hub-achievements { --tool-accent:#f1bdd4; --tool-base:#292033; }
 a.progress-hub-card:hover { border-color:var(--tool-accent); }
 a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outline-offset:3px; }
-.progress-hub-body { position:relative; isolation:isolate; overflow:hidden; display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(60px,31%); gap:.45rem;
-  padding:clamp(.85rem,2.1vw,1.8rem); min-height:clamp(155px,13vw,205px); min-width:0; }
-.progress-hub-copy { position:relative; z-index:1; min-width:0; }
-.progress-hub-copy h2 { font-size:clamp(1.5rem,2.4vw,2.5rem); margin:0 0 .55rem; line-height:1.12; color:var(--progress-ink); overflow-wrap:anywhere; }
-.progress-hub-copy p { margin:0; color:var(--progress-muted); font-size:clamp(.94rem,1.12vw,1.08rem); line-height:1.4; max-width:41ch; }
-.progress-hub-tags { display:flex; flex-wrap:wrap; gap:.3rem; padding:0; margin:.75rem 0 0; list-style:none; }
-.progress-hub-tags li { font-size:.79rem; color:#eee0f4; padding:.2rem .43rem; background:#16102070; border:1px solid #eee4fb2c; border-radius:999px; }
-.progress-hub-art { display:grid; place-items:center; min-width:0; }
-.progress-hub-art::before { content:""; width:min(100%,165px); aspect-ratio:165 / 135; }
-.progress-hub-foot { display:flex; justify-content:space-between; align-items:center; gap:.55rem; padding:.68rem clamp(.85rem,2.1vw,1.8rem);
-  border-top:1px solid #eee4ff20; background:#14101a81; color:var(--tool-accent); font-size:.95rem; font-weight:700; }
-.progress-hub-loading .progress-hub-copy h2 .skeleton-title { display:block; width:80%; height:1em; }
-.progress-hub-loading .progress-hub-copy p .skeleton-line { display:block; width:100%; height:1em; }
-.progress-hub-loading .progress-hub-tags li { min-width:3rem; }
-@media (max-width:740px) { .progress-hub-grid { grid-template-columns:minmax(0,1fr); } }
-@media (max-width:390px) { .progress-hub-body { grid-template-columns:minmax(0,1fr) 25%; } }
-
-/* Watermarks cover the right side without changing the existing card grid. */
-.progress-hub-game-icon {
-  position:absolute; inset:50% -1% auto auto; transform:translateY(-50%);
-  display:block; width:clamp(195px,48%,365px); height:auto;
-  opacity:.25; mask-image:linear-gradient(90deg,transparent 0%,#000 38%);
-  pointer-events:none; user-select:none;
+.progress-hub-primary { min-height:200px; grid-template-rows:auto 1fr; }
+.progress-hub-primary .progress-hub-game-icon {
+  position:absolute;
+  z-index:-1;
+  inset:auto -6px -14px auto;
+  width:clamp(100px,24vw,180px);
+  height:auto;
+  opacity:.22;
+  mask-image:radial-gradient(ellipse at 68% 52%,#000 29%,transparent 73%);
 }
-@media (max-width:740px) {
-  .progress-hub-game-icon { right:-8%; width:clamp(155px,52%,275px); opacity:.19; }
+.progress-hub-primary .progress-live-head { margin:0; padding:16px 54px 0 16px; }
+.progress-hub-primary .progress-live { padding:12px 16px 16px; max-width:32rem; }
+.progress-hub-primary .progress-hub-foot {
+  position:absolute;
+  inset:16px 15px auto auto;
 }
-
-/* Progress has its own palette, on the same shared hero geometry. */
-.progress-hub > .reference-hero {
-  border-color:#c5a4ec48;
-  background:
-    radial-gradient(ellipse at 87% 48%,#59416d80,transparent 58%),
-    radial-gradient(ellipse at 100% 100%,#3156517a,transparent 62%),
-    linear-gradient(110deg,#1d172b 7%,#261d38 58%,#232c3d);
+.progress-hub-foot { display:grid; place-items:center; color:var(--tool-accent); }
+.progress-live-head {
+  min-width:0;
+  display:flex;
+  align-items:flex-start;
+  gap:.35rem .65rem;
+  flex-wrap:wrap;
 }
-.progress-hub > .reference-hero::before {
-  opacity:.33;
-  background-size:177px 159px,233px 213px;
-  mask-image:linear-gradient(90deg,transparent 35%,#000 85%);
+.progress-live-head h2 { margin:0; font-size:clamp(1.02rem,2.1vw,1.3rem); color:var(--progress-ink); }
+.progress-live-badge {
+  flex:0 1 auto;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid #ddd0eb32;
+  color:var(--progress-muted);
+  font-size:.72rem;
 }
-.progress-hub > .reference-hero::after {
-  content:""; position:absolute; inset:0 0 0 34%; z-index:-1; pointer-events:none; opacity:.72;
-  background:url('home/progress/adventurers-compass.svg') no-repeat 94% center / min(97%,35rem) auto;
-  mask-image:linear-gradient(90deg,transparent,#000 38%);
-}
-.progress-hub > .reference-hero > .reference-hero-kicker { color:#dac2fb; }
-.progress-hub > .reference-hero > p { color:#d5c9e6; }
-@media (max-width:740px) {
-  .progress-hub > .reference-hero::after {
-    inset-inline-start:24%; opacity:.38; background-position:right -55px center;
-    background-size:max(100%,17rem) auto;
-  }
-}
-
-/* ===== Progress hub v2: live summaries from each tool ===== */
-.progress-hub-v2 .progress-hub-grid { gap:14px; }
-.progress-hub-v2 .progress-hub-card {
-  position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; min-height:230px;
-  text-decoration:none; color:var(--progress-ink); border-radius:20px;
-}
-.progress-hub-v2 .progress-hub-game-icon { position:absolute; z-index:-1; right:-4%; top:50%; transform:translateY(-58%); width:clamp(150px, 34%, 250px); height:auto; opacity:.16; pointer-events:none; }
-.progress-live-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:20px 22px 0; }
-.progress-live-head h2 { margin:0; font-size:clamp(1.15rem, 1.5vw, 1.45rem); color:var(--tool-accent); }
-.progress-live-badge { padding:3px 10px; border-radius:999px; font-size:.74rem; color:#eee0f4; background:#16102080; border:1px solid #eee4fb2c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:50%; }
-.progress-live { flex:1; display:grid; align-content:start; gap:10px; padding:12px 22px 18px; max-width:560px; }
-.progress-live-big { font-size:clamp(2rem, 3.2vw, 2.9rem); font-weight:800; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
-.progress-live-big small { margin-left:6px; font-size:.42em; font-weight:600; letter-spacing:0; color:var(--progress-muted); }
-.progress-live-bar { display:block; height:8px; border-radius:99px; background:#ffffff14; overflow:hidden; }
+.progress-live { min-width:0; display:grid; align-content:start; gap:7px; }
+.progress-live-big { font-size:clamp(1.7rem,3vw,2.6rem); font-weight:760; line-height:1; font-variant-numeric:tabular-nums; }
+.progress-live-big small { margin-left:.25em; font-size:.47em; font-weight:600; color:var(--progress-muted); }
+.progress-live-bar { display:block; height:6px; border-radius:99px; background:#ffffff18; overflow:hidden; }
 .progress-live-bar i { display:block; height:100%; border-radius:inherit; background:var(--tool-accent); }
-.progress-live-bar.is-gold i { background:linear-gradient(90deg, #f3cd6b, #ffb35c); }
-.progress-live-bar.is-hot i { background:linear-gradient(90deg, #ffb35c, #ff6f8a); }
-.progress-live-bar.is-pink i { background:linear-gradient(90deg, #f1bdd4, #c6a9ff); }
-.progress-live-bar.is-mint i { background:linear-gradient(90deg, #a8e1d7, #7fd3ff); }
-.progress-live-row { color:var(--progress-muted); font-size:.9rem; line-height:1.4; }
+.progress-live-bar.is-gold i { background:#eac67e; }
+.progress-live-bar.is-hot i { background:#f49e88; }
+.progress-live-row { color:var(--progress-muted); font-size:.83rem; line-height:1.4; }
 .progress-live-row b { color:var(--progress-ink); }
-.progress-live-pity { display:grid; grid-template-columns:5.5rem minmax(0, 1fr) 4.2rem; align-items:center; gap:10px; font-size:.86rem; color:var(--progress-muted); }
-.progress-live-pity b { text-align:right; color:var(--progress-ink); font-size:1.05rem; font-variant-numeric:tabular-nums; }
-.progress-live-pity b small { color:var(--progress-muted); font-weight:500; font-size:.75em; }
-.progress-live-empty { margin:0; color:var(--progress-muted); font-size:.95rem; line-height:1.45; max-width:40ch; }
-.progress-live-cta { justify-self:start; padding:6px 12px; border-radius:10px; font-size:.85rem; font-weight:650; color:var(--tool-accent);
-  background:color-mix(in srgb, var(--tool-accent) 12%, transparent); border:1px solid color-mix(in srgb, var(--tool-accent) 35%, transparent); }
-.progress-live-skeleton { display:grid; gap:10px; }
-.progress-live-skeleton .skeleton-shape { display:block; height:2.2rem; width:45%; border-radius:8px; }
-.progress-live-skeleton .skeleton-shape + .skeleton-shape { height:8px; width:80%; }
-.progress-hub-v2 .progress-hub-foot { margin-top:auto; }
-@media (max-width:740px) {
-  .progress-hub-v2 .progress-hub-card { min-height:0; }
-  .progress-live-head { padding:16px 16px 0; }
-  .progress-live { padding:10px 16px 14px; }
-  .progress-hub-v2 .progress-hub-game-icon { width:120px; right:-6%; }
+.progress-live-pity { display:grid; grid-template-columns:4.7rem minmax(0, 1fr) 3.5rem; align-items:center; gap:7px; font-size:.8rem; color:var(--progress-muted); }
+.progress-live-pity b { text-align:right; color:var(--progress-ink); font-variant-numeric:tabular-nums; }
+.progress-live-pity b small { color:var(--progress-muted); font-weight:500; }
+.progress-live-empty { margin:0; color:var(--progress-muted); font-size:.9rem; line-height:1.45; }
+.progress-live-cta { justify-self:start; color:var(--tool-accent); font-size:.85rem; font-weight:650; }
+.progress-live-skeleton { display:grid; gap:8px; }
+.progress-live-skeleton .skeleton-shape { display:block; height:1.7rem; width:45%; border-radius:7px; }
+.progress-live-skeleton .skeleton-shape + .skeleton-shape { height:6px; width:70%; }
+.progress-hub-compact {
+  grid-template-columns:36px minmax(0,1fr) 20px;
+  grid-template-rows:auto auto;
+  align-content:start;
+  align-items:center;
+  gap:.25rem .7rem;
+  padding:11px 12px;
 }
-.progress-live-faces { display:flex; align-items:center; }
-.progress-live-faces img, .progress-live-faces span { width:44px; height:44px; margin-right:-8px; border-radius:50%; object-fit:cover; border:2px solid var(--tool-base); background:#2b2235; }
-.progress-live-faces span { display:grid; place-items:center; font-size:.8rem; font-weight:700; color:var(--progress-muted); }
-
-/* Cards match the calm banners: dark gradient, a soft glow in the tool's colour, stars and a gold frame. */
-.progress-hub-v2 .progress-hub-card {
-  --dch-gold:#d9bf86;
-  border:1px solid #c6a9ff2e;
-  background:
-    radial-gradient(55% 110% at 88% 40%, color-mix(in srgb, var(--tool-accent) 20%, transparent), transparent 70%),
-    radial-gradient(80% 140% at 0% 100%, #2a1d46 0%, transparent 60%),
-    linear-gradient(100deg, #150f22, #1b132d 60%, #1d1530);
-  box-shadow:0 22px 50px -34px #000;
+.progress-hub-compact .progress-hub-game-icon { grid-area:1 / 1 / 3 / 2; width:32px; height:32px; object-fit:contain; }
+.progress-hub-compact .progress-live-head { grid-area:1 / 2 / 2 / 3; }
+.progress-hub-compact .progress-live-head h2 { font-size:.97rem; }
+.progress-hub-compact .progress-live { grid-area:2 / 2 / 3 / 3; gap:3px; }
+.progress-hub-compact .progress-hub-foot { grid-area:1 / 3 / 3 / 4; }
+.progress-hub-compact .progress-live-big { font-size:1.12rem; }
+.progress-hub-compact .progress-live-big small { font-size:.76em; }
+.progress-hub-compact .progress-live-bar { height:4px; max-width:18rem; }
+.progress-hub-compact .progress-live-faces { display:none; }
+.progress-hub-compact .progress-live-empty,.progress-hub-compact .progress-live-row { font-size:.8rem; }
+.progress-hub-compact .progress-live-skeleton .skeleton-shape { height:.7rem; }
+@media (max-width:660px) {
+  .progress-hub-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .progress-hub-heading { padding-top:5px; }
+  .progress-hub-primary { min-height:0; }
 }
-.progress-hub-v2 .progress-hub-card::before {
-  content:""; position:absolute; z-index:-2; inset:0; pointer-events:none; opacity:.5;
-  background:radial-gradient(circle, #fff 0 1px, transparent 1.6px) 30px 20px / 120px 90px,
-    radial-gradient(circle, #e6d8ff 0 1px, transparent 1.6px) 80px 60px / 170px 110px;
-  -webkit-mask-image:linear-gradient(90deg, transparent 25%, #000 80%); mask-image:linear-gradient(90deg, transparent 25%, #000 80%);
-}
-.progress-hub-v2 .progress-hub-card .dch-frame { inset:7px; border-radius:15px; border-color:color-mix(in srgb, var(--dch-gold) 22%, transparent); }
-.progress-hub-v2 .progress-hub-card .dch-corner { width:30px; height:30px; opacity:.85; }
-.progress-hub-v2 a.progress-hub-card:hover { border-color:color-mix(in srgb, var(--tool-accent) 55%, transparent); }
-.progress-hub-v2 .progress-hub-card:hover .dch-frame { border-color:color-mix(in srgb, var(--dch-gold) 45%, transparent); }
-.progress-hub-v2 .progress-hub-game-icon { opacity:.2; mask-image:none; -webkit-mask-image:none; filter:drop-shadow(0 0 30px color-mix(in srgb, var(--tool-accent) 40%, transparent)); }
-.progress-hub-v2 .progress-hub-foot { position:relative; border-top:1px solid color-mix(in srgb, var(--dch-gold) 16%, transparent); background:#0d091626; }
-.progress-hub-v2 .progress-live-head, .progress-hub-v2 .progress-live { position:relative; z-index:1; }
-/* My Collection: a small roster of ringed portraits instead of the chest. */
-.progress-hub-roster { position:absolute; z-index:-1; right:clamp(18px, 4%, 48px); top:50%; transform:translateY(-62%); display:flex; align-items:center; opacity:.55; }
-.progress-hub-roster img { width:clamp(54px, 5vw, 76px); height:clamp(54px, 5vw, 76px); margin-left:-14px; padding:4px; border-radius:50%;
-  background:radial-gradient(circle at 50% 35%, #2c2140, #140e20); border:1px solid color-mix(in srgb, var(--dch-gold) 55%, transparent);
-  outline:1px solid color-mix(in srgb, var(--dch-gold) 22%, transparent); outline-offset:3px; }
-.progress-hub-roster img:nth-child(2) { width:clamp(72px, 7vw, 104px); height:clamp(72px, 7vw, 104px); z-index:1; }
-.progress-live-pity { grid-template-columns:5.5rem minmax(0, 1fr) 3.6rem; max-width:440px; }
-@media (max-width:740px) {
-  .progress-hub-roster { right:14px; opacity:.4; }
-  .progress-hub-roster img:not(:nth-child(2)) { display:none; }
-}
-.progress-hub-v2 .progress-hub-collection .progress-live { max-width:min(560px, calc(100% - clamp(190px, 22vw, 290px))); }
-.progress-hub-v2 .progress-hub-foot { padding-inline:clamp(1.1rem, 2.3vw, 1.9rem); }
-@media (max-width:740px) { .progress-hub-v2 .progress-hub-collection .progress-live { max-width:calc(100% - 96px); } }
-.progress-hub-v2 .progress-hub-foot { border-top-color:#ffffff12; }
-
-/* No star dots on the cards. */
-.progress-hub-v2 .progress-hub-card::before { display:none; }
