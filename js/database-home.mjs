@@ -1,5 +1,4 @@
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { leyraCatalogue, lookupKey } from './leyra-catalogue-preview.mjs?v=20261219.leyra-dev';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
@@ -27,9 +26,9 @@ export function databaseHome(loading = false) {
     '<span><strong>'+title+'</strong><small>'+description+'</small></span><span class="database-overview-arrow" aria-hidden="true">→</span>' +
     '</'+(loading?'div':'a')+'>').join('');
   return '<div class="database-atlas database-overview'+(loading?' database-overview-loading':'')+'"'+(loading?' aria-hidden="true" inert':'')+'>' +
-    databaseCategoryHero('database') +
+    '<h1 class="database-overview-title">Database</h1>' +
     '<form class="database-overview-search" role="search" aria-label="Database search">' +
-      '<label for="database-overview-query">Search the Database</label>' +
+      '<label class="sr-only" for="database-overview-query">Search the Database</label>' +
       '<div class="database-overview-field">'+icon('search',20)+'<input id="database-overview-query" type="search" autocomplete="off" maxlength="80" spellcheck="false" placeholder="Search characters, weapons, and artifact sets…" aria-controls="database-overview-results"'+(loading?' disabled':'')+'></div>' +
     '</form>' +
     '<div class="database-overview-status" role="status" hidden></div>' +

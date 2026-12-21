@@ -10,6 +10,9 @@ test('Database overview puts search first, keeps three fixed shortcut links and 
   const html=databaseHome();
   assert.ok(html.indexOf('role="search"') < html.indexOf('Browse categories'));
   assert.ok(!html.includes('Pause artwork'));
+  assert.match(html,/<h1 class="database-overview-title">Database<\/h1>/);
+  assert.doesNotMatch(html,/database-category-hero/);
+  assert.match(html,/<label class="sr-only" for="database-overview-query">/);
   for (const kind of ['characters','weapons','artifacts']) assert.ok(html.includes('href="#'+kind+'"'));
   assert.match(databaseSwitch('characters'),/aria-current/);
   assert.match(databaseHome(true),/aria-hidden="true" inert/);
