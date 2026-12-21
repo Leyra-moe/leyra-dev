@@ -473,3 +473,33 @@
 }
 
 .collection-portrait-constellation { left:auto; right:.28rem; }
+
+/* Redesign: hero heading, ownership strip, denser roster. */
+.collection-heading {
+  position: relative; padding: clamp(1rem, 3vw, 1.6rem) clamp(1rem, 3vw, 1.9rem);
+  border: 1px solid #3d3450; border-radius: 1.25rem; overflow: hidden;
+  background: radial-gradient(420px 260px at 88% 40%, rgba(201,182,232,.16), transparent 70%),
+    radial-gradient(520px 300px at 0% 120%, rgba(139,110,214,.28), transparent 70%),
+    linear-gradient(135deg, #2a2038 0%, #17131f 80%);
+}
+.collection-heading .collection-location { color: var(--muted); }
+.collection-hero-art { display: flex; gap: .55rem; margin-left: auto; margin-right: 1rem; }
+.collection-hero-art img { width: 30px; height: 30px; opacity: .85; filter: drop-shadow(0 0 10px rgba(201,182,232,.35)); }
+@media (max-width: 760px) { .collection-hero-art { display: none; } }
+.collection-stats:not([hidden]) { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: .7rem; }
+.collection-stat { display: grid; gap: .4rem; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--raised); }
+.collection-stat > span { display: flex; justify-content: space-between; color: var(--muted); font-size: .78rem; }
+.collection-stat > span small { color: #8f86a0; }
+.collection-stat strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.collection-stat strong small { font-size: .85rem; color: #8f86a0; font-weight: 600; }
+.collection-stat i { display: block; height: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--tone) var(--share), #262030 var(--share)); }
+.collection-stat--all { --tone: #d9c8ff; } .collection-stat--all strong { color: #d9c8ff; }
+.collection-stat--gold { --tone: #e7c27d; } .collection-stat--gold strong { color: #e7c27d; }
+.collection-stat--purple { --tone: #c9b6e8; } .collection-stat--purple strong { color: #c9b6e8; }
+@media (max-width: 520px) { .collection-stats:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; } .collection-stat { padding: .55rem .6rem; } .collection-stat strong { font-size: 1.1rem; } }
+@media (min-width: 891px) {
+  .collection-grid:is([data-collection-section="characters"],[data-collection-section="weapons"]) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.6rem), 1fr)); gap: .95rem .7rem;
+  }
+  .collection-card-detail strong { font-size: .82rem; }
+}

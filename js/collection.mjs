@@ -139,7 +139,9 @@ function buildMarkup(build) {
 export async function showCollection(root, { active, loadLinked, collectionOwner = () => null }) {
   root.innerHTML = `<section class="collection-toolbar" aria-label="Collection controls">
     <div class="collection-heading">
-      <div><h1>My Collection</h1><p class="collection-location">Saved in this browser</p></div>
+      <div><h1>My Collection</h1><p class="collection-location">Mark what you own. Saved in this browser.</p></div>
+      <div class="collection-hero-art" aria-hidden="true">${filterOptions.element.map(element =>
+        `<img draggable="false" src="${element === 'Cryo' ? 'assets/icons/cryo-fallback.svg' : gameImage(gameAsset('UI_Buff_Element_' + elementIcons[element]))}" alt="" width="30" height="30" data-element="${element}">`).join('')}</div>
       <div class="collection-heading-actions">
       <button type="button" class="collection-edit-toggle" data-edit-mode aria-pressed="false" disabled>Edit</button>
       <details class="collection-options">
@@ -170,6 +172,7 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
       </div>
       <p class="collection-count" data-count aria-live="polite"></p>
     </div>
+    <div class="collection-stats" data-collection-stats hidden></div>
     <div class="collection-controls">
       <div class="collection-search-tools">
         <input type="search" class="collection-search" data-search aria-label="Search collection" placeholder="Search characters…">
@@ -547,9 +550,22 @@ export async function showCollection(root, { active, loadLinked, collectionOwner
     }
     delete grid.dataset.loadingSkeleton;
     const catalogueIds = catalogue && Array.from(section === 'characters' ? collectionRosterIds(catalogue) : new Set(catalogue.map(item => item.id)));
-    get('[data-count]').textContent = catalogueIds
-      ? `${catalogueIds.filter(id => owned(items.get(id), copies.get(id) ?? [], builds.get(id) ?? [])).length} / ${catalogueIds.length} owned`
-      : '';
+    const ownedIds = catalogueIds ? catalogueIds.filter(id => owned(items.get(id), copies.get(id) ?? [], builds.get(id) ?? [])) : [];
+    get('[data-count]').textContent = catalogueIds ? `${ownedIds.length} / ${catalogueIds.length} owned` : '';
+    const stats = get('[data-collection-stats]');
+    stats.hidden = !catalogueIds;
+    if (catalogueIds) {
+      const ownedSet = new Set(ownedIds);
+      const stat = (label, ids, tone) => {
+        const have = ids.filter(id => ownedSet.has(id)).length;
+        const share = ids.length ? Math.round(have / ids.length * 100) : 0;
+        return `<div class="collection-stat collection-stat--${tone}"><span>${label}<small>${share}%</small></span>
+          <strong>${have}<small> / ${ids.length}</small></strong><i style="--share:${Math.max(share, have ? 2 : 0)}%"></i></div>`;
+      };
+      const ofRarity = rarity => catalogueIds.filter(id => Number(items.get(id)?.rarity) === rarity);
+      stats.innerHTML = stat(section === 'characters' ? 'Characters owned' : 'Weapons owned', catalogueIds, 'all') +
+        stat('5★', ofRarity(5), 'gold') + stat('4★', ofRarity(4), 'purple');
+    }
     const releaseOrder = new Map((catalogue ?? []).map((item, index) =>
       [section === 'characters' ? collectionCharacterIdentity(item.id) : item.id, index]));
     const rows = [];
