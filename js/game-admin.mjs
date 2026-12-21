@@ -1,6 +1,6 @@
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 
-import { accountSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
+import { accountSkeleton } from './skeleton.mjs?v=20261221.dev-wish-tracker';
 
 const time=value=>value?new Date(value).toLocaleString('en-GB'):'—';
 const metric = ([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value??'—')}</dd></div>`;

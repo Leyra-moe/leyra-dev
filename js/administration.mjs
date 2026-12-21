@@ -5,7 +5,7 @@ import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.m
 import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.beta-rollout2';
 import { connectDiscordWebhookSettings, discordWebhookSettings } from './discord-webhook-settings.mjs?v=20261208.beta-rollout2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
-import { listSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
+import { listSkeleton } from './skeleton.mjs?v=20261221.dev-wish-tracker';
 import { connectGameAdmin } from './game-admin.mjs?v=20261218.dev-public-showcase-rebase';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261218.dev-public-showcase-rebase';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261219.leyra-dev';

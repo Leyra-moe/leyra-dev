@@ -3,7 +3,7 @@ import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-moti
 import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261215.test-fixes';
+import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261221.dev-wish-tracker';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories, loadAchievementCatalogue } from './achievement-data.mjs?v=20261219.leyra-dev';
 import { routeHref } from './routes.mjs?v=20261220.moe-host';
 
