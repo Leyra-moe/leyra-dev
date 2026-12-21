@@ -16,6 +16,7 @@ import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wi
 import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
 import { wishItemPortrait } from './wish-item-portraits.mjs?v=20261208.beta-main';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
+import { fiftyFiftyBanner, fiftyFiftyResults, fiftyFiftySummary } from './wish-fifty.mjs?v=20261221.wish-fifty';
 
 function downloadWishJson(snapshot, filename) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type:'application/json' }));
@@ -103,6 +104,29 @@ const formatMetric = new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
 function wishGapBadge(gap, rank, banner, inconsistent = false) {
   const label = inconsistent ? 'Gap exceeds the 5★ guarantee. Check imported history.' : rank!==4&&rank!==5 ? 'Recorded gaps are shown for 4★ and 5★ only' : gap==null?'No previous recorded drop to compare':`${gap} wishes since the previous recorded ${rank}★`;
   return `<span class="wish-gap-badge" data-gap-tone="${wishGapTone(gap,rank,banner)}" title="${label}">${gap ?? '—'}</span>`;
+}
+
+const fiftyLabels = { won:'Won', lost:'Lost', guaranteed:'Guaranteed' };
+const fiftyTitles = {
+  won:'Won the 50:50: the featured character dropped.',
+  lost:'Lost the 50:50: a standard 5★ dropped. The next 5★ on this banner is the featured character.',
+  guaranteed:'Guaranteed: the previous 5★ lost the 50:50.',
+};
+const fiftyBadge = result => result ? `<span class="wish-fifty-badge" data-fifty="${result}" title="${fiftyTitles[result]}">
+  <span class="wish-fifty-tag">50:50</span><span class="wish-fifty-result">${fiftyLabels[result]}</span></span>` : '';
+const itemKind = wish => {
+  const id = String(wishItemDetails(wish)?.id ?? '');
+  return !id ? null : id.startsWith('1000') && id.length === 8 ? 'character' : 'weapon';
+};
+const typeIcons = {
+  character:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>',
+  weapon:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3H21v6.5L9 21.5 2.5 15z"/><path d="m5 13 6 6"/></svg>',
+};
+// Page buttons: first, last and the pages around the current one, with gaps between.
+function pageNumbers(current, count) {
+  const keep = new Set([0, count - 1, current - 1, current, current + 1].filter(n => n >= 0 && n < count));
+  const list = [...keep].sort((a, b) => a - b);
+  return list.flatMap((n, i) => i && n - list[i - 1] > 1 ? [null, n] : [n]);
 }
 
 function recentDropList(drops, key, invalidFiveGaps) {
@@ -207,6 +231,7 @@ export function showWishCounter(root, active) {
   let selected, banner, page = 0, historyTrigger;
   let summaries = new Map(), breakdowns = new Map();
   const historyRarities = new Set([5,4]);
+  let historyType = 'all', historyFifty = 'all', historySearch = '';
   let chartAccount, activity;
   const rangesByUid = new Map();
   let importRequest = 0;
@@ -404,14 +429,20 @@ export function showWishCounter(root, active) {
     dashboard.querySelector('[data-wish-activity]').innerHTML = activityMarkup(activity, rangesByUid.get(selected));
   }
 
-  function renderHistory({ step, rarity } = {}) {
+  function renderHistory({ step, rarity, focus } = {}) {
     const summary = summaries.get(banner);
     if (!summary) return;
     const { pulls, fiveStatus, fourStatus, importedPity, importedFour } = summary;
     const { gaps, invalidFiveGaps } = breakdowns.get(banner);
     const statuses = [fiveStatus.kind, fourStatus.kind];
     const filters = pulls.some(wish => wish.rank == null) ? [5,4,3,null] : [5,4,3];
-    const visible = pulls.filter(wish => historyRarities.has(wish.rank ?? null));
+    const fifty = banner === fiftyFiftyBanner ? fiftyFiftyResults(pulls) : null;
+    const fiftyStats = fifty && fiftyFiftySummary(fifty);
+    const query = historySearch.trim().toLocaleLowerCase('en');
+    const visible = pulls.filter(wish => historyRarities.has(wish.rank ?? null) &&
+      (historyType === 'all' || itemKind(wish) === historyType) &&
+      (!fifty || historyFifty === 'all' || fifty.get(wish.id) === historyFifty) &&
+      (!query || itemName(wish).toLocaleLowerCase('en').includes(query)));
     const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
     page = Math.min(page, pageCount - 1);
     const list = visible.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
@@ -423,6 +454,7 @@ export function showWishCounter(root, active) {
       (importedPity !== null || importedFour !== null) && 'Imported pity values are from your Paimon.moe backup.',
       (statuses.includes('inconsistent') || invalidFiveGaps.size > 0) && 'Some recorded counts exceed the banner guarantee. Check for missing high-rarity drops or duplicate imports. Your wishes were kept; unreliable counts are hidden.',
       pulls.length && statuses.includes('unavailable') && '— means there is not enough reliable history to show this count.',
+      banner === fiftyFiftyBanner && pulls.some(wish => wish.rank === 5) && '50:50: a standard 5★ (Jean, Diluc, Mona, Keqing, Qiqi; Tighnari from 3.1, Dehya from 3.6, Yumemizuki Mizuki from 5.5) is a lost 50:50, and the next 5★ is guaranteed. The first recorded 5★ is counted as a 50:50; if older wishes are missing, it may have been guaranteed.',
     ].filter(Boolean);
     const notesOpen = historyDialog.querySelector('.wish-history-notes')?.open;
     historyDialog.dataset.bannerPool = banner;
@@ -433,35 +465,59 @@ export function showWishCounter(root, active) {
           <h2 id="wish-history-title">${banners[banner]} Wish</h2>
           <p aria-live="polite">Showing ${countFormat.format(visible.length)} of ${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
           <p>Current 5★ pity: <strong>${wishCount(fiveStatus,importedPity,!pulls.length)}</strong> / ${fiveStarGuarantee(banner)}</p>
+          ${fiftyStats?.played ? `<p class="wish-fifty-rate">50:50 won: <strong>${fiftyStats.won} / ${fiftyStats.played}</strong>
+            <span>· ${Math.round(100 * fiftyStats.won / fiftyStats.played)}%</span></p>` : ''}
         </div>
         <button class="button wish-history-close" type="button" data-close-banner-history autofocus aria-label="Close" title="Close">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
       </div>
       <div class="wish-history-toolbar">
+        <label class="wish-history-search"><span class="sr-only">Search pulls</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" data-wish-search placeholder="Search name…" value="${e(historySearch)}" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="wish-history-filter wish-history-segment" role="group" aria-label="Filter pulls by type">
+          ${['all','character','weapon'].map(type => `<button class="button" type="button" data-wish-type="${type}" aria-pressed="${historyType === type}">
+            ${typeIcons[type] ?? ''}${type === 'all' ? 'All' : type === 'character' ? 'Characters' : 'Weapons'}</button>`).join('')}
+        </div>
+        ${fifty ? `<div class="wish-history-filter wish-history-segment" role="group" aria-label="Filter 5★ pulls by 50:50 result">
+          ${['all','won','lost','guaranteed'].map(value => `<button class="button" type="button" data-wish-fifty="${value}" aria-pressed="${historyFifty === value}">
+            ${value === 'all' ? 'All 50:50' : fiftyLabels[value]}</button>`).join('')}
+        </div>` : ''}
         <div class="wish-history-filter" role="group" aria-label="Filter pulls by rarity">
           <span class="wish-history-filter-label" aria-hidden="true">Rarity</span>
           ${filters.map(rank => `<button class="button wish-star-filter" type="button" data-wish-rarity="${rank ?? 'unknown'}"
             aria-pressed="${historyRarities.has(rank)}">${rank ? rank + '★' : 'Unknown'}</button>`).join('')}
         </div>
-        ${pageCount > 1 ? `<div class="wish-pagination" role="group" aria-label="History pagination">
-          <button class="button" type="button" data-page-step="-1" aria-label="Previous" title="Previous" ${page === 0 ? 'disabled' : ''}><span aria-hidden="true">‹</span></button>
-          <span aria-live="polite">${page + 1} / ${pageCount}</span>
-          <button class="button" type="button" data-page-step="1" aria-label="Next" title="Next" ${page + 1 === pageCount ? 'disabled' : ''}><span aria-hidden="true">›</span></button>
-        </div>` : ''}
       </div>
     </header>
     <div class="wish-history-scroll" ${list.length ? 'role="region" aria-label="Recorded pulls" tabindex="0"' : ''}>
       ${list.length ? `<div class="wish-history-columns" aria-hidden="true"><span>Item</span><span>Rarity</span><span>Gap</span><span>Time</span></div><ul class="wish-pulls wish-pulls-with-gap">${list.map(wish => `<li data-pull-rarity="${wish.rank ?? ''}">
-        <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong></span>
+        <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong>${fiftyBadge(fifty?.get(wish.id))}</span>
         <span class="wish-rarity" data-rarity="${wish.rank ?? ''}">${wish.rank ? wish.rank + '★' : 'Unknown'}</span>
         <span class="wish-history-gap">${wishGapBadge(gaps.get(wish.id),wish.rank,banner,invalidFiveGaps.has(wish.id))}</span>
         <time>${e(wish.time)}</time>
-      </li>`).join('')}</ul>` : `<p class="wish-history-empty">${pulls.length ? 'No pulls match the selected rarities.' : 'No wishes for this banner.'}</p>`}
+      </li>`).join('')}</ul>` : `<p class="wish-history-empty">${pulls.length ? 'No pulls match these filters.' : 'No wishes for this banner.'}</p>`}
     </div>
+    ${pageCount > 1 ? `<nav class="wish-pagination" aria-label="History pages">
+      <span class="wish-page-range" aria-live="polite">${countFormat.format(page * pageSize + 1)}–${countFormat.format(Math.min(visible.length, (page + 1) * pageSize))} of ${countFormat.format(visible.length)}</span>
+      <div class="wish-page-buttons">
+        <button class="button" type="button" data-page-step="-1" aria-label="Previous page" title="Previous page" ${page === 0 ? 'disabled' : ''}><span aria-hidden="true">‹</span></button>
+        ${pageNumbers(page, pageCount).map(n => n === null ? '<span class="wish-page-gap" aria-hidden="true">…</span>' :
+          `<button class="button wish-page-number" type="button" data-page-go="${n}" ${n === page ? 'aria-current="page"' : ''} aria-label="Page ${n + 1}">${n + 1}</button>`).join('')}
+        <button class="button" type="button" data-page-step="1" aria-label="Next page" title="Next page" ${page + 1 === pageCount ? 'disabled' : ''}><span aria-hidden="true">›</span></button>
+        <label class="wish-page-jump">Go to <input type="number" data-page-jump min="1" max="${pageCount}" value="${page + 1}" inputmode="numeric"> of ${pageCount}</label>
+      </div>
+    </nav>` : ''}
     ${notes.length ? `<details class="wish-history-notes" ${notesOpen ? 'open' : ''}><summary>About these counts</summary>${notes.map(note => `<p>${note}</p>`).join('')}</details>` : ''}`;
     if (rarity !== undefined) {
       historyDialog.querySelector(`[data-wish-rarity="${rarity}"]`)?.focus({ preventScroll:true });
+    }
+    if (focus) {
+      const target = historyDialog.querySelector(focus);
+      target?.focus({ preventScroll:true });
+      if (target?.matches('[data-wish-search]')) target.setSelectionRange(target.value.length, target.value.length);
     }
     if (step) {
       (historyDialog.querySelector(`[data-page-step="${step}"]:not(:disabled)`) ??
@@ -512,6 +568,7 @@ export function showWishCounter(root, active) {
     banner = bannerButton.dataset.banner;
     historyTrigger = bannerButton;
     page = 0;
+    historyType = 'all'; historyFifty = 'all'; historySearch = '';
     renderHistory();
     historyDialog.showModal();
   });
@@ -530,11 +587,48 @@ export function showWishCounter(root, active) {
       renderHistory({ rarity });
       return;
     }
+    const type = event.target.closest('[data-wish-type]');
+    if (type && historyDialog.open) {
+      historyType = type.dataset.wishType;
+      page = 0;
+      renderHistory({ focus:`[data-wish-type="${historyType}"]` });
+      return;
+    }
+    const fiftyFilter = event.target.closest('[data-wish-fifty]');
+    if (fiftyFilter && historyDialog.open) {
+      historyFifty = fiftyFilter.dataset.wishFifty;
+      // 50:50 results only exist on 5★ pulls.
+      if (historyFifty !== 'all') historyRarities.add(5);
+      page = 0;
+      renderHistory({ focus:`[data-wish-fifty="${historyFifty}"]` });
+      return;
+    }
+    const go = event.target.closest('[data-page-go]');
+    if (go && historyDialog.open) {
+      page = Number(go.dataset.pageGo);
+      renderHistory({ focus:`[data-page-go="${page}"]` });
+      historyDialog.querySelector('.wish-history-scroll').scrollTop = 0;
+      return;
+    }
     const button = event.target.closest('[data-page-step]:not(:disabled)');
     if (!button || !historyDialog.open) return;
     const step = Number(button.dataset.pageStep);
     page += step;
     renderHistory({ step });
+  });
+  historyDialog.addEventListener('input', event => {
+    if (!event.target.matches('[data-wish-search]') || !historyDialog.open) return;
+    historySearch = event.target.value;
+    page = 0;
+    renderHistory({ focus:'[data-wish-search]' });
+  });
+  historyDialog.addEventListener('change', event => {
+    if (!event.target.matches('[data-page-jump]') || !historyDialog.open) return;
+    const max = Number(event.target.max) || 1;
+    const wanted = Math.round(Number(event.target.value));
+    page = Math.min(max, Math.max(1, Number.isFinite(wanted) ? wanted : 1)) - 1;
+    renderHistory({ focus:'[data-page-jump]' });
+    historyDialog.querySelector('.wish-history-scroll').scrollTop = 0;
   });
   historyDialog.addEventListener('close', () => {
     if (active() && historyTrigger?.isConnected) historyTrigger.focus({ preventScroll:true });
