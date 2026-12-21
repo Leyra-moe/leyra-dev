@@ -1,5 +1,5 @@
 import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.account-settings';
-import { pageMetadata } from './public-page-meta.mjs?v=20261215.tools-label';
+import { pageMetadata } from './public-page-meta.mjs?v=20261221.dev-wish-tracker';
 import { leaderboardHeading, leaderboardTitle, leaderboardPublicIntro } from './leaderboard-public.mjs?v=20261207.page-titles';
 import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
@@ -36,23 +36,23 @@ import { connectRetentionAction, createShowcaseRetention } from './showcase-rete
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
 const consoleModule = () => import('./administration.mjs?v=20261220.console-account-tabs');
-const settingsModule = () => import('./settings.mjs?v=20261218.clean-card-backdrop');
+const settingsModule = () => import('./settings.mjs?v=20261221.dev-wish-tracker');
 const achievementsModule = () => import('./achievements.mjs?v=20261219.leyra-dev');
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261218.guide-hub';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261218.guide-hub';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.dev-wish-tracker';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.dev-wish-tracker';
 import * as views from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261218.home-categories';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261221.dev-wish-tracker';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.dev-overviews';
-import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.dev-overviews';
+import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.dev-wish-tracker';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261219.leyra-dev';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261221.dev-wish-tracker';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261218.not-ranked';
@@ -342,7 +342,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (tab.right > rail.right - 4) switcher.scrollLeft += tab.right - rail.right + 4;
     }
   };
-  // Set the Wish Counter's shell before either the placeholder or the dashboard is rendered.
+  // Set the Wish Tracker's shell before either the placeholder or the dashboard is rendered.
   if (progressSection === 'wish' && !extra) content.dataset.tool = 'wish';
   else delete content.dataset.tool;
   const playerDirectory = section === 'players' && rawId === undefined;
@@ -536,7 +536,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261220.wish-export-repo');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261221.dev-wish-tracker');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
