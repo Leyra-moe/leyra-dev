@@ -1,5 +1,5 @@
-import { localPlannerMaterialIcon, localPlannerPortraitIcon, plannerPortraitName } from './material-planner-art.mjs?v=20261221.calc-redesign';
-import { connectWeaponCalculator } from './weapon-calculator.mjs?v=20261221.calc-redesign';
+import { localPlannerMaterialIcon, localPlannerPortraitIcon, plannerPortraitName } from './material-planner-art.mjs?v=20261221.calc-icons';
+import { connectWeaponCalculator } from './weapon-calculator.mjs?v=20261221.calc-icons';
 import { travelerBases, travelerElement as elementOf, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
 import { collectionPlannerProgression, markedPlannerCollection, plannerCharacterBase, plannerCharacterMatches, plannerScopeStorage, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, writePlannerFavorites } from './material-planner-characters.mjs?v=20261208.beta-main';

@@ -1,6 +1,6 @@
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
-import { localPlannerMaterialIcon } from './material-planner-art.mjs?v=20261221.calc-redesign';
+import { localPlannerMaterialIcon } from './material-planner-art.mjs?v=20261221.calc-icons';
 
 const catalogueUrl = new URL('../assets/data/weapon-calculator.json?v=20261208.weapon-calculator', import.meta.url);
 const format = new Intl.NumberFormat('en-GB');
