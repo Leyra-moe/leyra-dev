@@ -115,7 +115,7 @@ function breakdownMarkup(breakdowns) {
     <div class="wish-breakdown-heading">
       <div><h2 id="wish-breakdown-title">Banner breakdown</h2>
       <p>Drop rates and all recorded 5★ wishes for this account.</p></div>
-      <div class="wish-gap-legend" aria-label="Recorded gap colour scale">
+      <div class="wish-gap-legend" aria-label="Pity colour scale"><span class="wish-gap-legend-label">Pity</span>
         <span data-gap-tone="early">Early</span><span data-gap-tone="middle">Mid</span>
         <span data-gap-tone="late">Late</span><span data-gap-tone="high">High</span>
       </div>
@@ -124,15 +124,14 @@ function breakdownMarkup(breakdowns) {
       ${statsBanners.map(key=>{
         const row=breakdowns.get(key);
         const metrics=[
-          ['5★',row.five,'gold'], ['4★',row.four,'purple'],
-          ['Characters',row.characters,'sub'], ['Weapons',row.weapons,'sub'], ['3★',row.three,'blue'],
+          ['5★',row.five,'gold'], ['4★',row.four,'purple'], ['3★',row.three,'blue'],
         ];
         return `<article class="panel wish-breakdown-card" data-analysis-banner="${key}">
           <header><h3>${bannerTileIcon(key)} ${bannerLabel(key)}</h3>
             <button type="button" class="button wish-breakdown-open" data-banner="${key}">View pulls</button>
           </header>
           <table aria-label="${bannerLabel(key)} rarity breakdown"><thead><tr>
-            <th scope="col">Rarity</th><th scope="col">Total</th><th scope="col">Rate</th><th scope="col">Avg. gap</th>
+            <th scope="col">Rarity</th><th scope="col">Total</th><th scope="col">Rate</th><th scope="col">Avg. pity</th>
           </tr></thead><tbody>${metrics.map(([label,entry,tone])=>`<tr data-analysis-tone="${tone}">
             <th scope="row">${label}</th><td>${countFormat.format(entry.count)}</td>
             <td>${formatMetric.format(entry.share)}%</td><td>${entry.average==null?'—':formatMetric.format(entry.average)}</td>
@@ -145,7 +144,7 @@ function breakdownMarkup(breakdowns) {
         </article>`;
       }).join('')}
     </div>
-    <p class="wish-breakdown-foot">A gap counts wishes between two recorded drops of the same rarity, including the later drop. Missing history can affect the count. Rates describe your imported pulls, not banner odds.</p>
+    <p class="wish-breakdown-foot">Pity counts the wishes from one recorded drop of a rarity up to and including the next. Missing history can affect the count. Rates describe your imported pulls, not banner odds.</p>
   </section>`;
 }
 function activityMarkup(activity, chosen) {
@@ -156,9 +155,9 @@ function activityMarkup(activity, chosen) {
   const chartLabel = "Pulls from " + buckets[0].dates.split(" – ")[0] + " to " + buckets.at(-1).dates.split(" – ").at(-1);
   return `<section class="panel wish-activity"><div class="wish-activity-heading"><div>
     <h2>Wish activity</h2><p aria-live="polite">${countFormat.format(total)} recorded ${total === 1 ? 'wish' : 'wishes'} · ${activity.empty ? 'Import a file to see your activity' : 'Through your latest recorded pull'}</p>
-    </div><label class="game-filter wish-activity-filter"><span>Time range</span><select data-wish-range${activity.empty ? ' disabled' : ''}>
-    ${activity.ranges.map(({ id,label }) => `<option value="${id}"${range.id === id ? ' selected' : ''}>${label}</option>`).join('')}
-    </select></label></div>
+    </div><div class="wish-range-group" role="group" aria-label="Time range">
+    ${activity.ranges.map(({ id,label }) => `<button type="button" data-wish-range value="${id}" aria-pressed="${range.id === id}"${activity.empty ? ' disabled' : ''}>${label}</button>`).join('')}
+    </div></div>
     <div class="wish-chart-scroll" tabindex="0" role="region" aria-label="Wish activity chart">
       <ol class="wish-chart"${range.months ? ' data-monthly' : ''} aria-label="${chartLabel}" style="--wish-buckets:${buckets.length}">
       ${buckets.map(({ dates,label,total }) => `<li aria-label="${dates}: ${total} pulls" title="${dates}: ${total} pulls">
@@ -188,6 +187,11 @@ export function showWishCounter(root, active) {
     </section>
     <p role="status" data-wish-status></p>
     <div data-wish-dashboard aria-busy="true">${wishDashboardSkeleton()}</div>
+    <section class="wish-notices" aria-label="About your wish history">
+      <div><strong>Not updated automatically</strong><p>Import again after new wishes. Wishes you already have are skipped.</p></div>
+      <div><strong>Only recent history</strong><p>The game keeps only a limited period of wish history, so older wishes can be missing. Import regularly to keep them.</p></div>
+      <div><strong>Saved in this browser</strong><p>Clearing site data deletes it. <a href="#settings/data?action=export">Back up in Settings</a> to keep a copy.</p></div>
+    </section>
     <dialog class="wish-dialog" data-wish-import-dialog aria-labelledby="wish-import-title"></dialog>
     <dialog class="wish-dialog wish-history-dialog" id="wish-banner-history" aria-labelledby="wish-history-title"></dialog>`;
   const dashboard = root.querySelector('[data-wish-dashboard]');
@@ -467,6 +471,13 @@ export function showWishCounter(root, active) {
     }
   }
 
+  dashboard.addEventListener('click', event => {
+    const rangeButton = event.target.closest('button[data-wish-range]');
+    if (!rangeButton || rangeButton.disabled) return;
+    for (const option of rangeButton.parentElement.querySelectorAll('[data-wish-range]'))
+      option.setAttribute('aria-pressed', String(option === rangeButton));
+    rangeButton.dispatchEvent(new Event('change', { bubbles:true }));
+  });
   dashboard.addEventListener('change', event => {
     if (event.target.matches('[data-wish-range]')) {
       const current = event.target.closest('.wish-activity');

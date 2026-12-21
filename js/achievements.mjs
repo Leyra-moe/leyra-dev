@@ -238,8 +238,10 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       const list=byGroup.get(entry.id);
       return list.length&&list.every(item=>completed.has(item.id));
     }).length;
-    return `<section class="panel details achievement-overview"><div class="achievement-title">
-      <div>${group?`<h2>${img(group.icon)} ${e(group.name)}</h2>`:'<h2>Overall progress</h2>'}<p>${stats.completed} of ${stats.total} completed · ${stats.total-stats.completed} remaining</p></div><strong>${percent}%</strong></div>
+    const ring=overall?`<div class="achievement-ring" style="--progress:${Math.min(100,Math.max(0,Number(percent)||0))}" aria-hidden="true"><span>${percent}%<small>complete</small></span></div>`:'';
+    const trophy=overall?'<img class="achievement-hero-art" src="assets/achievement-icons/UI_AchievementIcon_O001.webp" alt="" width="150" height="150" decoding="async" aria-hidden="true">':'';
+    return `<section class="panel details achievement-overview${overall?' achievement-overview-hero':''}">${trophy}<div class="achievement-title">
+      ${ring}<div>${group?`<h2>${img(group.icon)} ${e(group.name)}</h2>`:'<h2>Overall progress</h2>'}<p>${stats.completed} of ${stats.total} completed · ${stats.total-stats.completed} remaining</p></div><strong>${percent}%</strong></div>
       ${bar(stats,group?.name??'Overall completion')}
       <dl class="achievement-metrics"><div><dt>Earned Primogems</dt><dd>${gems(stats.earned)}</dd></div>
       <div><dt>Remaining Primogems</dt><dd>${gems(stats.available-stats.earned)}</dd></div>

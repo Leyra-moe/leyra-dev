@@ -689,3 +689,17 @@
   #content .database-category-hero--wish::after { opacity:.12; background-position:right -17px center; }
   #content .database-category-hero--wish .database-category-copy { padding-right:0; }
 }
+
+/* Redesign: range buttons, pity wording, notices. */
+.wish-range-group { display: flex; flex-wrap: wrap; gap: .14rem; padding: .16rem; border: 1px solid #ac91dd33; border-radius: .6rem; background: #130f20; }
+.wish-range-group button { min-height: 34px; padding: .3rem .7rem; border: 0; border-radius: .42rem; background: transparent; color: var(--muted); font: inherit; font-size: .78rem; font-weight: 650; cursor: pointer; }
+.wish-range-group button[aria-pressed="true"] { background: #4a355d; color: #f0e2ff; }
+.wish-range-group button:disabled { opacity: .5; cursor: default; }
+.wish-range-group button:focus-visible { outline: 2px solid #ccacff; outline-offset: 1px; }
+.wish-chart { width: 100%; }
+.wish-gap-legend-label { color: var(--muted); font-size: .72rem; margin-right: .2rem; }
+.wish-notices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.wish-notices > div { padding: .8rem .95rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--raised); }
+.wish-notices strong { font-size: .86rem; }
+.wish-notices p { margin: .3rem 0 0; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+@media (max-width: 760px) { .wish-notices { grid-template-columns: minmax(0, 1fr); } }

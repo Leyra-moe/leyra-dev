@@ -26,12 +26,24 @@ export function progressSwitch(current, detail = false, loading = false) {
 
 const liveSkeleton = '<span class="progress-live-skeleton"><span class="skeleton-shape"></span><span class="skeleton-shape"></span></span>';
 
+// The Wish Tracker leads the page: game pity rules and the three import steps sit beside its live summary.
+const wishSteps = ['Open the Wish History in Genshin', 'Run the export command in PowerShell', 'Import the file from Downloads into Leyra'];
+const wishRules = ['★★★★★ pity at 90', '★★★★ every 10', 'Weapon banner at 80'];
+function wishFeature() {
+  return `<div class="progress-hub-feature-extra">
+    <ul class="progress-hub-rules" aria-label="Pity rules">${wishRules.map(rule => `<li>${rule}</li>`).join('')}</ul>
+    <ol class="progress-hub-steps">${wishSteps.map(step => `<li>${step}</li>`).join('')}</ol>
+  </div>`;
+}
+
 function overviewCard({key,title,to,art}, loading) {
   const tag = loading ? 'div' : 'a';
-  return `<${tag} class="progress-hub-card progress-hub-${key} progress-hub-summary"${loading ? '' : ` href="${to}"`}>
+  const feature = key === 'wish';
+  return `<${tag} class="progress-hub-card progress-hub-${key} progress-hub-summary${feature ? ' progress-hub-feature' : ''}"${loading ? '' : ` href="${to}"`}>
     <img class="progress-hub-game-icon" src="${art}" alt="" width="120" height="120" decoding="async" draggable="false">
     <div class="progress-live-head"><h2>${title}</h2><span class="progress-live-badge" data-live-badge="${key}" hidden></span></div>
     <div class="progress-live" data-live="${key}" aria-live="polite">${liveSkeleton}</div>
+    ${feature ? wishFeature() : ''}
     <span class="progress-hub-foot" aria-hidden="true">${arrow}</span>
   </${tag}>`;
 }

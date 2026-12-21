@@ -38,7 +38,7 @@ import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-rou
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
 const consoleModule = () => import('./administration.mjs?v=20261220.console-account-tabs');
 const settingsModule = () => import('./settings.mjs?v=20261221.dev-wish-tracker');
-const achievementsModule = () => import('./achievements.mjs?v=20261219.leyra-dev');
+const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-hero');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.dev-wish-tracker';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.dev-wish-tracker';
 import * as views from './views.mjs?v=20261218.dev-public-showcase-rebase';
@@ -50,7 +50,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.dev-database-compact-title';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.dev-wish-tracker';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.tools-redesign';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261219.leyra-dev';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261221.dev-wish-tracker';
@@ -543,7 +543,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261221.dev-wish-tracker');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261221.wish-redesign');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
