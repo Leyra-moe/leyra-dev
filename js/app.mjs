@@ -17,7 +17,8 @@ import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=2
 import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
-import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261208.beta-main';
+import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261221.showcase-refresh-badges';
+import { createShowcaseRefreshBadges, paintShowcaseRefreshBadges } from './showcase-refresh-badges.mjs?v=20261221.showcase-refresh-badges';
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261218.studio-draft-import';
 import { api, setApiSessionProvider } from './api.mjs?v=20261215.one-version';
@@ -118,6 +119,10 @@ let renderedHash;
 let renderedUser;
 let disconnectTooltips;
 let disconnectRefresh;
+let disconnectRefreshBadges;
+const showcaseRefreshBadges = createShowcaseRefreshBadges({
+  storage: (() => { try { return window.sessionStorage; } catch { return undefined; } })(),
+});
 let disconnectPortraitConstellations;
 let disconnectAchievements;
 let disconnectHomepage;
@@ -279,6 +284,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   disconnectAchievements = undefined;
   disconnectRefresh?.();
   disconnectRefresh = undefined;
+  disconnectRefreshBadges?.();
+  disconnectRefreshBadges = undefined;
   disconnectPortraitConstellations?.();
   disconnectPortraitConstellations = undefined;
   disconnectTooltips?.();
@@ -1138,6 +1145,17 @@ function connectProfile(player, isCurrent, initialTab) {
     connectSelector(selector);
     selector.scrollLeft = 0;
     disconnectPortraitConstellations = connectPortraitConstellations(selector, id => loadBuild(id, player.id), isCurrent);
+    let badgeTimer;
+    const paintBadges = () => {
+      clearTimeout(badgeTimer);
+      const expiry = paintShowcaseRefreshBadges(selector, showcaseRefreshBadges.read(player.id));
+      if (Number.isFinite(expiry)) badgeTimer = setTimeout(paintBadges, Math.max(0, expiry - Date.now()));
+    };
+    disconnectRefreshBadges = () => clearTimeout(badgeTimer);
+    const markSeen = id => {
+      showcaseRefreshBadges.markSeen(player.id,id);
+      paintBadges();
+    };
     let selection = 0;
     let visibleBuild = 0;
     let activeId;
@@ -1162,9 +1180,15 @@ function connectProfile(player, isCurrent, initialTab) {
       warm.set(id, promise);
       return promise;
     };
-    const select = async id => {
-      if (id === pendingId) return;
+    let explicitSelection;
+    const select = async (id, opened = false) => {
+      if (id === pendingId) {
+        if (opened) explicitSelection = id;
+        return;
+      }
+      explicitSelection = opened ? id : undefined;
       if (id === activeId) {
+        if (opened) { markSeen(id); explicitSelection = undefined; }
         if (pendingId) {
           selection++;
           pendingId = pendingCharacterId = undefined;
@@ -1194,6 +1218,7 @@ function connectProfile(player, isCurrent, initialTab) {
         }
         revealMobileSelection(selector,true);
         target.innerHTML = html;
+        if (explicitSelection === id) { markSeen(id); explicitSelection = undefined; }
         if (replacing) target.querySelector('.build-card-frame')?.classList.add('build-card-arrived');
         connectBuild(build, isVisible, true, player.showcase?.some(row => row.id === id && row.current === true));
       } catch (error) {
@@ -1211,10 +1236,11 @@ function connectProfile(player, isCurrent, initialTab) {
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       const id = routeKey(linkRoute(link).split('/')[1]);
-      if (id) void select(id);
+      if (id) void select(id,true);
     });
     const updateSelection = () => {
       const visible = paintCharacters(selector, player.showcase ?? [], { id: activeId }, status, {showPrivateBadges:Boolean(accountSettings?.currentUser())}).map(build => build.id);
+      paintBadges();
       if (pendingCharacterId && !visible.includes(pendingCharacterId)) {
         selection++;
         pendingId = pendingCharacterId = undefined;
@@ -1256,7 +1282,8 @@ function connectProfile(player, isCurrent, initialTab) {
     })();
   }
   if (player.devPublicReadOnly) return;
-  disconnectRefresh = connectProfileRefresh(content.querySelector('#profile-refresh'), player, async () => {
+  disconnectRefresh = connectProfileRefresh(content.querySelector('#profile-refresh'), player, async result => {
+    showcaseRefreshBadges.record(player.id,result?.buildChanges);
     clearShowcase(player.id);
     await route(false, player.id);
   });

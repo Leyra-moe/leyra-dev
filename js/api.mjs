@@ -1,4 +1,4 @@
-import { createDemoApi } from './demo-owner.mjs?v=20261214.dev-owner-auto';
+import { createDemoApi } from './demo-owner.mjs?v=20261221.showcase-refresh-demo';
 import { isDevWriteLocation } from './dev-supabase.mjs?v=20261220.moe-host';
 
 function storage(name) { try { return globalThis[name]; } catch { return undefined; } }
