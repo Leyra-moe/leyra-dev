@@ -1,46 +1,51 @@
 import { collectionCharacterProgress, collectionRosterIds } from './collection-roster.mjs?v=20261220.collection-roster';
 import { loadAchievementCatalogue } from './achievement-data.mjs?v=20261219.leyra-dev';
 import { achievementStorageKey, initializeLinkedAchievements, readAchievementProgress } from './achievement-storage.mjs';
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
-const cards = [
-  { key:'achievements', title:'Achievement Tracker', to:'#achievements',
-    text:'Mark achievements as completed and see what’s left by category.',
-    art:'assets/achievement-icons/UI_AchievementIcon_O001.webp' },
-  { key:'wish', title:'Wish Counter', to:'#tools/wish',
-    text:'Import your wish history, check pity and back up your pulls as JSON.',
-    art:'assets/event-art/hero-fate.webp' },
-  { key:'calculator', title:'Upgrade Calculator', to:'#tools/calculator',
-    text:'Work out the XP books, Mora and materials needed for ascensions and talents.',
-    art:'assets/home/progress/heros-wit.webp' },
-  { key:'collection', title:'My Collection', to:'#my-collection',
-    text:'Keep track of the characters and weapons you own.',
-    art:'assets/home/progress/collection-chest.webp' },
-];
+const cards = {
+  wish: { key:'wish', title:'Wish Counter', to:'#tools/wish',
+    text:'Track your wishes and pity.', art:'assets/event-art/hero-fate.webp' },
+  collection: { key:'collection', title:'My Collection', to:'#my-collection',
+    text:'Track the characters and weapons you own.', art:'assets/database-rotation/furina-icon.webp' },
+  calculator: { key:'calculator', title:'Upgrade Calculator', to:'#tools/calculator',
+    text:'Plan materials and Mora for your next upgrade.', art:'assets/home/progress/heros-wit.webp' },
+  achievements: { key:'achievements', title:'Achievement Tracker', to:'#achievements',
+    text:'Check off achievements as you complete them.', art:'assets/achievement-icons/UI_AchievementIcon_O001.webp' },
+};
+const primaryCards = [cards.wish, cards.collection];
+const secondaryCards = [cards.calculator, cards.achievements];
 const arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
 const number = new Intl.NumberFormat('en-GB');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
 
 export function progressSwitch(current, detail = false, loading = false) {
   const titles = { collection:'Collection', calculator:'Calculator', wish:'Wish Counter', achievements:'Achievements' };
-  const tabs = [{key:'progress',title:'Overview',to:'#tools'}, ...cards.map(({key,to}) => ({key,title:titles[key],to}))];
+  const tabs = [{key:'progress',title:'Overview',to:'#tools'}, ...[cards.achievements, cards.wish, cards.calculator, cards.collection].map(({key,to}) => ({key,title:titles[key],to}))];
   return sectionSwitch('Tools',tabs,current,detail,loading);
 }
 
 const liveSkeleton = '<span class="progress-live-skeleton"><span class="skeleton-shape"></span><span class="skeleton-shape"></span></span>';
 
+function overviewCard({key,title,to,art}, loading, compact = false) {
+  const tag = loading ? 'div' : 'a';
+  return `<${tag} class="progress-hub-card progress-hub-${key} progress-hub-${compact ? 'compact' : 'primary'}"${loading ? '' : ` href="${to}"`}>
+    <img class="progress-hub-game-icon" src="${art}" alt="" width="120" height="120" decoding="async" draggable="false">
+    <div class="progress-live-head"><h2>${title}</h2><span class="progress-live-badge" data-live-badge="${key}" hidden></span></div>
+    <div class="progress-live" data-live="${key}" aria-live="polite">${liveSkeleton}</div>
+    <span class="progress-hub-foot" aria-hidden="true">${arrow}</span>
+  </${tag}>`;
+}
+
 export function progressHome(loading = false) {
-  return `<div class="progress-hub progress-hub-v2${loading ? ' progress-hub-loading skeleton-shell' : ''}"${loading ? ' aria-hidden="true" inert' : ''}>
-    ${databaseCategoryHero('progress')}
-    <div class="progress-hub-grid">${cards.map(({key,title,to,art})=>`
-      <${loading ? 'div' : 'a'} class="progress-hub-card progress-hub-${key}"${loading ? '' : ` href="${to}"`}>
-        ${key === 'collection' ? `<span class="progress-hub-roster" aria-hidden="true">${['furina-icon','raiden-icon','nahida-icon'].map(name => `<img src="assets/database-rotation/${name}.webp" alt="" width="120" height="120" decoding="async" draggable="false">`).join('')}</span>`
-          : `<img class="progress-hub-game-icon" src="${art}" alt="" width="365" height="365" decoding="async" draggable="false" aria-hidden="true">`}
-        <div class="progress-live-head"><h2>${title}</h2><span class="progress-live-badge" data-live-badge="${key}" hidden></span></div>
-        <div class="progress-live" data-live="${key}" aria-live="polite">${liveSkeleton}</div>
-        <div class="progress-hub-foot">${loading ? '<span class="skeleton-shape" style="width:7rem;height:1em"></span><span class="skeleton-shape" style="width:20px;height:20px"></span>' : `Open ${title} ${arrow}`}</div>
-      </${loading ? 'div' : 'a'}>`).join('')}</div>
+  return `<div class="progress-hub progress-hub-v3${loading ? ' progress-hub-loading skeleton-shell' : ''}"${loading ? ' aria-hidden="true" inert' : ''}>
+    <header class="progress-hub-heading"><p class="progress-hub-kicker">Your progress</p><h1>Tools</h1>
+      <p>Track wishes, manage your collection, and plan what to build next.</p></header>
+    <div class="progress-hub-grid progress-hub-main">${primaryCards.map(card=>overviewCard(card, loading)).join('')}</div>
+    <section class="progress-hub-secondary" aria-labelledby="progress-hub-secondary-title">
+      <h2 id="progress-hub-secondary-title">More tools</h2>
+      <div class="progress-hub-grid">${secondaryCards.map(card=>overviewCard(card, loading, true)).join('')}</div>
+    </section>
   </div>`;
 }
 
@@ -97,14 +102,14 @@ export async function achievementsLive({ api, userId, active = () => true,
   };
 }
 
-async function wishLive() {
+export async function wishLive({ loadHistory, summarizeBanner } = {}) {
   const [{ loadWishes }, { bannerSummary }] = await Promise.all([
     import('./wish-storage.mjs?v=20261208.wish-names'), import('./wish-data.mjs?v=20261208.wish-names')]);
-  const { document } = await loadWishes();
+  const { document } = await (loadHistory ?? loadWishes)();
   const account = document?.accounts?.find(entry => entry.pulls?.length);
-  if (!account) return { html: empty('No wish history yet.', 'Import your wishes') };
+  if (!account) return { html: empty('No wish history yet.', 'Import wishes') };
   const row = (banner, label, hard) => {
-    const summary = bannerSummary(account, banner);
+    const summary = (summarizeBanner ?? bannerSummary)(account, banner);
     const status = summary.fiveStatus;
     const pity = Number.isFinite(status?.count) ? status.count : null;
     const prefix = ['estimate','partial'].includes(status?.kind) ? '~' : '';
@@ -127,61 +132,50 @@ async function calculatorLive() {
   const plans = [...state.plans.values()];
   if (!plans.length) return { html: empty('No upgrade plans yet.', 'Plan a character') };
   const stock = [...state.stock.values()].filter(Boolean).length;
-  let faces = '';
-  try {
-    const [{ publishedCatalogue }, { gameAsset }] = await Promise.all([
-      import('./collection-catalogue.mjs?v=20261219.leyra-dev'), import('./game.mjs?v=20261207.build-card-release')]);
-    const byId = new Map((await publishedCatalogue('characters')).map(item => ['c-' + item.id, item]));
-    faces = [...state.plans.keys()].map(id => byId.get(id)).filter(Boolean).slice(0, 7)
-      .map(item => `<img src="${esc(gameAsset(item.icon))}" alt="${esc(item.name)}" title="${esc(item.name)}" width="44" height="44" loading="lazy" referrerpolicy="no-referrer">`).join('');
-  } catch {}
   return {
     html: `${big(plans.length, plans.length === 1 ? ' character planned' : ' characters planned')}
-      ${faces ? `<span class="progress-live-faces">${faces}${plans.length > 7 ? `<span>+${plans.length - 7}</span>` : ''}</span>` : ''}
       <span class="progress-live-row"><b>${stock}</b> ${stock === 1 ? 'material' : 'materials'} in your inventory list</span>
 `,
   };
 }
 
-async function collectionLive({ userId }) {
-  const [{ loadScopedCollection, collectionScope }, { publishedCatalogue }] = await Promise.all([
+export async function collectionLive({ userId, loadLinked, active = () => true,
+  storage = globalThis.localStorage, loadCatalogue } = {}) {
+  const [{ loadScopedCollection, collectionScope, getSelectedCollectionProfile, readCollectionAccounts }, { publishedCatalogue }] = await Promise.all([
     import('./collection-accounts.mjs?v=20261205.uid-collections'), import('./collection-catalogue.mjs?v=20261219.leyra-dev')]);
-  let scope = '';
-  if (userId) {
-    try {
-      let selected = localStorage.getItem('leyra.collection.active.v1:' + userId);
-      if (selected == null) {
-        const prefix = 'leyra.collection.v1:' + userId + '/';
-        const key = Object.keys(localStorage).find(name => name.startsWith(prefix));
-        selected = key ? key.slice(prefix.length) : '';
-      }
-      scope = selected ? collectionScope(userId, selected) : '';
-    } catch { scope = ''; }
-  }
-  const data = loadScopedCollection(scope);
+  const [accounts, roster] = await Promise.all([
+    userId ? Promise.resolve().then(() => loadLinked?.(readCollectionAccounts)).catch(() => null) : null,
+    Promise.resolve().then(() => (loadCatalogue ?? publishedCatalogue)('characters')).then(collectionRosterIds).catch(() => null),
+  ]);
+  if (!active()) return {html:''};
+  const links = Array.isArray(accounts) ? accounts : [];
+  const selected = getSelectedCollectionProfile(userId, links, storage);
+  const account = links.find(entry => entry.id === selected);
+  const data = loadScopedCollection(collectionScope(userId, selected), storage);
   const progress = collectionCharacterProgress(data.collection.characters, data.showcase);
   const weapons = Object.keys(data.collection.weapons ?? {}).length;
-  let roster = null;
-  try { roster = collectionRosterIds(await publishedCatalogue('characters')); } catch {}
   const owned = [...(roster ?? progress.knownIds)].filter(progress.owned);
   const total = roster?.size ?? 0;
-  if (!owned.length && !weapons) return { html: empty('Nothing marked yet.', 'Start your collection') };
+  const badge = account ? (account.uid ? 'UID ' + account.uid :
+    (account.lastFour ? 'UID ••••' + account.lastFour : account.name || 'Linked collection')) : 'Browser collection';
+  if (!owned.length && !weapons) return { badge, html: empty('Nothing marked yet.', 'Start your collection') };
   const levelled = owned.filter(id => progress.level(id) >= 90).length;
   return {
+    badge,
     html: `${big(owned.length, total ? ` / ${total} characters` : ' characters')}
       ${total ? bar(owned.length, total, 'mint') : ''}
       <span class="progress-live-row"><b>${levelled}</b> at level 90 · <b>${weapons}</b> ${weapons === 1 ? 'weapon' : 'weapons'} tracked</span>`,
   };
 }
 
-export function connectProgressHub(root, { api, userId, active }) {
+export function connectProgressHub(root, { api, userId, active, loadLinked }) {
   const loaders = { achievements:achievementsLive, wish:wishLive, calculator:calculatorLive, collection:collectionLive };
-  const fallback = Object.fromEntries(cards.map(card => [card.key, card.text]));
+  const fallback = Object.fromEntries(Object.values(cards).map(card => [card.key, card.text]));
   for (const [key, load] of Object.entries(loaders)) {
     const slot = root.querySelector(`[data-live="${key}"]`);
     const badge = root.querySelector(`[data-live-badge="${key}"]`);
     if (!slot) continue;
-    Promise.resolve().then(() => load({ api, userId, active })).then(result => {
+    Promise.resolve().then(() => load({ api, userId, active, loadLinked })).then(result => {
       if (!active() || !slot.isConnected) return;
       slot.innerHTML = result.html;
       if (badge && result.badge) { badge.textContent = result.badge; badge.hidden = false; }
