@@ -1,46 +1,19 @@
-import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
+import { leyraCatalogue, lookupKey } from './leyra-catalogue-preview.mjs?v=20261219.leyra-dev';
+import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 
 const entries = [
-  { key:'characters', title:'Characters', glyph:'nav-portrait', label:'The roster', description:'Explore character talents, constellations and ascension materials.', tags:['Elements','Talents','Ascension'], image:'assets/database-rotation/furina-icon.webp' },
-  { key:'weapons', title:'Weapons', glyph:'sword', label:'The arsenal', description:'Compare weapon stats, passives and refinement effects.', tags:['Weapon types','Rarity','Refinement'], image:'assets/database-rotation/moonshard.webp' },
-  { key:'artifacts', title:'Artifacts', glyph:'builds', label:'The sets', description:'Find artifact pieces and see what each set bonus does.', tags:['Set bonuses','Pieces','Rarity'], image:'assets/database-rotation/whimsy.webp' },
+  { key:'characters', title:'Characters', kind:'Character', glyph:'nav-portrait', description:'Talents and ascension', image:'assets/database-rotation/furina-icon.webp' },
+  { key:'weapons', title:'Weapons', kind:'Weapon', glyph:'sword', description:'Stats and passives', image:'assets/database-rotation/moonshard.webp' },
+  { key:'artifacts', title:'Artifacts', kind:'Artifact set', glyph:'builds', description:'Pieces and set bonuses', image:'assets/database-rotation/whimsy.webp' },
 ];
 
-// The characters and weapons are 5★. The set images represent their 5★ drops.
-const alternates = {
-  characters: [
-    'assets/database-rotation/raiden-icon.webp',
-    'assets/database-rotation/nahida-icon.webp',
-    'assets/database-rotation/ayaka-icon.webp',
-    'assets/database-rotation/kazuha-icon.webp',
-    'assets/database-rotation/mavuika-icon.webp',
-    'assets/database-rotation/skirk-icon.webp',
-    'assets/database-rotation/columbina-icon.webp',
-  ],
-  weapons: [
-    'assets/database-rotation/homa.webp',
-    'assets/database-rotation/mistsplitter.webp',
-    'assets/database-category/aquila-favonia.webp',
-    'assets/database-rotation/aqua.webp',
-    'assets/database-rotation/engulfing.webp',
-  ],
-  artifacts: [
-    'assets/database-rotation/gladiator.webp',
-    'assets/database-rotation/emblem.webp',
-    'assets/database-rotation/clam.webp',
-    'assets/database-rotation/golden-troupe.webp',
-    'assets/database-rotation/marechaussee.webp',
-  ],
-};
-const rotationInterval = 6200;
-
-const arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
-const orbit='<svg class="database-atlas-orbit" width="320" height="240" viewBox="0 0 320 240" fill="none" aria-hidden="true"><g stroke="currentColor"><circle cx="160" cy="120" r="79"/><circle cx="160" cy="120" r="100" stroke-dasharray="2 7"/><path d="M35 120h250M160 4v232" opacity=".35"/><path d="m160 30 88 90-88 90-88-90 88-90Z" opacity=".42"/></g><g fill="currentColor"><circle cx="96" cy="73" r="3"/><circle cx="240" cy="102" r="2"/><circle cx="179" cy="219" r="2"/><path d="m257 52 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="m67 174 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g></svg>';
-
+const e = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+const byName = new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+const key = value => lookupKey(value).trim().replace(/\s+/g,' ');
+const url = (category,id) => '#' + category + '/' + (category==='characters'?'c-':'') + encodeURIComponent(id);
 
 export function databaseSwitch(current, detail = false, loading = false) {
   const tabs = [{key:'database',title:'Database'}, ...entries].map(({key,title}) => ({key,title,to:'#'+key}));
@@ -48,101 +21,116 @@ export function databaseSwitch(current, detail = false, loading = false) {
 }
 
 export function databaseHome(loading = false) {
-  return `<div class="database-atlas${loading ? ' database-atlas-loading' : ''}"${loading ? ' aria-hidden="true" inert' : ''}>
-    ${databaseCategoryHero('database')}
-    <div class="database-atlas-grid">${entries.map((entry,i)=>{
-      const {key,title,glyph,label,description,tags,image}=entry;
-      return `<${loading ? 'div' : 'a'} class="database-atlas-card database-atlas-${key}"${loading ? '' : ` href="#${key}"`}>
-        <div class="database-atlas-scene" data-atlas-scene="${key}" aria-hidden="true">
-          ${orbit}<span class="database-atlas-scene-icon">${icon(glyph,94)}</span>
-          ${loading ? '' : `<img src="${image}" data-fallback data-portrait-fallback="" alt="" referrerpolicy="no-referrer" decoding="async" draggable="false">`}
-          <span class="database-atlas-index">0${i+1}</span>
-        </div>
-        <div class="database-atlas-copy">
-          <div class="database-atlas-kicker">${icon(glyph,17)} ${label}</div>
-          <h2>${title}</h2>
-          <p>${description}</p>
-          <ul class="database-atlas-tags" aria-label="Topics">${tags.map(tag=>`<li>${tag}</li>`).join('')}</ul>
-        </div>
-        <div class="database-atlas-foot">Browse ${title.toLowerCase()} ${arrow}</div>
-      </${loading ? 'div' : 'a'}>`;
-    }).join('')}</div>
-    <div class="database-atlas-motion" ${loading ? 'data-atlas-control-placeholder' : ''}><button class="button" type="button" ${loading ? 'disabled' : 'data-atlas-motion hidden'}>Pause artwork</button></div>
-  </div>`;
+  const shortcuts = entries.map(({key,title,description,image}) =>
+    '<'+(loading?'div':'a')+' class="database-overview-shortcut"'+(loading?'':' href="#'+key+'"')+'>' +
+    (loading?'<span class="database-overview-art"></span>':'<img class="database-overview-art" src="'+image+'" width="56" height="56" alt="" decoding="async">') +
+    '<span><strong>'+title+'</strong><small>'+description+'</small></span><span class="database-overview-arrow" aria-hidden="true">→</span>' +
+    '</'+(loading?'div':'a')+'>').join('');
+  return '<div class="database-atlas database-overview'+(loading?' database-overview-loading':'')+'"'+(loading?' aria-hidden="true" inert':'')+'>' +
+    databaseCategoryHero('database') +
+    '<form class="database-overview-search" role="search" aria-label="Database search">' +
+      '<label for="database-overview-query">Search the Database</label>' +
+      '<div class="database-overview-field">'+icon('search',20)+'<input id="database-overview-query" type="search" autocomplete="off" maxlength="80" spellcheck="false" placeholder="Search characters, weapons, and artifact sets…" aria-controls="database-overview-results"'+(loading?' disabled':'')+'></div>' +
+    '</form>' +
+    '<div class="database-overview-status" role="status" hidden></div>' +
+    '<div id="database-overview-results" class="database-overview-results" hidden></div>' +
+    '<section class="database-overview-browse" aria-label="Browse categories"><h2>Browse categories</h2><div class="database-overview-shortcuts">'+shortcuts+'</div></section>' +
+    '<section class="database-overview-new" aria-label="New catalogue entries" hidden></section></div>';
 }
 
-export function connectDatabaseArt(root, active) {
-  const button = root.querySelector('[data-atlas-motion]');
-  if (!button) return () => {};
-  const reduce = motionPreference;
-  const cards = entries.map(({ key, image }) => ({
-    scene:root.querySelector('[data-atlas-scene="' + key + '"]'), sources:[image, ...alternates[key]],
-    index:0, pending:false,
-  })).filter(({ scene }) => scene);
-  let timer, paused = false, disposed = false;
-  const running = () => !disposed && active() && !paused && !reduce.matches && !document.hidden;
+function scoreRow(item, needle) {
+  const id = String(item.id ?? '');
+  const name = key(item.name);
+  if (!name || !/^\d{1,10}(?:-\d{1,10})?$/.test(id)) return -1;
+  if (name === needle || id === needle) return 3;
+  if (name.startsWith(needle) || (id==='10000005' && 'traveler'.startsWith(needle))) return 2;
+  return needle.split(' ').every(word=>name.includes(word)) ? 1 : -1;
+}
 
-  async function rotate(card) {
-    if (!running() || card.pending || !card.scene.isConnected) return;
-    card.pending = true;
-    const next = new Image();
-    next.alt = '';
-    next.referrerPolicy = 'no-referrer';
-    next.draggable = false;
-    next.decoding = 'async';
-    const index = (card.index + 1) % card.sources.length;
-    next.src = card.sources[index];
+export function searchDatabaseOverview(groups, query) {
+  const needle=key(query);
+  if (!needle) return [];
+  return entries.flatMap(entry=>{
+    const candidates=(groups?.[entry.key] ?? []).flatMap(item=>{
+      if (!item) return [];
+      const id=String(item.id ?? '');
+      // The short list should not fill with the elemental variants of one character.
+      if (entry.key==='characters' && id.includes('-') && needle!==id) return [];
+      const score=scoreRow(item,needle);
+      return score<0 ? [] : [{item:{...item,id},score}];
+    });
+    candidates.sort((a,b)=>b.score-a.score || byName.compare(a.item.name,b.item.name));
+    return candidates.length ? [{...entry, count:candidates.length, items:candidates.slice(0,6).map(row=>row.item)}] : [];
+  });
+}
+
+function resultRow(entry,item) {
+  const src=gameImage(gameAsset(item.icon));
+  const art=src
+    ? '<img src="'+e(src)+'" width="32" height="32" alt="" loading="lazy" decoding="async" data-fallback referrerpolicy="no-referrer">'
+    : '<span aria-hidden="true">'+icon(entry.glyph,18)+'</span>';
+  return '<li><a href="'+e(url(entry.key,item.id))+'">'+art+'<strong>'+e(item.name)+'</strong><small>'+entry.kind+'</small></a></li>';
+}
+
+function resultSections(groups) {
+  return groups.map(entry=>'<section><h2>'+entry.title+'</h2><ul>'+entry.items.map(item=>resultRow(entry,item)).join('')+'</ul>'+
+    (entry.count>entry.items.length?'<p class="database-overview-more">Refine your search to see other matches.</p>':'')+'</section>').join('');
+}
+
+function newest(snapshot) {
+  const items=entries.flatMap(entry=>(snapshot.groups[entry.key] ?? [])
+    .filter(row=>row.introduced===snapshot.version).slice(0,3)
+    .map(item=>resultRow(entry,item)));
+  return items.length ? '<h2>New in '+e(snapshot.version)+'</h2><ul>'+items.join('')+'</ul>' : '';
+}
+
+export function connectDatabaseArt(root, active, readCatalogue = leyraCatalogue) {
+  const form=root.querySelector('.database-overview-search');
+  const input=form?.querySelector('input');
+  if (!input) return () => {};
+  const results=root.querySelector('.database-overview-results');
+  const status=root.querySelector('.database-overview-status');
+  const fresh=root.querySelector('.database-overview-new');
+  let alive=true, loading=false, failed=false, snapshot;
+  const live=()=>alive && active();
+  const setStatus=message=>{status.textContent=message; status.hidden=!message;};
+  function render() {
+    if (!live()) return;
+    if (!key(input.value)) {
+      results.hidden=true;
+      results.replaceChildren();
+      setStatus('');
+      return;
+    }
+    const matches=snapshot ? searchDatabaseOverview(snapshot.groups,input.value) : [];
+    results.hidden=!matches.length;
+    results.innerHTML=resultSections(matches);
+    const count=matches.reduce((n,entry)=>n+entry.count,0);
+    setStatus(failed?'Search could not load. Edit your search to retry.':!snapshot?'Loading catalogue…':
+      !count?'No matches. Try another name.':count===1?'1 match':count+' matches');
+  }
+  async function ensureCatalogue() {
+    if (loading || snapshot || !live()) return;
+    loading=true;
+    failed=false;
+    render();
     try {
-      await next.decode();
-      if (!running() || !card.scene.isConnected) return;
-      const previous = card.scene.querySelector('img');
-      card.index = index;
-      card.scene.append(next);
-      if (!reduce.matches && typeof next.animate === 'function') {
-        const transition = { duration:560, easing:'cubic-bezier(.22,.7,.25,1)', fill:'both' };
-        const reveal = next.animate([
-          { opacity:0, transform:'translateX(10px) scale(1.025)' },
-          { opacity:1, transform:'translateX(0) scale(1)' },
-        ],transition);
-        const leave = previous?.animate([
-          { opacity:1, transform:'translateX(0) scale(1)' },
-          { opacity:0, transform:'translateX(-7px) scale(.99)' },
-        ],transition);
-        await Promise.allSettled([reveal.finished, leave?.finished]);
-        previous?.remove();
-        reveal.cancel(); // Keep the new image's original CSS positioning.
-        return;
-      }
-      previous?.remove();
-    } catch {
-      // A missing image must never replace good artwork; try the next one next time.
-      card.index = index;
-    } finally { card.pending = false; }
+      const loaded=await readCatalogue();
+      if (!live()) return;
+      snapshot=loaded;
+      fresh.innerHTML=newest(snapshot);
+      fresh.hidden=!fresh.innerHTML;
+    } catch { failed=true; }
+    finally { loading=false; render(); }
   }
-
-  function schedule() {
-    clearInterval(timer);
-    timer = undefined;
-    button.hidden = reduce.matches;
-    button.textContent = paused ? 'Play artwork' : 'Pause artwork';
-    if (running()) timer = setInterval(() => cards.forEach(card => void rotate(card)), rotationInterval);
-  }
-  const toggle = () => {
-    if (reduce.matches) return;
-    paused = !paused;
-    schedule();
-    if (running()) cards.forEach(card => void rotate(card));
-  };
-  const motionChanged = () => schedule();
-  button.addEventListener('click', toggle);
-  reduce.addEventListener('change',motionChanged);
-  document.addEventListener('visibilitychange',schedule);
-  schedule();
+  const onInput=()=>{render(); if(key(input.value)) void ensureCatalogue();};
+  const onSubmit=event=>{event.preventDefault(); onInput();};
+  input.addEventListener('input',onInput);
+  form.addEventListener('submit',onSubmit);
+  void ensureCatalogue();
   return () => {
-    disposed = true;
-    clearInterval(timer);
-    button.removeEventListener('click',toggle);
-    reduce.removeEventListener('change',motionChanged);
-    document.removeEventListener('visibilitychange',schedule);
+    alive=false;
+    input.removeEventListener('input',onInput);
+    form.removeEventListener('submit',onSubmit);
   };
 }
