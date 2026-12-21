@@ -528,10 +528,7 @@
 
 /* Database overview: search and direct category shortcuts, not a second navigation. */
 .database-overview { gap:clamp(.65rem,1.3vw,1.2rem); }
-.database-overview > .database-category-hero--database { min-height:0; padding:clamp(.85rem,2vw,1.5rem); }
-.database-overview .database-category-hero--database h1 { font-size:clamp(1.75rem,3vw,2.65rem); }
-.database-overview .database-category-hero--database .dch-divider { display:none; }
-.database-overview .database-category-hero--database .database-category-medals { opacity:.65; }
+.database-overview-title { margin:0; color:var(--atlas-ink); line-height:1.2; font-size:clamp(1.45rem,2.4vw,2rem); }
 .database-overview-search { display:grid; gap:.45rem; }
 .database-overview-search label { font-size:.9rem; font-weight:700; color:var(--atlas-muted); }
 .database-overview-field {
@@ -571,5 +568,4 @@
 .database-overview-more { margin:.4rem 0 0; font-size:.76rem; }
 @media (max-width:680px) {
   .database-overview-shortcuts { grid-template-columns:1fr; }
-  .database-overview .database-category-hero--database .database-category-copy p { font-size:.9rem; }
 }
