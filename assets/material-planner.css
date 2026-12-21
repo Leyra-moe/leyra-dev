@@ -439,3 +439,7 @@ a.tools-home-card:focus-visible { outline: 2px solid var(--accent); outline-offs
 .weapon-calculator [data-weapon-results] .planner-materials--priority { grid-template-columns: minmax(0, 1fr); }
 .weapon-calculator [data-weapon-results] .planner-materials--priority li[data-material-kind="mora"] { border-color: #dbb9774a; background: linear-gradient(135deg,#d9ac5328,#c9a87a0c); }
 .weapon-calculator [data-weapon-results] .planner-materials--priority li[data-material-kind="exp"] { border-color: #b77ad04a; background: linear-gradient(135deg,#c26fd82b,#a785f20e); }
+.weapon-pick { width: 100%; }
+.weapon-layout .planner-inputs { display: flex; flex-direction: column; }
+.weapon-layout .planner-inputs > .planner-progression { order: 2; margin-bottom: .9rem; }
+.weapon-layout .planner-inputs > .weapon-pick-grid { order: 3; margin-bottom: 0; }

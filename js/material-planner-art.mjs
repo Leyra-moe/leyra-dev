@@ -25,9 +25,11 @@ export function localPlannerPortraitIcon(name) {
   return localPortraitNames.has(name) ? new URL(name + '.webp', portraitRoot).href : null;
 }
 
-// Sharp local copies of Mora, Hero's Wit and Mystic Enhancement Ore, shown on every plan.
+// Sharp local copies of Mora, Hero's Wit and Mystic Enhancement Ore, shown on every plan,
+// and of weapon materials that Enka does not serve.
 const localMaterialIcons = new Set([...Object.values(plannerMaterialIconOverrides),
-  'UI_ItemIcon_202', 'UI_ItemIcon_104003', 'UI_ItemIcon_104013']);
+  'UI_ItemIcon_202', 'UI_ItemIcon_104003', 'UI_ItemIcon_104013',
+  ...[112122, 112123, 112124, 112134, 112135, 112136, 114021, 114022, 114023, 114024].map(id => 'UI_ItemIcon_' + id)]);
 const materialIconRoot = new URL('../assets/planner-materials/', import.meta.url);
 export function localPlannerMaterialIcon(name) {
   return localMaterialIcons.has(name) ? new URL(name + '.webp', materialIconRoot).href : null;
