@@ -1858,3 +1858,11 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-menu, .home-acc
   }
 }
 
+/* Only the Database landing banner: one subtle gradient, no orbit or star texture. */
+.database-atlas > .database-category-hero--database {
+  background: linear-gradient(110deg, #191622, #211b2c);
+  border-color: #ffffff1a;
+  box-shadow: none;
+}
+.database-atlas > .database-category-hero--database::before { content: none; }
+.database-atlas > .database-category-hero--database .database-category-copy h1 { text-shadow: none; }
