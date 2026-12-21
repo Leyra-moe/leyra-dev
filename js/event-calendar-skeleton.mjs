@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261221.dev-wish-tracker';
 const shape = cls => `<span class="skeleton-shape ${cls ?? ''}"></span>`;
 const copy = () => `${shape('calendar-skeleton-tag')}${shape('calendar-skeleton-line')}${shape('calendar-skeleton-meta')}`;
 const repeat = (size, fn) => Array.from({length:size},fn).join('');

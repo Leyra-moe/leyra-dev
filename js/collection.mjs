@@ -1,5 +1,5 @@
 import { collectionCharacterIdentity, collectionCharacterProgress, collectionRosterIds } from './collection-roster.mjs?v=20261220.collection-roster';
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261221.dev-wish-tracker';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { createTravelerDraft, travelerDraftChanges } from './collection-editor.mjs?v=20261208.public-skeleton-parity';
