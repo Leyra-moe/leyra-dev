@@ -329,3 +329,6 @@ label.achievement-stage { cursor: pointer; }
   .achievement-ring { width: 76px; height: 76px; }
   .achievement-ring span { font-size: 1.1rem; }
 }
+.achievement-overview.details.achievement-overview-hero { padding: 1.1rem clamp(1rem, 22vw, 230px) 1.1rem 1.1rem; }
+.achievement-overview-hero .achievement-title { justify-content: flex-start; }
+@media (max-width: 640px) { .achievement-overview.details.achievement-overview-hero { padding-right: 1rem; } }
