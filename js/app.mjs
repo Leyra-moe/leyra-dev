@@ -48,7 +48,7 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261221.dev-wish-tracker';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.dev-database-compact-title';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.database-redesign';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.tools-redesign';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261219.leyra-dev';

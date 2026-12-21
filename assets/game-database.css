@@ -569,3 +569,31 @@
 @media (max-width:680px) {
   .database-overview-shortcuts { grid-template-columns:1fr; }
 }
+
+/* Redesign: header with version, category cards with large art, new entries as tiles. */
+.database-overview-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:.35rem 1rem; }
+.database-overview-kicker { margin:0 0 .2rem; color:#e7c27d; font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.database-overview-head .database-overview-title { font-size:clamp(1.8rem,3.4vw,2.6rem); letter-spacing:-.02em; }
+.database-overview-lede { margin:.25rem 0 0; color:var(--atlas-muted); font-size:.92rem; }
+.database-overview-version { margin:0; color:var(--atlas-muted); font-size:.8rem; }
+.database-overview-version[hidden] { display:none; }
+.database-overview-shortcut {
+  position:relative; isolation:isolate; overflow:hidden; grid-template-columns:minmax(0,1fr) auto; align-items:end;
+  min-height:clamp(120px,15vw,190px); padding:1rem 1.1rem; border-radius:16px;
+  background:linear-gradient(135deg,#2a2038,#17131f 80%);
+}
+.database-overview-shortcut:nth-child(2) { background:linear-gradient(135deg,#2d2619,#17131f 80%); }
+.database-overview-shortcut:nth-child(3) { background:linear-gradient(135deg,#1a2a30,#17131f 80%); }
+.database-overview-shortcut:hover { border-color:#c8a9ff66; background-color:transparent; }
+.database-overview-shortcut .database-overview-art {
+  position:absolute; z-index:-1; right:-18px; top:-6px; width:clamp(130px,16vw,210px); height:auto; opacity:.55;
+  -webkit-mask-image:linear-gradient(to left,#000 45%,transparent 95%); mask-image:linear-gradient(to left,#000 45%,transparent 95%);
+}
+.database-overview-shortcut strong { font-size:1.2rem; }
+.database-overview-shortcut small { margin-top:.15rem; }
+.database-overview-new ul { grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr)); gap:.6rem; }
+.database-overview .database-overview-new a {
+  grid-template-columns:minmax(0,1fr); justify-items:center; text-align:center; gap:.35rem; padding:.7rem .5rem; border-radius:12px;
+}
+.database-overview .database-overview-new :is(img,a>span) { width:72px; height:72px; border-radius:10px; background:linear-gradient(160deg,#3a2f52,#1d1925); }
+.database-overview .database-overview-new small { text-align:center; }

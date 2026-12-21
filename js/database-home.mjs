@@ -26,7 +26,10 @@ export function databaseHome(loading = false) {
     '<span><strong>'+title+'</strong><small>'+description+'</small></span><span class="database-overview-arrow" aria-hidden="true">→</span>' +
     '</'+(loading?'div':'a')+'>').join('');
   return '<div class="database-atlas database-overview'+(loading?' database-overview-loading':'')+'"'+(loading?' aria-hidden="true" inert':'')+'>' +
+    '<header class="database-overview-head"><div><p class="database-overview-kicker">Teyvat reference</p>' +
     '<h1 class="database-overview-title">Database</h1>' +
+    '<p class="database-overview-lede">Characters, weapons and artifact sets behind your builds.</p></div>' +
+    '<p class="database-overview-version" hidden></p></header>' +
     '<form class="database-overview-search" role="search" aria-label="Database search">' +
       '<label class="sr-only" for="database-overview-query">Search the Database</label>' +
       '<div class="database-overview-field">'+icon('search',20)+'<input id="database-overview-query" type="search" autocomplete="off" maxlength="80" spellcheck="false" placeholder="Search characters, weapons, and artifact sets…" aria-controls="database-overview-results"'+(loading?' disabled':'')+'></div>' +
@@ -119,6 +122,8 @@ export function connectDatabaseArt(root, active, readCatalogue = leyraCatalogue)
       snapshot=loaded;
       fresh.innerHTML=newest(snapshot);
       fresh.hidden=!fresh.innerHTML;
+      const version=root.querySelector('.database-overview-version');
+      if (version && snapshot.version) { version.textContent='Updated for Version '+snapshot.version; version.hidden=false; }
     } catch { failed=true; }
     finally { loading=false; render(); }
   }
