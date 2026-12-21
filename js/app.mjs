@@ -38,7 +38,7 @@ import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-rou
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
 const consoleModule = () => import('./administration.mjs?v=20261221.moe-texts');
 const settingsModule = () => import('./settings.mjs?v=20261221.moe-texts');
-const achievementsModule = () => import('./achievements.mjs?v=20261221.moe-texts');
+const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-views');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
 import * as views from './views.mjs?v=20261221.moe-texts';

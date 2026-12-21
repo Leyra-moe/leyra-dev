@@ -56,7 +56,19 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   const indexed = new Map(achievements.map(item=>[item.id,item]));
   const byGroup = new Map(groups.map(group=>[group.id,[]]));
   for(const item of achievements) byGroup.get(item.group)?.push(item);
-  const group = groups.find(item=>item.id===categoryId);
+  // Category view: 'sidebar' (default, like the game) or 'tiles'. Remembered in this browser.
+  const viewKey='leyra-achievement-view', lastCategoryKey='leyra-achievement-category', handoff={next:null};
+  let view='sidebar';
+  try{if(localStorage.getItem(viewKey)==='tiles')view='tiles';}catch{}
+  const orderedGroups=[...groups].sort((a,b)=>(a.order??0)-(b.order??0));
+  let lastCategory;
+  try{lastCategory=sessionStorage.getItem(lastCategoryKey);}catch{}
+  const home=categoryId===undefined;
+  const group = home
+    ? (view==='sidebar' ? groups.find(item=>item.id===lastCategory)??orderedGroups[0] : undefined)
+    : groups.find(item=>item.id===categoryId);
+  const sidebarView=Boolean(group)&&view==='sidebar';
+  if(group){try{sessionStorage.setItem(lastCategoryKey,group.id);}catch{}}
   main.classList.remove('skeleton-shell');
   main.removeAttribute('aria-hidden');
   if(categoryId!==undefined&&!group){main.innerHTML='<p>Achievement category unavailable.</p><a class="button" href="#achievements">All Categories</a>';return;}
@@ -75,13 +87,16 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     <details ${matchMedia('(min-width: 860px)').matches?'open':''}>
       <summary>Categories</summary>
       <nav aria-label="Achievement categories">
-        ${groups.map(entry=>`<a href="#achievements/${e(entry.id)}"${entry.id===group.id?' aria-current="page"':''}>
-          ${img(entry.icon)}<span>${e(entry.name)}</span></a>`).join('')}
+        ${orderedGroups.map(entry=>`<a href="#achievements/${e(entry.id)}" data-group-link="${e(entry.id)}"${entry.id===group.id?' aria-current="page"':''}>
+          ${img(entry.icon)}<span>${e(entry.name)}</span><small data-group-percent></small></a>`).join('')}
       </nav>
     </details>
   </aside>`:'';
   if(group)main.classList.add('achievement-category-layout');
-  main.innerHTML=`${categoryNavigation}<div class="achievement-main">${!group?`<div class="panel achievement-toolbar">
+  const viewSwitch=`<div class="achievement-view-switch" role="group" aria-label="Category view">
+    ${[['sidebar','List'],['tiles','Tiles']].map(([value,label])=>`<a class="button" href="#achievements" data-ach-view="${value}" aria-pressed="${view===value}">${label}</a>`).join('')}
+  </div>`;
+  main.innerHTML=`${categoryNavigation}<div class="achievement-main">${!group||sidebarView?`<div class="panel achievement-toolbar">
       ${linkedDefault?`<div class="achievement-account-identity">
         <span class="achievement-account-avatar" aria-hidden="true"></span>
         <div class="achievement-account-details">
@@ -94,6 +109,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
         <a class="button" href="#settings/data?action=export">${transferIcon('export')} Export JSON</a>
         <label class="button achievement-file">Import achievement JSON<input type="file" accept=".json,application/json" id="achievement-import" disabled></label>
       </div>
+      ${viewSwitch}
     </div>`:''}
     <div class="achievement-storage-note" data-achievement-storage-note hidden>
       <span data-achievement-storage-copy></span>
@@ -241,8 +257,8 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     const ring=overall?`<div class="achievement-ring" style="--progress:${Math.min(100,Math.max(0,Number(percent)||0))}" aria-hidden="true"><span>${percent}%<small>complete</small></span></div>`:'';
     const trophy=overall?'<img class="achievement-hero-art" src="assets/achievement-icons/UI_AchievementIcon_O001.webp" alt="" width="150" height="150" decoding="async" aria-hidden="true">':'';
     return `<section class="panel details achievement-overview${overall?' achievement-overview-hero':''}">${trophy}<div class="achievement-title">
-      ${ring}<div>${group?`<h2>${img(group.icon)} ${e(group.name)}</h2>`:'<h2>Overall progress</h2>'}<p>${stats.completed} of ${stats.total} completed · ${stats.total-stats.completed} remaining</p></div><strong>${percent}%</strong></div>
-      ${bar(stats,group?.name??'Overall completion')}
+      ${ring}<div>${group&&!overall?`<h2>${img(group.icon)} ${e(group.name)}</h2>`:'<h2>Overall progress</h2>'}<p>${stats.completed} of ${stats.total} completed · ${stats.total-stats.completed} remaining</p></div><strong>${percent}%</strong></div>
+      ${bar(stats,overall?'Overall completion':group?.name??'Overall completion')}
       <dl class="achievement-metrics"><div><dt>Earned Primogems</dt><dd>${gems(stats.earned)}</dd></div>
       <div><dt>Remaining Primogems</dt><dd>${gems(stats.available-stats.earned)}</dd></div>
       ${overall?`<div><dt>Completed categories</dt><dd>${completeCategories} / ${groups.length}</dd></div>`:''}</dl></section>`;
@@ -330,10 +346,15 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   function paint(focus, updateShortlist=true){
     if(!loaded)return;
     const stats=achievementStats(group?rows:achievements,completed);
-    const previous=Number(header.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')??0);
-    header.innerHTML=overview(stats,!group);
+    const previous=Number(header.querySelector(sidebarView?'.achievement-overview:not(.achievement-overview-hero) [role=progressbar]':'[role=progressbar]')?.getAttribute('aria-valuenow')??0);
+    header.innerHTML=(sidebarView?overview(achievementStats(achievements,completed),true):'')+overview(stats,!group);
+    if(sidebarView)for(const link of main.querySelectorAll('[data-group-link]')){
+      const entryStats=achievementStats(byGroup.get(link.dataset.groupLink),completed);
+      link.querySelector('[data-group-percent]').textContent=completionPercent(entryStats)+'%';
+      link.toggleAttribute('data-complete',entryStats.total>0&&entryStats.completed===entryStats.total);
+    }
     if(almost&&updateShortlist)paintAlmostDone(almostDoneCategories(groups,byGroup,completed));
-    const progress=header.querySelector('[role=progressbar]');
+    const progress=header.querySelector(sidebarView?'.achievement-overview:not(.achievement-overview-hero) [role=progressbar]':'[role=progressbar]');
     const value=Number(progress.getAttribute('aria-valuenow'));
     if(previous!==value && !motionPreference.matches)
       progress.firstElementChild.animate([{transform:`scaleX(${previous/100})`},{transform:`scaleX(${value/100})`}],{duration:220,easing:'ease-out'});
@@ -450,6 +471,25 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     else if(input.dataset.selection){if(input.checked)chosen.add(input.dataset.selection);else chosen.delete(input.dataset.selection);paintBulk();}
   });
   main.addEventListener('click',event=>{
+    const viewLink=event.target.closest('[data-ach-view]');
+    if(viewLink){
+      const next=viewLink.dataset.achView;
+      try{localStorage.setItem(viewKey,next);}catch{}
+      // Same route: render again here. From a category page the router takes the link to the overview.
+      if(home){
+        event.preventDefault();
+        event.stopPropagation();
+        if(next!==view){
+          // Render again in place and keep the Tools tabs that the app put above the page.
+          const tabs=root.querySelector(':scope > .section-switch');
+          disconnect();
+          const again=showAchievements(root,undefined,{api,userId,active,preview});
+          if(tabs)root.prepend(tabs);
+          void again.then(cleanup=>{handoff.next=cleanup;});
+        }
+      }
+      return;
+    }
     const opened=event.target.closest('.achievement-menu');
     for (const menu of main.querySelectorAll('.achievement-menu[open]')) if(menu!==opened)menu.open=false;
     const button=event.target.closest('button[data-ach-action]');
@@ -516,6 +556,8 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   window.addEventListener('focus',refresh);
   window.addEventListener('storage',onStorage);
   void load();
-  return ()=>{window.removeEventListener('focus',refresh);window.removeEventListener('storage',onStorage);hideSaveToast();};
+  function disconnect(){window.removeEventListener('focus',refresh);window.removeEventListener('storage',onStorage);hideSaveToast();}
+  // After a view switch the page renders itself again; the app's cleanup reaches the new render through this.
+  return ()=>{disconnect();handoff.next?.();};
 }
 

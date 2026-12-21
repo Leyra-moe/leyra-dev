@@ -122,9 +122,9 @@ label.achievement-stage { cursor: pointer; }
 .achievement-category-sidebar img { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
 @media (min-width: 860px) {
   #content:has(.achievement-category-layout) { width: min(79.25rem, calc(100% - 64px)); }
-  .achievement-category-layout { grid-template-columns: minmax(0,1fr) clamp(14rem,28%,22rem); align-items: start; gap: 1.25rem; }
-  .achievement-category-layout .achievement-main { grid-area: 1 / 1; }
-  .achievement-category-sidebar { grid-area: 1 / 2; position: sticky; top: calc(var(--site-header-height, 64px) + .75rem); }
+  .achievement-category-layout { grid-template-columns: clamp(15rem,28%,22rem) minmax(0,1fr); align-items: start; gap: 1.25rem; }
+  .achievement-category-layout .achievement-main { grid-area: 1 / 2; }
+  .achievement-category-sidebar { grid-area: 1 / 1; position: sticky; top: calc(var(--site-header-height, 64px) + .75rem); }
   .achievement-category-sidebar nav { max-height: min(68dvh, calc(100dvh - var(--site-header-height, 64px) - 5rem)); }
 }
 
@@ -332,3 +332,13 @@ label.achievement-stage { cursor: pointer; }
 .achievement-overview.details.achievement-overview-hero { padding: 1.1rem clamp(1rem, 22vw, 230px) 1.1rem 1.1rem; }
 .achievement-overview-hero .achievement-title { justify-content: flex-start; }
 @media (max-width: 640px) { .achievement-overview.details.achievement-overview-hero { padding-right: 1rem; } }
+
+/* List / Tiles view switch */
+.achievement-view-switch { display: inline-flex; gap: .2rem; padding: .2rem; border: 1px solid #ac91dd33; border-radius: .7rem; background: #130f20; }
+.achievement-view-switch .button { min-height: 34px; padding: .25rem .8rem; border: 0; background: transparent; color: var(--muted); font-size: .82rem; }
+.achievement-view-switch .button[aria-pressed="true"] { background: #4a355d; color: #f0e2ff; }
+/* Sidebar: progress per category, as in the game */
+.achievement-category-sidebar a small { margin-inline-start: auto; white-space: nowrap; padding-inline-start: .4rem; font-size: .72rem; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+.achievement-category-sidebar a[data-complete] small { color: #9fdcd0; }
+.achievement-category-sidebar a > span { min-width: 0; }
+.achievement-main > #achievement-summary { display: grid; gap: .75rem; }
