@@ -501,7 +501,8 @@
   .game-banner.game-banner-character:not(.game-banner-compact) { grid-template-columns: minmax(0,1fr); row-gap: 0; }
   .game-banner-character > .game-banner-art-frame { min-height: clamp(173px, 54vw, 242px); }
   .game-banner-character:not(.game-banner-compact) > :last-child { padding-block-start: 2px; }
-  .game-banner-character .game-facts { grid-template-columns: repeat(auto-fit,minmax(min(105px,100%),1fr)); }
+  .game-banner-character .game-facts { grid-template-columns: repeat(auto-fit,minmax(min(130px,100%),1fr)); }
+  .game-banner-character .game-facts dd { overflow-wrap: normal; hyphens: auto; }
 }
 
 /* Cross-links beside Back on character detail screens. */
