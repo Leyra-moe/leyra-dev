@@ -76,7 +76,7 @@ export function backupSettings() {
       <div><h3 id="leyra-backup-scope-title">What’s in the file?</h3><p>Your progress, in one file.</p></div>
     </div>
     <ul class="settings-backup-items">
-      <li>${icon('star',16)} Wish Counter</li><li>${icon('builds',16)} My Collection</li>
+      <li>${icon('star',16)} Wish Tracker</li><li>${icon('builds',16)} My Collection</li>
       <li>${icon('nav-medal',16)} Achievements</li><li>${icon('bookmark',16)} Showcase and Calculator favorites</li>
     </ul>
     <p>Keep this file private: it may contain Genshin UIDs. It never includes logins. Manual JSON backups include achievement progress saved in this browser. Sign in with the account that owns the UID links to restore linked progress. New Google Drive backups do not include achievements.</p>
@@ -274,7 +274,7 @@ export function connectBackupSettings(root, { getOwner = () => undefined, getDri
         const original = await readLeyraWishSnapshot(source);
         const paimon = original ? null : readPaimonExport(source,wishItems);
         if (paimon?.some(account => !account.uid))
-          throw new Error('This Paimon.moe file needs a UID. Open Wish Counter → Import to assign it.');
+          throw new Error('This Paimon.moe file needs a UID. Open Wish Tracker → Import to assign it.');
         source = original ?? (paimon ? assignPaimonUids(paimon,[]) : source);
       }
       if (!active() || getOwner() !== owner) throw new Error('The active settings page or account changed. Try again.');

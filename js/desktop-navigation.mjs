@@ -9,7 +9,7 @@ export const navigationGroups = {
   ],
   tools: [
     ['#achievements', 'Achievement Tracker', 'nav-checklist'],
-    ['#tools/wish', 'Wish Counter', 'spark'],
+    ['#tools/wish', 'Wish Tracker', 'spark'],
     ['#tools/calculator', 'Upgrade Calculator', 'nav-book'],
     ['#my-collection', 'My Collection', 'bookmark'],
   ],

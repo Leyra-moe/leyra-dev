@@ -1,4 +1,4 @@
-import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261218.guide-hub';
+import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261221.dev-wish-tracker';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261220.moe-host';
 import { escapeText } from './views.mjs?v=20261218.dev-public-showcase-rebase';

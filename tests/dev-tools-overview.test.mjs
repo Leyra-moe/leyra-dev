@@ -2,16 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { progressHome, collectionLive, wishLive } from '../js/progress-home.mjs';
 import { emptyCollection } from '../js/collection-data.mjs';
+import { pageMetadata } from '../js/public-page-meta.mjs';
+import { databaseCategoryHero } from '../js/database-category-hero.mjs';
 
-test('Tools prioritizes Wish and Collection with the original four routes', () => {
+test('Tools shows all four primary cards without a secondary section', () => {
   const html = progressHome();
   assert.match(html, /<h1>Tools<\/h1>/);
-  assert.match(html, /href="#tools\/wish"[\s\S]*href="#my-collection"[\s\S]*More tools[\s\S]*href="#tools\/calculator"[\s\S]*href="#achievements"/);
+  assert.match(html, /href="#tools\/wish"[\s\S]*href="#my-collection"[\s\S]*href="#achievements"[\s\S]*href="#tools\/calculator"/);
+  assert.doesNotMatch(html, /More tools|progress-hub-compact|progress-hub-secondary/);
+  assert.equal((html.match(/progress-hub-summary/g) ?? []).length, 4);
+  assert.match(html, /<h2>Wish Tracker<\/h2>/);
   assert.equal((html.match(/<a /g) ?? []).length, 4);
   assert.doesNotMatch(html, /Back to Home|database-category-hero/);
   const placeholder = progressHome(true);
   assert.match(placeholder, /aria-hidden="true" inert/);
   assert.doesNotMatch(placeholder, /<a /);
+});
+
+test('Wish Tracker keeps the existing route and matching visible page title', () => {
+  assert.equal(pageMetadata('/progress/wish').title,'Leyra | Wish Tracker');
+  assert.match(databaseCategoryHero('wish'),/<h1>Wish Tracker<\/h1>/);
 });
 
 test('Collection switches between selected/primary UID and explicit browser scope', async () => {

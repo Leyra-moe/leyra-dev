@@ -29,7 +29,6 @@
   font-weight:700;
 }
 .progress-hub-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.progress-hub-secondary > h2 { margin:0 0 .6rem; color:var(--progress-ink); font-size:1rem; }
 .progress-hub-card {
   --tool-accent:#d9b7fa;
   --tool-base:#221b31;
@@ -49,8 +48,8 @@
 .progress-hub-achievements { --tool-accent:#f1bdd4; --tool-base:#292033; }
 a.progress-hub-card:hover { border-color:var(--tool-accent); }
 a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outline-offset:3px; }
-.progress-hub-primary { min-height:200px; grid-template-rows:auto 1fr; }
-.progress-hub-primary .progress-hub-game-icon {
+.progress-hub-summary { min-height:176px; grid-template-rows:auto 1fr; }
+.progress-hub-summary .progress-hub-game-icon {
   position:absolute;
   z-index:-1;
   inset:auto -6px -14px auto;
@@ -59,9 +58,9 @@ a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outlin
   opacity:.22;
   mask-image:radial-gradient(ellipse at 68% 52%,#000 29%,transparent 73%);
 }
-.progress-hub-primary .progress-live-head { margin:0; padding:16px 54px 0 16px; }
-.progress-hub-primary .progress-live { padding:12px 16px 16px; max-width:32rem; }
-.progress-hub-primary .progress-hub-foot {
+.progress-hub-summary .progress-live-head { margin:0; padding:16px 54px 0 16px; }
+.progress-hub-summary .progress-live { padding:12px 16px 16px; max-width:32rem; }
+.progress-hub-summary .progress-hub-foot {
   position:absolute;
   inset:16px 15px auto auto;
 }
@@ -103,27 +102,8 @@ a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outlin
 .progress-live-skeleton { display:grid; gap:8px; }
 .progress-live-skeleton .skeleton-shape { display:block; height:1.7rem; width:45%; border-radius:7px; }
 .progress-live-skeleton .skeleton-shape + .skeleton-shape { height:6px; width:70%; }
-.progress-hub-compact {
-  grid-template-columns:36px minmax(0,1fr) 20px;
-  grid-template-rows:auto auto;
-  align-content:start;
-  align-items:center;
-  gap:.25rem .7rem;
-  padding:11px 12px;
-}
-.progress-hub-compact .progress-hub-game-icon { grid-area:1 / 1 / 3 / 2; width:32px; height:32px; object-fit:contain; }
-.progress-hub-compact .progress-live-head { grid-area:1 / 2 / 2 / 3; }
-.progress-hub-compact .progress-live-head h2 { font-size:.97rem; }
-.progress-hub-compact .progress-live { grid-area:2 / 2 / 3 / 3; gap:3px; }
-.progress-hub-compact .progress-hub-foot { grid-area:1 / 3 / 3 / 4; }
-.progress-hub-compact .progress-live-big { font-size:1.12rem; }
-.progress-hub-compact .progress-live-big small { font-size:.76em; }
-.progress-hub-compact .progress-live-bar { height:4px; max-width:18rem; }
-.progress-hub-compact .progress-live-faces { display:none; }
-.progress-hub-compact .progress-live-empty,.progress-hub-compact .progress-live-row { font-size:.8rem; }
-.progress-hub-compact .progress-live-skeleton .skeleton-shape { height:.7rem; }
 @media (max-width:660px) {
   .progress-hub-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
   .progress-hub-heading { padding-top:5px; }
-  .progress-hub-primary { min-height:0; }
+  .progress-hub-summary { min-height:0; }
 }

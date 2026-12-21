@@ -273,7 +273,7 @@ function settingsPageSkeleton(key, guest) {
       <div class="settings-card settings-backup-scope">
         <div class="settings-card-heading"><span class="settings-card-icon">${block('settings-icon')}</span>
           <div><h3>${settingsSilhouette('What’s in the file?')}</h3><p>${settingsSilhouette('Progress saved in this browser.')}</p></div></div>
-        <ul class="settings-backup-items">${['Wish Counter', 'My Collection', 'Achievements', 'Showcase and Calculator favorites'].map(label => `<li>${settingsSilhouette(label)}</li>`).join('')}</ul>
+        <ul class="settings-backup-items">${['Wish Tracker', 'My Collection', 'Achievements', 'Showcase and Calculator favorites'].map(label => `<li>${settingsSilhouette(label)}</li>`).join('')}</ul>
         <p>${settingsSilhouette('Keep this file private: it may contain Genshin UIDs.')}</p>
       </div>
     </div>`,

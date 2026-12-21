@@ -4,7 +4,7 @@ import { achievementStorageKey, initializeLinkedAchievements, readAchievementPro
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const cards = {
-  wish: { key:'wish', title:'Wish Counter', to:'#tools/wish',
+  wish: { key:'wish', title:'Wish Tracker', to:'#tools/wish',
     text:'Track your wishes and pity.', art:'assets/event-art/hero-fate.webp' },
   collection: { key:'collection', title:'My Collection', to:'#my-collection',
     text:'Track the characters and weapons you own.', art:'assets/database-rotation/furina-icon.webp' },
@@ -13,23 +13,22 @@ const cards = {
   achievements: { key:'achievements', title:'Achievement Tracker', to:'#achievements',
     text:'Check off achievements as you complete them.', art:'assets/achievement-icons/UI_AchievementIcon_O001.webp' },
 };
-const primaryCards = [cards.wish, cards.collection];
-const secondaryCards = [cards.calculator, cards.achievements];
+const overviewCards = [cards.wish, cards.collection, cards.achievements, cards.calculator];
 const arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
 const number = new Intl.NumberFormat('en-GB');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
 
 export function progressSwitch(current, detail = false, loading = false) {
-  const titles = { collection:'Collection', calculator:'Calculator', wish:'Wish Counter', achievements:'Achievements' };
+  const titles = { collection:'Collection', calculator:'Calculator', wish:'Wish Tracker', achievements:'Achievements' };
   const tabs = [{key:'progress',title:'Overview',to:'#tools'}, ...[cards.achievements, cards.wish, cards.calculator, cards.collection].map(({key,to}) => ({key,title:titles[key],to}))];
   return sectionSwitch('Tools',tabs,current,detail,loading);
 }
 
 const liveSkeleton = '<span class="progress-live-skeleton"><span class="skeleton-shape"></span><span class="skeleton-shape"></span></span>';
 
-function overviewCard({key,title,to,art}, loading, compact = false) {
+function overviewCard({key,title,to,art}, loading) {
   const tag = loading ? 'div' : 'a';
-  return `<${tag} class="progress-hub-card progress-hub-${key} progress-hub-${compact ? 'compact' : 'primary'}"${loading ? '' : ` href="${to}"`}>
+  return `<${tag} class="progress-hub-card progress-hub-${key} progress-hub-summary"${loading ? '' : ` href="${to}"`}>
     <img class="progress-hub-game-icon" src="${art}" alt="" width="120" height="120" decoding="async" draggable="false">
     <div class="progress-live-head"><h2>${title}</h2><span class="progress-live-badge" data-live-badge="${key}" hidden></span></div>
     <div class="progress-live" data-live="${key}" aria-live="polite">${liveSkeleton}</div>
@@ -40,12 +39,8 @@ function overviewCard({key,title,to,art}, loading, compact = false) {
 export function progressHome(loading = false) {
   return `<div class="progress-hub progress-hub-v3${loading ? ' progress-hub-loading skeleton-shell' : ''}"${loading ? ' aria-hidden="true" inert' : ''}>
     <header class="progress-hub-heading"><p class="progress-hub-kicker">Your progress</p><h1>Tools</h1>
-      <p>Track wishes, manage your collection, and plan what to build next.</p></header>
-    <div class="progress-hub-grid progress-hub-main">${primaryCards.map(card=>overviewCard(card, loading)).join('')}</div>
-    <section class="progress-hub-secondary" aria-labelledby="progress-hub-secondary-title">
-      <h2 id="progress-hub-secondary-title">More tools</h2>
-      <div class="progress-hub-grid">${secondaryCards.map(card=>overviewCard(card, loading, true)).join('')}</div>
-    </section>
+      <p>Track wishes, check off achievements, manage your collection, and plan upgrades.</p></header>
+    <div class="progress-hub-grid">${overviewCards.map(card=>overviewCard(card, loading)).join('')}</div>
   </div>`;
 }
 

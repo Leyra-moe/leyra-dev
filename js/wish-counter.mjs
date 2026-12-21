@@ -1,5 +1,5 @@
 import { wishItemDetails } from './wish-item-identity.mjs?v=20261208.wish-names';
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261215.one-version';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261221.dev-wish-tracker';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-names';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
 import { icon } from './icons.mjs?v=20261206.release-v2';
@@ -13,7 +13,7 @@ import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261208
 import { readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
 import { wishItemPortrait } from './wish-item-portraits.mjs?v=20261208.beta-main';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
@@ -178,7 +178,7 @@ export function showWishCounter(root, active) {
         <button class="button primary" type="button" data-import-wishes aria-label="Import wishes" title="Import wishes" disabled>${wishTransferIcon(true)}<span>Import</span></button>
         <a class="button" href="#settings/data?action=export" data-export-wishes aria-label="Export JSON backup in Settings" title="Export JSON backup in Settings">${wishTransferIcon(false)}<span>Export</span></a>
         <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes aria-label="Delete history" title="Delete history" disabled>${icon('trash', 29)}<span>Delete</span></button>
-        <button class="button" type="button" data-wish-help aria-label="Wish Counter help" title="Wish Counter help" aria-haspopup="dialog">
+        <button class="button" type="button" data-wish-help aria-label="Wish Tracker help" title="Wish Tracker help" aria-haspopup="dialog">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.7 1.1-1.7 2.7m0 2.5h.01"/>
           </svg><span>Help</span>
@@ -743,7 +743,7 @@ export function showWishCounter(root, active) {
   root.querySelector('[data-wish-help]').onclick = () => {
     if (dialog.open || historyDialog.open || !active()) return;
     dialog.innerHTML = `<form method="dialog" class="wish-help">
-      <h2 id="wish-import-title">How Wish Counter works</h2>
+      <h2 id="wish-import-title">How Wish Tracker works</h2>
       <h3>Import a Leyra Wish Export file</h3>
       <div class="wish-help-link-marker">
         <span><small>PowerShell command</small><br><code data-wish-help-marker data-copy="${e(wishExportCommand)}" title="Copy copies the full command">${e(wishExportCommand)}</code></span>

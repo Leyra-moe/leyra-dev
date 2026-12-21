@@ -21,8 +21,8 @@ const pages = {
     "Track Genshin Impact achievements and wishes, plan upgrades, and manage your collection."
   ],
   "/progress/wish": [
-    "Wish Counter",
-    "Track your Genshin Impact wishes and pity by banner in Leyra’s browser-based Wish Counter."
+    "Wish Tracker",
+    "Track your Genshin Impact wishes and pity by banner in Leyra’s browser-based Wish Tracker."
   ],
   "/progress/achievements": [
     "Achievements",

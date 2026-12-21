@@ -29,7 +29,7 @@ const banners = {
     medals:['event-art/hero-primogem', 'event-art/hero-fate', 'event-art/hero-crown'],
   },
   wish: {
-    title:'Wish Counter', subtitle:'Your Genshin wish history stays in this browser.',
+    title:'Wish Tracker', subtitle:'Your Genshin wish history stays in this browser.',
     kicker:'Tools · Wishes', glyph:'nav-progress', scene:'', tint:'#cdb6ff',
     medals:['event-art/hero-primogem', 'event-art/hero-fate', 'event-art/hero-crown'],
   },
