@@ -85,8 +85,8 @@ export function connectProfileRefresh(form, player, updated) {
     feedback.querySelector('[data-refresh-message]').textContent = '';
     render();
     try {
-      await api('refresh', { id: player.id, ...(needsUid ? { uid: uid.value.trim() } : {}) });
-      if (mounted) await updated();
+      const result = await api('refresh', { id: player.id, ...(needsUid ? { uid: uid.value.trim() } : {}) });
+      if (mounted) await updated(result);
     } catch (error) {
       if (!mounted) return;
       if (typeof error.requiresUid === 'boolean') needsUid = error.requiresUid;

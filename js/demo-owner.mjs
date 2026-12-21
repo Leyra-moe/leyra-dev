@@ -8,6 +8,10 @@ const archivedId = 'b-demo-archived';
 const sampleSnapshotId = 's-demo-snapshot';
 const portrait = 'https://enka.network/ui/UI_AvatarIcon_Vodyanitsa.png';
 const build = {id:buildId,playerId:exampleId,uid:demoUid,playerName:'Mira Vale [Demo]',name:'Vodyanitsa',characterId:'c-10000140',element:'Hydro',portrait,level:90,constellations:0,weaponType:'Catalyst',weapon:{itemId:14406,name:'Prototype Amber',icon:'https://enka.network/ui/UI_EquipIcon_Catalyst_Proto.png',level:90,refinement:5},stats:[['HP',34000],['ATK',1076],['DEF',735],['CRIT Rate','28%'],['CRIT DMG','83%'],['Energy Recharge','175%']],talents:[['Normal Attack',1,null,0],['Elemental Skill',8,null,1],['Elemental Burst',8,null,2]],artifacts:{},setBonuses:[]};
+const refreshDemoBuild = {...build,id:'b-demo-new-kaeya',name:'Kaeya',characterId:'c-10000015',element:'Cryo',
+  portrait:'https://enka.network/ui/UI_AvatarIcon_Kaeya.png',weaponType:'Sword',weapon:{
+    itemId:11401,name:'Favonius Sword',icon:'https://enka.network/ui/UI_EquipIcon_Sword_Zephyrus.png',level:90,refinement:5,
+  },stats:[['HP',18500],['ATK',1540],['Energy Recharge','190%']]};
 const buildSummary = (id,current) => ({id,name:build.name,characterId:build.characterId,element:'Hydro',portrait,level:90,constellations:0,current});
 const joined = '2026-12-01T12:00:00Z';
 const memberId = '00000000-0000-4000-8000-000000000002';
@@ -120,9 +124,28 @@ export function createDemoApi({storage, isActive=()=>false}={}) {
       case 'players':return page(state.players,o);
       case 'profile': { const p=state.players.find(x=>x.id===id || x.uid===String(uid??id));if(p)return clone({...p,showcase:p.showcase.filter(row=>row.current || state.archivedExists && (!state.archivedPrivate || isActive())).map(row=>({...row,private:!row.current&&state.archivedPrivate,visibility:!row.current&&state.archivedPrivate?'private':'public'}))});throw refusal('This demo only uses fictional showcases. Try '+demoUid+'.','not_found'); }
       case 'import': mustOwn();if(String(uid)!==demoUid)throw refusal('Only fictional demo UID '+demoUid+' can be imported here.','profile_not_found');if(!state.players.some(x=>x.id===exampleId))state.players.push(clone(player));return done({id:exampleId,uid:demoUid});
+      case 'refresh': {
+        mustOwn();
+        const index = state.players.findIndex(row => row.id === id && id === exampleId);
+        if (index < 0) throw refusal('This fictional showcase is not available.','not_found');
+        const previous = state.players[index];
+        const stamp = new Date().toISOString();
+        const player = {...previous,updatedAt:stamp,updated_at:stamp};
+        const buildChanges = [];
+        if (!player.showcase.some(row => row.id === refreshDemoBuild.id)) {
+          player.showcase = [...player.showcase.map(row => row.id === buildId ? {...row,constellations:1} : row),
+            {id:refreshDemoBuild.id,name:refreshDemoBuild.name,characterId:refreshDemoBuild.characterId,
+              element:refreshDemoBuild.element,portrait:refreshDemoBuild.portrait,level:90,constellations:0,current:true}];
+          buildChanges.push({id:buildId,kind:'updated'},{id:refreshDemoBuild.id,kind:'new'});
+        }
+        state.players = state.players.map((row,i) => i === index ? player : row);
+        return done({id,buildChanges});
+      }
       case 'build': {
+        const showcase = state.players.find(row => row.id === exampleId)?.showcase;
+        if (id === refreshDemoBuild.id && showcase?.some(row => row.id === id)) return clone(refreshDemoBuild);
         if(id===buildId || id===archivedId && state.archivedExists && (!state.archivedPrivate||isActive()))
-          return clone({...build,id,public:id===buildId||!state.archivedPrivate});
+          return clone({...build,id,constellations:id === buildId ? showcase?.find(row => row.id === id)?.constellations ?? 0 : 0,public:id===buildId||!state.archivedPrivate});
         throw refusal('This fictional build is not available.','not_found');
       }
       case 'showcase-endgame':return {};

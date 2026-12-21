@@ -269,3 +269,27 @@ div.leyra-genshin-accounts { grid-template-columns: minmax(0, 600px); }
   #content .uid-banner-actions .uid-showcase-info-trigger:is(:hover, :focus-visible) { background: #dbc1ff29; }
 }
 .uid-showcase-info-dialog { max-width: calc(100vw - 24px); }
+
+/* Refresh feedback, separate from the archive lock at the bottom of the portrait. */
+#profile-builds .portrait-frame > .showcase-refresh-badge {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  padding: .12em .34em;
+  border: 1px solid #6b9eb6;
+  border-radius: 6px;
+  background: #20394c;
+  box-shadow: 0 0 0 1px #11111d;
+  color: #d7f6ff;
+  font-size: .59rem;
+  font-weight: 750;
+  line-height: 1.15;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#profile-builds .portrait-frame > .showcase-refresh-badge[data-kind="new"] {
+  border-color: #8c75b7;
+  background: #3c2b5b;
+  color: #ecdfff;
+}
