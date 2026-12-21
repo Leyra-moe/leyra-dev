@@ -525,3 +525,51 @@
 .traveler-profile-option[aria-current="true"] { color:var(--text); border-color:var(--accent); background:color-mix(in srgb,var(--accent) 21%,var(--surface)); }
 .traveler-profile-option .game-icon { width:26px; height:26px; border-radius:6px; object-fit:contain; }
 .traveler-profile-option .game-filter-icon { width:23px; height:23px; }
+
+/* Database overview: search and direct category shortcuts, not a second navigation. */
+.database-overview { gap:clamp(.65rem,1.3vw,1.2rem); }
+.database-overview > .database-category-hero--database { min-height:0; padding:clamp(.85rem,2vw,1.5rem); }
+.database-overview .database-category-hero--database h1 { font-size:clamp(1.75rem,3vw,2.65rem); }
+.database-overview .database-category-hero--database .dch-divider { display:none; }
+.database-overview .database-category-hero--database .database-category-medals { opacity:.65; }
+.database-overview-search { display:grid; gap:.45rem; }
+.database-overview-search label { font-size:.9rem; font-weight:700; color:var(--atlas-muted); }
+.database-overview-field {
+  display:flex; gap:.6rem; align-items:center; min-height:48px; padding:0 .8rem;
+  background:#211a2d; border:1px solid #ffffff27; border-radius:12px;
+}
+.database-overview-field:focus-within { border-color:#c8a9ff; outline:2px solid #a68ae36b; outline-offset:2px; }
+.database-overview-field svg { flex:none; color:var(--atlas-muted); }
+.database-overview-field input { border:0; padding:.7rem 0; width:100%; min-width:0; font-size:16px; background:transparent; color:var(--atlas-ink); outline:none; }
+.database-overview-field input::placeholder { color:var(--atlas-muted); }
+.database-overview :is(.database-overview-browse,.database-overview-new,.database-overview-results) h2 { margin:0 0 .45rem; font-size:.95rem; }
+.database-overview-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; }
+.database-overview-shortcut {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.55rem;
+  min-height:58px; padding:.5rem .65rem; border:1px solid #ffffff1a; border-radius:12px;
+  background:#ffffff08; text-decoration:none; color:var(--atlas-ink);
+}
+.database-overview-shortcut:hover { background:#ffffff12; }
+.database-overview-shortcut:focus-visible, .database-overview :is(.database-overview-results,.database-overview-new) a:focus-visible { outline:2px solid #c8a9ff; outline-offset:2px; }
+.database-overview-shortcut .database-overview-art { width:42px; height:42px; object-fit:contain; }
+.database-overview-shortcut :is(strong,small) { display:block; }
+.database-overview-shortcut small, .database-overview-arrow, .database-overview-status, .database-overview-more { color:var(--atlas-muted); }
+.database-overview-shortcut small { font-size:.76rem; }
+.database-overview-status { font-size:.86rem; }
+.database-overview-results:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:.75rem; }
+.database-overview :is(.database-overview-results,.database-overview-new) ul { list-style:none; margin:0; padding:0; display:grid; gap:.35rem; }
+.database-overview-new ul { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+.database-overview :is(.database-overview-results,.database-overview-new) a {
+  display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center; gap:.5rem;
+  min-height:44px; padding:.32rem .55rem; border:1px solid #ffffff1a; border-radius:9px;
+  text-decoration:none; color:var(--atlas-ink); background:#ffffff06;
+}
+.database-overview :is(.database-overview-results,.database-overview-new) a:hover { background:#ffffff12; }
+.database-overview :is(.database-overview-results,.database-overview-new) :is(img,a>span) { width:32px; height:32px; object-fit:contain; }
+.database-overview :is(.database-overview-results,.database-overview-new) strong { overflow-wrap:anywhere; font-size:.87rem; }
+.database-overview :is(.database-overview-results,.database-overview-new) small { font-size:.68rem; color:var(--atlas-muted); text-align:end; }
+.database-overview-more { margin:.4rem 0 0; font-size:.76rem; }
+@media (max-width:680px) {
+  .database-overview-shortcuts { grid-template-columns:1fr; }
+  .database-overview .database-category-hero--database .database-category-copy p { font-size:.9rem; }
+}
