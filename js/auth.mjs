@@ -1,6 +1,6 @@
 import { api, demoActive, demoAvailable, resetDemo, setDemoSignedIn } from './api.mjs?v=20261215.one-version';
 import { demoOwner } from './demo-owner.mjs?v=20261221.showcase-refresh-demo';
-import { connectAccountMenu } from './account-menu.mjs?v=20261218.guide-hub';
+import { connectAccountMenu } from './account-menu.mjs?v=20261221.moe-texts';
 import { canOpenGuideStudio, currentGuideActor } from './guide-access.mjs?v=20261218.studio-draft-import';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 

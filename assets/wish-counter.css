@@ -761,3 +761,8 @@
   .wish-breakdown-tabs { width:100%; }
   .wish-breakdown-tabs [role="tab"] { flex:1 1 auto; justify-content:center; padding:0 .55rem; }
 }
+
+/* Phones: one banner per row so pity labels are not squeezed into three lines */
+@media (max-width:520px) {
+  .wish-banners { grid-template-columns:minmax(0,1fr); }
+}

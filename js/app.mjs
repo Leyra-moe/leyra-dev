@@ -7,56 +7,56 @@ import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.s
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261207.uid-links';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261208.public-skeleton-parity';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261220.moe-host';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261221.moe-texts';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261218.dev-public-showcase-rebase';
-import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261208.leaderboard-square-portraits';
-import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261218.dev-public-showcase-rebase';
-import { personalCard } from './personal-card.mjs?v=20261215.test-fixes';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261221.moe-texts';
+import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261221.moe-texts';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261221.moe-texts';
+import { personalCard } from './personal-card.mjs?v=20261221.moe-texts';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261221.showcase-refresh-badges';
 import { createShowcaseRefreshBadges, paintShowcaseRefreshBadges } from './showcase-refresh-badges.mjs?v=20261221.showcase-refresh-badges';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261218.studio-draft-import';
+import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261221.moe-texts';
 import { api, setApiSessionProvider } from './api.mjs?v=20261215.one-version';
-import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261218.dev-public-showcase-rebase';
+import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261221.moe-texts';
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261219.leyra-dev';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261221.moe-texts';
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261210.archive-privacy';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261221.moe-texts';
 import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210.archive-privacy';
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261220.console-account-tabs');
-const settingsModule = () => import('./settings.mjs?v=20261221.dev-wish-tracker');
-const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-hero');
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.dev-wish-tracker';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.dev-wish-tracker';
-import * as views from './views.mjs?v=20261218.dev-public-showcase-rebase';
+const consoleModule = () => import('./administration.mjs?v=20261221.moe-texts');
+const settingsModule = () => import('./settings.mjs?v=20261221.moe-texts');
+const achievementsModule = () => import('./achievements.mjs?v=20261221.moe-texts');
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
+import * as views from './views.mjs?v=20261221.moe-texts';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261221.dev-wish-tracker';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261221.moe-texts';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.database-redesign';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.tools-redesign';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261219.leyra-dev';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261221.moe-texts';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261221.dev-wish-tracker';
 
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261218.not-ranked';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261221.moe-texts';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261209.ranking-card-parity';
 
@@ -190,10 +190,10 @@ function publicToolsRoute(section, rawId, extra) {
 }
 const publicToolsState = Object.freeze({ maintenance: false, betaMode: false,
   flags: Object.freeze({ imports: false, refresh: false, profiles: false, saved: false, reports: false, support: false, verification: false }) });
-const mainOutage = status => !status && location.hostname === 'leyra.org';
+const mainOutage = status => !status && ['leyra.moe','leyra.org'].includes(location.hostname);
 const enabled = feature => availability.flags[feature] !== false;
 const headerBetaBadge = document.querySelector('[data-beta-brand]');
-const paintHeaderBeta = state => { if (headerBetaBadge && state) headerBetaBadge.hidden = state.betaMode !== true && location.hostname !== 'leyra.org'; };
+const paintHeaderBeta = state => { if (headerBetaBadge && state) headerBetaBadge.hidden = state.betaMode !== true && !['leyra.moe','leyra.org'].includes(location.hostname); };
 let dirtyPage = false;
 let activeHash = currentRoute();
 let activeUrl = location.href;
@@ -521,10 +521,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     document.querySelector('#admin-menu-entry').hidden = !isMaintenanceStaff(state, Boolean(viewer));
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261220.moe-host');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261221.moe-texts');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261220.archer-icon');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261221.moe-texts');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
@@ -534,7 +534,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261221.calc-icons');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261221.moe-texts');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -543,7 +543,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261221.wish-tabs');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261221.moe-texts');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -578,7 +578,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261221.collection-redesign');
+      const { showCollection } = await import('./collection.mjs?v=20261221.moe-texts');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader,isCurrent)});
@@ -674,8 +674,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
           content.querySelector('#request-removal')?.parentElement?.remove();
           const source = document.createElement('a');
           source.className = 'button';
-          source.textContent = 'Open on leyra.org ↗';
-          source.href = 'https://leyra.org/showcase/' + encodeURIComponent(uidRegion(player.uid) ? player.uid : player.id);
+          source.textContent = 'Open on leyra.moe ↗';
+          source.href = 'https://leyra.moe/showcase/' + encodeURIComponent(uidRegion(player.uid) ? player.uid : player.id);
           source.target = '_blank';
           source.rel = 'noopener';
           content.querySelector('#profile-character-builds')?.before(source);
@@ -901,7 +901,7 @@ function connectPlayers(isCurrent, favoritesTab = false) {
       const result = await loadDevShowcaseUid(uid);
       if (!isCurrent()) return;
       if (result?.id) navigate(`players/${uid}`);
-      else message.textContent = 'This UID is not in the public directory on leyra.org. Dev does not import or refresh real profiles.';
+      else message.textContent = 'This UID is not in the public directory on leyra.moe. Dev does not import or refresh real profiles.';
     } catch (error) {
       if (isCurrent()) message.textContent = error.message;
     } finally {

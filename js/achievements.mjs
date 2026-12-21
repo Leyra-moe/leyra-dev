@@ -1,11 +1,11 @@
 import { achievementStorageKey, initializeLinkedAchievements, readAchievementProgress } from './achievement-storage.mjs';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
-import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
+import { escapeText as e } from './views.mjs?v=20261221.moe-texts';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261221.dev-wish-tracker';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories, loadAchievementCatalogue } from './achievement-data.mjs?v=20261219.leyra-dev';
-import { routeHref } from './routes.mjs?v=20261220.moe-host';
+import { routeHref } from './routes.mjs?v=20261221.moe-texts';
 
 function img(file) {
   const local = /^(?:UI_AchievementIcon_[A-Za-z0-9_]+|UI_ItemIcon_201)$/.test(file ?? '');

@@ -597,3 +597,7 @@
 }
 .database-overview .database-overview-new :is(img,a>span) { width:72px; height:72px; border-radius:10px; background:linear-gradient(160deg,#3a2f52,#1d1925); }
 .database-overview .database-overview-new small { text-align:center; }
+/* New entries: equal card heights; names that wrap don't stretch one card */
+.database-overview-new li { display:flex; }
+.database-overview .database-overview-new a { flex:1; align-content:start; grid-template-rows:auto 1fr auto; }
+.database-overview .database-overview-new strong { align-self:center; }

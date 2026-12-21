@@ -1,4 +1,4 @@
-import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261220.moe-host';
+import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 export const navigationGroups = {

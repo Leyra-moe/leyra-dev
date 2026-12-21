@@ -11,7 +11,7 @@ const sections = new Set([
 
 const pagesRoot = '/leyra-dev';
 const pagesHost = url => ['leyraindex.github.io','leyra-org.github.io','leyra-moe.github.io'].includes(url.hostname);
-export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || ['leyraindex.github.io','leyra-org.github.io','leyra-moe.github.io','leyra.org'].includes(hostname);
+export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || ['leyraindex.github.io','leyra-org.github.io','leyra-moe.github.io','leyra.moe','leyra.org'].includes(hostname);
 const pathMode = () => usesPathRoutes(location.hostname);
 const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');

@@ -1,7 +1,7 @@
-import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
+import { escapeText as e } from './views.mjs?v=20261221.moe-texts';
 import { calendarTime, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { abyssEnemies, abyssTeamsSource, challengeTarget, halfTeams, resistanceOrder } from './abyss-enemies.mjs?v=20261220.archer-icon';
-import { withElements } from './guide-onslaught.mjs?v=20261219.endgame-leyra2';
+import { withElements } from './guide-onslaught.mjs?v=20261221.moe-texts';
 import { endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 
 const heroArt = new URL('../assets/event-art/spiral-abyss.webp', import.meta.url).href;

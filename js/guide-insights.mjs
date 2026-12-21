@@ -1,7 +1,7 @@
-import { publicDevShowcaseEndpoint, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261218.dev-public-showcase-rebase';
+import { publicDevShowcaseEndpoint, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261221.moe-texts';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { uidRegion } from './regions.mjs';
-import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
+import { escapeText as e } from './views.mjs?v=20261221.moe-texts';
 import { leaderboardPublicPath } from './leaderboard-paths.mjs';
 
 const stat = (row, key) => row.stats?.find?.(([name]) => name === key || (key === 'HP' && name === 'Max HP'))?.[1];
@@ -154,7 +154,7 @@ export function connectInsights(root, guide, style, state) {
       if (!boards.length) {box.textContent='No public leaderboard yet for this character.';return;}
       const path=leaderboardPublicPath('build-score?character='+encodeURIComponent(guide.character));
       box.innerHTML=`<div class="gi-tools"><label>Leaderboard <select>${boards.map(row=>`<option value="${e(row.slug)}">${e(row.mode || row.character)}</option>`).join('')}</select></label>
-        <a href="https://leyra.org/${e(path)}" target="_blank" rel="noopener">View leaderboard ↗</a></div><div aria-live="polite"></div>`;
+        <a href="https://leyra.moe/${e(path)}" target="_blank" rel="noopener">View leaderboard ↗</a></div><div aria-live="polite"></div>`;
       const select=box.querySelector('select'), result=box.lastElementChild;
       const update=async()=>{
         select.disabled=true;

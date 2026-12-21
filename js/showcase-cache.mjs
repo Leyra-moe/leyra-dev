@@ -1,4 +1,4 @@
-import { readDevShowcaseProfile, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261218.dev-public-showcase-rebase';
+import { readDevShowcaseProfile, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261221.moe-texts';
 
 const builds = new Map();
 const lifetimes = new Map();

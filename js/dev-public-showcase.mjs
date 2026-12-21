@@ -29,11 +29,11 @@ export async function readPublicDevShowcase(action, options = {}, fetcher = glob
       credentials:'omit', cache:'no-store', redirect:'error', signal:AbortSignal.timeout(10000),
     });
   } catch {
-    throw new Error('Public Showcase search is unavailable on Dev right now. Try leyra.org.');
+    throw new Error('Public Showcase search is unavailable on Dev right now. Try leyra.moe.');
   }
   if (response.status === 404 && action !== 'players') return null;
   if (response.status === 429) throw new Error('Public Showcase search is busy. Please try again in a minute.');
-  if (!response.ok) throw new Error('Public Showcase search is unavailable on Dev right now. Try leyra.org.');
+  if (!response.ok) throw new Error('Public Showcase search is unavailable on Dev right now. Try leyra.moe.');
   const result = await response.json();
   if (action === 'players') {
     return {rows:Array.isArray(result?.rows) ? result.rows : [],hasMore:result?.hasMore === true};

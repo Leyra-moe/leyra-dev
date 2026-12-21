@@ -2,12 +2,12 @@ import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.
 import { travelerBase, travelerBases, travelerElement, travelerElements, travelerForm, travelerId, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { slugify } from './guide-store.mjs?v=20261218.studio-draft-import';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
-import { navigate, routeHref } from './routes.mjs?v=20261220.moe-host';
+import { navigate, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { leyraRows, leyraGameDetail, leyraIndexItem, matchesLeyraRow, lookupKey as localKey } from './leyra-catalogue-preview.mjs?v=20261219.leyra-dev';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
-import { weaponCardStatChips } from './personal-card.mjs?v=20261215.test-fixes';
+import { escapeText as e } from './views.mjs?v=20261221.moe-texts';
+import { weaponCardStatChips } from './personal-card.mjs?v=20261221.moe-texts';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261221.dev-wish-tracker';
