@@ -503,3 +503,7 @@
   }
   .collection-card-detail strong { font-size: .82rem; }
 }
+.collection-stats > .collection-stat { display: flex; flex-direction: column; align-items: stretch; text-align: left; }
+.collection-stats > .collection-stat > span { display: flex; width: 100%; justify-content: space-between; align-items: baseline; }
+.collection-stats > .collection-stat > strong { display: block; text-align: left; }
+.collection-stats > .collection-stat > i { display: block; width: 100%; height: 5px; font-style: normal; }
