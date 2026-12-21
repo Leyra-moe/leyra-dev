@@ -1,5 +1,5 @@
-import { localPlannerMaterialIcon, localPlannerPortraitIcon, plannerPortraitName } from './material-planner-art.mjs?v=20261208.beta-main';
-import { connectWeaponCalculator } from './weapon-calculator.mjs?v=20261218.dev-public-showcase-rebase';
+import { localPlannerMaterialIcon, localPlannerPortraitIcon, plannerPortraitName } from './material-planner-art.mjs?v=20261221.calc-redesign';
+import { connectWeaponCalculator } from './weapon-calculator.mjs?v=20261221.calc-redesign';
 import { travelerBases, travelerElement as elementOf, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
 import { collectionPlannerProgression, markedPlannerCollection, plannerCharacterBase, plannerCharacterMatches, plannerScopeStorage, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, writePlannerFavorites } from './material-planner-characters.mjs?v=20261208.beta-main';
@@ -32,7 +32,15 @@ function plannerArt(key, name) {
 }
 
 export async function showMaterialPlanner(root, active, loadLinked = async () => null, { collectionOwner = () => null } = {}) {
-  root.innerHTML = `<header class="page-heading game-heading planner-page-heading"><h1>Upgrade Calculator</h1><p>Pick a character and see exactly what to farm.</p></header>
+  const heroIcon = name => `<img src="${e(localPlannerMaterialIcon(name))}" alt="" width="120" height="120" decoding="async">`;
+  root.innerHTML = `<header class="page-heading game-heading planner-page-heading planner-hero">
+      <div class="planner-hero-copy"><h1>Upgrade Calculator</h1><p>Pick a character or weapon and see exactly what to farm.</p>
+        <div class="planner-mode" role="tablist" aria-label="Calculator">
+          <button type="button" role="tab" aria-selected="true" data-planner-mode="character">Character</button>
+          <button type="button" role="tab" aria-selected="false" data-planner-mode="weapon">Weapon</button>
+        </div></div>
+      <div class="planner-hero-art" aria-hidden="true">${heroIcon('UI_ItemIcon_104003')}${heroIcon('UI_ItemIcon_104013')}${heroIcon('UI_ItemIcon_202')}</div>
+    </header>
     <div class="planner-layout">
       <form class="panel planner-inputs" aria-label="Character progression">
         <div class="planner-choice">
@@ -108,7 +116,17 @@ export async function showMaterialPlanner(root, active, loadLinked = async () =>
     </div>`;
   // Keep the decorative fallback if a catalogue icon is not available on the CDN.
   const layout = root.querySelector('.planner-layout');
-  void connectWeaponCalculator(root, active);
+  const weaponReady = connectWeaponCalculator(root, active);
+  const modeTabs = [...root.querySelectorAll('[data-planner-mode]')];
+  const showMode = mode => {
+    for (const tab of modeTabs) tab.setAttribute('aria-selected', String(tab.dataset.plannerMode === mode));
+    layout.hidden = mode !== 'character';
+    const weapon = root.querySelector('.weapon-calculator');
+    if (weapon) weapon.hidden = mode !== 'weapon';
+  };
+  for (const tab of modeTabs) tab.onclick = () => showMode(tab.dataset.plannerMode);
+  void Promise.resolve(weaponReady).finally(() => { if (root.querySelector('[data-planner-mode="character"]')?.getAttribute('aria-selected') === 'true') showMode('character'); });
+  showMode('character');
   layout.addEventListener('error', event => {
     const img = event.target;
     if (!(img instanceof HTMLImageElement) || !img.closest('.planner-art, .planner-portrait')) return;

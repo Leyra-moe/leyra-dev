@@ -8,6 +8,9 @@ export const plannerMaterialIconOverrides = Object.freeze({
   101273: 'UI_ItemIcon_101273',
   101274: 'UI_ItemIcon_101274',
   113093: 'UI_ItemIcon_113093',
+  // Enka has no copy of these two; the local files are cut from the game icons.
+  101238: 'UI_ItemIcon_101238',
+  113057: 'UI_ItemIcon_113057',
 });
 
 const localPortraitNames = new Set(Object.values(plannerPortraitOverrides));
@@ -22,7 +25,9 @@ export function localPlannerPortraitIcon(name) {
   return localPortraitNames.has(name) ? new URL(name + '.webp', portraitRoot).href : null;
 }
 
-const localMaterialIcons = new Set(Object.values(plannerMaterialIconOverrides));
+// Sharp local copies of Mora, Hero's Wit and Mystic Enhancement Ore, shown on every plan.
+const localMaterialIcons = new Set([...Object.values(plannerMaterialIconOverrides),
+  'UI_ItemIcon_202', 'UI_ItemIcon_104003', 'UI_ItemIcon_104013']);
 const materialIconRoot = new URL('../assets/planner-materials/', import.meta.url);
 export function localPlannerMaterialIcon(name) {
   return localMaterialIcons.has(name) ? new URL(name + '.webp', materialIconRoot).href : null;

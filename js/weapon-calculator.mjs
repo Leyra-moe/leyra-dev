@@ -1,5 +1,6 @@
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { escapeText as e } from './views.mjs?v=20261218.dev-public-showcase-rebase';
+import { localPlannerMaterialIcon } from './material-planner-art.mjs?v=20261221.calc-redesign';
 
 const catalogueUrl = new URL('../assets/data/weapon-calculator.json?v=20261208.weapon-calculator', import.meta.url);
 const format = new Intl.NumberFormat('en-GB');
@@ -37,26 +38,32 @@ export function calculateWeaponPlan(catalogue, weapon, from, to, fromStage, toSt
 
 function art(icon) {
   const remote = gameAsset(icon);
-  const local = remote && gameImage(remote);
+  const local = remote && (localPlannerMaterialIcon(icon) ?? gameImage(remote));
   return '<span class="planner-art" aria-hidden="true">✦' +
     (local ? `<img src="${e(local)}" width="44" height="44" loading="lazy" decoding="async" alt=""${local!==remote ? ` data-fallback-src="${e(remote)}"` : ''}>` : '') + '</span>';
 }
 
-function unit(label, value, icon, kind='ascension') {
-  return `<li data-material-kind="${kind}">${art(icon)}<div><strong>${format.format(value)}</strong><small>${e(label)}</small></div></li>`;
+function unit(label, value, icon, kind='ascension', prefix='') {
+  return `<li data-material-kind="${kind}">${art(icon)}<div><strong>${prefix}${format.format(value)}</strong><small>${e(label)}</small></div></li>`;
 }
+
+const weaponTypes = ['Sword','Claymore','Polearm','Catalyst','Bow'];
 
 export function weaponCalculatorMarkup() {
   return `<section class="weapon-calculator" aria-labelledby="weapon-calculator-title">
-    <header class="page-heading game-heading planner-page-heading">
-      <h2 id="weapon-calculator-title">Weapon Calculator</h2>
-      <p>Plan weapon levels and ascension materials separately from your characters.</p>
-    </header>
-    <div class="planner-layout">
+    <h2 id="weapon-calculator-title" class="planner-sr">Weapon Calculator</h2>
+    <div class="planner-layout weapon-layout">
       <form class="panel planner-inputs account-form" aria-label="Weapon progression">
-        <label>Search weapons<input name="search" type="search" placeholder="Name or weapon type…" autocomplete="off" disabled></label>
-        <label>Weapon<select name="weapon" required disabled><option value="">Choose a weapon</option></select></label>
-        <p data-weapon-catalogue role="status">Loading weapon data…</p>
+        <div class="weapon-pick-head"><h3>Choose a weapon</h3><p data-weapon-catalogue role="status">Loading weapon data…</p></div>
+        <div class="weapon-filters">
+          <label class="weapon-search"><span class="planner-sr">Search weapons</span><input name="search" type="search" placeholder="Search weapons…" autocomplete="off" disabled></label>
+          <div class="planner-filter-group" role="group" aria-label="Weapon type">${['All',...weaponTypes].map((type,i)=>
+            `<button type="button" data-weapon-type="${i?type:''}" aria-pressed="${i?'false':'true'}">${type}</button>`).join('')}</div>
+          <div class="planner-filter-group" role="group" aria-label="Rarity">${['All','5','4'].map((r,i)=>
+            `<button type="button" data-weapon-rarity="${i?r:''}" aria-pressed="${i?'false':'true'}">${i?r+'★':'All'}</button>`).join('')}</div>
+        </div>
+        <div class="weapon-pick-grid" data-weapon-grid></div>
+        <label class="planner-sr">Weapon<select name="weapon" required disabled><option value="">Choose a weapon</option></select></label>
         <button class="button" data-weapon-retry type="button" hidden>Try again</button>
         <div data-weapon-portrait></div>
         <div class="planner-progression">
@@ -69,6 +76,7 @@ export function weaponCalculatorMarkup() {
       </form>
       <section class="panel planner-result" aria-label="Weapon materials needed">
         <div class="planner-result-heading"><h3>Weapon materials needed</h3></div>
+        <div class="weapon-selected" data-weapon-selected hidden></div>
         <div data-weapon-results aria-live="polite"><p class="planner-empty">Choose a weapon to see what you need.</p></div>
       </section>
     </div>
@@ -97,8 +105,12 @@ export async function connectWeaponCalculator(root, active = () => true) {
   const retry = widget.querySelector('[data-weapon-retry]');
   const portrait = widget.querySelector('[data-weapon-portrait]');
   const results = widget.querySelector('[data-weapon-results]');
+  const grid = widget.querySelector('[data-weapon-grid]');
+  const selectedBox = widget.querySelector('[data-weapon-selected]');
   let catalogue;
   let selected;
+  let typeFilter = '';
+  let rarityFilter = '';
   form.onsubmit = event=>event.preventDefault();
   widget.addEventListener('error', event=>{
     const image=event.target;
@@ -117,7 +129,26 @@ export async function connectWeaponCalculator(root, active = () => true) {
     select.innerHTML=`<option value="">${matches.length?'Choose a weapon':'No weapons found'}</option>`+matches.map(w=>
       `<option value="${w.id}">${e(w.name)} · ${w.rarity}★ ${e(w.type)}</option>`).join('');
     select.value=value;
+    const shown=matches.filter(w=>(!typeFilter||w.type===typeFilter)&&(!rarityFilter||String(w.rarity)===rarityFilter))
+      .sort((a,b)=>b.rarity-a.rarity||a.name.localeCompare(b.name,'en'));
+    grid.innerHTML=shown.length ? shown.map(w=>`<button type="button" class="weapon-pick" data-weapon-id="${w.id}" data-rarity="${w.rarity}" aria-pressed="${String(w.id)===value}" title="${e(w.name)}">
+      ${art(w.icon)}<span>${e(w.name)}</span></button>`).join('') : '<p class="planner-empty">No weapons found.</p>';
   }
+  grid.addEventListener('click',event=>{
+    const button=event.target.closest('[data-weapon-id]');
+    if (!button) return;
+    select.value=button.dataset.weaponId;
+    select.onchange();
+    for (const pick of grid.querySelectorAll('[data-weapon-id]')) pick.setAttribute('aria-pressed',String(pick===button));
+  });
+  widget.addEventListener('click',event=>{
+    const chip=event.target.closest('[data-weapon-type],[data-weapon-rarity]');
+    if (!chip || !catalogue) return;
+    const key=chip.hasAttribute('data-weapon-type') ? 'data-weapon-type' : 'data-weapon-rarity';
+    if (key==='data-weapon-type') typeFilter=chip.getAttribute(key); else rarityFilter=chip.getAttribute(key);
+    for (const other of chip.parentElement.children) other.setAttribute('aria-pressed',String(other===chip));
+    filterOptions();
+  });
   function selectStages(input, menu) {
     const level=input.valueAsNumber;
     const current=menu.value;
@@ -142,9 +173,9 @@ export async function connectWeaponCalculator(root, active = () => true) {
       return;
     }
     results.innerHTML=`<ul class="planner-materials planner-materials--priority">
-      ${unit('Weapon EXP',plan.xp,'UI_ItemIcon_104013','exp')}
+      ${plan.xp ? unit(`Mystic Enhancement Ore · ${format.format(plan.xp)} weapon EXP`,plan.oreEquivalent,'UI_ItemIcon_104013','exp','≈ ') : ''}
       ${unit('Ascension Mora',plan.ascensionMora,'UI_ItemIcon_202','mora')}</ul>
-      ${plan.xp ? `<p class="planner-note">About ${format.format(plan.oreEquivalent)} Mystic Enhancement Ore in total EXP. Actual leveling Mora depends on the materials used; it isn’t included above.</p>` : ''}
+      ${plan.xp ? '<p class="planner-note">Leveling Mora depends on the ore you feed and isn’t included above.</p>' : ''}
       ${plan.materials.length ? `<ul class="planner-materials">${plan.materials.map(([id,count])=>unit(catalogue.materials[id][0],count,catalogue.materials[id][1])).join('')}</ul>`
         : '<p class="planner-note">No ascension materials needed for this range.</p>'}`;
   }
@@ -158,7 +189,9 @@ export async function connectWeaponCalculator(root, active = () => true) {
       to.value=String(max);
       fromStage.innerHTML=toStage.innerHTML='';
     }
-    portrait.innerHTML=selected ? art(selected.icon) : '';
+    portrait.innerHTML='';
+    selectedBox.hidden=!selected;
+    selectedBox.innerHTML=selected ? `${art(selected.icon)}<div><strong>${e(selected.name)}</strong><small>${'★'.repeat(selected.rarity)} · ${e(selected.type)}</small></div>` : '';
     update();
   };
   search.oninput=filterOptions;

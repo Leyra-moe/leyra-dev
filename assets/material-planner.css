@@ -330,3 +330,112 @@ a.tools-home-card:focus-visible { outline: 2px solid var(--accent); outline-offs
 .tools-home-card-end { color: var(--accent); }
 
 @media (max-width: 620px) { .tools-home-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Calculator redesign: hero with mode tabs, plan beside results, in-game item cards. */
+.planner-hero {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  margin-bottom: 1rem; padding: clamp(1.1rem,3vw,1.75rem) clamp(1.1rem,3vw,2rem);
+  border: 1px solid #3d3450; border-radius: 1.25rem; overflow: hidden;
+  background: radial-gradient(360px 240px at 86% 50%, rgba(231,194,125,.14), transparent 70%),
+    radial-gradient(520px 300px at 0% 120%, rgba(139,110,214,.28), transparent 70%),
+    linear-gradient(135deg, #2a2038 0%, #17131f 80%);
+}
+.planner-hero h1 { margin: 0; }
+.planner-mode {
+  display: inline-flex; gap: .25rem; margin-top: .9rem; padding: .25rem;
+  border: 1px solid #3d3450; border-radius: .8rem; background: rgba(18,15,24,.7);
+}
+.planner-mode button {
+  min-height: 38px; padding: 0 1.05rem; border: 0; border-radius: .6rem;
+  background: transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer;
+}
+.planner-mode button[aria-selected="true"] { background: #3a2f52; color: #f3eefa; }
+.planner-mode button:focus-visible { outline: 2px solid #ceafff; outline-offset: 2px; }
+.planner-hero-art { display: flex; align-items: center; gap: .4rem; flex: none; }
+.planner-hero-art img { width: 100px; height: 100px; filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
+.planner-hero-art img:nth-child(1) { transform: rotate(-8deg); }
+.planner-hero-art img:nth-child(2) {
+  width: 116px; height: 116px; margin-top: -16px;
+  filter: drop-shadow(0 0 16px rgba(231,140,230,.35)) drop-shadow(0 10px 16px rgba(0,0,0,.45));
+}
+.planner-hero-art img:nth-child(3) { width: 92px; height: 92px; filter: drop-shadow(0 0 12px rgba(231,194,125,.3)) drop-shadow(0 10px 14px rgba(0,0,0,.45)); }
+@media (max-width: 760px) { .planner-hero-art { display: none; } }
+.planner-layout[hidden], .weapon-calculator[hidden] { display: none; }
+
+/* Item cards: icon on a tile, count on a light strip, name below. */
+.planner-ascension .planner-materials,
+.weapon-calculator [data-weapon-results] .planner-materials:not(.planner-materials--priority) {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .8rem .65rem;
+}
+.planner-ascension .planner-materials li,
+.weapon-calculator [data-weapon-results] .planner-materials:not(.planner-materials--priority) li {
+  position: static; display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  min-height: 0; padding: 0; border: 0; background: none;
+}
+.planner-ascension .planner-materials li > div,
+.weapon-calculator [data-weapon-results] .planner-materials:not(.planner-materials--priority) li > div { display: contents; }
+.planner-ascension .planner-materials .planner-art,
+.weapon-calculator [data-weapon-results] .planner-materials:not(.planner-materials--priority) .planner-art {
+  width: 100%; height: auto; aspect-ratio: 1 / .88; border-radius: .6rem .6rem 0 1rem;
+  background: linear-gradient(160deg, #66558a, #372c4d); box-shadow: 0 6px 14px #0006;
+}
+.planner-ascension .planner-materials .planner-art img,
+.weapon-calculator [data-weapon-results] .planner-materials:not(.planner-materials--priority) .planner-art img { inset: 6%; width: 88%; height: 88%; }
+.planner-ascension .planner-materials strong,
+.weapon-calculator [data-weapon-results] .planner-materials:not(.planner-materials--priority) strong {
+  position: static; display: block; padding: .14rem 0; border-radius: 0 0 .6rem .6rem;
+  background: #ece6da; color: #4a4152; text-align: center; font-size: .92rem; font-weight: 800; line-height: 1.35;
+}
+.planner-ascension .planner-materials small,
+.weapon-calculator [data-weapon-results] .planner-materials:not(.planner-materials--priority) small {
+  margin-top: .42rem; text-align: center; font-size: .74rem; line-height: 1.25;
+}
+
+@media (min-width: 1100px) {
+  .planner-layout:not(.weapon-layout) { grid-template-columns: minmax(340px, 410px) minmax(0, 1fr); align-items: start; }
+  .planner-layout:not(.weapon-layout) .planner-inputs { grid-template-columns: minmax(0, 1fr); }
+  .planner-layout:not(.weapon-layout) .planner-progression { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+  .planner-layout:not(.weapon-layout) .planner-presets { grid-column: 1 / -1; padding-top: 0; }
+  .planner-layout:not(.weapon-layout) .planner-talent-grid { grid-template-columns: minmax(0, 1fr); }
+  .planner-layout:not(.weapon-layout) .planner-material-groups:not(.planner-material-groups--single) { grid-template-columns: minmax(0, 1fr); }
+  .planner-layout:not(.weapon-layout) .planner-material-groups:not(.planner-material-groups--single) .planner-budget { padding-right: 0; border-right: 0; }
+  .planner-layout:not(.weapon-layout) .planner-material-groups:not(.planner-material-groups--single) .planner-materials--priority { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weapon-layout { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); align-items: start; }
+}
+
+/* Weapon picker */
+.weapon-layout .planner-inputs { display: block; }
+.weapon-pick-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem .75rem; }
+.weapon-pick-head h3 { margin: 0; font-size: 1.1rem; }
+.weapon-pick-head p { margin: 0 !important; }
+.weapon-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+.weapon-filters .weapon-search { flex: 1 1 200px; margin: 0 !important; }
+.weapon-filters .weapon-search input { min-height: 40px; }
+.planner-filter-group { display: flex; gap: .14rem; padding: .16rem; border: 1px solid #ac91dd33; border-radius: .6rem; background: #130f20; }
+.planner-filter-group button { min-height: 34px; padding: .3rem .6rem; border: 0; border-radius: .42rem; background: transparent; color: var(--muted); font: inherit; font-size: .78rem; font-weight: 650; cursor: pointer; }
+.planner-filter-group button[aria-pressed="true"] { background: #4a355d; color: #f0e2ff; }
+.planner-filter-group button:focus-visible { outline: 2px solid #ccacff; outline-offset: 1px; }
+.weapon-pick-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .6rem;
+  max-height: 560px; overflow: auto; padding: .15rem; margin-bottom: .9rem;
+}
+.weapon-pick {
+  display: flex; flex-direction: column; align-items: center; gap: .45rem; min-width: 0;
+  padding: .6rem .4rem .7rem; border: 1px solid #2a2433; border-radius: .75rem; background: #1d1925;
+  color: inherit; font: inherit; font-size: .74rem; font-weight: 600; line-height: 1.25; text-align: center; cursor: pointer;
+}
+.weapon-pick:hover { border-color: #6d5a92; }
+.weapon-pick[aria-pressed="true"] { border-color: #e7c27d; background: #2a2231; }
+.weapon-pick:focus-visible { outline: 2px solid #ceafff; outline-offset: 2px; }
+.weapon-pick .planner-art, .weapon-selected .planner-art { width: 68px; height: 68px; border-radius: .6rem; background: linear-gradient(160deg, #6f6a78, #4b4753); }
+.weapon-pick[data-rarity="5"] .planner-art { background: linear-gradient(160deg, #c79a4f, #8a6230); }
+.weapon-pick[data-rarity="4"] .planner-art { background: linear-gradient(160deg, #8a66be, #5a4282); }
+.weapon-pick[data-rarity="3"] .planner-art { background: linear-gradient(160deg, #4f7fb6, #34507a); }
+.weapon-pick[data-rarity="2"] .planner-art { background: linear-gradient(160deg, #4e8a72, #2f5a4c); }
+.weapon-selected:not([hidden]) { display: flex; align-items: center; gap: .8rem; margin: .9rem 0 .4rem; }
+.weapon-selected strong { display: block; font-size: 1.05rem; }
+.weapon-selected small { color: #e7c27d; font-size: .8rem; }
+.weapon-selected .planner-art { background: linear-gradient(160deg, #6b5a3a, #2b2235); }
+.weapon-calculator [data-weapon-results] .planner-materials--priority { grid-template-columns: minmax(0, 1fr); }
+.weapon-calculator [data-weapon-results] .planner-materials--priority li[data-material-kind="mora"] { border-color: #dbb9774a; background: linear-gradient(135deg,#d9ac5328,#c9a87a0c); }
+.weapon-calculator [data-weapon-results] .planner-materials--priority li[data-material-kind="exp"] { border-color: #b77ad04a; background: linear-gradient(135deg,#c26fd82b,#a785f20e); }
