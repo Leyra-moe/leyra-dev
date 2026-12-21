@@ -47,9 +47,9 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261218.home-categories';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261208.public-skeleton-parity';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.dev-overviews';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261208.public-skeleton-parity';
-import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261220.collection-roster';
+import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.dev-overviews';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261219.leyra-dev';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261215.test-fixes';
@@ -313,13 +313,18 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const progressSection = section === 'my-collection' ? 'collection' : section === 'achievements' ? 'achievements' :
     section !== 'tools' ? '' : !rawId ? 'progress' :
     ['wish','wish-counter'].includes(rawId) ? 'wish' : rawId;
-  const sectionNav = (loading = false) => databasePage ? databaseSwitch(page, Boolean(rawId), loading) :
+  const overviewWithoutTabs = section === 'database' || progressSection === 'progress';
+  const sectionNav = (loading = false) => overviewWithoutTabs ? '' : databasePage ? databaseSwitch(page, Boolean(rawId), loading) :
     progressSection ? progressSwitch(progressSection, section === 'achievements' && Boolean(rawId), loading) : '';
   let databaseView;
   let characterGuideRoute = '';
   const attachSectionNav = () => {
     if (!databasePage && !progressSection) return;
     let switcher = content.querySelector(':scope > .section-switch');
+    if (overviewWithoutTabs) {
+      switcher?.remove();
+      return;
+    }
     if (!switcher) {
       content.insertAdjacentHTML('afterbegin', sectionNav());
       switcher = content.firstElementChild;
@@ -535,7 +540,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
-        if (!publicToolsOnly) connectProgressHub(content, { api, userId:accountSettings?.currentUser(), active:isCurrent });
+        connectProgressHub(content, { api, userId:publicToolsOnly ? null : accountSettings?.currentUser(), active:isCurrent,
+          loadLinked:publicToolsOnly ? undefined : reader=>readLinkedPreview(reader,isCurrent) });
       } else {
         backTo = '#tools';
         content.innerHTML = '<div class="empty-state"><h1>Tool not found</h1><p>Choose an available tool from Tools.</p></div>';
