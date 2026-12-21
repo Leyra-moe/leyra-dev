@@ -736,3 +736,28 @@
   .wish-history-search { flex-basis:100%; }
   .wish-page-jump { margin-inline-start:0; }
 }
+
+/* Banner breakdown as tabs */
+.wish-breakdown-tabs { display:flex; flex-wrap:wrap; gap:.25rem; padding:.25rem; border:1px solid #d5b6fb2e; border-radius:.8rem; background:#120f18; }
+.wish-breakdown-tabs [role="tab"] { display:inline-flex; align-items:center; gap:.4rem; min-height:2.4rem; padding:0 .85rem; border:0; border-radius:.6rem; background:transparent; color:#cdbedb; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer; }
+.wish-breakdown-tabs [role="tab"]:hover { color:#f3eefa; }
+.wish-breakdown-tabs [role="tab"][aria-selected="true"] { background:#2a2140; color:#f3eefa; }
+.wish-breakdown-tabs [role="tab"]:focus-visible { outline:2px solid #d9b8ff; outline-offset:1px; }
+.wish-breakdown-panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:1.4rem; padding:clamp(.85rem,1.6vw,1.25rem); }
+.wish-breakdown-panel table { font-size:.88rem; }
+.wish-breakdown-panel :is(th,td) { padding:.55rem .3rem; }
+.wish-breakdown-panel .wish-breakdown-recent { display:flex; flex-direction:column; gap:.6rem; }
+.wish-breakdown-panel .wish-breakdown-recent > header { display:flex; align-items:center; justify-content:space-between; gap:.6rem; }
+.wish-breakdown-panel .wish-breakdown-recent h3 { margin:0; font-size:.95rem; color:var(--wish-break-accent); }
+.wish-breakdown-panel .wish-breakdown-open.button { font-size:.8rem; min-height:2.2rem; padding:.25rem .8rem; }
+.wish-breakdown-panel .wish-breakdown-scroll { max-block-size:13.5rem; }
+.wish-breakdown-panel .wish-breakdown-drops { display:flex; flex-wrap:wrap; gap:.4rem; }
+.wish-breakdown-panel .wish-breakdown-drops li { flex:none; gap:.45rem; padding:.2rem .55rem .2rem .2rem; border-radius:999px; background:#1e1a27; font-size:.8rem; font-weight:600; overflow-wrap:normal; }
+.wish-breakdown-panel .wish-breakdown-drops .wish-item-icon { width:1.9rem; height:1.9rem; border-radius:50%; }
+.wish-breakdown-panel .wish-breakdown-drops .wish-gap-badge { margin-inline-start:.1rem; }
+.wish-breakdown-panel .wish-gap-legend { margin-top:auto; }
+@media (max-width:760px) {
+  .wish-breakdown-panel { grid-template-columns:minmax(0,1fr); gap:1rem; }
+  .wish-breakdown-tabs { width:100%; }
+  .wish-breakdown-tabs [role="tab"] { flex:1 1 auto; justify-content:center; padding:0 .55rem; }
+}

@@ -134,40 +134,42 @@ function recentDropList(drops, key, invalidFiveGaps) {
     <span>${e(itemName(pull))}</span>${wishGapBadge(gap,5,key,invalidFiveGaps.has(pull.id))}</li>`).join('')}</ul>`;
 }
 
-function breakdownMarkup(breakdowns) {
+function breakdownMarkup(breakdowns, selected = statsBanners[0]) {
+  const key = statsBanners.includes(selected) ? selected : statsBanners[0];
+  const row = breakdowns.get(key);
+  const metrics = [['5★',row.five,'gold'], ['4★',row.four,'purple'], ['3★',row.three,'blue']];
   return `<section class="wish-breakdown" aria-labelledby="wish-breakdown-title">
     <div class="wish-breakdown-heading">
       <div><h2 id="wish-breakdown-title">Banner breakdown</h2>
       <p>Drop rates and all recorded 5★ wishes for this account.</p></div>
-      <div class="wish-gap-legend" aria-label="Pity colour scale"><span class="wish-gap-legend-label">Pity</span>
-        <span data-gap-tone="early">Early</span><span data-gap-tone="middle">Mid</span>
-        <span data-gap-tone="late">Late</span><span data-gap-tone="high">High</span>
+      <div class="wish-breakdown-tabs" role="tablist" aria-label="Banner">
+        ${statsBanners.map(tab => `<button type="button" role="tab" id="wish-breakdown-tab-${tab}" data-breakdown-tab="${tab}"
+          aria-selected="${tab === key}" aria-controls="wish-breakdown-panel" tabindex="${tab === key ? 0 : -1}">${bannerTileIcon(tab)} ${bannerLabel(tab)}</button>`).join('')}
       </div>
     </div>
-    <div class="wish-breakdown-grid">
-      ${statsBanners.map(key=>{
-        const row=breakdowns.get(key);
-        const metrics=[
-          ['5★',row.five,'gold'], ['4★',row.four,'purple'], ['3★',row.three,'blue'],
-        ];
-        return `<article class="panel wish-breakdown-card" data-analysis-banner="${key}">
-          <header><h3>${bannerTileIcon(key)} ${bannerLabel(key)}</h3>
-            <button type="button" class="button wish-breakdown-open" data-banner="${key}">View pulls</button>
-          </header>
-          <table aria-label="${bannerLabel(key)} rarity breakdown"><thead><tr>
-            <th scope="col">Rarity</th><th scope="col">Total</th><th scope="col">Rate</th><th scope="col">Avg. pity</th>
-          </tr></thead><tbody>${metrics.map(([label,entry,tone])=>`<tr data-analysis-tone="${tone}">
-            <th scope="row">${label}</th><td>${countFormat.format(entry.count)}</td>
-            <td>${formatMetric.format(entry.share)}%</td><td>${entry.average==null?'—':formatMetric.format(entry.average)}</td>
-          </tr>`).join('')}</tbody></table>
-          ${row.unknown||row.unknownFour?`<p class="wish-breakdown-note">${row.unknown ? `${countFormat.format(row.unknown)} without rarity. ` : ''}
-            ${row.unknownFour ? `${countFormat.format(row.unknownFour)} 4★ without known item type.` : ''}</p>`:''}
-          <div class="wish-breakdown-recent"><h4>5★ pulls</h4>
-            ${row.latest.length ? `<div class="wish-breakdown-scroll"${row.latest.length > 3 ? ` tabindex="0" role="region" aria-label="${bannerLabel(key)} 5-star pulls"` : ''}>${recentDropList(row.latest, key, row.invalidFiveGaps)}</div>` : '<p>No 5★ wishes recorded.</p>'}
-          </div>
-        </article>`;
-      }).join('')}
-    </div>
+    <article class="panel wish-breakdown-card wish-breakdown-panel" id="wish-breakdown-panel" role="tabpanel"
+      aria-labelledby="wish-breakdown-tab-${key}" data-analysis-banner="${key}">
+      <div class="wish-breakdown-rates">
+        <table aria-label="${bannerLabel(key)} rarity breakdown"><thead><tr>
+          <th scope="col">Rarity</th><th scope="col">Total</th><th scope="col">Rate</th><th scope="col">Avg. pity</th>
+        </tr></thead><tbody>${metrics.map(([label,entry,tone])=>`<tr data-analysis-tone="${tone}">
+          <th scope="row">${label}</th><td>${countFormat.format(entry.count)}</td>
+          <td>${formatMetric.format(entry.share)}%</td><td>${entry.average==null?'—':formatMetric.format(entry.average)}</td>
+        </tr>`).join('')}</tbody></table>
+        ${row.unknown||row.unknownFour?`<p class="wish-breakdown-note">${row.unknown ? `${countFormat.format(row.unknown)} without rarity. ` : ''}
+          ${row.unknownFour ? `${countFormat.format(row.unknownFour)} 4★ without known item type.` : ''}</p>`:''}
+      </div>
+      <div class="wish-breakdown-recent">
+        <header><h3>5★ pulls</h3>
+          <button type="button" class="button wish-breakdown-open" data-banner="${key}">View pulls</button>
+        </header>
+        ${row.latest.length ? `<div class="wish-breakdown-scroll"${row.latest.length > 8 ? ` tabindex="0" role="region" aria-label="${bannerLabel(key)} 5-star pulls"` : ''}>${recentDropList(row.latest, key, row.invalidFiveGaps)}</div>` : '<p>No 5★ wishes recorded.</p>'}
+        <div class="wish-gap-legend" aria-label="Pity colour scale"><span class="wish-gap-legend-label">Pity</span>
+          <span data-gap-tone="early">Early</span><span data-gap-tone="middle">Mid</span>
+          <span data-gap-tone="late">Late</span><span data-gap-tone="high">High</span>
+        </div>
+      </div>
+    </article>
     <p class="wish-breakdown-foot">Pity counts the wishes from one recorded drop of a rarity up to and including the next. Missing history can affect the count. Rates describe your imported pulls, not banner odds.</p>
   </section>`;
 }
@@ -232,6 +234,7 @@ export function showWishCounter(root, active) {
   let summaries = new Map(), breakdowns = new Map();
   const historyRarities = new Set([5,4]);
   let historyType = 'all', historyFifty = 'all', historySearch = '';
+  let breakdownTab = statsBanners[0];
   let chartAccount, activity;
   const rangesByUid = new Map();
   let importRequest = 0;
@@ -410,7 +413,7 @@ export function showWishCounter(root, active) {
     }
     summaries = new Map(statsBanners.map(key => [key, bannerSummary(account, key)]));
     breakdowns = new Map(statsBanners.map(key => [key, wishBreakdown(summaries.get(key).pulls,key)]));
-    dashboard.querySelector('[data-wish-breakdown]').innerHTML = breakdownMarkup(breakdowns);
+    dashboard.querySelector('[data-wish-breakdown]').innerHTML = breakdownMarkup(breakdowns, breakdownTab);
     dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
       const row = summaries.get(key);
       return `<button class="panel wish-banner" type="button" data-banner="${key}" aria-haspopup="dialog" aria-controls="wish-banner-history">
@@ -527,6 +530,25 @@ export function showWishCounter(root, active) {
     }
   }
 
+  const showBreakdownTab = (key, focus) => {
+    if (!breakdowns?.has(key)) return;
+    breakdownTab = key;
+    dashboard.querySelector('[data-wish-breakdown]').innerHTML = breakdownMarkup(breakdowns, key);
+    if (focus) dashboard.querySelector(`[data-breakdown-tab="${key}"]`)?.focus({ preventScroll:true });
+  };
+  dashboard.addEventListener('click', event => {
+    const tab = event.target.closest('[data-breakdown-tab]');
+    if (tab) showBreakdownTab(tab.dataset.breakdownTab, true);
+  });
+  dashboard.addEventListener('keydown', event => {
+    const tab = event.target.closest('[data-breakdown-tab]');
+    const move = { ArrowRight:1, ArrowLeft:-1, Home:-Infinity, End:Infinity }[event.key];
+    if (!tab || move === undefined) return;
+    event.preventDefault();
+    const index = statsBanners.indexOf(tab.dataset.breakdownTab);
+    const next = Number.isFinite(move) ? (index + move + statsBanners.length) % statsBanners.length : move < 0 ? 0 : statsBanners.length - 1;
+    showBreakdownTab(statsBanners[next], true);
+  });
   dashboard.addEventListener('click', event => {
     const rangeButton = event.target.closest('button[data-wish-range]');
     if (!rangeButton || rangeButton.disabled) return;
