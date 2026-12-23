@@ -1,4 +1,4 @@
-import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
+import { motionPreference, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261206.release-v2';
 import { escapeText as e } from './views.mjs?v=20261221.moe-texts';
 import { icon } from './icons.mjs?v=20261206.release-v2';
@@ -179,15 +179,17 @@ function connectHeroArtwork(hero) {
   }
   order.unshift(scenes[0]);
   let picked = 0, request = 0, timer;
-  let hovered = false, connected = true;
-  // Resting the mouse on the picture holds it; reduced motion keeps the first scene.
-  const stopped = () => hovered || motion.matches;
+  let connected = true;
+  // Leyra's own Reduce motion setting stops the artwork. With only the device setting on,
+  // the scenes still change, as a plain fade without movement.
+  const stopped = () => userReducedMotion();
 
   function schedule() {
     clearTimeout(timer);
     if (!connected || stopped() || document.hidden) return;
     timer = setTimeout(() => {
-      if (hero.contains(document.activeElement)) return schedule();
+      // Keep still while someone types their UID.
+      if (document.activeElement?.matches('input') && hero.contains(document.activeElement)) return schedule();
       void select((picked + 1) % order.length);
     }, sceneInterval);
   }
@@ -208,32 +210,21 @@ function connectHeroArtwork(hero) {
       picked = index;
       hero.dataset.scene = scene.id;
       // The regions cross-fade; the characters take turns, so two of them are never blended together.
+      const shift = motion.matches ? 0 : 1;
       const part = (scene, name) => scene.querySelector('.home-scene-' + name);
-      part(previous,'character').animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'-18px 0'}],{duration:420,easing:'ease-in',fill:'forwards'});
-      part(next,'character').animate([{opacity:0,translate:'26px 0'},{opacity:1,translate:'0 0'}],{duration:800,delay:360,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'});
+      part(previous,'character').animate([{opacity:1,translate:'0 0'},{opacity:0,translate:`${-18 * shift}px 0`}],{duration:420,easing:'ease-in',fill:'forwards'});
+      part(next,'character').animate([{opacity:0,translate:`${26 * shift}px 0`},{opacity:1,translate:'0 0'}],{duration:800,delay:360,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'});
       const fade = part(next,'back').animate([{opacity:0},{opacity:1}],{duration:1100,easing:'ease-in-out'});
       void fade.finished.then(()=>previous.remove(),()=>previous.remove());
     } catch { /* Leave the last successful scene visible. */ }
     finally { if (connected && request === token) schedule(); }
   }
-  const onPointer = event => {
-    if (event.pointerType !== 'mouse') return;
-    const box = panel.getBoundingClientRect();
-    const inside = event.type === 'pointermove' && !event.target.closest('.home-hero-copy') && event.clientX >= box.left;
-    if (inside === hovered) return;
-    hovered = inside;
-    schedule();
-  };
-  hero.addEventListener('pointermove',onPointer);
-  hero.addEventListener('pointerleave',onPointer);
   document.addEventListener('visibilitychange',schedule);
   motion.addEventListener('change',schedule);
   schedule();
   return () => {
     connected = false;
     clearTimeout(timer);
-    hero.removeEventListener('pointermove',onPointer);
-    hero.removeEventListener('pointerleave',onPointer);
     document.removeEventListener('visibilitychange',schedule);
     motion.removeEventListener('change',schedule);
   };
