@@ -19,8 +19,3 @@ html[data-leyra-reduce-motion] #profile-build-content .build-card-frame.build-ca
   animation:none;
 }
 
-@media (max-width:768px) {
-  html[data-leyra-reduce-motion] .home-hero .home-landscape-controls {
-    display:none;
-  }
-}

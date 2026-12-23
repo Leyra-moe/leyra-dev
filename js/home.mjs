@@ -1,6 +1,7 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261206.release-v2';
 import { escapeText as e } from './views.mjs?v=20261221.moe-texts';
+import { routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.build-card-release';
@@ -8,22 +9,20 @@ import { connectHomeLive } from './home-live.mjs?v=20261221.moe-texts';
 import { tierTeaser } from './home-tier.mjs?v=20261207.main-settings';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
-const landscapes = [
-  { id:'mondstadt', name:'Mondstadt' },
-  { id:'liyue', name:'Liyue' },
-  { id:'inazuma', name:'Inazuma' },
-  { id:'sumeru', name:'Sumeru' },
-  { id:'fontaine', name:'Fontaine' },
-  { id:'natlan', name:'Natlan' },
-  { id:'snezhnaya', name:'Snezhnaya' },
+// Home header: the seven Archons with their Wish artwork in front of their softened home region.
+// `face` is the horizontal position of the face in the artwork, `zoom` the artwork height in hero heights.
+const scenes = [
+  { id:'mondstadt', region:'Mondstadt', name:'Venti', element:'Anemo', character:'10000022', size:[1208,919], face:.36, zoom:1.24 },
+  { id:'liyue', region:'Liyue', name:'Zhongli', element:'Geo', character:'10000030', size:[959,915], face:.68, zoom:1.24 },
+  { id:'inazuma', region:'Inazuma', name:'Raiden Shogun', element:'Electro', character:'10000052', size:[1269,696], face:.48, zoom:1.06 },
+  { id:'sumeru', region:'Sumeru', name:'Nahida', element:'Dendro', character:'10000073', size:[1057,917], face:.44, zoom:1.2 },
+  { id:'fontaine', region:'Fontaine', name:'Furina', element:'Hydro', character:'10000089', size:[930,920], face:.58, zoom:1.24 },
+  { id:'natlan', region:'Natlan', name:'Mavuika', element:'Pyro', character:'10000106', size:[1276,719], face:.40, zoom:1.08 },
+  { id:'snezhnaya', region:'Snezhnaya', name:'Anastasya', element:'Cryo', character:'10000149', size:[741,652], face:.65, zoom:1.1 },
 ];
-const landscapesFor = artwork => artwork === 'illustrated' ? landscapes.slice(0,3) : landscapes;
-const landscapeInterval = 3000;
-const landscapeSrc = (scene, style) => style === 'illustrated'
-  ? `assets/home/leyra-${scene.id}.svg` : `assets/home/official-${scene.id}.webp`;
-// Phones get an 800px landscape; wide screens keep the full 1440px artwork.
-const landscapeSrcset = (scene, style) => style === 'illustrated' ? ''
-  : `assets/home/official-${scene.id}-800.webp 800w, assets/home/official-${scene.id}.webp 1440w`;
+const sceneInterval = 6000;
+const sceneArt = ({ id, size:[width,height], face, zoom }) => `<img class="home-scene-region" src="assets/home/official-${id}-800.webp" width="800" height="450" draggable="false" alt="" decoding="async">
+  <img class="home-scene-character" src="assets/home/hero/${id}.webp" srcset="assets/home/hero/${id}-480.webp ${Math.round(width * 480 / height)}w, assets/home/hero/${id}.webp ${width}w" sizes="(max-width:768px) 420px, 900px" width="${width}" height="${height}" style="--face:${face};--zoom:${zoom}" draggable="false" alt="" fetchpriority="high" decoding="async">`;
 // Small copies of the menu art (shown at 56px or less).
 const thumb = art => art.endsWith('.webp') ? `assets/home/thumbs/${art.split('/').pop()}` : art;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
@@ -62,18 +61,13 @@ const accountFeatures = [
 ];
 
 export function home({ enabled, signedIn = false }) {
-  const artwork = new URLSearchParams(location.search).get('hero') === 'illustrated' ? 'illustrated' : 'official';
-  const scenes = landscapesFor(artwork);
-  const [imageWidth, imageHeight] = artwork === 'official' ? [1440,810] : [1200,620];
   const account = signedIn ? [] : accountFeatures.filter(([, , ,flag])=>!flag||enabled(flag));
   return `<div class="leyra-home">
-    <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt" data-artwork="${artwork}">
-      <div class="home-landscape" aria-hidden="true">
-        <img src="${landscapeSrc(landscapes[0],artwork)}"${artwork==='official' ? ` srcset="${landscapeSrcset(landscapes[0],artwork)}" sizes="100vw"` : ''} width="${imageWidth}" height="${imageHeight}" data-landscape="mondstadt" draggable="false" alt="" fetchpriority="high" decoding="async">
-      </div>
-      <div class="home-landscape-controls" role="group" aria-label="Teyvat landscapes">
-        <span class="home-landscape-location" aria-hidden="true"><span>TEYVAT</span><strong data-scene-name>Mondstadt</strong></span>
-        <div class="home-scene-dots">${scenes.map(({name},i)=>`<button class="home-scene-dot" type="button" aria-label="Show ${name}" aria-pressed="${i===0}" data-scene-index="${i}"></button>`).join('')}</div>
+    <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt">
+      <div class="home-landscape" aria-hidden="true"><div class="home-scene" data-landscape="mondstadt">${sceneArt(scenes[0])}</div></div>
+      <div class="home-landscape-controls" role="group" aria-label="Archons of Teyvat">
+        <a class="home-scene-label" href="#characters/c-${scenes[0].character}" data-scene-link><strong data-scene-name>${scenes[0].name}</strong><span data-scene-region>${scenes[0].region}</span></a>
+        <div class="home-scene-dots">${scenes.map(({name,region,element},i)=>`<button class="home-scene-dot" type="button" aria-label="Show ${name}, ${region}" title="${name}" aria-pressed="${i===0}" data-scene-index="${i}"><img src="assets/home/${element.toLowerCase()}.webp" alt="" width="24" height="24" draggable="false"></button>`).join('')}</div>
         <button class="home-scene-pause" type="button" aria-label="Pause artwork" title="Pause artwork"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5 4v8m6-8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button>
       </div>
       <div class="home-hero-copy">
@@ -171,14 +165,13 @@ export function announcementList({ rows, hasMore }, offset) {
 }
 
 function connectHeroArtwork(hero) {
-  const scenes = landscapesFor(hero.dataset.artwork);
   const panel = hero.querySelector('.home-landscape');
   const controls = hero.querySelector('.home-landscape-controls');
   const dots = [...controls.querySelectorAll('[data-scene-index]')];
   const toggle = controls.querySelector('.home-scene-pause');
-  const label = controls.querySelector('[data-scene-name]');
+  const link = controls.querySelector('[data-scene-link]');
   const motion = motionPreference;
-  let current = panel.querySelector('img');
+  let current = panel.querySelector('.home-scene');
   let picked = 0, target = 0, request = 0, timer;
   let paused = false, connected = true;
   const stopped = () => paused || motion.matches;
@@ -196,7 +189,7 @@ function connectHeroArtwork(hero) {
     timer = setTimeout(() => {
       if (document.activeElement !== toggle && hero.contains(document.activeElement)) return schedule();
       void select((target + 1) % scenes.length);
-    }, landscapeInterval);
+    }, sceneInterval);
   }
   async function select(index, manual = false) {
     clearTimeout(timer);
@@ -204,30 +197,29 @@ function connectHeroArtwork(hero) {
     const token = ++request;
     if (picked === index) { schedule(); return; }
     const scene = scenes[index];
-    const next = new Image();
+    const next = document.createElement('div');
+    next.className = 'home-scene';
     next.dataset.landscape = scene.id;
-    next.alt = '';
-    next.draggable = false;
-    next.decoding = 'async';
-    const srcset = landscapeSrcset(scene,hero.dataset.artwork);
-    if (srcset) { next.sizes = '100vw'; next.srcset = srcset; }
-    next.src = landscapeSrc(scene,hero.dataset.artwork);
+    next.innerHTML = sceneArt(scene);
     try {
-      await next.decode();
+      await Promise.all([...next.querySelectorAll('img')].map(img => img.decode()));
       if (!connected || request !== token || (!manual && (stopped() || document.hidden))) return;
       const previous = current;
       panel.append(next);
       current = next;
       picked = index;
       hero.dataset.scene = scene.id;
-      label.textContent = scene.name;
+      link.href = routeHref('#characters/c-' + scene.character);
+      link.querySelector('[data-scene-name]').textContent = scene.name;
+      link.querySelector('[data-scene-region]').textContent = scene.region;
       dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===index)));
       if (motion.matches) previous.remove();
       else {
-        const fade = next.animate([{opacity:0},{opacity:1}],{duration:540,easing:'ease-in-out'});
+        const fade = next.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-in-out'});
+        next.querySelector('.home-scene-character').animate([{translate:'28px 0'},{translate:'0 0'}],{duration:900,easing:'cubic-bezier(.2,.7,.2,1)'});
         void fade.finished.then(()=>previous.remove(),()=>previous.remove());
       }
-    } catch { /* Leave the last successful landscape visible. */ }
+    } catch { /* Leave the last successful scene visible. */ }
     finally { if (connected && request === token) schedule(); }
   }
   const onDot = event => {

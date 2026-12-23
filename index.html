@@ -56,13 +56,11 @@
           /^#?(?:\/?home)?(?:\?.*)?$/.test(location.hash)) {
         document.documentElement.dataset.homeBoot = '';
         // Start the hero artwork download right away instead of after app.mjs renders it.
-        if (!/[?&]hero=illustrated/.test(location.search)) {
-          const link = document.createElement('link');
-          link.rel = 'preload'; link.as = 'image'; link.fetchPriority = 'high';
-          link.setAttribute('imagesrcset', 'assets/home/official-mondstadt-800.webp 800w, assets/home/official-mondstadt.webp 1440w');
-          link.setAttribute('imagesizes', '100vw');
-          document.head.append(link);
-        }
+        const link = document.createElement('link');
+        link.rel = 'preload'; link.as = 'image'; link.fetchPriority = 'high';
+        link.setAttribute('imagesrcset', 'assets/home/hero/mondstadt-480.webp 631w, assets/home/hero/mondstadt.webp 1208w');
+        link.setAttribute('imagesizes', '(max-width:768px) 420px, 900px');
+        document.head.append(link);
       }
     })();
   </script>
@@ -72,7 +70,7 @@
   <link rel="stylesheet" href="assets/mobile.css?v=20261214.menu-width">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/account-link.css?v=20261209.showcase-retention">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/support.css?v=20261207.main-settings">
-  <link rel="stylesheet" href="assets/home.css?v=20261218.home-categories">
+  <link rel="stylesheet" href="assets/home.css?v=20261223.home-archons">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/game-database.css?v=20261221.database-phone-facts">
   <link rel="stylesheet" href="assets/loading.css?v=20261208.public-skeleton-parity">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/leaderboard-favorites.css?v=20261204.leyra-dev-preview-picker">
@@ -89,7 +87,7 @@
   <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261207.main-settings">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/progress-home.css?v=20261221.tools-redesign">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/reference-hero.css?v=20261205.reference-hero">
-  <link rel="stylesheet" href="assets/reduced-motion.css?v=20261205.reduce-motion">
+  <link rel="stylesheet" href="assets/reduced-motion.css?v=20261223.home-archons">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/admin-workspace.css?v=20261220.console-account-tabs">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/leaderboard-admin.css?v=20261209.admin-build-sort">
   <link rel="stylesheet" href="assets/coming-soon.css?v=20261205.coming-soon">
@@ -168,7 +166,7 @@
   <link rel="modulepreload" href="js/signature-refresh.mjs?v=20261204.uid-auto-signature1">
   <link rel="modulepreload" href="js/uid-verification.mjs?v=20261203.uid-resume1">
   <link rel="modulepreload" href="js/player-favorites.mjs?v=20261208.public-skeleton-parity">
-  <link rel="modulepreload" href="js/home.mjs?v=20261221.moe-texts">
+  <link rel="modulepreload" href="js/home.mjs?v=20261223.home-archons">
   <link rel="modulepreload" href="js/home-wishes.mjs?v=20261207.build-card-release">
   <link rel="modulepreload" href="js/event-calendar-data.mjs?v=20261205.reward-event-art">
   <link rel="modulepreload" href="js/event-calendar-feed.mjs?v=20261205.reward-event-art">
@@ -201,7 +199,7 @@
   <link rel="modulepreload" href="js/beta-entry.mjs?v=20261208.beta-main">
   <link rel="modulepreload" href="js/discord-invite.mjs?v=20261208.beta-rollout2">
   <!-- module-preloads:end -->
-  <script type="module" src="js/app.mjs?v=20261221.achievements-views"></script>
+  <script type="module" src="js/app.mjs?v=20261223.home-archons"></script>
 </head>
 <body data-sky="home">
   <a class="skip" href="#content">Skip to content</a>
@@ -278,7 +276,7 @@
     <template id="home-boot-template">
     <div class="leyra-home skeleton-shell skeleton-home skeleton-boot" aria-hidden="true" inert>
       <section class="home-hero">
-        <div class="home-landscape home-skeleton-art"><img src="assets/home/official-mondstadt.webp" srcset="assets/home/official-mondstadt-800.webp 800w, assets/home/official-mondstadt.webp 1440w" sizes="100vw" width="1440" height="810" alt="" draggable="false" loading="lazy" decoding="async"></div>
+        <div class="home-landscape home-skeleton-art"><div class="home-scene" data-landscape="mondstadt"><img class="home-scene-region" src="assets/home/official-mondstadt-800.webp" width="800" height="450" alt="" draggable="false" loading="lazy" decoding="async"><img class="home-scene-character" src="assets/home/hero/mondstadt.webp" srcset="assets/home/hero/mondstadt-480.webp 631w, assets/home/hero/mondstadt.webp 1208w" sizes="(max-width:768px) 420px, 900px" width="1208" height="919" style="--face:.36;--zoom:1.24" alt="" draggable="false" loading="lazy" decoding="async"></div></div>
         <div class="home-landscape-controls home-skeleton-controls"></div>
         <div class="home-hero-copy">
           <h1>Beyond your <em>build.</em></h1>
