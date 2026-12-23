@@ -46,7 +46,7 @@ import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261223.home-tier-rows';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261223.home-more-characters';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.database-redesign';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';

@@ -8,7 +8,8 @@ import { connectHomeLive } from './home-live.mjs?v=20261221.moe-texts';
 import { tierTeaser } from './home-tier.mjs?v=20261223.home-tier-rows';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
-// Home header: the seven Archons with their Wish artwork in front of their softened home region.
+// Home header: Wish artwork in front of a soft backdrop: the Archons with their home region,
+// further characters with their own in-game namecard.
 // `face` is the horizontal position of the face in the artwork, `zoom` the artwork height in hero heights.
 const scenes = [
   { id:'mondstadt', size:[1208,919], face:.36, zoom:1.24 },
@@ -18,9 +19,17 @@ const scenes = [
   { id:'fontaine', size:[930,920], face:.58, zoom:1.24 },
   { id:'natlan', size:[1276,719], face:.40, zoom:1.08 },
   { id:'snezhnaya', size:[741,652], face:.65, zoom:1.1 },
+  { id:'hu-tao', namecard:true, size:[1280,880], face:.27, zoom:1.2 },
+  { id:'neuvillette', namecard:true, size:[1163,920], face:.42, zoom:1.22 },
+  { id:'kazuha', namecard:true, size:[1269,907], face:.35, zoom:1.2 },
+  { id:'yae-miko', namecard:true, size:[1275,659], face:.57, zoom:1.08 },
+  { id:'skirk', namecard:true, size:[1280,836], face:.27, zoom:1.18 },
+  { id:'lauma', namecard:true, size:[1280,830], face:.5, zoom:1.16 },
+  { id:'navia', namecard:true, size:[876,920], face:.38, zoom:1.22 },
+  { id:'columbina', namecard:true, size:[1266,662], face:.42, zoom:1.34 },
 ];
 const sceneInterval = 6000;
-const sceneArt = ({ id, size:[width,height], face, zoom }) => `<div class="home-scene-back"><img class="home-scene-region" src="assets/home/official-${id}-800.webp" width="800" height="450" draggable="false" alt="" decoding="async"></div>
+const sceneArt = ({ id, namecard, size:[width,height], face, zoom }) => `<div class="home-scene-back"><img class="home-scene-region${namecard ? ' home-scene-namecard' : ''}" src="assets/home/${namecard ? 'namecards/' + id : 'official-' + id + '-800'}.webp" width="${namecard ? 840 : 800}" height="${namecard ? 400 : 450}" draggable="false" alt="" decoding="async"></div>
   <img class="home-scene-character" src="assets/home/hero/${id}.webp" srcset="assets/home/hero/${id}-480.webp ${Math.round(width * 480 / height)}w, assets/home/hero/${id}.webp ${width}w" sizes="(max-width:768px) 420px, 900px" width="${width}" height="${height}" style="--face:${face};--zoom:${zoom}" draggable="false" alt="" fetchpriority="high" decoding="async">`;
 // Small copies of the menu art (shown at 56px or less).
 const thumb = art => art.endsWith('.webp') ? `assets/home/thumbs/${art.split('/').pop()}` : art;
@@ -162,6 +171,13 @@ function connectHeroArtwork(hero) {
   const panel = hero.querySelector('.home-landscape');
   const motion = motionPreference;
   let current = panel.querySelector('.home-scene');
+  // The first scene is part of the page template; the others come in a new order on every visit.
+  const order = scenes.slice(1);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  order.unshift(scenes[0]);
   let picked = 0, request = 0, timer;
   let hovered = false, connected = true;
   // Resting the mouse on the picture holds it; reduced motion keeps the first scene.
@@ -172,13 +188,13 @@ function connectHeroArtwork(hero) {
     if (!connected || stopped() || document.hidden) return;
     timer = setTimeout(() => {
       if (hero.contains(document.activeElement)) return schedule();
-      void select((picked + 1) % scenes.length);
+      void select((picked + 1) % order.length);
     }, sceneInterval);
   }
   async function select(index) {
     clearTimeout(timer);
     const token = ++request;
-    const scene = scenes[index];
+    const scene = order[index];
     const next = document.createElement('div');
     next.className = 'home-scene';
     next.dataset.landscape = scene.id;

@@ -537,14 +537,26 @@
 [data-landscape="fontaine"] { --scene:#4a95dd; }
 [data-landscape="natlan"] { --scene:#dc6a3c; }
 [data-landscape="snezhnaya"] { --scene:#8cc6e6; }
+[data-landscape="hu-tao"] { --scene:#e0703f; }
+[data-landscape="neuvillette"] { --scene:#3f7fe0; }
+[data-landscape="kazuha"] { --scene:#5fb39a; }
+[data-landscape="yae-miko"] { --scene:#d9708a; }
+[data-landscape="skirk"] { --scene:#8f7cf0; }
+[data-landscape="lauma"] { --scene:#3f9fae; }
+[data-landscape="navia"] { --scene:#d9a441; }
+[data-landscape="columbina"] { --scene:#5a6fc8; }
 /* The region is only a mood: soft and tinted in the element colour, so the character carries the picture. */
 .home-scene-region { position:absolute; inset:-4%; width:108%; height:108%; max-width:none; object-fit:cover; object-position:55% 50%; filter:blur(5px) saturate(1.1) brightness(1.15); }
 .home-scene-back::after { content:''; position:absolute; inset:0; background:
   linear-gradient(0deg, #150f22b3, transparent 45%),
   linear-gradient(color-mix(in srgb, var(--scene) 26%, transparent), color-mix(in srgb, var(--scene) 14%, #150f2266)); }
 .home-scene-character { position:absolute; z-index:1; top:3%; left:50%; width:auto; height:calc(var(--zoom) * 100%); max-width:none; transform:translateX(calc(var(--face) * -100%)); }
+/* Namecards keep a little more of their motif than the region photos. */
+.home-scene-namecard { filter:blur(2.5px) brightness(.9); }
+/* Her namecard shows her a second time, so it stays softer and darker. */
+[data-landscape="columbina"] .home-scene-namecard { filter:blur(6px) brightness(.72); }
 /* These artworks are cut at their top edge, so they start at the top of the hero. */
-.home-scene:is([data-landscape="inazuma"],[data-landscape="fontaine"],[data-landscape="natlan"]) .home-scene-character { top:-1px; }
+.home-scene:is([data-landscape="inazuma"],[data-landscape="fontaine"],[data-landscape="natlan"],[data-landscape="hu-tao"],[data-landscape="neuvillette"],[data-landscape="kazuha"],[data-landscape="yae-miko"],[data-landscape="skirk"],[data-landscape="lauma"],[data-landscape="navia"],[data-landscape="columbina"]) .home-scene-character { top:-1px; }
 @media (min-width: 769px) {
   .home-hero .home-landscape {
     left: 28%;
