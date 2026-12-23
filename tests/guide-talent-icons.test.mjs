@@ -97,9 +97,9 @@ test('rotation shorthand becomes keys only for standalone N1-N9, E and Q', async
 test('every home menu icon has a small local copy', async () => {
   const { readFile, access } = await import('node:fs/promises');
   const source = await readFile(new URL('../js/home.mjs', import.meta.url), 'utf8');
-  const block = source.slice(source.indexOf('const toolkit = ['), source.indexOf('];', source.indexOf('const toolkit = [')));
+  const block = source.slice(source.indexOf('const exploreGroups = ['), source.indexOf('];', source.indexOf('const exploreGroups = [')));
   const arts = [...block.matchAll(/'(assets\/[^']+\.webp)'\]/g)].map(match => match[1].split('/').pop());
-  assert.ok(arts.length >= 11);
+  assert.ok(arts.length >= 7);
   for (const name of arts) await access(new URL('../assets/home/thumbs/' + name, import.meta.url));
-  assert.match(block, /\['Guides', [^\n]+'#guides'/);
+  assert.match(source, /href="#guides"/); // Guides have their own section on Home.
 });
