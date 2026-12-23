@@ -1,7 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261206.release-v2';
 import { escapeText as e } from './views.mjs?v=20261221.moe-texts';
-import { routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.build-card-release';
@@ -12,13 +11,13 @@ export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo']
 // Home header: the seven Archons with their Wish artwork in front of their softened home region.
 // `face` is the horizontal position of the face in the artwork, `zoom` the artwork height in hero heights.
 const scenes = [
-  { id:'mondstadt', region:'Mondstadt', name:'Venti', element:'Anemo', character:'10000022', size:[1208,919], face:.36, zoom:1.24 },
-  { id:'liyue', region:'Liyue', name:'Zhongli', element:'Geo', character:'10000030', size:[959,915], face:.68, zoom:1.24 },
-  { id:'inazuma', region:'Inazuma', name:'Raiden Shogun', element:'Electro', character:'10000052', size:[1269,696], face:.48, zoom:1.06 },
-  { id:'sumeru', region:'Sumeru', name:'Nahida', element:'Dendro', character:'10000073', size:[1057,917], face:.44, zoom:1.2 },
-  { id:'fontaine', region:'Fontaine', name:'Furina', element:'Hydro', character:'10000089', size:[930,920], face:.58, zoom:1.24 },
-  { id:'natlan', region:'Natlan', name:'Mavuika', element:'Pyro', character:'10000106', size:[1276,719], face:.40, zoom:1.08 },
-  { id:'snezhnaya', region:'Snezhnaya', name:'Anastasya', element:'Cryo', character:'10000149', size:[741,652], face:.65, zoom:1.1 },
+  { id:'mondstadt', size:[1208,919], face:.36, zoom:1.24 },
+  { id:'liyue', size:[959,915], face:.68, zoom:1.24 },
+  { id:'inazuma', size:[1269,696], face:.48, zoom:1.06 },
+  { id:'sumeru', size:[1057,917], face:.44, zoom:1.2 },
+  { id:'fontaine', size:[930,920], face:.58, zoom:1.24 },
+  { id:'natlan', size:[1276,719], face:.40, zoom:1.08 },
+  { id:'snezhnaya', size:[741,652], face:.65, zoom:1.1 },
 ];
 const sceneInterval = 6000;
 const sceneArt = ({ id, size:[width,height], face, zoom }) => `<div class="home-scene-back"><img class="home-scene-region" src="assets/home/official-${id}-800.webp" width="800" height="450" draggable="false" alt="" decoding="async"></div>
@@ -65,11 +64,6 @@ export function home({ enabled, signedIn = false }) {
   return `<div class="leyra-home">
     <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt">
       <div class="home-landscape" aria-hidden="true"><div class="home-scene" data-landscape="mondstadt">${sceneArt(scenes[0])}</div></div>
-      <div class="home-landscape-controls" role="group" aria-label="Archons of Teyvat">
-        <a class="home-scene-label" href="#characters/c-${scenes[0].character}" data-scene-link><strong data-scene-name>${scenes[0].name}</strong><span data-scene-region>${scenes[0].region}</span></a>
-        <div class="home-scene-dots">${scenes.map(({name,region,element},i)=>`<button class="home-scene-dot" type="button" aria-label="Show ${name}, ${region}" title="${name}" aria-pressed="${i===0}" data-scene-index="${i}"><img src="assets/home/${element.toLowerCase()}.webp" alt="" width="24" height="24" draggable="false"></button>`).join('')}</div>
-        <button class="home-scene-pause" type="button" aria-label="Pause artwork" title="Pause artwork"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5 4v8m6-8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button>
-      </div>
       <div class="home-hero-copy">
         <h1 id="home-title">Beyond your <em>build.</em></h1>
         <p class="home-hero-intro">Discover, showcase and explore your Genshin Impact builds.</p>
@@ -166,36 +160,24 @@ export function announcementList({ rows, hasMore }, offset) {
 
 function connectHeroArtwork(hero) {
   const panel = hero.querySelector('.home-landscape');
-  const controls = hero.querySelector('.home-landscape-controls');
-  const dots = [...controls.querySelectorAll('[data-scene-index]')];
-  const toggle = controls.querySelector('.home-scene-pause');
-  const link = controls.querySelector('[data-scene-link]');
   const motion = motionPreference;
   let current = panel.querySelector('.home-scene');
-  let picked = 0, target = 0, request = 0, timer;
-  let paused = false, connected = true;
-  const stopped = () => paused || motion.matches;
+  let picked = 0, request = 0, timer;
+  let hovered = false, connected = true;
+  // Resting the mouse on the picture holds it; reduced motion keeps the first scene.
+  const stopped = () => hovered || motion.matches;
 
-  function updateToggle() {
-    toggle.hidden = motion.matches;
-    const text = stopped() ? 'Play artwork' : 'Pause artwork';
-    toggle.setAttribute('aria-label',text);
-    toggle.title = text;
-    toggle.querySelector('path').setAttribute('d', paused ? 'm5 3.8 7 4.2-7 4.2Z' : 'M5 4v8m6-8v8');
-  }
   function schedule() {
     clearTimeout(timer);
     if (!connected || stopped() || document.hidden) return;
     timer = setTimeout(() => {
-      if (document.activeElement !== toggle && hero.contains(document.activeElement)) return schedule();
-      void select((target + 1) % scenes.length);
+      if (hero.contains(document.activeElement)) return schedule();
+      void select((picked + 1) % scenes.length);
     }, sceneInterval);
   }
-  async function select(index, manual = false) {
+  async function select(index) {
     clearTimeout(timer);
-    target = index;
     const token = ++request;
-    if (picked === index) { schedule(); return; }
     const scene = scenes[index];
     const next = document.createElement('div');
     next.className = 'home-scene';
@@ -203,55 +185,41 @@ function connectHeroArtwork(hero) {
     next.innerHTML = sceneArt(scene);
     try {
       await Promise.all([...next.querySelectorAll('img')].map(img => img.decode()));
-      if (!connected || request !== token || (!manual && (stopped() || document.hidden))) return;
+      if (!connected || request !== token || stopped() || document.hidden) return;
       const previous = current;
       panel.append(next);
       current = next;
       picked = index;
       hero.dataset.scene = scene.id;
-      link.href = routeHref('#characters/c-' + scene.character);
-      link.querySelector('[data-scene-name]').textContent = scene.name;
-      link.querySelector('[data-scene-region]').textContent = scene.region;
-      dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===index)));
-      if (motion.matches) previous.remove();
-      else {
-        // The regions cross-fade; the characters take turns, so two of them are never blended together.
-        const part = (scene, name) => scene.querySelector('.home-scene-' + name);
-        part(previous,'character').animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'-18px 0'}],{duration:420,easing:'ease-in',fill:'forwards'});
-        part(next,'character').animate([{opacity:0,translate:'26px 0'},{opacity:1,translate:'0 0'}],{duration:800,delay:360,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'});
-        const fade = part(next,'back').animate([{opacity:0},{opacity:1}],{duration:1100,easing:'ease-in-out'});
-        void fade.finished.then(()=>previous.remove(),()=>previous.remove());
-      }
+      // The regions cross-fade; the characters take turns, so two of them are never blended together.
+      const part = (scene, name) => scene.querySelector('.home-scene-' + name);
+      part(previous,'character').animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'-18px 0'}],{duration:420,easing:'ease-in',fill:'forwards'});
+      part(next,'character').animate([{opacity:0,translate:'26px 0'},{opacity:1,translate:'0 0'}],{duration:800,delay:360,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'});
+      const fade = part(next,'back').animate([{opacity:0},{opacity:1}],{duration:1100,easing:'ease-in-out'});
+      void fade.finished.then(()=>previous.remove(),()=>previous.remove());
     } catch { /* Leave the last successful scene visible. */ }
     finally { if (connected && request === token) schedule(); }
   }
-  const onDot = event => {
-    const dot = event.target.closest('[data-scene-index]');
-    if (dot) void select(Number(dot.dataset.sceneIndex),true);
-  };
-  const onToggle = () => {
-    if (motion.matches) return;
-    paused = !paused;
-    updateToggle();
+  const onPointer = event => {
+    if (event.pointerType !== 'mouse') return;
+    const box = panel.getBoundingClientRect();
+    const inside = event.type === 'pointermove' && !event.target.closest('.home-hero-copy') && event.clientX >= box.left;
+    if (inside === hovered) return;
+    hovered = inside;
     schedule();
   };
-  const onMotion = () => {
-    updateToggle();
-    schedule();
-  };
-  controls.addEventListener('click',onDot);
-  toggle.addEventListener('click',onToggle);
+  hero.addEventListener('pointermove',onPointer);
+  hero.addEventListener('pointerleave',onPointer);
   document.addEventListener('visibilitychange',schedule);
-  motion.addEventListener('change',onMotion);
-  updateToggle();
+  motion.addEventListener('change',schedule);
   schedule();
   return () => {
     connected = false;
     clearTimeout(timer);
-    controls.removeEventListener('click',onDot);
-    toggle.removeEventListener('click',onToggle);
+    hero.removeEventListener('pointermove',onPointer);
+    hero.removeEventListener('pointerleave',onPointer);
     document.removeEventListener('visibilitychange',schedule);
-    motion.removeEventListener('change',onMotion);
+    motion.removeEventListener('change',schedule);
   };
 }
 
