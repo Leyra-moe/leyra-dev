@@ -34,23 +34,34 @@ const sceneArt = ({ id, namecard, size:[width,height], face, zoom }) => `<div cl
 // Small copies of the menu art (shown at 56px or less).
 const thumb = art => art.endsWith('.webp') ? `assets/home/thumbs/${art.split('/').pop()}` : art;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
-// In-game Paimon menu: round icons with a gold ring and the name below.
-const toolkit = [
-  ['Showcases', 'Public profiles and builds', '#players', 'assets/database-rotation/nahida-icon.webp'],
-  ['Leaderboards', 'Best artifact builds', '#build-score', 'assets/event-art/hero-crown.webp'],
-  ['Tier List', 'Characters and teams', '#tier-list', 'assets/event-art/spiral-abyss-emblem.webp'],
-  ['Guides', 'Builds, teams and rotations', '#guides', 'assets/home/progress/heros-wit.webp'],
-  ['Characters', 'Talents and ascension', '#characters', 'assets/database-category/traveler.webp'],
-  ['Weapons', 'Stats and refinements', '#weapons', 'assets/database-category/aquila-favonia.webp'],
-  ['Artifacts', 'Set bonuses', '#artifacts', 'assets/database-category/harmonic-whimsy.webp'],
-  ['Achievements', 'Track completion', '#achievements', 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],
-  ['Wish Tracker', 'Pity and history', '#tools/wish', 'assets/currency-icons/wishes/intertwined-fate.webp'],
-  ['Calculator', 'Levels and materials', '#tools/calculator', 'assets/planner-materials/UI_ItemIcon_113093.webp'],
-  ['Collection', 'Characters and weapons', '#my-collection', 'assets/home/progress/collection-chest.webp'],
+// Explore: one lead tile with artwork, then the tools grouped by purpose.
+// Showcases (UID search in the hero), Tier List and Guides already have their own place on Home.
+// Leaderboards tile: Anastasya in front of Snezhnaya. The button link covers the whole tile.
+const leaderboardTile = () => `<section class="home-boards" aria-labelledby="home-boards-title">
+    <img class="home-boards-scene" src="assets/home/official-snezhnaya-800.webp" alt="" loading="lazy" decoding="async" draggable="false">
+    <img class="home-boards-art" src="assets/home/hero/snezhnaya.webp" srcset="assets/home/hero/snezhnaya-480.webp 546w, assets/home/hero/snezhnaya.webp 741w" sizes="(max-width:600px) 330px, 620px" width="741" height="652" alt="" loading="lazy" decoding="async" draggable="false">
+    <h3 id="home-boards-title">Leaderboards</h3>
+    <p>See who has the best artifacts for each character.</p>
+    <a class="home-boards-cta" href="#build-score">View all Leaderboards <span aria-hidden="true">→</span></a>
+  </section>`;
+const exploreGroups = [
+  ['Database', 'database', [
+    ['Characters', 'Talents and ascension', '#characters', 'assets/database-category/traveler.webp'],
+    ['Weapons', 'Stats and refinements', '#weapons', 'assets/database-category/aquila-favonia.webp'],
+    ['Artifacts', 'Set bonuses', '#artifacts', 'assets/database-category/harmonic-whimsy.webp'],
+  ]],
+  ['Your progress', 'progress', [
+    ['Wish Tracker', 'Pity and history', '#tools/wish', 'assets/currency-icons/wishes/intertwined-fate.webp'],
+    ['Calculator', 'Levels and materials', '#tools/calculator', 'assets/planner-materials/UI_ItemIcon_113093.webp'],
+    ['Achievements', 'Track completion', '#achievements', 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],
+    ['Collection', 'What you own', '#my-collection', 'assets/database-rotation/nahida-icon.webp', 'assets/database-rotation/furina-icon.webp', 'assets/database-rotation/mavuika-icon.webp'],
+  ]],
 ];
-const toolLink = ([title, description, href, art]) => `<li><a class="home-menu-item" href="${href}" title="${description}">
-  <span class="home-menu-icon"><img src="${thumb(art)}" alt="" width="56" height="56" decoding="async" draggable="false"></span>
-  <span class="home-menu-label">${title}</span>
+const exploreIcon = art => `<img src="${thumb(art)}" alt="" width="44" height="44" loading="lazy" decoding="async" draggable="false">`;
+// Several pictures are shown as a small overlapping group.
+const exploreItem = ([title, description, href, ...arts]) => `<li><a class="home-explore-item" href="${href}">
+  ${arts.length > 1 ? `<span class="home-explore-group-art">${arts.map(exploreIcon).join('')}</span>` : exploreIcon(arts[0])}
+  <span><strong>${title}</strong><small>${description}</small></span>
 </a></li>`;
 const eyebrow = (art, text) => `<p class="home-eyebrow"><img src="${thumb(art)}" alt="" width="18" height="18" draggable="false">${text}</p>`;
 const placeholders = (count, className) => Array.from({length:count}, () => `<li class="${className} skeleton-shape" aria-hidden="true"></li>`).join('');
@@ -122,8 +133,11 @@ export function home({ enabled, signedIn = false }) {
       </div>
     </section>
     <section class="home-toolkit" aria-labelledby="home-toolkit-title">
-      <header class="home-editorial-heading">${eyebrow('assets/currency-icons/shop/masterless-starglitter.webp','Explore Leyra')}<h2 id="home-toolkit-title">Everything in one place</h2></header>
-      <nav class="home-menu" aria-labelledby="home-toolkit-title"><ul role="list">${toolkit.map(toolLink).join('')}</ul></nav>
+      <header class="home-editorial-heading"><p class="home-eyebrow gold-label">Explore Leyra</p><h2 id="home-toolkit-title">Everything in one place</h2></header>
+      <nav class="home-explore" aria-labelledby="home-toolkit-title">
+        ${leaderboardTile()}
+        ${exploreGroups.map(([title, key, items]) => `<div class="home-explore-group home-explore-${key}"><h3>${title}</h3><ul role="list">${items.map(exploreItem).join('')}</ul></div>`).join('')}
+      </nav>
     </section>
     ${account.length ? `<section class="home-account-band" aria-labelledby="home-account-title">
         <div class="home-account-lead">${eyebrow('assets/leyra.svg','Leyra Accounts')}<h2 id="home-account-title">Claim your Showcase</h2><p>Browse and use the tools without an account. Sign in to link your Genshin UID.</p>
