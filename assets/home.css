@@ -496,44 +496,28 @@
   .home-account-lead .home-sign-in { margin-top:.5rem; }
 }
 
-/* Homepage Tier List entry: the top tier of every role with its real portraits. */
-.home-tier-intro { position:relative; display:grid; gap:clamp(16px,1.8vw,26px); padding:clamp(18px,2.2vw,34px); border-radius:17px; }
-.home-tier-head { display:flex; align-items:flex-end; justify-content:space-between; gap:14px 24px; }
-.home-tier-head h2 { margin:5px 0 7px; font-size:clamp(1.35rem,2vw,2.1rem); line-height:1.1; letter-spacing:-.03em; }
+/* Homepage Tier List entry: the first tiers of the real list as a small preview. The whole tile opens the Tier List. */
+.home-tier-intro { position:relative; display:grid; grid-template-columns:minmax(250px,.5fr) minmax(0,1fr); align-items:center; gap:clamp(20px,3vw,48px); padding:clamp(18px,2.2vw,34px); border-radius:17px; }
+.home-tier-intro:hover { border-color:color-mix(in srgb,var(--calm-tint) 45%,transparent) !important; }
+.home-tier-intro-copy { min-width:0; }
+.home-tier-intro-copy h2 { margin:5px 0 8px; font-size:clamp(1.4rem,2.1vw,2.2rem); line-height:1.1; letter-spacing:-.03em; text-wrap:balance; }
 .home-tier-intro-description { margin:0; color:var(--muted); font-size:.92rem; }
-.home-tier-badge { color:#f3b979; font-weight:750; }
-.home-tier-links { display:flex; flex:none; gap:8px; }
-.home-tier-links a { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 15px; border-radius:10px; font-weight:650; white-space:nowrap; }
-.home-tier-intro-cta { border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line)); background:var(--dim-accent); }
-.home-tier-teams { color:var(--home-muted); }
-.home-tier-links a:hover { background:#dfbaff23; }
-.home-tier-links a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-.home-tier-roles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-.home-tier-role { min-width:0; padding:13px 12px 12px; border-radius:14px; background:#0d091659; }
-.home-tier-role:nth-child(1) { --role-color:#f17b7b; }
-.home-tier-role:nth-child(2) { --role-color:#f5d477; }
-.home-tier-role:nth-child(3) { --role-color:#c8a9ff; }
-.home-tier-role:nth-child(4) { --role-color:#76d5b8; }
-.home-tier-role h3 { display:flex; align-items:center; gap:8px; margin:0 0 11px; font-size:.95rem; letter-spacing:-.01em; }
-.home-tier-role .tier-role-icon { width:26px; height:26px; flex:0 0 26px; border:0; background:none; color:var(--role-color); }
-.home-tier-role ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
-.home-tier-pick { display:grid; gap:6px; min-width:0; text-align:center; }
-.home-tier-portrait { position:relative; display:block; aspect-ratio:1; overflow:hidden; border-radius:10px; background:linear-gradient(180deg, color-mix(in srgb, var(--element-color,#a58bd0) 16%, #1a1426), color-mix(in srgb, var(--element-color,#a58bd0) 46%, #1a1426)); }
-.home-tier-pick.ranking-element--geo { --element-color:#e4bd6d; }
-.home-tier-portrait img { display:block; width:100%; height:100%; object-fit:cover; }
-.home-tier-portrait small { position:absolute; left:4px; bottom:4px; padding:1px 5px; border-radius:5px; background:#120d1ccc; font-size:.66rem; font-weight:700; }
-.home-tier-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.76rem; font-weight:600; color:#e6dcf2; }
-@media (max-width:1050px) { .home-tier-roles { grid-template-columns:repeat(2,minmax(0,1fr)); } .home-tier-role ul { max-width:330px; } }
-@media (max-width:600px) {
-  .home-tier-intro { padding:18px 14px 14px; }
-  .home-tier-head { display:grid; }
-  .home-tier-links { order:2; }
-  .home-tier-intro-cta { flex:1; }
-  .home-tier-roles { grid-template-columns:minmax(0,1fr); gap:8px; }
-  .home-tier-role { display:grid; grid-template-columns:minmax(0,1fr) 186px; align-items:center; gap:8px; padding:9px 10px; }
-  .home-tier-role h3 { margin:0; font-size:.86rem; gap:5px; white-space:nowrap; }
-  .home-tier-role .tier-role-icon { width:20px; height:20px; flex-basis:20px; }
-  .home-tier-name { font-size:.68rem; }
+.home-tier-intro-cta { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin-top:18px; padding:0 16px; border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line)); border-radius:10px; background:var(--dim-accent); font-weight:650; }
+.home-tier-intro-cta::after { content:""; position:absolute; inset:0; z-index:1; border-radius:17px; }
+.home-tier-intro:hover .home-tier-intro-cta { border-color:var(--accent); }
+.home-tier-intro-cta:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.home-tier-rows { display:grid; gap:8px; min-width:0; }
+.home-tier-row { --size:clamp(54px,5vw,72px); --tier:#c8acfa; display:grid; grid-template-columns:var(--size) minmax(0,1fr); align-items:center; gap:10px; padding:7px 0 7px 7px; border-radius:13px; background:#0d091659; }
+.home-tier-row[data-tier="SS"] { --tier:#ffb978; }
+.home-tier-row[data-tier="S+"] { --tier:#f5d477; }
+.home-tier-row > strong { display:grid; place-items:center; height:var(--size); border-radius:9px; background:color-mix(in srgb,var(--tier) 15%,#17112a); color:var(--tier); font-size:1.3rem; }
+.home-tier-row ul { display:flex; gap:7px; margin:0; padding:0; overflow:hidden; list-style:none; -webkit-mask-image:linear-gradient(90deg,#000 80%,transparent); mask-image:linear-gradient(90deg,#000 80%,transparent); }
+.home-tier-row li { flex:none; width:var(--size); height:var(--size); overflow:hidden; border-radius:9px; background:linear-gradient(180deg,color-mix(in srgb,var(--element-color,#a58bd0) 14%,#1a1426),color-mix(in srgb,var(--element-color,#a58bd0) 45%,#1a1426)); }
+.home-tier-row li.ranking-element--geo { --element-color:#e4bd6d; }
+.home-tier-row img { display:block; width:100%; height:100%; object-fit:cover; }
+@media (max-width:900px) {
+  .home-tier-intro { grid-template-columns:minmax(0,1fr); gap:18px; padding:18px 14px 14px; }
+  .home-tier-intro-cta { width:100%; margin-top:14px; }
 }
 
 /* Home hero: calm surface for the search on the left, a rotating Archon in front of their region on the right. */
