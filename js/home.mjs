@@ -21,7 +21,7 @@ const scenes = [
   { id:'snezhnaya', region:'Snezhnaya', name:'Anastasya', element:'Cryo', character:'10000149', size:[741,652], face:.65, zoom:1.1 },
 ];
 const sceneInterval = 6000;
-const sceneArt = ({ id, size:[width,height], face, zoom }) => `<img class="home-scene-region" src="assets/home/official-${id}-800.webp" width="800" height="450" draggable="false" alt="" decoding="async">
+const sceneArt = ({ id, size:[width,height], face, zoom }) => `<div class="home-scene-back"><img class="home-scene-region" src="assets/home/official-${id}-800.webp" width="800" height="450" draggable="false" alt="" decoding="async"></div>
   <img class="home-scene-character" src="assets/home/hero/${id}.webp" srcset="assets/home/hero/${id}-480.webp ${Math.round(width * 480 / height)}w, assets/home/hero/${id}.webp ${width}w" sizes="(max-width:768px) 420px, 900px" width="${width}" height="${height}" style="--face:${face};--zoom:${zoom}" draggable="false" alt="" fetchpriority="high" decoding="async">`;
 // Small copies of the menu art (shown at 56px or less).
 const thumb = art => art.endsWith('.webp') ? `assets/home/thumbs/${art.split('/').pop()}` : art;
@@ -215,8 +215,11 @@ function connectHeroArtwork(hero) {
       dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===index)));
       if (motion.matches) previous.remove();
       else {
-        const fade = next.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-in-out'});
-        next.querySelector('.home-scene-character').animate([{translate:'28px 0'},{translate:'0 0'}],{duration:900,easing:'cubic-bezier(.2,.7,.2,1)'});
+        // The regions cross-fade; the characters take turns, so two of them are never blended together.
+        const part = (scene, name) => scene.querySelector('.home-scene-' + name);
+        part(previous,'character').animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'-18px 0'}],{duration:420,easing:'ease-in',fill:'forwards'});
+        part(next,'character').animate([{opacity:0,translate:'26px 0'},{opacity:1,translate:'0 0'}],{duration:800,delay:360,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'});
+        const fade = part(next,'back').animate([{opacity:0},{opacity:1}],{duration:1100,easing:'ease-in-out'});
         void fade.finished.then(()=>previous.remove(),()=>previous.remove());
       }
     } catch { /* Leave the last successful scene visible. */ }
