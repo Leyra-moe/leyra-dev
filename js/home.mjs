@@ -5,7 +5,7 @@ import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.build-card-release';
 import { connectHomeLive } from './home-live.mjs?v=20261221.moe-texts';
-import { tierTeaser } from './home-tier.mjs?v=20261223.home-tier-rows';
+import { tierTeaser } from './home-tier.mjs?v=20261223.home-tier-strips';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 // Home header: Wish artwork in front of a soft backdrop: the Archons with their home region,

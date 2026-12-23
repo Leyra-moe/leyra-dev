@@ -496,28 +496,26 @@
   .home-account-lead .home-sign-in { margin-top:.5rem; }
 }
 
-/* Homepage Tier List entry: the first tiers of the real list as a small preview. The whole tile opens the Tier List. */
-.home-tier-intro { position:relative; display:grid; grid-template-columns:minmax(250px,.5fr) minmax(0,1fr); align-items:center; gap:clamp(20px,3vw,48px); padding:clamp(18px,2.2vw,34px); border-radius:17px; }
-.home-tier-intro:hover { border-color:color-mix(in srgb,var(--calm-tint) 45%,transparent) !important; }
-.home-tier-intro-copy { min-width:0; }
-.home-tier-intro-copy h2 { margin:5px 0 8px; font-size:clamp(1.4rem,2.1vw,2.2rem); line-height:1.1; letter-spacing:-.03em; text-wrap:balance; }
-.home-tier-intro-description { margin:0; color:var(--muted); font-size:.92rem; }
-.home-tier-intro-cta { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin-top:18px; padding:0 16px; border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line)); border-radius:10px; background:var(--dim-accent); font-weight:650; }
+/* Homepage Tier List entry: the strongest characters as slanted strips in their element colour. The whole tile opens the Tier List. */
+.home-tier-intro { position:relative; display:grid; align-items:center; min-height:clamp(300px,25vw,400px); padding:clamp(18px,2.4vw,38px); overflow:hidden; border-radius:17px; isolation:isolate; }
+.home-tier-intro-copy { max-width:min(33%,400px); }
+.home-tier-intro-copy h2 { margin:6px 0 9px; font-size:clamp(2rem,3vw,2.9rem); line-height:1.06; letter-spacing:-.035em; }
+.home-tier-intro-description { margin:0; color:#d6cbe3; text-wrap:pretty; }
+.home-tier-intro-cta { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; margin-top:20px; padding:0 20px; border-radius:11px; background:var(--accent); color:#1b1229; font-weight:700; white-space:nowrap; }
 .home-tier-intro-cta::after { content:""; position:absolute; inset:0; z-index:1; border-radius:17px; }
-.home-tier-intro:hover .home-tier-intro-cta { border-color:var(--accent); }
-.home-tier-intro-cta:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-.home-tier-rows { display:grid; gap:8px; min-width:0; }
-.home-tier-row { --size:clamp(54px,5vw,72px); --tier:#c8acfa; display:grid; grid-template-columns:var(--size) minmax(0,1fr); align-items:center; gap:10px; padding:7px 0 7px 7px; border-radius:13px; background:#0d091659; }
-.home-tier-row[data-tier="SS"] { --tier:#ffb978; }
-.home-tier-row[data-tier="S+"] { --tier:#f5d477; }
-.home-tier-row > strong { display:grid; place-items:center; height:var(--size); border-radius:9px; background:color-mix(in srgb,var(--tier) 15%,#17112a); color:var(--tier); font-size:1.3rem; }
-.home-tier-row ul { display:flex; gap:7px; margin:0; padding:0; overflow:hidden; list-style:none; -webkit-mask-image:linear-gradient(90deg,#000 80%,transparent); mask-image:linear-gradient(90deg,#000 80%,transparent); }
-.home-tier-row li { flex:none; width:var(--size); height:var(--size); overflow:hidden; border-radius:9px; background:linear-gradient(180deg,color-mix(in srgb,var(--element-color,#a58bd0) 14%,#1a1426),color-mix(in srgb,var(--element-color,#a58bd0) 45%,#1a1426)); }
-.home-tier-row li.ranking-element--geo { --element-color:#e4bd6d; }
-.home-tier-row img { display:block; width:100%; height:100%; object-fit:cover; }
-@media (max-width:900px) {
-  .home-tier-intro { grid-template-columns:minmax(0,1fr); gap:18px; padding:18px 14px 14px; }
-  .home-tier-intro-cta { width:100%; margin-top:14px; }
+.home-tier-intro:hover .home-tier-intro-cta { background:#dcc8ff; }
+.home-tier-intro-cta:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.home-tier-strips { position:absolute; z-index:-1; inset:0 -38px 0 37%; display:flex; gap:7px; }
+.home-tier-strip { position:relative; flex:1; overflow:hidden; transform:skewX(-9deg); background:linear-gradient(180deg,color-mix(in srgb,var(--element-color,#a58bd0) 58%,#1a1230),color-mix(in srgb,var(--element-color,#a58bd0) 18%,#1a1230)); }
+.home-tier-strip.ranking-element--geo { --element-color:#e4bd6d; }
+.home-tier-strip img { position:absolute; left:50%; top:0; width:auto; min-width:calc(100% + 70px); height:100%; max-width:none; object-fit:cover; object-position:50% 0; transform:translateX(-50%) skewX(9deg); transition:scale .35s ease; transform-origin:50% 40%; }
+.home-tier-intro:hover .home-tier-strip img { scale:1.03; }
+@media (max-width:700px) {
+  .home-tier-intro { --strips:clamp(200px,58vw,320px); min-height:0; padding:calc(var(--strips) + 16px) 14px 14px; }
+  .home-tier-strips { inset:0 -20px auto; height:var(--strips); gap:5px; }
+  .home-tier-strip img { min-width:calc(100% + 45px); }
+  .home-tier-intro-copy { max-width:none; }
+  .home-tier-intro-cta { width:100%; margin-top:16px; }
 }
 
 /* Home hero: calm surface for the search on the left, a rotating Archon in front of their region on the right. */
