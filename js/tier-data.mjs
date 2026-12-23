@@ -8,6 +8,8 @@ export const sources = {
  game8:'https://game8.co/games/Genshin-Impact/archives/297465',
  comparison:'https://levelrig.com/guides/genshin-impact-tier-list'
 };
+// Game version of the published Character Tier List.
+export const tierVersion='7.2';
 export const roles=['Main DPS','Sub-DPS','Amplifier','Sustain'];
 export const tiers=['SS','S+','S','A','B','C','D'];
 const points={prydwen:{T0:100,'T0.5':90,T1:80,'T1.5':70,T2:55,T3:40,T4:25,T5:10},icy:{'S+':100,S:85,A:65,B:45,C:25,D:10},game8:{SS:100,S:85,'A+':70,A:55,B:40,C:25,D:10}};

@@ -1,9 +1,9 @@
 import { characterRarity } from './tier-rarity.mjs?v=20261204.tier-rarity';
-import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
+import { characters, roles, tiers, tierVersion, compareWithinTier } from './tier-data.mjs?v=20261223.home-tier-picks';
 import { gameAsset, gameImage, catalogue } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { applyBoard, effectiveBoard, readTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
-import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261221.moe-texts';
+import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261223.home-tier-picks';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleDescriptions={'Main DPS':'On-field damage','Sub-DPS':'Off-field damage',Amplifier:'Buffs & debuffs',Sustain:'Healing & shields'};
 const roleIcons={'Main DPS':'sword','Sub-DPS':'energy',Amplifier:'amplifier',Sustain:'shield'};
@@ -29,7 +29,7 @@ export function tierList(root,active=()=>true,view,skeleton=false){
  const edit=skeleton?null:readTierOverrides({roles,tiers});
  const effective=edit?.characters||edit?.removed?applyBoard(characters,effectiveBoard(characters,{roles,tiers},compareWithinTier,edit),edit.people):{list:characters,compare:compareWithinTier};
  const reviewed=effective.list.filter(c=>c.tier);
- root.innerHTML=`${tierListHeading('Character Tier List', 'Ranked by character role', '7.2', edit?.characters||edit?.removed?'Dev preview · Edited in the Leyra Console, this browser only':'Updated Dec 3, 2026 · Preview')}
+ root.innerHTML=`${tierListHeading('Character Tier List', 'Ranked by character role', tierVersion, edit?.characters||edit?.removed?'Dev preview · Edited in the Leyra Console, this browser only':'Updated Dec 3, 2026 · Preview')}
  <div class="tier-controls">${tierListSwitch('characters')}${tierElementFilter('Character element',skeleton)}${rarityFilter(skeleton)}</div>
  <div data-tier-board class="tier-board"></div>
  <div class="tier-board-meta"><span data-tier-totals><strong>${new Set(reviewed.map(c=>c.name)).size}</strong> characters <span aria-hidden="true">·</span> <strong>${reviewed.length}</strong> role ratings</span>${tierMetaIndex()}</div>

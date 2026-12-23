@@ -645,13 +645,13 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261221.moe-texts');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261223.home-tier-picks');
     if(active()) renderConsoleGuides(results);
     return;
   }
   if(section==='tiers') {
     results.innerHTML=listSkeleton();
-    const { connectTierAdmin } = await import('./tier-admin.mjs?v=20261221.moe-texts');
+    const { connectTierAdmin } = await import('./tier-admin.mjs?v=20261223.home-tier-picks');
     if(active()) connectTierAdmin(results,active);
     return;
   }

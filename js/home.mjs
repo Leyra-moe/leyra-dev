@@ -5,7 +5,7 @@ import { icon } from './icons.mjs?v=20261206.release-v2';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.build-card-release';
 import { connectHomeLive } from './home-live.mjs?v=20261221.moe-texts';
-import { tierTeaser } from './home-tier.mjs?v=20261207.main-settings';
+import { tierTeaser } from './home-tier.mjs?v=20261223.home-tier-picks';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 // Home header: the seven Archons with their Wish artwork in front of their softened home region.

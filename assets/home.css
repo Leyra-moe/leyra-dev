@@ -496,79 +496,44 @@
   .home-account-lead .home-sign-in { margin-top:.5rem; }
 }
 
-/* Homepage Tier List entry. */
-.home-tier-intro {
-  display:grid;
-  grid-template-columns:minmax(0, .9fr) minmax(0, 1fr);
-  gap:clamp(22px,3vw,54px);
-  align-items:center;
-  padding:clamp(24px,2.4vw,44px);
-  border:1px solid var(--line); border-radius:17px;
-  background:radial-gradient(ellipse at 9% 12%,#b895ef21,transparent 58%),var(--surface);
-}
-.home-tier-intro-copy { min-width:0; }
-.home-tier-intro-copy h2 { margin:5px 0 7px; font-size:clamp(1.5rem,2vw,2.35rem); line-height:1.08; letter-spacing:-.03em; }
-.home-tier-intro-description { color:var(--muted); margin:0 0 17px; font-size:.91rem; }
-.home-tier-intro-roles {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
-  list-style:none; margin:0; padding:0;
-}
-.home-tier-intro-role {
-  display:flex; align-items:center; gap:9px; min-width:0;
-  padding:9px 10px; border:1px solid color-mix(in srgb,var(--role-color) 20%,var(--line));
-  border-radius:10px; background:color-mix(in srgb,var(--role-color) 6%,var(--surface));
-}
-.home-tier-intro-role:nth-child(1) { --role-color:#f17b7b; }
-.home-tier-intro-role:nth-child(2) { --role-color:#f5d477; }
-.home-tier-intro-role:nth-child(3) { --role-color:#c8a9ff; }
-.home-tier-intro-role:nth-child(4) { --role-color:#76d5b8; }
-.home-tier-intro-role .tier-role-icon { width:32px; height:32px; flex-basis:32px; color:var(--role-color); background:color-mix(in srgb,var(--role-color) 12%,transparent); }
-.home-tier-intro-role strong,.home-tier-intro-role small { display:block; line-height:1.25; }
-.home-tier-intro-role strong { font-size:.84rem; }
-.home-tier-intro-role small { color:var(--muted); font-size:.69rem; margin-top:3px; }
-.home-tier-intro-cta { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 13px; border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line)); border-radius:8px; background:var(--dim-accent); font-weight:650; }
-.home-tier-intro-cta:hover { border-color:var(--accent); }
-.home-tier-intro-cta:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-@media (max-width:1050px) {
-  .home-tier-intro { grid-template-columns:minmax(0,1fr); gap:12px; padding:16px; }
-  .home-tier-intro-copy { display:contents; }
-  .home-tier-intro-copy .home-eyebrow { margin:0; }
-  .home-tier-intro-copy h2 { font-size:clamp(1.25rem,4vw,1.55rem); margin:0; }
-  .home-tier-intro-description { margin:0; font-size:.8rem; }
-  .home-tier-intro-roles { grid-row:4; gap:6px; }
-  .home-tier-intro-role { padding:5px 7px; gap:6px; }
-  .home-tier-intro-role .tier-role-icon { width:26px; height:26px; flex-basis:26px; }
-  .home-tier-intro-role strong { font-size:.75rem; }
-  .home-tier-intro-role small { display:none; }
-  .home-tier-intro-cta { justify-content:center; min-height:42px; }
-}
-
-/* Decorative character portraits only; no ranking table or share image. */
-.home-tier-intro { position:relative; isolation:isolate; overflow:hidden; }
-.home-tier-intro::before {
-  content:""; position:absolute; inset:-5px -5px -5px 44%; z-index:-1;
-  pointer-events:none; opacity:.47; filter:blur(3px);
-  --tier-portrait-size:clamp(128px,14vw,250px);
-  background:
-    url("./database-rotation/raiden-icon.webp") 49% 62% / var(--tier-portrait-size) auto no-repeat,
-    url("./database-rotation/mavuika-icon.webp") 76% 18% / var(--tier-portrait-size) auto no-repeat,
-    url("./database-rotation/furina-icon.webp") 23% 22% / var(--tier-portrait-size) auto no-repeat,
-    url("./database-rotation/skirk-icon.webp") 102% 61% / var(--tier-portrait-size) auto no-repeat,
-    url("./database-rotation/columbina-icon.webp") 0% 61% / var(--tier-portrait-size) auto no-repeat;
-  mask-image:radial-gradient(ellipse at 63% 50%,#000 29%,transparent 77%);
-}
-.home-tier-intro-role {
-  background:color-mix(in srgb,color-mix(in srgb,var(--role-color) 7%,var(--surface)) 82%,transparent);
-}
-@media (max-width:1050px) {
-  .home-tier-intro::before {
-    inset:-5px -5px -5px 30%; opacity:.34;
-    background:
-      url("./database-rotation/raiden-icon.webp") 74% 58% / clamp(118px,26vw,176px) auto no-repeat,
-      url("./database-rotation/furina-icon.webp") 27% 28% / clamp(98px,22vw,150px) auto no-repeat,
-      url("./database-rotation/skirk-icon.webp") 113% 28% / clamp(98px,22vw,150px) auto no-repeat;
-    mask-image:radial-gradient(ellipse at 70% 48%,#000 18%,transparent 76%);
-  }
+/* Homepage Tier List entry: the top tier of every role with its real portraits. */
+.home-tier-intro { position:relative; display:grid; gap:clamp(16px,1.8vw,26px); padding:clamp(18px,2.2vw,34px); border-radius:17px; }
+.home-tier-head { display:flex; align-items:flex-end; justify-content:space-between; gap:14px 24px; }
+.home-tier-head h2 { margin:5px 0 7px; font-size:clamp(1.35rem,2vw,2.1rem); line-height:1.1; letter-spacing:-.03em; }
+.home-tier-intro-description { margin:0; color:var(--muted); font-size:.92rem; }
+.home-tier-badge { color:#f3b979; font-weight:750; }
+.home-tier-links { display:flex; flex:none; gap:8px; }
+.home-tier-links a { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 15px; border-radius:10px; font-weight:650; white-space:nowrap; }
+.home-tier-intro-cta { border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line)); background:var(--dim-accent); }
+.home-tier-teams { color:var(--home-muted); }
+.home-tier-links a:hover { background:#dfbaff23; }
+.home-tier-links a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.home-tier-roles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.home-tier-role { min-width:0; padding:13px 12px 12px; border-radius:14px; background:#0d091659; }
+.home-tier-role:nth-child(1) { --role-color:#f17b7b; }
+.home-tier-role:nth-child(2) { --role-color:#f5d477; }
+.home-tier-role:nth-child(3) { --role-color:#c8a9ff; }
+.home-tier-role:nth-child(4) { --role-color:#76d5b8; }
+.home-tier-role h3 { display:flex; align-items:center; gap:8px; margin:0 0 11px; font-size:.95rem; letter-spacing:-.01em; }
+.home-tier-role .tier-role-icon { width:26px; height:26px; flex:0 0 26px; border:0; background:none; color:var(--role-color); }
+.home-tier-role ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
+.home-tier-pick { display:grid; gap:6px; min-width:0; text-align:center; }
+.home-tier-portrait { position:relative; display:block; aspect-ratio:1; overflow:hidden; border-radius:10px; background:linear-gradient(180deg, color-mix(in srgb, var(--element-color,#a58bd0) 16%, #1a1426), color-mix(in srgb, var(--element-color,#a58bd0) 46%, #1a1426)); }
+.home-tier-pick.ranking-element--geo { --element-color:#e4bd6d; }
+.home-tier-portrait img { display:block; width:100%; height:100%; object-fit:cover; }
+.home-tier-portrait small { position:absolute; left:4px; bottom:4px; padding:1px 5px; border-radius:5px; background:#120d1ccc; font-size:.66rem; font-weight:700; }
+.home-tier-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.76rem; font-weight:600; color:#e6dcf2; }
+@media (max-width:1050px) { .home-tier-roles { grid-template-columns:repeat(2,minmax(0,1fr)); } .home-tier-role ul { max-width:330px; } }
+@media (max-width:600px) {
+  .home-tier-intro { padding:18px 14px 14px; }
+  .home-tier-head { display:grid; }
+  .home-tier-links { order:2; }
+  .home-tier-intro-cta { flex:1; }
+  .home-tier-roles { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .home-tier-role { display:grid; grid-template-columns:minmax(0,1fr) 186px; align-items:center; gap:8px; padding:9px 10px; }
+  .home-tier-role h3 { margin:0; font-size:.86rem; gap:5px; white-space:nowrap; }
+  .home-tier-role .tier-role-icon { width:20px; height:20px; flex-basis:20px; }
+  .home-tier-name { font-size:.68rem; }
 }
 
 /* Home hero: calm surface for the search on the left, a rotating Archon in front of their region on the right. */

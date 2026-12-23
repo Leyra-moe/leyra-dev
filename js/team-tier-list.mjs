@@ -1,12 +1,12 @@
 import runs from './team-benchmark-data.mjs?v=20261203.binfa1';
 import teams, { patch, benchmarkSource } from './team-tier-data.mjs?v=20261203.ainoc6';
 import { weapons, testLoadouts } from './team-test-loadouts.mjs?v=20261203.signature-icons1';
-import { characters } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
+import { characters } from './tier-data.mjs?v=20261223.home-tier-picks';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
-import { roles as tierRoles, tiers as tierNames } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
+import { roles as tierRoles, tiers as tierNames } from './tier-data.mjs?v=20261223.home-tier-picks';
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const members = new Map(characters.map(({name,asset,element}) => [name,{asset,element}]));

@@ -64,15 +64,6 @@
     font-size: clamp(2.4rem, 5.2cqi, 5rem);
   }
 
-  .leyra-home .home-tier-intro {
-    gap: clamp(22px, 3cqi, 54px);
-    padding: clamp(24px, 2.4cqi, 44px);
-  }
-
-  .leyra-home .home-tier-intro-copy h2 {
-    font-size: clamp(1.5rem, 2cqi, 2.35rem);
-  }
-
   .calendar-page .calendar-hero h1 {
     font-size: clamp(1.85rem, 4cqi, 3.8rem);
   }
