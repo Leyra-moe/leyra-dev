@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261221.moe-texts';
+import { escapeText as e } from './views.mjs?v=20261224.showcase-header';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261221.dev-wish-tracker';
 

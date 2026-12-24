@@ -65,16 +65,12 @@ export function showcaseCards(players, demo = false, { recent = false } = {}) {
       const avatar = demo
         ? `<img class="avatar" width="78" height="78" src="assets/database-rotation/${escapeText(player.demoAvatar)}-icon.webp" alt="" loading="lazy">`
         : showcasePortrait(player.avatar, 'avatar', { lazy: true });
-      const heading = `<div class="showcase-card-heading">
-        ${avatar}
+      const achievements = player.achievements ?? player.stats?.achievements;
+      const meta = [escapeText(regionLabel(player.region)), player.rank == null ? '' : `<span title="Adventure Rank">AR ${escapeText(player.rank)}</span>`].filter(Boolean).join(' · ');
+      const body = `<div class="showcase-card-banner"></div>
+        <div class="showcase-card-top">${avatar}${achievements == null ? '' : `<div class="showcase-card-achievements" title="Achievements"><span class="sr-only">Achievements</span>${directoryAchievements(achievements)}</div>`}</div>
         <div class="showcase-card-profile"><strong>${escapeText(player.name)}</strong>${demo ? '' : verifiedBadge(player.verified)}
-          ${demo ? '' : `<small class="mono">UID ${publicUid(player.uid)}</small>`}
-          <div class="showcase-card-server">${serverTag(player.region)}</div>
-        </div>
-      </div>`;
-      const body = `<div class="showcase-card-main">${heading}
-        <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
-        ${(player.achievements ?? player.stats?.achievements) == null ? '' : `<div class="showcase-card-achievements" title="Achievements"><dt><span class="sr-only">Achievements</span></dt><dd>${directoryAchievements(player.achievements ?? player.stats?.achievements)}</dd></div>`}</dl></div>`;
+          <p>${meta}</p>${demo ? '' : `<small class="mono">UID ${publicUid(player.uid)}</small>`}</div>`;
       const namecard = showcaseNamecard(player.namecard);
       const artwork = namecard ? `<img class="showcase-card-art" src="${escapeText(namecard)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
       const cls = `class="showcase-player-card${recent ? ' showcase-history-card' : ''}" data-region="${knownRegion}"`;
@@ -93,12 +89,10 @@ function playerGrid(players, demo) {
 
 function showcaseSkeletonCards(count, { demo = false, recent = false } = {}) {
   const shape = name => `<span class="skeleton-shape ${name}"></span>`;
-  const header = `<div class="showcase-card-main"><div class="showcase-card-heading">${shape('avatar')}
+  const header = `<div class="showcase-card-banner"></div>
+    <div class="showcase-card-top">${shape('avatar')}</div>
     <div class="showcase-card-profile"><strong class="showcase-sk-text">Player 1${shape('showcase-sk-name')}</strong>
-    ${demo ? '' : `<small class="mono showcase-sk-text">UID ${recent ? '—' : '•••••••••'}${shape('showcase-sk-id')}</small>`}
-    <div class="showcase-card-server"><span class="region-tag showcase-sk-text">Europe${shape('showcase-sk-pill')}</span></div></div></div>
-    <dl class="showcase-card-stats"><div><dt class="showcase-sk-text">AR${shape('showcase-sk-ar-label')}</dt><dd class="showcase-sk-text">60${shape('showcase-sk-ar')}</dd></div>
-    <div><dt class="showcase-sk-text">Achievements${shape('showcase-sk-achievement-label')}</dt><dd><span class="showcase-stat-value">${shape('showcase-sk-medal')}<span class="showcase-sk-text">1,234${shape('showcase-sk-achievement')}</span></span></dd></div></dl></div>`;
+      <p class="showcase-sk-text">Europe · AR 60${shape('showcase-sk-id')}</p>${demo ? '' : `<small class="mono showcase-sk-text">UID ${recent ? '—' : '•••••••••'}${shape('showcase-sk-id')}</small>`}</div>`;
   const endgame = `<div class="showcase-endgame">${showcaseEndgamePlaceholder()}</div>`;
   return Array.from({ length: count }, () =>
     `<li><article inert class="showcase-player-card showcase-card-skeleton${recent ? ' showcase-history-card' : ''}">${header}${endgame}</article></li>`).join('');
@@ -150,11 +144,12 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
   const resultPanel = `<div id="player-results" aria-live="polite"${browseDirectory ? '' : ' hidden'}>${browseDirectory ? showcaseResultSkeleton({ demo }) : ''}</div>`;
   return `${tabs}<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
     <section class="showcase-directory-hero showcase-hero-v2" aria-labelledby="showcase-directory-title">
-      <div class="showcase-hero-sky" aria-hidden="true"></div>
+      <img class="showcase-hero-scene" src="assets/home/official-fontaine-800.webp" alt="" decoding="async" draggable="false">
+      <img class="showcase-hero-character" src="assets/home/hero/fontaine.webp" srcset="assets/home/hero/fontaine-480.webp 485w, assets/home/hero/fontaine.webp 930w" sizes="(max-width:600px) 340px, 600px" width="930" height="920" alt="" decoding="async" draggable="false">
       <div class="showcase-hero-main">
-        <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
+        <div class="showcase-directory-intro"><span class="eyebrow">Genshin Impact</span>
         <h1 id="showcase-directory-title">Showcases</h1>
-        <p>Search public profiles on leyra.moe by name or UID. Dev does not import or change real profiles.</p></div>
+        <p>Look up any player and their builds.</p></div>
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
       <div class="showcase-search-row">
@@ -165,19 +160,11 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
         </div>
         <button class="button primary showcase-uid-submit" type="submit" hidden>Open UID <span aria-hidden="true">↵</span></button>
       </div>
-          <button type="button" class="showcase-search-help-trigger" data-showcase-help-open aria-label="How Showcase works" aria-haspopup="dialog" aria-controls="showcase-help" title="How it works">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.4c0 1.8-2.5 2.1-2.5 3.8"/><path d="M12 16.4h.01"/></svg>
-          </button>
       </div>
       <p class="form-status" id="player-search-status" role="status"></p>
+      <p class="showcase-hero-help">Profile not showing? <button type="button" data-showcase-help-open aria-haspopup="dialog" aria-controls="showcase-help">How it works</button></p>
     </form>
-        <ul class="showcase-hero-points" role="list">
-          <li>${icon('spark',14)}Live data from Enka.Network</li>
-          <li>${icon('ranking',14)}Leaderboard placement per build</li>
-          <li>${icon('share',14)}Shareable build cards</li>
-        </ul>
       </div>
-      <div class="showcase-hero-fan" aria-hidden="true"><span class="showcase-fan-card showcase-fan-card--1" data-element="cryo"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_SkirkNew.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Ice.webp" alt="" width="16" height="16">Skirk</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span><span class="showcase-fan-card showcase-fan-card--2" data-element="hydro"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_Furina.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Water.webp" alt="" width="16" height="16">Furina</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span><span class="showcase-fan-card showcase-fan-card--3" data-element="pyro"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_Mavuika.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Fire.webp" alt="" width="16" height="16">Mavuika</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span></div>
     </section>
     <dialog class="showcase-search-help" id="showcase-help" aria-labelledby="showcase-help-heading">
       <h2 id="showcase-help-heading">How Showcase works</h2>

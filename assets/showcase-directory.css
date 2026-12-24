@@ -268,7 +268,6 @@
   color: #ece0f9; background: #171123c4; border: 1px solid #c8acfa42; border-radius: 8px;
 }
 .showcase-history-card .showcase-recent-remove:hover { color: #fff; background: #3c2c54; }
-.showcase-history-card .showcase-card-stats { position: relative; top: 5px; }
 
 /* Favorites stay compact: just the avatar and player name. */
 .showcase-favorites-row:not([hidden]) { grid-auto-columns: calc((100% - 40px) / 6); }
@@ -402,83 +401,75 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-directory-tools label { display: grid; gap: 3px; color: var(--muted); font-size: .74rem; }
 .showcase-directory-tools select { min-height: 36px; padding: 0 .55rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: .84rem; }
 
-/* ===== Showcase hero v2: night sky, search inside, fanned build cards ===== */
-.showcase-directory-hero.showcase-hero-v2 {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center;
-  min-height: 0; gap: clamp(18px, 3vw, 48px); padding: clamp(24px, 3.4vw, 52px) clamp(22px, 3.4vw, 56px);
-  border-color: #c3a8f442; border-radius: 22px;
-  background:
-    radial-gradient(60% 90% at 88% 30%, #5d3f9c66, transparent 70%),
-    radial-gradient(50% 80% at 12% 110%, #2d5f9c40, transparent 70%),
-    linear-gradient(160deg, #241b3d, #19142b 60%, #141022);
-  box-shadow: 0 24px 60px -30px #000c, inset 0 1px 0 #ffffff12;
+/* Player cards: the namecard as a banner, the portrait overlapping it, then the name with its full width. */
+.showcase-directory .showcase-player-card {
+  --card-banner: 88px; padding: 0 14px 13px; border: 0; border-radius: 16px; background: #1b1429;
 }
-.showcase-directory-hero.showcase-hero-v2::before { content: none; }
-.showcase-hero-sky {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    url('leyra-constellations.svg') right -40px top -30px / min(720px, 70%) no-repeat,
-    radial-gradient(circle at 18% 22%, #fff9 0 1px, transparent 1.6px),
-    radial-gradient(circle at 42% 12%, #fff7 0 1px, transparent 1.6px),
-    radial-gradient(circle at 64% 70%, #fff6 0 1px, transparent 1.6px),
-    radial-gradient(circle at 30% 80%, #fff5 0 1px, transparent 1.6px),
-    radial-gradient(circle at 78% 88%, #fff6 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 54% 32%, #fff4 0 1px, transparent 1.6px);
-  opacity: .9;
+.showcase-directory .showcase-player-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #c6a9ff26; pointer-events: none; transition: box-shadow .18s ease; }
+.showcase-directory .showcase-player-card:has(.showcase-profile-link:hover)::after { box-shadow: inset 0 0 0 1.5px #c6a9ff8c; }
+.showcase-directory .showcase-player-card:has(> .showcase-card-art)::before { content: none; }
+.showcase-directory .showcase-card-art {
+  z-index: -1; inset: 0 0 auto; width: 100%; height: var(--card-banner); filter: none; opacity: 1;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
 }
-.showcase-hero-main { display: grid; gap: clamp(14px, 1.6vw, 20px); min-width: 0; }
-.showcase-hero-v2 .showcase-directory-intro .eyebrow {
-  padding: 4px 11px 4px 8px; border: 1px solid #d7c1ff30; border-radius: 999px; background: #ffffff0d;
-  font-size: .74rem; letter-spacing: .08em; text-transform: uppercase;
-}
-.showcase-hero-v2 .showcase-directory-intro h1 {
-  margin-top: 10px; font-size: clamp(2.3rem, 4.2vw, 3.8rem); letter-spacing: -.02em;
-  background: linear-gradient(100deg, #fff 30%, #d9c4ff 70%, #a9d2ff); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.showcase-hero-v2 .showcase-directory-intro p { font-size: clamp(.95rem, 1.2vw, 1.08rem); color: #d8cdea; }
-.showcase-hero-v2 .showcase-directory-search { width: 100%; max-width: 620px; justify-self: start; }
-.showcase-hero-v2 .showcase-search-row { display: flex; align-items: center; gap: 6px; }
-.showcase-hero-v2 .showcase-search-controls {
-  flex: 1; min-height: 54px; border-radius: 15px; border-color: #c9b0ff55;
-  background: #120e1ecc; backdrop-filter: blur(6px); box-shadow: 0 10px 30px -14px #000;
-}
-.showcase-hero-v2 .showcase-search-controls:focus-within { border-color: #c9a8ff; box-shadow: 0 0 0 4px #a77ee833, 0 10px 30px -14px #000; outline: none; }
-.showcase-hero-points { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; color: #bfb3d6; font-size: .8rem; }
-.showcase-hero-points li { display: inline-flex; align-items: center; gap: 6px; }
-.showcase-hero-points svg { color: #d6bfff; }
+.showcase-card-banner { position: absolute; z-index: -2; inset: 0 0 auto; height: var(--card-banner); background: linear-gradient(120deg, #3a2b5c, #241a3a); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.showcase-card-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 40px; }
+.showcase-card-top .avatar { box-sizing: border-box; flex: none; display: grid; place-items: center; width: 68px; height: 68px; object-fit: cover; border: 0; border-radius: 50%; background: #33264d; box-shadow: 0 0 0 3px #1b1429; }
+.showcase-card-top .showcase-card-achievements { padding-bottom: 2px; font-size: 1rem; font-weight: 700; }
+.showcase-card-top .showcase-stat-value img { width: 22px; height: 22px; }
+.showcase-player-card .showcase-card-profile { margin-top: 9px; }
+.showcase-player-card .showcase-card-profile strong { max-width: calc(100% - 1.9rem); font-size: 1.12rem; line-height: 1.25; }
+.showcase-player-card .showcase-card-profile p { margin: 2px 0 0; color: #c9bedb; font-size: .86rem; line-height: 1.35; }
+.showcase-player-card .showcase-card-profile small { margin-top: 2px; font-size: .75rem; line-height: 1.35; }
+.showcase-player-card > .showcase-endgame { margin-top: auto; padding-top: 11px; border: 0; }
+.showcase-player-card .showcase-endgame-grid { gap: 8px; margin: 0; padding: 10px 0 0; border-top: 1px solid #ffffff17; }
+.showcase-player-card > .showcase-endgame-grid { margin-top: 11px; }
+.showcase-player-card .showcase-endgame-mode { padding: 0; border-radius: 0; background: none; text-align: start; }
+.showcase-player-card .showcase-endgame-mode :is(dt, .showcase-endgame-placeholder-label) { display: block; font-size: .76rem; }
+.showcase-player-card .showcase-endgame-mode dt img, .showcase-card-skeleton .showcase-endgame-placeholder-label .showcase-sk-endgame-icon { display: none; }
+.showcase-player-card .showcase-endgame-mode dd { margin: 1px 0 0; font-size: .88rem; white-space: nowrap; overflow-wrap: normal; }
+.showcase-player-card .showcase-endgame .showcase-sk-mode { height: 10px; margin: 4px 0; }
+.showcase-player-card .showcase-endgame .showcase-sk-value { height: 12px; margin: 5px 0 4px; }
+.showcase-player-card .showcase-endgame-grid { grid-template-columns: 1fr 1fr minmax(max-content, 1fr); }
+.showcase-card-skeleton .showcase-card-profile p.showcase-sk-text { color: transparent; }
+.showcase-card-skeleton .showcase-sk-id { width: 96px; }
+.showcase-card-skeleton .showcase-endgame-placeholder-label .showcase-sk-mode { margin: 5px 0 0; }
+.showcase-card-skeleton .showcase-endgame .showcase-sk-value { width: 36px; margin: 8px 0 5px; }
+.showcase-player-card.showcase-card-skeleton .showcase-endgame-mode .showcase-endgame-placeholder-label { display: grid; justify-items: start; }
+.showcase-history-card .showcase-recent-remove { inset: 8px 8px auto auto; width: 32px; height: 32px; background: #120d1fd9; }
+@media (max-width: 1080px) and (min-width: 751px) { .showcase-directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-.showcase-hero-fan { position: relative; height: clamp(200px, 19vw, 270px); min-width: 0; }
-.showcase-fan-card {
-  --el: #b79cff; position: absolute; top: 50%; left: 50%; display: grid; justify-items: center; gap: 8px;
-  width: clamp(118px, 11vw, 158px); padding: 14px 12px 14px; border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--el) 55%, #ffffff22);
-  background: radial-gradient(110% 70% at 50% 0%, color-mix(in srgb, var(--el) 38%, transparent), transparent 72%), linear-gradient(180deg, #2a2142, #17122a);
-  box-shadow: 0 18px 40px -16px #000d, 0 0 0 1px #ffffff08 inset;
-  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+/* Showcase header: Furina in front of Fontaine, with the search inside. */
+.showcase-directory-hero.showcase-hero-v2 {
+  grid-template-columns: minmax(0, 1fr); align-items: center; min-height: 290px; gap: 0;
+  padding: clamp(18px, 3vw, 38px); border: 0; border-radius: 20px; background: #120d1f;
 }
-.showcase-fan-card[data-element="cryo"] { --el: #8fd6ec; }
-.showcase-fan-card[data-element="hydro"] { --el: #5fb0f0; }
-.showcase-fan-card[data-element="pyro"] { --el: #f08a6c; }
-.showcase-fan-card--1 { transform: translate(-128%, -48%) rotate(-10deg); z-index: 1; }
-.showcase-fan-card--2 { transform: translate(-50%, -56%) scale(1.08); z-index: 3; }
-.showcase-fan-card--3 { transform: translate(28%, -48%) rotate(10deg); z-index: 2; }
-.showcase-hero-v2:hover .showcase-fan-card--1 { transform: translate(-138%, -50%) rotate(-12deg); }
-.showcase-hero-v2:hover .showcase-fan-card--3 { transform: translate(38%, -50%) rotate(12deg); }
-.showcase-hero-v2:hover .showcase-fan-card--2 { transform: translate(-50%, -60%) scale(1.1); }
-.showcase-fan-portrait { width: 76%; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: #0003; box-shadow: 0 0 0 2px color-mix(in srgb, var(--el) 60%, transparent), 0 8px 22px -8px var(--el); }
-.showcase-fan-name { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: .86rem; color: #f4efff; }
-.showcase-fan-name img { width: 16px; height: 16px; }
-.showcase-fan-bars { display: grid; gap: 4px; width: 100%; }
-.showcase-fan-bars i { display: block; height: 5px; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--el) 75%, #fff), transparent); opacity: .55; }
-.showcase-fan-bars i:nth-child(2) { width: 78%; opacity: .4; }
-.showcase-fan-bars i:nth-child(3) { width: 55%; opacity: .28; }
-:root[data-leyra-reduce-motion] .showcase-fan-card { transition: none; }
+.showcase-directory-hero.showcase-hero-v2::before { z-index: -1; background: linear-gradient(90deg, #120d1ff2 14%, #120d1fa0 42%, transparent 66%); }
+.showcase-directory-hero.showcase-hero-v2::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #c6a9ff2e; pointer-events: none; }
+.showcase-hero-scene { position: absolute; z-index: -3; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.62); }
+.showcase-hero-character { position: absolute; z-index: -2; left: 78%; top: -2%; width: auto; height: 190%; max-width: none; translate: -50% 0; }
+.showcase-hero-main { display: grid; gap: 16px; min-width: 0; }
+.showcase-hero-v2 .showcase-directory-intro .eyebrow { margin: 0; font-size: .73rem; font-weight: 750; text-transform: uppercase; }
+.showcase-hero-v2 .showcase-directory-intro h1 { margin: 6px 0 0; font-size: clamp(1.8rem, 3.4vw, 3.1rem); line-height: 1.06; letter-spacing: -.035em; color: #f8f6ff; }
+.showcase-hero-v2 .showcase-directory-intro p { margin: 8px 0 0; color: #ddd3ea; }
+.showcase-hero-v2 .showcase-directory-search { width: min(100%, 520px); justify-self: start; }
+.showcase-hero-v2 .showcase-search-row { display: block; }
+.showcase-hero-v2 .showcase-search-controls { min-height: 52px; border-color: #c6a9ff59; background: #140e20f2; }
+.showcase-hero-v2 .showcase-search-controls:focus-within { border-color: #c9a8ff; box-shadow: 0 0 0 3px #a77ee840; }
+.showcase-hero-help { margin: 4px 0 0; color: #cfc4dd; font-size: .84rem; }
+.showcase-hero-help button { min-height: 32px; padding: 0 2px; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.showcase-hero-help button:hover { color: #fff; }
+.showcase-hero-help button:focus-visible { outline: 2px solid #d5b2ff; outline-offset: 2px; border-radius: 4px; }
 @media (max-width: 860px) {
-  .showcase-directory-hero.showcase-hero-v2 { grid-template-columns: minmax(0, 1fr); }
-  .showcase-hero-fan { display: none; }
-  .showcase-hero-v2 .showcase-directory-search { max-width: none; }
+  .showcase-hero-character { left: 82%; height: 170%; }
+  .showcase-hero-v2 .showcase-directory-search { width: min(100%, 56%); }
 }
-@media (max-width: 520px) {
-  .showcase-directory-hero.showcase-hero-v2 { padding: 20px 16px 18px; border-radius: 18px; }
-  .showcase-hero-points { font-size: .74rem; gap: 4px 12px; }
+@media (max-width: 600px) {
+  .showcase-directory-hero.showcase-hero-v2 { min-height: 330px; padding: 16px; border-radius: 18px; align-items: end; }
+  .showcase-hero-character { left: 62%; height: 300px; }
+  .showcase-directory-hero.showcase-hero-v2::before { background: linear-gradient(transparent 22%, #120d1fd9 50%, #120d1f 68%); }
+  .showcase-hero-main { gap: 14px; }
+  .showcase-hero-v2 .showcase-directory-search { width: 100%; }
+  .showcase-hero-v2 .showcase-directory-intro p { font-size: .93rem; }
 }
+@media (max-width: 345px) { .showcase-hero-v2 .showcase-search-controls input { font-size: .92rem; text-overflow: ellipsis; } }
