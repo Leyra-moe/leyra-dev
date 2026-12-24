@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.board-header';
+import { escapeText as e } from './views.mjs?v=20261224.board-info';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 

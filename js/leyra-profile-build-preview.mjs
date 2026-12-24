@@ -1,4 +1,4 @@
-import { personalCard } from './personal-card.mjs?v=20261224.board-header';
+import { personalCard } from './personal-card.mjs?v=20261224.board-info';
 import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.vivid-color';
 
 import { buildCardSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
