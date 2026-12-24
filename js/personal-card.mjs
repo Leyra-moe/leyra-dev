@@ -4,6 +4,7 @@ import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } fro
 import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
+import { boardWeights, cardRankingTitle, focusStat, isUsefulStat } from './card-stat-focus.mjs?v=20261224.build-card';
 
 const themes = {
   Anemo: ['#b2ffe5', '#257963', '#102f2e'],
@@ -87,18 +88,23 @@ export function weaponCardStatChips({base, secondary, secondaryLabel} = {}) {
     base == null ? null : ['Base ATK','ATK',base],
     secondary == null || !secondaryLabel ? null : [secondaryLabel,secondaryLabel,secondary],
   ].filter(Boolean);
-  return values.map(([label, glyph, value]) => `<span class="card-weapon-stat" title="${cardText(label)}">${statGlyph(glyph)}<span class="card-stat-label">${cardText(label)}: </span>${cardText(displayStat(value))}</span>`).join('');
+  const inGame = value => typeof value === 'number' ? Math.round(value) : /^\d+\.\d{2,}%$/.test(value) ? parseFloat(value).toFixed(1) + '%' : value;
+  return values.map(([label, glyph, value]) => `<span class="card-weapon-stat" title="${cardText(label)}: ${cardText(displayStat(value))}">${statGlyph(glyph)}<span class="card-stat-label">${cardText(label)}<span class="card-label-rest">: </span></span>${cardText(displayStat(inGame(value)))}</span>`).join('');
 }
 
-function statList(entries, className, iconsOnly = false) {
-  return `<dl class="${className}">${entries.map(([label, value]) => `<div><dt${iconsOnly ? ' title="'+cardText(label)+'"' : ''}>${statGlyph(label)}${iconsOnly ? '<span class="card-stat-label">'+cardText(label)+'</span>' : cardText(label)}</dt><dd>${cardText(displayStat(value))}</dd></div>`).join('')}</dl>`;
+function statList(entries, className, weights, iconsOnly = false) {
+  const focus = (label, value) => {
+    const stat = focusStat(label, value, !iconsOnly);
+    return ` data-stat="${cardText(stat)}"${isUsefulStat(weights, stat) ? ' class="card-stat-useful"' : ''}`;
+  };
+  return `<dl class="${className}">${entries.map(([label, value]) => `<div${focus(label, value)}><dt${iconsOnly ? ' title="'+cardText(label)+'"' : ''}>${statGlyph(label)}${iconsOnly ? '<span class="card-stat-label">'+cardText(label)+'</span>' : cardText(label)}</dt><dd>${cardText(displayStat(value))}</dd></div>`).join('')}</dl>`;
 }
 
 function mainStatLine(mainStat) {
   const pair=typeof mainStat==='string' && mainStat.match(/^(.+?)\s+([+-]?\d[\d,.]*(?:\s?%)?)$/);
   if(!pair)return cardText(mainStat ?? 'Main stat unavailable');
   const [, label, value]=pair;
-  return `<span class="card-artifact-value" title="${cardText(label)}">${statGlyph(label)}<span class="card-stat-label">${cardText(label)}: </span>${cardText(value)}</span>`;
+  return `<span class="card-artifact-value" title="${cardText(label)}">${statGlyph(label)}<span class="card-stat-label">${cardText(label.replace(/ Bonus$/i,''))}<span class="card-label-rest">${/ Bonus$/i.test(label) ? ' Bonus' : ''}: </span></span>${cardText(value)}</span>`;
 }
 
 function dateOnly(value) {
@@ -152,10 +158,12 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const displayUid = data.displayUid && data.displayUid !== '—' ? data.displayUid : null;
   const weapon = data.weapon;
   const stats = visibleCharacterStats(data.stats, build.element);
+  const rankingTitle = cardRankingTitle(build) ?? '';
+  const weights = boardWeights(rankingTitle);
   const showCv = settings?.showCv !== false;
   const hasCharacterMeta = Boolean(displayName || displayUid || showCv);
   const totalCvValue = `<strong class="card-total-cv-value" data-total-cv-rating="${totalCVRating(data.total)}">${data.total?.toFixed(1) ?? '—'}</strong>`;
-  return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
+  return `<div class="build-card-frame"><article class="personal-card" data-ranking-title="${cardText(rankingTitle)}" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
     <div class="card-character card-character--with-meta">
       ${art.length ? `<img draggable="false" class="card-splash${traveler ? ' card-splash--traveler' : ''}" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
         src="${cardText(art[0])}" alt="" referrerpolicy="no-referrer">` : ''}
@@ -188,7 +196,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
           <div class="card-weapon-tags">${weapon.refinement != null ? `<span>R${cardText(weapon.refinement)}</span>` : ''}${weapon.level != null ? `<span>Lv. ${cardText(weapon.level)}</span>` : ''}</div>
         </div></div>`
         : '<p class="card-unavailable">Weapon unavailable</p>'}
-      ${stats.length ? statList(stats, stats.length > 11 ? 'card-stats card-stats-dense' : 'card-stats') : '<p class="card-unavailable">Stats unavailable</p>'}
+      ${stats.length ? statList(stats, stats.length > 11 ? 'card-stats card-stats-dense' : 'card-stats', weights) : '<p class="card-unavailable">Stats unavailable</p>'}
     </div>
     <div class="card-equipment" aria-label="Artifacts">
       ${data.rows.map(({ slot, artifact, cv, rating }) => `<section class="card-artifact"${artifact?hover('artifact-piece',artifact.setId,{piece:JSON.stringify({name:artifact.name,slot,icon:artifact.icon,level:artifact.level,rarity:artifact.rarity,mainStat:artifact.mainStat,substats:artifact.substats,...(showCv ? {cv,rating} : {})})},slot+' artifact details'):''}${interactive&&artifact?'':` aria-label="${slot}"`}>${artifact ?
@@ -198,8 +206,8 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
             </div>
           <div class="card-artifact-main">${mainStatLine(artifact.mainStat)}
             ${artifact.level != null ? `<span class="card-artifact-meta" title="Artifact level">+${cardText(artifact.level)}</span>` : ''}</div>
-          ${artifact.substats?.length ? statList(artifact.substats, 'card-substats', true) : ''}
-          ${!showCv || cv === null ? '<span class="card-artifact-cv card-cv-placeholder" aria-hidden="true">&nbsp;</span>' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
+          ${artifact.substats?.length ? statList(artifact.substats, 'card-substats', weights, true) : ''}
+          ${!showCv || cv === null ? '<span class="card-artifact-cv card-cv-placeholder" aria-hidden="true">&nbsp;</span>' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}"><span class="card-artifact-cv-name" aria-hidden="true">CV </span>${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
         : `<p class="card-unavailable">${slot} · No artifact reported</p>`}</section>`).join('')}
     </div>
     <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.${isDevPreview(globalThis.location) || globalThis.document?.querySelector('[data-beta-brand]')?.hidden === false ? '<span class="card-beta-badge">Beta</span>' : ''}</span><footer class="personal-card-foot"><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyra.moe'}</span></footer>

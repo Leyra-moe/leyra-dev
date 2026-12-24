@@ -5,7 +5,7 @@ import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261224.builds-labels';
+import { showcasePortrait } from './personal-card.mjs?v=20261224.build-card';
 // Scores are calculated by the server with scoring v2 (js/scoring-v2.mjs).
 const builtInPreviews = [
   ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],
@@ -96,9 +96,12 @@ export function setRankingBoards(list, records = []) {
 }
 const rankingCharacter = id => Object.entries(allModes()).find(([, modes]) => modes.some(([mode]) => mode === id))?.[0] ?? id;
 export const isBuildScoreCharacter = name => Boolean(boardForKey(name)) || currentPreviews().some(([character]) => character === rankingCharacter(name));
-export function characterBuildScoreLink(name, element, characterId) {
+export function rankingTitle(name, element, characterId) {
   const cryoTraveler = element === 'Cryo' && ['c-10000005-505','c-10000007-705'].includes(characterId);
-  const title = cryoTraveler ? 'Cryo Traveler' : name === 'Cryo Traveler' ? '' : name === 'Kazuha' ? 'Kaedehara Kazuha' : name;
+  return cryoTraveler ? 'Cryo Traveler' : name === 'Cryo Traveler' ? '' : name === 'Kazuha' ? 'Kaedehara Kazuha' : name;
+}
+export function characterBuildScoreLink(name, element, characterId) {
+  const title = rankingTitle(name, element, characterId);
   return isBuildScoreCharacter(title) ? '#build-score?character=' + encodeURIComponent(title) : '';
 }
 export const leaderboardFavoriteOptions = Object.freeze(Object.fromEntries(builtInPreviews.flatMap(([name]) =>
