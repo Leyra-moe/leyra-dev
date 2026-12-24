@@ -65,16 +65,12 @@ export function showcaseCards(players, demo = false, { recent = false } = {}) {
       const avatar = demo
         ? `<img class="avatar" width="78" height="78" src="assets/database-rotation/${escapeText(player.demoAvatar)}-icon.webp" alt="" loading="lazy">`
         : showcasePortrait(player.avatar, 'avatar', { lazy: true });
-      const heading = `<div class="showcase-card-heading">
-        ${avatar}
+      const achievements = player.achievements ?? player.stats?.achievements;
+      const meta = [escapeText(regionLabel(player.region)), player.rank == null ? '' : `<span title="Adventure Rank">AR ${escapeText(player.rank)}</span>`].filter(Boolean).join(' · ');
+      const body = `<div class="showcase-card-banner"></div>
+        <div class="showcase-card-top">${avatar}${achievements == null ? '' : `<div class="showcase-card-achievements" title="Achievements"><span class="sr-only">Achievements</span>${directoryAchievements(achievements)}</div>`}</div>
         <div class="showcase-card-profile"><strong>${escapeText(player.name)}</strong>${demo ? '' : verifiedBadge(player.verified)}
-          ${demo ? '' : `<small class="mono">UID ${publicUid(player.uid)}</small>`}
-          <div class="showcase-card-server">${serverTag(player.region)}</div>
-        </div>
-      </div>`;
-      const body = `<div class="showcase-card-main">${heading}
-        <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
-        ${(player.achievements ?? player.stats?.achievements) == null ? '' : `<div class="showcase-card-achievements" title="Achievements"><dt><span class="sr-only">Achievements</span></dt><dd>${directoryAchievements(player.achievements ?? player.stats?.achievements)}</dd></div>`}</dl></div>`;
+          <p>${meta}</p>${demo ? '' : `<small class="mono">UID ${publicUid(player.uid)}</small>`}</div>`;
       const namecard = showcaseNamecard(player.namecard);
       const artwork = namecard ? `<img class="showcase-card-art" src="${escapeText(namecard)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
       const cls = `class="showcase-player-card${recent ? ' showcase-history-card' : ''}" data-region="${knownRegion}"`;
@@ -93,12 +89,10 @@ function playerGrid(players, demo) {
 
 function showcaseSkeletonCards(count, { demo = false, recent = false } = {}) {
   const shape = name => `<span class="skeleton-shape ${name}"></span>`;
-  const header = `<div class="showcase-card-main"><div class="showcase-card-heading">${shape('avatar')}
+  const header = `<div class="showcase-card-banner"></div>
+    <div class="showcase-card-top">${shape('avatar')}</div>
     <div class="showcase-card-profile"><strong class="showcase-sk-text">Player 1${shape('showcase-sk-name')}</strong>
-    ${demo ? '' : `<small class="mono showcase-sk-text">UID ${recent ? '—' : '•••••••••'}${shape('showcase-sk-id')}</small>`}
-    <div class="showcase-card-server"><span class="region-tag showcase-sk-text">Europe${shape('showcase-sk-pill')}</span></div></div></div>
-    <dl class="showcase-card-stats"><div><dt class="showcase-sk-text">AR${shape('showcase-sk-ar-label')}</dt><dd class="showcase-sk-text">60${shape('showcase-sk-ar')}</dd></div>
-    <div><dt class="showcase-sk-text">Achievements${shape('showcase-sk-achievement-label')}</dt><dd><span class="showcase-stat-value">${shape('showcase-sk-medal')}<span class="showcase-sk-text">1,234${shape('showcase-sk-achievement')}</span></span></dd></div></dl></div>`;
+      <p class="showcase-sk-text">Europe · AR 60${shape('showcase-sk-id')}</p>${demo ? '' : `<small class="mono showcase-sk-text">UID ${recent ? '—' : '•••••••••'}${shape('showcase-sk-id')}</small>`}</div>`;
   const endgame = `<div class="showcase-endgame">${showcaseEndgamePlaceholder()}</div>`;
   return Array.from({ length: count }, () =>
     `<li><article inert class="showcase-player-card showcase-card-skeleton${recent ? ' showcase-history-card' : ''}">${header}${endgame}</article></li>`).join('');
