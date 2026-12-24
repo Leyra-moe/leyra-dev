@@ -1,4 +1,4 @@
-import { escapeText } from './views.mjs?v=20261224.profile-builds';
+import { escapeText } from './views.mjs?v=20261224.showcase-cards';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 
 export function leyraAccountProfile(profile, {guest = false, loading = false, placeholder = text => text} = {}) {

@@ -439,15 +439,24 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-history-card .showcase-recent-remove { inset: 8px 8px auto auto; width: 32px; height: 32px; background: #120d1fd9; }
 @media (max-width: 1080px) and (min-width: 751px) { .showcase-directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* Showcase header: Furina in front of Fontaine, with the search inside. */
+/* Showcase header: three small sample profiles beside the search. */
 .showcase-directory-hero.showcase-hero-v2 {
   grid-template-columns: minmax(0, 1fr); align-items: center; min-height: 290px; gap: 0;
-  padding: clamp(18px, 3vw, 38px); border: 0; border-radius: 20px; background: #120d1f;
+  padding: clamp(18px, 3vw, 38px); border: 0; border-radius: 20px;
+  background: radial-gradient(56% 130% at 78% 42%, #3a3f8c 0, #2a2462 42%, transparent 100%), #171024;
 }
-.showcase-directory-hero.showcase-hero-v2::before { z-index: -1; background: linear-gradient(90deg, #120d1ff2 14%, #120d1fa0 42%, transparent 66%); }
+.showcase-directory-hero.showcase-hero-v2::before { content: none; }
 .showcase-directory-hero.showcase-hero-v2::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #c6a9ff2e; pointer-events: none; }
-.showcase-hero-scene { position: absolute; z-index: -3; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.62); }
-.showcase-hero-character { position: absolute; z-index: -2; left: 78%; top: -2%; width: auto; height: 190%; max-width: none; translate: -50% 0; }
+.showcase-hero-cards { position: absolute; z-index: -1; right: clamp(24px, 6%, 90px); top: 50%; width: 470px; height: 220px; translate: 0 -50%; pointer-events: none; }
+.showcase-hero-card { position: absolute; left: 104px; top: 12px; width: 262px; height: 196px; overflow: hidden; border-radius: 16px; background: #1b1429; box-shadow: 0 14px 34px #0009; }
+.showcase-hero-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff2e; }
+.showcase-hero-card:nth-child(1) { left: 0; top: 34px; rotate: -8deg; scale: .86; filter: brightness(.76); }
+.showcase-hero-card:nth-child(2) { left: auto; right: 0; top: 34px; rotate: 8deg; scale: .86; filter: brightness(.76); }
+.showcase-hero-card-art { display: block; width: 100%; height: 112px; object-fit: cover; }
+.showcase-hero-card-avatar { position: absolute; left: 14px; top: 74px; width: 62px; height: 62px; border-radius: 50%; object-fit: cover; background: #33264d; box-shadow: 0 0 0 4px #1b1429; }
+.showcase-hero-card i { position: absolute; left: 90px; top: 124px; width: 92px; height: 9px; border-radius: 5px; background: #ffffff30; }
+.showcase-hero-card span { position: absolute; left: 14px; bottom: 11px; display: flex; gap: 9px; }
+.showcase-hero-card span img { width: 26px; height: 26px; object-fit: contain; }
 .showcase-hero-main { display: grid; gap: 16px; min-width: 0; }
 .showcase-hero-v2 .showcase-directory-intro .eyebrow { margin: 0; font-size: .73rem; font-weight: 750; text-transform: uppercase; }
 .showcase-hero-v2 .showcase-directory-intro h1 { margin: 6px 0 0; font-size: clamp(1.8rem, 3.4vw, 3.1rem); line-height: 1.06; letter-spacing: -.035em; color: #f8f6ff; }
@@ -460,14 +469,41 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-hero-help button { min-height: 32px; padding: 0 2px; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .showcase-hero-help button:hover { color: #fff; }
 .showcase-hero-help button:focus-visible { outline: 2px solid #d5b2ff; outline-offset: 2px; border-radius: 4px; }
-@media (max-width: 860px) {
-  .showcase-hero-character { left: 82%; height: 170%; }
-  .showcase-hero-v2 .showcase-directory-search { width: min(100%, 56%); }
+/* 1080p, 1440p and 4K: the header grows with the page instead of leaving a gap in the middle. */
+@media (min-width: 1700px) {
+  .showcase-directory-hero.showcase-hero-v2 { min-height: 340px; padding-inline: 56px; }
+  .showcase-hero-cards { right: 9%; scale: 1.24; transform-origin: 100% 50%; }
+  .showcase-hero-v2 .showcase-directory-search { width: 640px; }
+  .showcase-hero-v2 .showcase-directory-intro h1 { font-size: 3.5rem; }
+  .showcase-hero-v2 .showcase-directory-intro p { font-size: 1.12rem; }
+  .showcase-hero-v2 .showcase-search-controls { min-height: 58px; }
 }
+@media (min-width: 2300px) {
+  .showcase-directory-hero.showcase-hero-v2 { min-height: 420px; padding-inline: 88px; }
+  .showcase-hero-main { gap: 22px; }
+  .showcase-hero-cards { right: 11%; scale: 1.62; }
+  .showcase-hero-v2 .showcase-directory-search { width: 800px; }
+  .showcase-hero-v2 .showcase-directory-intro h1 { font-size: 4.4rem; }
+  .showcase-hero-v2 .showcase-directory-intro p { font-size: 1.3rem; }
+  .showcase-hero-v2 .showcase-search-controls { min-height: 64px; }
+  .showcase-hero-v2 .showcase-search-controls input { font-size: 1.12rem; }
+  .showcase-hero-help { font-size: .95rem; }
+}
+@media (min-width: 3400px) {
+  .showcase-directory-hero.showcase-hero-v2 { min-height: 480px; padding-inline: 120px; }
+  .showcase-hero-cards { scale: 1.86; }
+  .showcase-hero-v2 .showcase-directory-search { width: 960px; }
+}
+@media (max-width: 1180px) { .showcase-hero-cards { right: 8px; scale: .84; transform-origin: 100% 50%; } .showcase-hero-v2 .showcase-directory-search { width: min(100%, 50%); } }
+@media (max-width: 860px) {
+  .showcase-hero-cards { right: -14px; scale: .7; }
+  .showcase-hero-v2 .showcase-directory-search { width: min(100%, 50%); }
+}
+@media (max-width: 720px) { .showcase-hero-cards { scale: .56; } }
 @media (max-width: 600px) {
-  .showcase-directory-hero.showcase-hero-v2 { min-height: 330px; padding: 16px; border-radius: 18px; align-items: end; }
-  .showcase-hero-character { left: 62%; height: 300px; }
-  .showcase-directory-hero.showcase-hero-v2::before { background: linear-gradient(transparent 22%, #120d1fd9 50%, #120d1f 68%); }
+  .showcase-directory-hero.showcase-hero-v2 { min-height: 364px; padding: 16px; border-radius: 18px; align-items: end; }
+  .showcase-hero-cards { inset: 10px auto auto 50%; translate: -50% 0; scale: .62; transform-origin: 50% 0; }
+  .showcase-directory-hero.showcase-hero-v2 { background: radial-gradient(90% 62% at 50% 20%, #3a3f8c 0, #2a2462 45%, transparent 100%), #171024; }
   .showcase-hero-main { gap: 14px; }
   .showcase-hero-v2 .showcase-directory-search { width: 100%; }
   .showcase-hero-v2 .showcase-directory-intro p { font-size: .93rem; }

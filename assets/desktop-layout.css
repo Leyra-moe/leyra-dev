@@ -140,7 +140,7 @@
 #content .uid-v2 .profile-character-strip .portrait-choice:hover { box-shadow: inset 0 0 0 1px #c6a9ff80; color: #fff; }
 #content .uid-v2 .profile-character-strip .portrait-choice[aria-current="true"] { box-shadow: 0 0 0 2px var(--element); color: #fff; }
 #content .uid-v2 .profile-character-strip .portrait-choice:focus-visible { outline: 2px solid #e4d2ff !important; outline-offset: 1px; }
-#content .skeleton-uid-page .portrait-group-title { width: 104px; }
+#content .skeleton-uid-page .portrait-group-title { width: 64px; }
 #content .skeleton-uid-page .portrait-choice { --element: #45395a; }
 #content .skeleton-uid-page .portrait-choice .selector-image { opacity: .35; }
 #content .skeleton-uid-page .skeleton-uid-strip .portrait-choice > .skeleton-uid-label { width: 100%; }
