@@ -1,5 +1,5 @@
-import { escapeText } from './views.mjs?v=20261224.card-editor';
-import { icon } from './icons.mjs?v=20261224.card-editor';
+import { escapeText } from './views.mjs?v=20261224.standard-color';
+import { icon } from './icons.mjs?v=20261224.standard-color';
 
 export function leyraAccountProfile(profile, {guest = false, loading = false, placeholder = text => text} = {}) {
   const available = !guest && (loading || Boolean(profile?.username));

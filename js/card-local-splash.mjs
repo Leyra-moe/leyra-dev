@@ -1,4 +1,4 @@
-import { artworkTone } from './card-tone.mjs?v=20261224.card-editor';
+import { artworkTone } from './card-tone.mjs?v=20261224.standard-color';
 
 // Only browser-local image blobs are used here. No account, backup, or network API.
 const rasterTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -169,6 +169,28 @@ function paintStops(card, stops) {
   }
 }
 
+// Adaptive color for the standard artwork is a choice per character, stored next to the own artwork.
+const standardKey = key => key + '#standard';
+export async function readStandard(key) {
+  if (!key) return null;
+  const stored = await useStore('readonly', store => store.get(standardKey(key))).catch(() => null);
+  const stops = validStops(stored?.stops);
+  return stops ? { stops } : null;
+}
+export const writeStandard = (key, tone) => useStore('readwrite',
+  store => tone ? store.put({ stops: tone.stops }, standardKey(key)) : store.delete(standardKey(key)));
+// The artwork's own server has to allow reading its pixels.
+export async function standardStops(source) {
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  image.referrerPolicy = 'no-referrer';
+  image.src = source;
+  try { await image.decode(); } catch { return null; }
+  const size = naturalSize(image);
+  return sampleStops(image, { x: 50, y: 50, zoom: 100, whole: true }, size);
+}
+export const standardSource = root => root?.querySelector('.card-character > .card-splash')?.currentSrc ?? '';
+
 export async function normalizeImage(file) {
   if (!rasterTypes.has(file.type) || !file.size || file.size > maxFileSize) {
     throw new Error(`Choose a PNG, JPG or WebP up to ${maxFileSizeMB} MB.`);
@@ -274,16 +296,16 @@ export function refreshArtFrame(root) {
 }
 
 // Paint a chosen artwork right away; a slower stored read must not replace it.
-export function showSplash(root, artwork) {
+export function showSplash(root, artwork, standard = null) {
   const art = root?.querySelector('.card-character');
   if (!art) return;
   paints.delete(art);
-  applySplash(art, artwork);
+  applySplash(art, artwork, standard);
 }
 
-function applySplash(art, artwork) {
+function applySplash(art, artwork, standard) {
   paintArtistCredit(art, artwork?.artist);
-  paintStops(art.closest('.personal-card'), artwork?.adaptive ? validStops(artwork.stops) : null);
+  paintStops(art.closest('.personal-card'), (artwork ? artwork.adaptive : standard) ? validStops((artwork ?? standard).stops) : null);
   let frame = art.querySelector(':scope > .card-art-frame');
   if (!artwork) {
     const original = originals.get(art);
@@ -322,7 +344,9 @@ export async function paintLocalSplash(root, build) {
   if (!art) return;
   const token = {};
   paints.set(art, token);
-  const artwork = await readSplash(splashKey(build)).catch(() => null);
-  if (paints.get(art) === token && root.contains(art)) applySplash(art, artwork);
+  const key = splashKey(build);
+  const artwork = await readSplash(key).catch(() => null);
+  const standard = artwork ? null : await readStandard(key);
+  if (paints.get(art) === token && root.contains(art)) applySplash(art, artwork, standard);
 }
 

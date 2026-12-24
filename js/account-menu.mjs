@@ -1,6 +1,6 @@
 import { navigate, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { icon } from './icons.mjs?v=20261224.card-editor';
+import { icon } from './icons.mjs?v=20261224.standard-color';
 
 import { linkedShowcaseRoute } from './account-showcase-route.mjs';
 

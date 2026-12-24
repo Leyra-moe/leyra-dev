@@ -133,3 +133,12 @@ test('the editor is part of the page, saves by itself and names every control', 
   assert.match(editor, /saveTimer = setTimeout\(flush, 400\)/);
   assert.match(app, /await splashEditor\?\.flushAdjustments\(\);/);
 });
+test('adaptive color of the standard artwork is off until chosen and never loads the artwork again', () => {
+  const editor = readFileSync(new URL('../js/card-editor.mjs', import.meta.url), 'utf8');
+  const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
+  assert.match(editor, /adaptive\.checked = custom \? selected\.adaptive : Boolean\(standard\)/);
+  assert.match(local, /stops: sampleStops\(image, framing\), adaptive: true \};/); // Every newly chosen image starts with it on.
+  const paint = local.slice(local.indexOf('export async function paintLocalSplash'));
+  assert.match(paint, /readStandard\(key\)/);
+  assert.doesNotMatch(paint, /standardStops/);
+});

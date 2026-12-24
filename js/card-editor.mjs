@@ -1,6 +1,6 @@
-import { icon } from './icons.mjs?v=20261224.card-editor';
+import { icon } from './icons.mjs?v=20261224.standard-color';
 import { artistName, defaultFraming, dragSplash, imageDataUrl, imageFromClipboard, maxZoom, naturalSize, normalizeImage,
-  readSplash, sampleStops, showSplash, splashKey, useStore, zoomSplash } from './card-local-splash.mjs?v=20261224.card-editor';
+  readSplash, readStandard, sampleStops, showSplash, splashKey, standardSource, standardStops, useStore, writeStandard, zoomSplash } from './card-local-splash.mjs?v=20261224.standard-color';
 
 const toggle = (attributes, label) => `<label class="card-editor-toggle"><span>${label}</span><input type="checkbox" role="switch" ${attributes}></label>`;
 export function cardEditorMarkup(settings) {
@@ -58,6 +58,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
   const adaptive = find('art-adaptive');
   const art = () => card?.querySelector('.card-character');
   let selected = null;
+  let standard = null; // Adaptive color of the standard artwork; off unless chosen.
   let before = null;
   let surface = null;
   let listeners = null;
@@ -81,7 +82,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
   const showState = () => {
     const custom = Boolean(selected);
     framingGroup.hidden = reset.hidden = thumb.hidden = !custom;
-    adaptive.closest('label').hidden = !custom;
+    adaptive.closest('label').hidden = !custom && !art()?.querySelector('.card-splash');
     choose.querySelector('span').textContent = custom ? 'Change image' : 'Choose image';
     if (custom) { if (thumb.getAttribute('src') !== selected.src) thumb.src = selected.src; }
     else thumb.removeAttribute('src');
@@ -89,7 +90,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
     zoom.style.setProperty('--zoom-share', (zoom.value - 100) / (maxZoom - 100) * 100 + '%');
     zoom.setAttribute('aria-valuetext', Math.round(zoom.value) + '%');
     whole.setAttribute('aria-pressed', String(Boolean(selected?.whole)));
-    adaptive.checked = selected?.adaptive ?? true;
+    adaptive.checked = custom ? selected.adaptive : Boolean(standard);
     if (section.ownerDocument.activeElement !== artist) artist.value = selected?.artist ?? '';
     if (surface) surface.hidden = !custom;
   };
@@ -143,7 +144,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
       selected = artwork;
       unsaved = false;
       version++;
-      showSplash(card, artwork);
+      showSplash(card, artwork, standard);
       onChange();
       status.textContent = '';
       if (artwork) {
@@ -154,6 +155,26 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
     } catch (error) {
       status.textContent = error.message || 'The image could not be saved in this browser.';
     } finally { setBusy(false); showState(); }
+  };
+
+  const writeTone = tone => {
+    const request = writeTail.then(() => writeStandard(key, tone));
+    writeTail = request.catch(() => {});
+    return request;
+  };
+  const setStandard = async enabled => {
+    if (busy || !key) return;
+    setBusy(true);
+    status.textContent = '';
+    try {
+      const stops = enabled ? await standardStops(standardSource(card)) : null;
+      if (enabled && !stops) throw new Error('The colors of this artwork could not be read.');
+      standard = stops ? { stops } : null;
+      showSplash(card, null, standard);
+      onChange();
+      await writeTone(standard).catch(() => { throw new Error('Changes could not be saved in this browser.'); });
+    } catch (error) { status.textContent = error.message; }
+    finally { setBusy(false); showState(); }
   };
 
   const pointers = new Map();
@@ -227,6 +248,12 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
       input.checked = checked;
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    if (previous.standard !== standard) {
+      standard = previous.standard;
+      void writeTone(standard).catch(() => {});
+      if (!selected) showSplash(card, null, standard);
+      onChange();
+    }
     if (previous.artwork !== selected) {
       clearTimeout(saveTimer);
       clearTimeout(stopsTimer);
@@ -234,7 +261,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
       unsaved = false;
       version++;
       selected = previous.artwork;
-      showSplash(card, selected);
+      showSplash(card, selected, standard);
       onChange();
       void write(selected).catch(() => {});
       showState();
@@ -275,8 +302,9 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
     before = null;
     setBusy(true);
     selected = await readSplash(key).catch(() => null);
+    standard = await readStandard(key);
     if (selected) showSplash(card, selected);
-    before = { artwork: selected, fields: Object.fromEntries([...section.querySelectorAll('input[name]')].map(input => [input.name, input.checked])) };
+    before = { artwork: selected, standard, fields: Object.fromEntries([...section.querySelectorAll('input[name]')].map(input => [input.name, input.checked])) };
     setBusy(false);
     showState();
     section.querySelector('h2').focus({ preventScroll: true });
@@ -297,7 +325,10 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
   whole.addEventListener('click', () => update({ x: 50, y: 50, zoom: 100, whole: !selected?.whole,
     ...(selected?.whole ? defaultFraming(naturalSize(image())) : {}) }));
   find('art-center').addEventListener('click', () => update(defaultFraming(naturalSize(image()))));
-  adaptive.addEventListener('change', () => update({ adaptive: adaptive.checked }));
+  adaptive.addEventListener('change', () => {
+    if (selected) update({ adaptive: adaptive.checked });
+    else void setStandard(adaptive.checked);
+  });
   artist.addEventListener('input', () => update({ artist: artistName(artist.value) }));
   artist.addEventListener('blur', () => { artist.value = artistName(artist.value); });
   find('editor-done').addEventListener('click', close);

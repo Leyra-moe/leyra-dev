@@ -1,11 +1,11 @@
 import { totalCVRating } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { compareRankingRelease } from './ranking-release-order.mjs?v=20261205.yelan-leaderboard';
-import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261224.card-editor';
+import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261224.standard-color';
 import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v=20261206.scoring-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
-import { icon } from './icons.mjs?v=20261224.card-editor';
+import { icon } from './icons.mjs?v=20261224.standard-color';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261224.card-editor';
+import { showcasePortrait } from './personal-card.mjs?v=20261224.standard-color';
 // Scores are calculated by the server with scoring v2 (js/scoring-v2.mjs).
 const builtInPreviews = [
   ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],
