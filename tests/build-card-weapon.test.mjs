@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildWeaponSummary, fillBuildCardWeapons } from '../js/game-database.mjs';
-import { personalCard, weaponCardStatChips } from '../js/personal-card.mjs';
+import { inGame, personalCard, weaponCardStatChips } from '../js/personal-card.mjs';
 
 const item = { rarity:5, baseAtk:674, secondary:'CRIT DMG',
   detail:{ secondaryType:'FIGHT_PROP_CRITICAL_HURT', levels:[
@@ -35,4 +36,9 @@ test('weapon values without percent are whole numbers, percent keeps one decimal
   assert.match(shown('198.46'), /\b608\b/);
   assert.match(shown('22.05%'), /22\.1% *$/);
   assert.match(shown('165'), /\b165 *$/);
+});
+test('the weapon details use the same numbers as the card', () => {
+  assert.deepEqual([608.07, '198.46', '22.05%', '1,234.6', null].map(inGame), [608, 198, '22.1%', 1235, null]);
+  assert.doesNotMatch(weaponCardStatChips({ base:608.07, secondary:'198.46', secondaryLabel:'Elemental Mastery' }), /\d\.\d/);
+  assert.match(readFileSync(new URL('../js/game-database.mjs', import.meta.url), 'utf8'), /n\(inGame\(base\)\)[^\n]*inGame\(secondary\)/);
 });
