@@ -156,7 +156,7 @@
     --skeleton-showcase-width: 100%;
   }
 
-  #content .skeleton-uid-page :is(.uid-hero, .skeleton-uid-build-heading, .skeleton-uid-strip) {
+  #content .skeleton-uid-page :is(.uid-hero, .uid-endgame, .skeleton-uid-build-heading, .skeleton-uid-strip) {
     width: var(--skeleton-showcase-width);
     margin-inline: auto;
     box-sizing: border-box;

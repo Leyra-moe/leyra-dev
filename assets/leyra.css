@@ -1608,14 +1608,20 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
   .ranking-newest-leader { font-size:.76rem; padding:.3rem .45rem; }
 }
 
-/* ===== UID profile: one header with the namecard, the player and six values ===== */
+/* ===== UID profile: a header with the namecard and player, then the three endgame modes ===== */
 #content .uid-v2, #content section.panel.uid-v2 { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; width:100%; max-width:none; margin-inline:0; padding:0; border:0; background:none; box-shadow:none; }
 #content .uid-v2 > * { margin:0; }
 .uid-hero { position:relative; isolation:isolate; overflow:hidden; border-radius:20px; background:#1b1429; padding:0 16px 16px; }
 .uid-hero::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px #c6a9ff2e; pointer-events:none; }
+/* The header takes its color from the namecard: a dark, strongly blurred copy fills it. */
+.uid-hero-color { position:absolute; z-index:-2; inset:-60px; width:calc(100% + 120px); height:calc(100% + 120px); max-width:none; object-fit:cover; filter:blur(48px) saturate(1.25) brightness(.36); pointer-events:none; }
+.uid-hero-color.image-placeholder { display:none; }
 .uid-hero-namecard { position:absolute; z-index:-1; inset:0 0 auto; width:100%; height:135px; object-fit:cover; object-position:50% 40%; -webkit-mask-image:linear-gradient(#000 45%,transparent); mask-image:linear-gradient(#000 45%,transparent); }
 .uid-hero-identity { padding-top:77px; }
 #content .uid-hero-identity > .avatar { box-sizing:border-box; display:block; width:92px; height:92px; margin:0 0 9px; padding:0; object-fit:cover; border:0; border-radius:50%; background:#33264d; box-shadow:0 0 0 4px #1b1429; }
+.has-namecard .uid-owner-link { color:#e6d8ff; }
+.has-namecard .uid-tile dt { color:#e2d9ec; }
+#content .has-namecard .uid-hero-identity > .avatar { box-shadow:0 0 0 4px #0c0816a6; }
 #content .uid-hero-identity > .avatar.image-placeholder { display:grid; place-items:center; }
 .uid-hero-identity > div { min-width:0; }
 .uid-hero-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 11px; }
@@ -1637,8 +1643,16 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 .uid-tile strong { color:#fff; font-size:1.08rem; line-height:1.3; }
 .uid-tile small { flex-basis:100%; color:#cfc4dd; font-size:.84rem; }
 .uid-tile-star { color:#f3cd6b; }
+/* Adventure Rank, Achievements and Friendship stand directly on the header, parted by thin lines. */
+.uid-hero .uid-tiles { gap:0; }
+.uid-hero .uid-tile { padding:2px 4px 0; border-radius:0; background:none; }
+.uid-hero .uid-tile + .uid-tile { border-inline-start:1px solid #ffffff1f; }
+/* Endgame: three cards of their own below the header. */
+#content .uid-v2 > .uid-endgame { margin:0; padding:0; border:0; }
+.uid-endgame > .uid-tile { padding:14px 4px 13px; border-radius:18px; background:radial-gradient(90% 75% at 50% 0,#e7cd8a1c,transparent 75%),#1b1429; box-shadow:inset 0 0 0 1px #c6a9ff2e; }
+.uid-endgame .uid-tile-icon { width:50px; height:50px; }
 /* On phones the badge sits on the corner of the mode icon, so the value keeps its full width. */
-.uid-tile-medal { position:absolute; top:31px; left:calc(50% + 7px); width:27px; height:27px; object-fit:contain; filter:drop-shadow(0 1px 3px #0009); }
+.uid-tile-medal { position:absolute; top:38px; left:calc(50% + 8px); width:30px; height:30px; object-fit:contain; filter:drop-shadow(0 1px 3px #0009); }
 .uid-tile.is-empty :is(.uid-tile-icon, strong) { opacity:.55; }
 /* Updated, Refresh and Favorite sit on the header, whose place they do not take. */
 #content > .uid-profile-toolbar { position:relative; z-index:2; display:flex; align-items:flex-start; justify-content:flex-end; gap:8px; height:0; margin:0 auto; padding:0 12px; box-sizing:border-box; translate:0 12px; pointer-events:none; }
@@ -1666,8 +1680,6 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 .skeleton-uid-page .uid-tile > .skeleton-uid-label { width:64px; max-width:90%; }
 @media (max-width:345px) { .uid-tiles { gap:6px; } .uid-tile { padding-inline:2px; } .uid-tile dt { font-size:.74rem; } .uid-tile strong { font-size:1rem; }
   .uid-profile-toolbar .uid-last-updated { padding-inline:7px; font-size:.68rem; } #content .uid-profile-toolbar :is(#refresh-profile, .favorite-toggle) { width:36px; } #content > .uid-profile-toolbar, .uid-profile-toolbar #profile-refresh:not([hidden]) { gap:5px; } #content > .uid-profile-toolbar { padding-inline:8px; } }
-/* Smaller desktop windows: tighter tiles so the Onslaught time fits beside its difficulty. */
-@media (min-width:891px) and (max-width:1050px) { .uid-tiles .uid-tile { grid-template-columns:36px minmax(0,1fr); column-gap:8px; padding-inline:10px 8px; } .uid-tiles .uid-tile dd { gap:5px; } .uid-tiles .uid-tile small { font-size:.76rem; } }
 @media (min-width:601px) {
   .uid-hero-identity { display:flex; align-items:flex-end; gap:20px; }
   #content .uid-hero-identity > .avatar { width:112px; height:112px; flex:none; margin:0; }
@@ -1676,22 +1688,31 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
   .uid-hero { padding:0 28px 22px; }
   .uid-hero.has-namecard { background:radial-gradient(60% 120% at 70% 20%,#3b3a7a66,transparent 75%),#1b1429; }
   /* Namecards are 840 x 400: keep them near that size on the right instead of stretching them. */
-  .uid-hero-namecard { inset:0 0 auto auto; width:auto; height:100%; max-height:420px; max-width:none; aspect-ratio:21/10; object-position:50%;
+  .uid-hero-namecard { inset:0 0 auto auto; width:min(68%,840px); height:100%; max-height:420px; max-width:none; object-position:50% 40%;
     -webkit-mask-image:linear-gradient(90deg,transparent,#0006 22%,#000 48%),linear-gradient(#000 52%,#0000003d 82%); -webkit-mask-composite:source-in;
     mask-image:linear-gradient(90deg,transparent,#0006 22%,#000 48%),linear-gradient(#000 52%,#0000003d 82%); mask-composite:intersect; }
   .uid-hero-identity { align-items:center; min-height:128px; padding-top:84px; max-width:min(100%,640px); text-shadow:0 1px 8px #120d1f; }
   .uid-hero:not(.has-namecard) .uid-hero-identity { padding-top:64px; }
-  #content .uid-hero-identity > .avatar { width:128px; height:128px; box-shadow:none; }
+  #content .uid-hero .uid-hero-identity > .avatar { width:128px; height:128px; box-shadow:none; }
   .uid-tiles { gap:12px; margin-top:18px; padding-top:17px; }
-  .uid-tile { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:0 clamp(9px,1vw,14px); padding:10px clamp(10px,1.1vw,16px); background:#171024c7; text-align:start; }
+  .uid-tile { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:0 clamp(9px,1vw,14px); padding:10px clamp(10px,1.1vw,16px); background:#0c081670; text-align:start; }
   .uid-tile-icon { grid-row:1 / 3; width:44px; height:44px; margin:0; }
   .uid-tile dt { align-self:end; color:#ddd3ea; }
   .uid-tile-long { display:inline; } .uid-tile-short { display:none; }
   .uid-tile dd { align-self:start; justify-content:flex-start; flex-wrap:nowrap; gap:7px; }
   .uid-tile strong { font-size:1.15rem; white-space:nowrap; }
   .uid-tile small { flex-basis:auto; white-space:nowrap; }
-  .uid-tile-medal { position:static; width:30px; height:30px; margin-block:-4px; filter:none; }
-  #content > section.uid-v2 > .uid-hero, #content > section.uid-v2 > a.button,
+  .uid-hero .uid-tiles { display:flex; width:max-content; max-width:100%; border:0; padding-top:0; text-shadow:0 1px 8px #120d1f; }
+  .uid-hero .uid-tile { grid-template-columns:44px auto; column-gap:11px; padding:2px 30px; background:none; }
+  .uid-hero .uid-tile:first-child { padding-inline-start:4px; }
+  .uid-endgame > .uid-tile { position:relative; grid-template-columns:60px minmax(0,1fr); padding:17px clamp(14px,1.5vw,22px); background:radial-gradient(70% 150% at 0 50%,#e7cd8a1c,transparent 75%),#1b1429; }
+  .uid-endgame .uid-tile-icon { width:60px; height:60px; }
+  .uid-endgame dt { font-size:.88rem; }
+  .uid-endgame strong { font-size:1.4rem; }
+  .uid-endgame small { font-size:.92rem; }
+  .uid-endgame > .uid-tile:has(.uid-tile-medal) { padding-inline-end:clamp(62px,7vw,92px); }
+  .uid-tile-medal { top:50%; right:clamp(10px,1.4vw,20px); left:auto; width:clamp(46px,4.4vw,60px); height:auto; aspect-ratio:1; translate:0 -50%; }
+  #content > section.uid-v2 > .uid-hero, #content > section.uid-v2 > .uid-endgame, #content > section.uid-v2 > a.button,
   #content > section.uid-v2 > #profile-character-builds .build-section-heading,
   #content > section.uid-v2 > #profile-character-builds .profile-character-strip,
   #content > .uid-profile-toolbar:has(+ .uid-v2) {
@@ -1699,6 +1720,8 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
   }
   #content > section.uid-v2 > a.button { width:max-content; margin-inline-start:max(0px, calc((100% - var(--uid-showcase-block-width, min(92%, 1176px))) / 2)); }
 }
+/* Smaller desktop windows: tighter endgame cards so the Onslaught time still fits. */
+@media (min-width:891px) and (max-width:1250px) { .uid-endgame > .uid-tile { grid-template-columns:46px minmax(0,1fr); column-gap:9px; } .uid-endgame .uid-tile-icon { width:46px; height:46px; } .uid-endgame strong { font-size:1.15rem; } .uid-endgame small { font-size:.8rem; } }
 /* Below the large desktop sizes the header is as wide as the build card. */
 @media (min-width:891px) and (max-width:1050px) { #content:has(> section.panel.details.uid-v2) { --uid-showcase-block-width:100%; } }
 /* Let the profile and its live build card use a little more room on larger desktops. */
