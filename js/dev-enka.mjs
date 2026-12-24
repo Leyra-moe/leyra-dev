@@ -16,6 +16,23 @@ const messages = {
 const offline = 'Enka.Network can’t be reached right now. Please try again later.';
 let opened;
 
+// Recently viewed and favorite cards outlive the tab, so their three endgame values stay in this browser as well.
+const endgameKey = 'leyra-dev.enka-endgame.v1', endgameLimit = 60;
+function readEndgame() {
+  try {
+    const rows = JSON.parse(globalThis.localStorage?.getItem(endgameKey) ?? '[]');
+    return Array.isArray(rows) ? rows.filter(row => typeof row?.id === 'string') : [];
+  } catch { return []; }
+}
+function rememberEndgame({ id, stats, namecard }) {
+  const { abyss, theater, stygian } = stats ?? {};
+  try {
+    globalThis.localStorage?.setItem(endgameKey, JSON.stringify([{ id, namecard, stats: { abyss, theater, stygian } },
+      ...readEndgame().filter(row => row.id !== id)].slice(0, endgameLimit)));
+  } catch { /* Optional, browser-local. */ }
+}
+export const enkaEndgameRow = id => readEndgame().find(row => row.id === id);
+
 function store() { try { return globalThis.sessionStorage; } catch { return undefined; } }
 function read() {
   if (!opened) {
@@ -25,6 +42,7 @@ function read() {
   return opened = opened.filter(entry => entry?.profile?.id && entry.savedAt > Date.now() - keepFor);
 }
 function remember(profile) {
+  rememberEndgame(profile);
   opened = [{ profile, savedAt: Date.now() }, ...read().filter(entry => entry.profile.uid !== profile.uid)].slice(0, limit);
   try { store()?.setItem(storageKey, JSON.stringify(opened)); } catch { /* This tab still remembers it in memory. */ }
 }

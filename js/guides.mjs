@@ -1,7 +1,7 @@
 import { showAbyss } from './guide-abyss.mjs?v=20261221.moe-texts';
 import { connectOnslaught, onslaughtPage } from './guide-onslaught.mjs?v=20261221.moe-texts';
 import { teamSwapLists } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
-import { compareForm, connectInsights } from './guide-insights.mjs?v=20261224.dev-enka';
+import { compareForm, connectInsights } from './guide-insights.mjs?v=20261224.player-cards-b';
 import { characterReleaseOrder } from './character-release-order.mjs?v=20261215.guide-release-order';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
@@ -10,7 +10,7 @@ import { publishedGameDetail } from './game-details.mjs?v=20261219.leyra-dev';
 import { constellationInfo, localTalentIconName, talentIconName } from './guide-talent-icons.mjs?v=20261218.constellation-icons';
 import { localGameIcons } from './local-game-icons.mjs?v=20261207.build-card-release';
 import { buildEditorContext, catalogPicker, catalogueImage, connectGuideFields, listView, readBuildFields, readCatalogField, readList, statsView, talentView } from './guide-editor-fields.mjs?v=20261221.moe-texts';
-import { escapeText as e } from './views.mjs?v=20261224.profile-larger-card';
+import { escapeText as e } from './views.mjs?v=20261224.player-cards-b';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 import { navigate, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';

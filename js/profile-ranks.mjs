@@ -1,4 +1,4 @@
-import { publicDevShowcaseEndpoint } from './dev-public-showcase.mjs?v=20261224.dev-enka';
+import { publicDevShowcaseEndpoint } from './dev-public-showcase.mjs?v=20261224.player-cards-b';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { showcasePortrait } from './personal-card.mjs?v=20261224.builds-labels';
 

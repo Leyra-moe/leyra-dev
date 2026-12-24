@@ -1,5 +1,5 @@
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
-import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
+import { showcaseNamecard } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { regions, uidRegion } from './regions.mjs';
 
 const storageKey = 'leyra:player-favorites:v1';

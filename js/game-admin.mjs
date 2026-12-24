@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.profile-larger-card';
+import { escapeText as e } from './views.mjs?v=20261224.player-cards-b';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 

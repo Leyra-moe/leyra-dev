@@ -1,6 +1,6 @@
-import { publicDevShowcaseEndpoint, loadDevShowcaseUid, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261224.dev-enka';
+import { publicDevShowcaseEndpoint, loadDevShowcaseUid, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261224.player-cards-b';
 import { uidRegion } from './regions.mjs';
-import { escapeText as e } from './views.mjs?v=20261224.profile-larger-card';
+import { escapeText as e } from './views.mjs?v=20261224.player-cards-b';
 import { leaderboardPublicPath } from './leaderboard-paths.mjs';
 
 const stat = (row, key) => row.stats?.find?.(([name]) => name === key || (key === 'HP' && name === 'Max HP'))?.[1];
