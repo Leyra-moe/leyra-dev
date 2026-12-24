@@ -21,3 +21,9 @@ test('the newest leaderboards follow a new board without a code change', () => {
     assert.equal(names[0], 'Someone New');
   } finally { setRankingBoards(before); }
 });
+test('the menu and older /leaderboards links open the overview', async () => {
+  const { leaderboardRouteKey } = await import('../js/leaderboard-paths.mjs');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(leaderboardRouteKey('leaderboards'), leaderboardRouteKey('leaderboard'));
+  assert.doesNotMatch(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /href="#leaderboards"/);
+});
