@@ -1344,15 +1344,15 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 }
 
 /* Profile navigation floats on the namecard without shifting the identity block. */
-.uid-banner > .uid-namecard-back {
+.uid-hero > .uid-namecard-back {
   position: absolute; z-index: 3; inset: 12px auto auto 12px; margin: 0;
   display: inline-flex; align-items: center; gap: .38rem; min-height: 42px; padding: 0 .78rem;
   color: #f1e8ff; background: #171126db; border: 1px solid #e4d7ff54; border-radius: 999px;
   font-size: .82rem; font-weight: 680; text-decoration: none; backdrop-filter: blur(8px);
 }
-.uid-banner > a.uid-namecard-back:hover { color: #fff; background: #35264c; }
-.uid-banner > a.uid-namecard-back:focus-visible { outline: 2px solid #d6b7ff; outline-offset: 3px; }
-.uid-banner > .skeleton-uid-back { width: 76px; background: #ac9bd133; }
+.uid-hero > a.uid-namecard-back:hover { color: #fff; background: #35264c; }
+.uid-hero > a.uid-namecard-back:focus-visible { outline: 2px solid #d6b7ff; outline-offset: 3px; }
+.uid-hero > .skeleton-uid-back { width: 76px; background: #ac9bd133; }
 
 /* Character stats beside each build (Akasha-style): element bonus, HP, ATK, EM, ER. */
 .build-ranking-results .ranking-table.ranking-table--stats, .character-rankings-selected .build-ranking-results .ranking-table.ranking-table--stats { min-width:1060px; }
@@ -1608,171 +1608,108 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
   .ranking-newest-leader { font-size:.76rem; padding:.3rem .45rem; }
 }
 
-/* ===== UID profile v2 (Dec 2026): one width, glass stats, readable endgame ===== */
-#content .uid-v2 { padding: 0; background: none; border: 0; box-shadow: none; display: grid; gap: 16px; }
-#content .uid-v2 > * { margin: 0; }
-#content .uid-v2 .uid-banner { border-radius: 22px; border: 1px solid #c6a9ff2e; box-shadow: 0 26px 60px -34px #000; margin: 0; }
-#content .uid-v2 .uid-banner.has-namecard::before {
-  background:
-    linear-gradient(90deg, rgba(14,10,24,.82) 0%, rgba(14,10,24,.45) 42%, transparent 70%),
-    linear-gradient(180deg, rgba(14,10,24,.35), transparent 28%, rgba(14,10,24,.55) 62%, rgba(14,10,24,.94) 100%);
+/* ===== UID profile: one header with the namecard, the player and six values ===== */
+#content .uid-v2, #content section.panel.uid-v2 { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; width:100%; max-width:none; margin-inline:0; padding:0; border:0; background:none; box-shadow:none; }
+#content .uid-v2 > * { margin:0; }
+.uid-hero { position:relative; isolation:isolate; overflow:hidden; border-radius:20px; background:#1b1429; padding:0 16px 16px; }
+.uid-hero::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px #c6a9ff2e; pointer-events:none; }
+.uid-hero-namecard { position:absolute; z-index:-1; inset:0 0 auto; width:100%; height:135px; object-fit:cover; object-position:50% 40%; -webkit-mask-image:linear-gradient(#000 45%,transparent); mask-image:linear-gradient(#000 45%,transparent); }
+.uid-hero-identity { padding-top:77px; }
+#content .uid-hero-identity > .avatar { box-sizing:border-box; display:block; width:92px; height:92px; margin:0 0 9px; padding:0; object-fit:cover; border:0; border-radius:50%; background:#33264d; box-shadow:0 0 0 4px #1b1429; }
+#content .uid-hero-identity > .avatar.image-placeholder { display:grid; place-items:center; }
+.uid-hero-identity > div { min-width:0; }
+.uid-hero-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 11px; }
+.uid-hero h1 { min-width:0; margin:0; color:#fff; font-size:clamp(1.7rem,3vw,2.6rem); line-height:1.1; letter-spacing:-.03em; overflow-wrap:anywhere; }
+.uid-hero .uid-owner-link { margin:0; display:inline-flex; align-items:center; gap:5px; color:#cdb2ff; font-size:.92rem; font-weight:650; text-decoration:none; overflow-wrap:anywhere; }
+.uid-hero span.uid-owner-link svg { display:none; }
+.uid-hero a.uid-owner-link { align-self:center; min-height:32px; padding:0 11px; border:1px solid #c6a9ff59; border-radius:9px; background:#120d1fb8; }
+.uid-hero a.uid-owner-link:hover { color:#fff; border-color:#c6a9ff; }
+.uid-hero .uid-hero-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px; margin:6px 0 0; color:#d3c8e2; font-size:.95rem; }
+.uid-hero-meta b { color:#fff; font-variant-numeric:tabular-nums; }
+.uid-hero-meta .region-tag { padding:2px 9px; border-radius:8px; font-size:.82rem; }
+.uid-hero .uid-hero-signature { max-width:60ch; margin:7px 0 0; color:#cbbfda; font-size:.92rem; font-style:italic; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+.uid-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:14px 0 0; padding-top:14px; border-top:1px solid #ffffff17; }
+.uid-tile { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; padding:11px 4px; border-radius:14px; background:#ffffff0b; text-align:center; }
+.uid-tile-icon { width:42px; height:42px; margin-bottom:3px; object-fit:contain; }
+.uid-tile dt { color:#c3b7d3; font-size:.8rem; }
+.uid-tile-long { display:none; }
+.uid-tile dd { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 5px; margin:0; }
+.uid-tile strong { color:#fff; font-size:1.08rem; line-height:1.3; }
+.uid-tile small { flex-basis:100%; color:#cfc4dd; font-size:.84rem; }
+.uid-tile-star { color:#f3cd6b; }
+/* On phones the badge sits on the corner of the mode icon, so the value keeps its full width. */
+.uid-tile-medal { position:absolute; top:31px; left:calc(50% + 7px); width:27px; height:27px; object-fit:contain; filter:drop-shadow(0 1px 3px #0009); }
+.uid-tile.is-empty :is(.uid-tile-icon, strong) { opacity:.55; }
+/* Updated, Refresh and Favorite sit on the header, whose place they do not take. */
+#content > .uid-profile-toolbar { position:relative; z-index:2; display:flex; align-items:flex-start; justify-content:flex-end; gap:8px; height:0; margin:0 auto; padding:0 12px; box-sizing:border-box; translate:0 12px; pointer-events:none; }
+.uid-profile-toolbar > * { pointer-events:auto; }
+.uid-profile-toolbar #profile-refresh:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; min-height:0; pointer-events:none; }
+.uid-profile-toolbar #profile-refresh > * { pointer-events:auto; }
+.uid-profile-toolbar .uid-last-updated { display:inline-flex; align-items:center; min-height:42px; padding:0 12px; border-radius:12px; background:#120d1fd9; color:#efe7fa; font-size:.82rem; font-weight:500; letter-spacing:0; text-transform:none; }
+#content .uid-profile-toolbar :is(#refresh-profile, .favorite-toggle) { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; min-height:42px; padding:0; border:0; border-radius:12px; background:#120d1fd9; color:#efe7fa; }
+#content .uid-profile-toolbar :is(#refresh-profile, .favorite-toggle):not(:disabled):hover { background:#35264c; }
+#content .uid-profile-toolbar :is(#refresh-profile, .favorite-toggle):focus-visible { outline:2px solid #d6b7ff; outline-offset:2px; }
+#content .uid-profile-toolbar .favorite-toggle[aria-pressed="true"] { color:#f0c672; }
+/* Builds */
+#content .uid-v2 #profile-character-builds { margin:4px 0 0; }
+#content .uid-v2 .build-section-heading { display:flex; flex-wrap:nowrap; align-items:center; gap:6px; margin:0 0 8px; }
+#content .uid-v2 .build-section-heading h2 { margin:0; font-size:clamp(1.2rem,2vw,1.45rem); }
+#content .uid-v2 .build-section-heading .current-builds-toggle { margin-left:auto; }
+#content .uid-v2 .uid-showcase-info-trigger { width:36px; height:36px; min-height:36px; border:0; background:none; color:#b9a5d8; }
+#content .uid-v2 .uid-showcase-info-trigger:hover { background:#ffffff12; }
+#content .uid-v2 .portrait-choice[aria-current="true"] { color:#fff; font-weight:700; }
+.uid-removal { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px; margin:22px 0 0; color:var(--muted); font-size:.84rem; }
+.uid-removal button { min-height:44px; padding:0 8px; border:0; background:none; color:#b3a7c5; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.uid-removal button:hover { color:#fff; }
+.uid-removal button:focus-visible { outline:2px solid #d6b7ff; }
+.skeleton-uid-page .uid-tile strong { width:44px; }
+.skeleton-uid-page .uid-tile > .skeleton-uid-label { width:64px; max-width:90%; }
+@media (max-width:345px) { .uid-tiles { gap:6px; } .uid-tile { padding-inline:2px; } .uid-tile dt { font-size:.74rem; } .uid-tile strong { font-size:1rem; }
+  .uid-profile-toolbar .uid-last-updated { padding-inline:7px; font-size:.68rem; } #content .uid-profile-toolbar :is(#refresh-profile, .favorite-toggle) { width:36px; } #content > .uid-profile-toolbar, .uid-profile-toolbar #profile-refresh:not([hidden]) { gap:5px; } #content > .uid-profile-toolbar { padding-inline:8px; } }
+/* Smaller desktop windows: tighter tiles so the Onslaught time fits beside its difficulty. */
+@media (min-width:891px) and (max-width:1050px) { .uid-tiles .uid-tile { grid-template-columns:36px minmax(0,1fr); column-gap:8px; padding-inline:10px 8px; } .uid-tiles .uid-tile dd { gap:5px; } .uid-tiles .uid-tile small { font-size:.76rem; } }
+@media (min-width:601px) {
+  .uid-hero-identity { display:flex; align-items:flex-end; gap:20px; }
+  #content .uid-hero-identity > .avatar { width:112px; height:112px; flex:none; margin:0; }
 }
-#content .uid-v2 .uid-profile-header { padding: 20px 24px 14px; align-items: flex-end; }
-#content .uid-v2 .uid-profile-identity { gap: 20px; align-items: flex-end; }
-#content .uid-v2 .uid-profile-identity .avatar {
-  width: clamp(96px, 10vw, 132px); height: clamp(96px, 10vw, 132px); padding: 4px; border: 0;
-  background: conic-gradient(from 210deg, #f3cd6b, #cdb6ff, #7fd3ff, #f3cd6b); box-shadow: 0 10px 30px -10px #000c;
-}
-#content .uid-v2 .uid-profile-identity h1 {
-  font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -.015em; translate: none;
-  text-shadow: 0 2px 14px #000a; -webkit-text-stroke: 0;
-}
-#content .uid-v2 .uid-profile-identity .uid-profile-meta { margin-top: 8px; gap: 6px; }
-#content .uid-v2 .uid-profile-meta > .uid-chip {
-  display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 9px;
-  font-size: .78rem; font-weight: 600; letter-spacing: .06em; color: #cbbfe2; text-shadow: none;
-  background: rgba(16,12,28,.72); border: 1px solid #ffffff1f; backdrop-filter: blur(6px);
-}
-#content .uid-v2 .uid-profile-meta > .uid-chip b { font-size: .98rem; letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
-#content .uid-v2 .uid-profile-meta .region-tag { font-size: .8rem; padding: 4px 10px; border-radius: 9px; translate: none; }
-#content .uid-v2 .uid-profile-identity .uid-profile-signature {
-  margin-top: 10px; padding: 6px 12px; max-width: 46ch; border-left: 2px solid #c6a9ff; border-radius: 0 8px 8px 0;
-  background: rgba(16,12,28,.55); color: #e9e1f8; font-size: .88rem; font-style: italic; text-shadow: none;
-}
-#content .uid-v2 .uid-banner .uid-profile-stats { margin: 0 24px 22px; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-#content .uid-v2 .uid-banner .uid-profile-stats > div {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 12px;
-  padding: 12px 14px; text-align: left; border-radius: 14px; text-shadow: none;
-  background: rgba(16,12,28,.62); border: 1px solid #ffffff17; backdrop-filter: blur(8px);
-}
-#content .uid-v2 .uid-profile-stats .uid-stat-icon {
-  grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; margin: 0; border-radius: 11px;
-  background: #ffffff10; color: #d9c4ff; font-size: .8rem; font-weight: 800; letter-spacing: .04em;
-}
-#content .uid-v2 .uid-profile-stats .uid-stat-icon img { width: 26px; height: 26px; }
-#content .uid-v2 .uid-profile-stats strong { font-size: 1.45rem; line-height: 1.1; }
-#content .uid-v2 .uid-profile-stats > div > span:last-child { color: #b9add2; font-size: .76rem; }
-/* Endgame: icon, mode, one big result, one detail line. */
-#content .uid-v2 .endgame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
-#content .uid-v2 .endgame-card {
-  position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 16px 18px;
-  border-radius: 16px; border: 1px solid var(--line);
-  background: radial-gradient(120% 140% at 0% 0%, var(--endgame-tint, #8d6bd522), transparent 60%), var(--surface);
-}
-#content .uid-v2 .endgame-card--abyss { --endgame-tint: #6a8ee233; }
-#content .uid-v2 .endgame-card--theater { --endgame-tint: #c78be033; }
-#content .uid-v2 .endgame-card--stygian { --endgame-tint: #e0748f2e; }
-#content .uid-v2 .endgame-icon { flex: none; width: 48px; height: 48px; filter: drop-shadow(0 4px 10px #0008); }
-#content .uid-v2 .endgame-copy { min-width: 0; }
-#content .uid-v2 .endgame-card h3 { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-#content .uid-v2 .endgame-value { display: flex; align-items: center; gap: 7px; margin: 3px 0 0; font-size: 1.5rem; font-weight: 800; line-height: 1.15; color: var(--text); }
-#content .uid-v2 .endgame-medal { width: 26px; height: 26px; }
-#content .uid-v2 .endgame-sub { margin: 2px 0 0; color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
-#content .uid-v2 .endgame-star { color: #f3cd6b; }
-#content .uid-v2 .endgame-card.is-empty .endgame-value { font-size: 1rem; color: var(--muted); font-weight: 600; }
-#content .uid-v2 #profile-character-builds { margin: 6px 0 0; }
-@media (max-width: 890px) {
-  #content .uid-v2 .uid-banner .uid-profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 12px 14px; gap: 8px; }
-  #content .uid-v2 .uid-profile-header { padding: 14px; }
-  #content .uid-v2 .endgame-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  #content .uid-v2 .endgame-card { padding: 12px 14px; }
-  #content .uid-v2 .endgame-value { font-size: 1.25rem; }
-}
-@media (max-width: 520px) {
-  #content .uid-v2 .uid-banner .uid-profile-stats > div { padding: 9px 10px; column-gap: 9px; }
-  #content .uid-v2 .uid-profile-stats .uid-stat-icon { width: 32px; height: 32px; }
-  #content .uid-v2 .uid-profile-stats strong { font-size: 1.2rem; }
-  #content .uid-v2 .uid-profile-identity { gap: 12px; }
-}
-/* UID v2 header: avatar + name left on a calm surface, namecard on the right fading into it. */
-#content .uid-v2 .uid-banner.has-namecard {
-  width: 100%; min-height: clamp(300px, 30vw, 360px);
-  background: radial-gradient(90% 120% at 0% 100%, #2a1d46 0%, transparent 60%), linear-gradient(90deg, #150f22 0%, #18112a 100%);
-}
-#content .uid-v2 .uid-banner .uid-namecard-backdrop {
-  display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover;
-  transform: scale(1.15); filter: blur(40px) saturate(1.1); opacity: .28; z-index: -3; pointer-events: none;
-}
-#content .uid-v2 .uid-banner .namecard {
-  inset: 0 0 0 auto; width: 66%; height: 100%; margin: 0; object-fit: cover; object-position: center 40%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #0006 14%, #000c 28%, #000 44%);
-          mask-image: linear-gradient(90deg, transparent 0%, #0006 14%, #000c 28%, #000 44%);
-}
-#content .uid-v2 .uid-banner.has-namecard::before {
-  background: linear-gradient(180deg, transparent 0%, transparent 52%, rgba(16,11,26,.55) 74%, rgba(16,11,26,.92) 100%);
-}
-#content .uid-v2 .uid-profile-header { padding: 26px 28px 16px; }
-#content .uid-v2 .uid-profile-identity { max-width: 58%; align-items: center; }
-#content .uid-v2 .uid-profile-identity h1,
-#content .uid-v2 .uid-profile-identity p { text-shadow: 0 2px 10px #0009; }
-@media (max-width: 890px) {
-  #content .uid-v2 .uid-banner.has-namecard { min-height: 0; padding-top: clamp(120px, 34vw, 200px); }
-  #content .uid-v2 .uid-banner .namecard {
-    inset: 0 0 auto 0; width: 100%; height: clamp(170px, 46vw, 270px);
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, #0008 72%, transparent 100%);
-            mask-image: linear-gradient(180deg, #000 0%, #000 45%, #0008 72%, transparent 100%);
+@media (min-width:891px) {
+  .uid-hero { padding:0 28px 22px; }
+  .uid-hero.has-namecard { background:radial-gradient(60% 120% at 70% 20%,#3b3a7a66,transparent 75%),#1b1429; }
+  /* Namecards are 840 x 400: keep them near that size on the right instead of stretching them. */
+  .uid-hero-namecard { inset:0 0 auto auto; width:auto; height:100%; max-height:420px; max-width:none; aspect-ratio:21/10; object-position:50%;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#0006 22%,#000 48%),linear-gradient(#000 52%,#0000003d 82%); -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent,#0006 22%,#000 48%),linear-gradient(#000 52%,#0000003d 82%); mask-composite:intersect; }
+  .uid-hero-identity { align-items:center; min-height:128px; padding-top:84px; max-width:min(100%,640px); text-shadow:0 1px 8px #120d1f; }
+  .uid-hero:not(.has-namecard) .uid-hero-identity { padding-top:64px; }
+  #content .uid-hero-identity > .avatar { width:128px; height:128px; box-shadow:none; }
+  .uid-tiles { gap:12px; margin-top:18px; padding-top:17px; }
+  .uid-tile { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:0 clamp(9px,1vw,14px); padding:10px clamp(10px,1.1vw,16px); background:#171024c7; text-align:start; }
+  .uid-tile-icon { grid-row:1 / 3; width:44px; height:44px; margin:0; }
+  .uid-tile dt { align-self:end; color:#ddd3ea; }
+  .uid-tile-long { display:inline; } .uid-tile-short { display:none; }
+  .uid-tile dd { align-self:start; justify-content:flex-start; flex-wrap:nowrap; gap:7px; }
+  .uid-tile strong { font-size:1.15rem; white-space:nowrap; }
+  .uid-tile small { flex-basis:auto; white-space:nowrap; }
+  .uid-tile-medal { position:static; width:30px; height:30px; margin-block:-4px; filter:none; }
+  #content > section.uid-v2 > .uid-hero, #content > section.uid-v2 > a.button,
+  #content > section.uid-v2 > #profile-character-builds .build-section-heading,
+  #content > section.uid-v2 > #profile-character-builds .profile-character-strip,
+  #content > .uid-profile-toolbar:has(+ .uid-v2) {
+    width:var(--uid-showcase-block-width, min(92%, 1176px)); max-width:none; margin-inline:auto; box-sizing:border-box;
   }
-  #content .uid-v2 .uid-banner.has-namecard::before { background: none; }
-  #content .uid-v2 .uid-profile-identity { max-width: none; align-items: flex-end; }
+  #content > section.uid-v2 > a.button { width:max-content; margin-inline-start:max(0px, calc((100% - var(--uid-showcase-block-width, min(92%, 1176px))) / 2)); }
 }
-#content .uid-v2 { width: 100%; max-width: none; margin-inline: 0; box-sizing: border-box; }
-#content .uid-v2 .uid-banner.has-namecard { width: 100%; margin-inline: 0; }
-#content section.panel.uid-v2 { padding: 0; background: none; border: 0; grid-template-columns: minmax(0, 1fr); }
-#content .uid-v2 .uid-banner.has-namecard { margin-inline: 0; width: auto; min-width: 0; }
-#content > section.panel.details.uid-v2:has(> #profile-character-builds) > .uid-banner,
-#content > section.panel.details.uid-v2:has(> #profile-character-builds) > .endgame,
-#content > section.panel.details.uid-v2 > .endgame { width: auto; max-width: none; margin-inline: 0; }
-@media (max-width: 520px) {
-  #content .uid-v2 .endgame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  #content .uid-v2 .endgame-card { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 6px; }
-  #content .uid-v2 .endgame-icon { width: 36px; height: 36px; }
-  #content .uid-v2 .endgame-card h3 { font-size: .6rem; letter-spacing: .05em; }
-  #content .uid-v2 .endgame-value { justify-content: center; font-size: 1.1rem; }
-  #content .uid-v2 .endgame-medal { width: 20px; height: 20px; }
-  #content .uid-v2 .endgame-sub { font-size: .74rem; }
-  #content .uid-v2 .uid-banner .uid-profile-identity img.avatar { width: 84px; height: 84px; }
-}
-/* Keep the UID avatar calm: dark fill, one thin accent ring. */
-#content .uid-v2 .uid-banner .uid-profile-identity img.avatar {
-  padding: 0; background: #1d1630; border: 2px solid #c6a9ff66; box-shadow: 0 8px 24px -10px #000c;
-}
-/* Keep the Showcase profile framing a little wider than the card on larger desktops. */
-@media (min-width: 1051px) {
+/* Below the large desktop sizes the header is as wide as the build card. */
+@media (min-width:891px) and (max-width:1050px) { #content:has(> section.panel.details.uid-v2) { --uid-showcase-block-width:100%; } }
+/* Let the profile and its live build card use a little more room on larger desktops. */
+@media (min-width:1051px) {
   #content:has(> section.panel.details.uid-v2) {
     /* Add up to 96px around QHD, keeping Full HD and 4K at their existing widths. */
-    --uid-showcase-qhd-extra: clamp(0px, min(calc(15vw - 288px), calc(672px - 20vw)), 96px);
-    --uid-showcase-block-width: min(96%, calc(1260px + var(--uid-showcase-qhd-extra)));
+    --uid-showcase-qhd-extra:clamp(0px, min(calc(15vw - 288px), calc(672px - 20vw)), 96px);
+    --uid-showcase-block-width:min(96%, calc(1260px + var(--uid-showcase-qhd-extra)));
   }
-}
-
-/* The UID header stays compact; the build card keeps its own width. */
-@media (min-width: 891px) {
-  #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .uid-banner,
-  #content > section.panel.details.uid-v2:has(> #profile-character-builds) > .endgame,
-  #content > section.panel.details.uid-v2 > #profile-character-builds .build-section-heading,
-  #content > section.panel.details.uid-v2 > #profile-character-builds .profile-character-strip,
-  #content > .uid-profile-toolbar:has(+ .uid-v2) {
-    width: var(--uid-showcase-block-width, min(92%, 1176px)); max-width: none; margin-inline: auto; box-sizing: border-box;
-  }
-  #content .uid-v2 .uid-banner.has-namecard { min-height: 0; }
-  #content .uid-v2 .uid-profile-header { padding: 56px 22px 12px; }
-  #content .uid-v2 .uid-banner .uid-profile-identity img.avatar { width: 104px; height: 104px; }
-  #content .uid-v2 .uid-profile-identity h1 { font-size: clamp(28px, 2.6vw, 38px); }
-  #content .uid-v2 .uid-banner .uid-profile-stats { margin: 0 22px 18px; }
-  #content .uid-v2 .uid-banner .uid-profile-stats > div { padding: 9px 12px; }
-  #content .uid-v2 .uid-profile-stats .uid-stat-icon { width: 34px; height: 34px; }
-  #content .uid-v2 .uid-profile-stats strong { font-size: 1.25rem; }
-  #content .uid-v2 .endgame-card { padding: 12px 16px; }
-  #content .uid-v2 .endgame-icon { width: 40px; height: 40px; }
-  #content .uid-v2 .endgame-value { font-size: 1.3rem; }
-  #content .uid-v2 .endgame-card.is-empty .endgame-value { font-size: .95rem; }
-}
-/* Let the live build card follow the wider profile without changing its layout or export. */
-@media (min-width: 1051px) {
   #content .uid-v2 #profile-build-content #build-card-view,
-  #content .uid-v2 #profile-build-content #build-card-view + .card-actions {
-    width: min(96%, calc(1240px + var(--uid-showcase-qhd-extra, 0px)));
-  }
+  #content .uid-v2 #profile-build-content #build-card-view + .card-actions { width:calc(var(--uid-showcase-block-width) - 16px); /* the scaled card bleeds 8px on each side */ }
 }
 
 /* ===== Calm Genshin-style tiles (Home + Database hub): gradient, stars, no frame (the gold frame stays in page headers) ===== */

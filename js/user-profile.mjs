@@ -3,7 +3,7 @@ import { routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { bannerImageUrl } from './banner-image.mjs';
 import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
 installAvatarFallback();
-import { escapeText } from './views.mjs?v=20261224.showcase-header';
+import { escapeText } from './views.mjs?v=20261224.profile-header';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';

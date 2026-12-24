@@ -252,27 +252,30 @@ function facts(entries) {
 
 const stygianModes = [null, 'Normal', 'Advancing', 'Hard', 'Menacing', 'Fearless', 'Dire'];
 
-function endgame(stats = {}) {
-  const { abyss, theater, stygian } = stats;
+const profileTile = ({ art, name, short = name, value, detail = '', medal = '' }) => `<div class="uid-tile${value == null ? ' is-empty' : ''}">
+    <img class="uid-tile-icon" src="assets/icons/profile/${art}" width="44" height="44" alt="" draggable="false">
+    <dt><span class="uid-tile-long">${name}</span><span class="uid-tile-short" aria-hidden="true">${short}</span></dt>
+    <dd>${medal}<strong>${value == null ? '—' : escapeText(value)}</strong>${detail ? `<small>${detail}</small>` : ''}</dd>
+  </div>`;
+
+function profileStats(player) {
+  const { abyss, theater, stygian, achievements, maxFriendship } = player?.stats ?? {};
   const valid = value => Number.isSafeInteger(value) && value > 0;
-  const seconds = stygian?.seconds;
-  const time = valid(seconds) ? `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s` : null;
+  const number = value => value == null ? null : new Intl.NumberFormat('en-GB').format(value);
+  const star = n => valid(n) ? `${n} <span class="uid-tile-star" aria-label="stars">★</span>` : '';
   const difficulty = stygian?.difficulty;
-  const medal = stygianModes[difficulty] ? difficulty : null;
-  const star = n => valid(n) ? `${n} <span class="endgame-star" aria-label="stars">★</span>` : '';
-  const cards = [
-    ['Spiral Abyss', 'Icon_Profile_Spiral_Abyss', valid(abyss?.floor) ? `${abyss.floor}-${valid(abyss?.chamber) ? abyss.chamber : 1}` : null, star(abyss?.stars), 'abyss'],
-    ['Imaginarium Theater', 'Icon_Profile_Imaginarium_Theater', valid(theater?.act) ? `Act ${theater.act}` : null, star(theater?.stars), 'theater'],
-    ['Stygian Onslaught', 'Icon_Profile_Stygian_Onslaught', valid(difficulty) ? stygianModes[difficulty] ?? `Tier ${difficulty}` : null, time ? escapeText(time) : '', 'stygian'],
-  ];
-  return `<section class="endgame" aria-label="Endgame statistics">
-    <div class="endgame-grid">${cards.map(([name, icon, value, sub, key]) => `<article class="endgame-card endgame-card--${key}${value ? '' : ' is-empty'}">
-      <img class="endgame-icon" src="assets/icons/profile/${icon}.webp" loading="lazy" alt="" width="44" height="44" data-fallback>
-      <div class="endgame-copy"><h3>${name}</h3>
-        <p class="endgame-value">${key === 'stygian' && medal ? `<img class="endgame-medal" src="https://enka.network/ui/UI_LeyLineChallenge_Medal_${medal}.png" alt="" width="26" height="26" referrerpolicy="no-referrer">` : ''}${value ? escapeText(value) : 'Not cleared'}</p>
-        ${sub ? `<p class="endgame-sub">${sub}</p>` : ''}</div>
-    </article>`).join('')}</div>
-  </section>`;
+  const seconds = stygian?.seconds;
+  // The badge of the highest Stygian Onslaught difficulty this player cleared.
+  const medal = stygianModes[difficulty] ? `<img class="uid-tile-medal" src="https://enka.network/ui/UI_LeyLineChallenge_Medal_${difficulty}.png" alt="" width="30" height="30" referrerpolicy="no-referrer" draggable="false">` : '';
+  return `<dl class="uid-tiles">${[
+    { art:'Icon_Profile_Spiral_Abyss.webp', name:'Spiral Abyss', short:'Abyss', value:valid(abyss?.floor) ? `${abyss.floor}-${valid(abyss?.chamber) ? abyss.chamber : 1}` : null, detail:star(abyss?.stars) },
+    { art:'Icon_Profile_Imaginarium_Theater.webp', name:'Imaginarium Theater', short:'Theater', value:valid(theater?.act) ? `Act ${theater.act}` : null, detail:star(theater?.stars) },
+    { art:'Icon_Profile_Stygian_Onslaught.webp', name:'Stygian Onslaught', short:'Onslaught', value:valid(difficulty) ? stygianModes[difficulty] ?? `Tier ${difficulty}` : null, medal,
+      detail:valid(seconds) ? `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s` : '' },
+    { art:'adventure-rank.svg', name:'Adventure Rank', short:'Adv. Rank', value:number(player?.rank) },
+    { art:'Icon_Profile_Achievement.webp', name:'Achievements', value:number(achievements) },
+    { art:'Icon_Profile_Friendship_Level.webp', name:'Max Friendship', short:'Friendship', value:number(maxFriendship) },
+  ].map(profileTile).join('')}</dl>`;
 }
 
 function profileOwnership(player, canLinkAccount) {
@@ -299,7 +302,6 @@ export function profile(player, { canLinkAccount = false } = {}) {
           <input name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" autocomplete="off" placeholder="Genshin UID">
         </label>
         ${Number.isFinite(Date.parse(player.updatedAt)) ? `<time class="uid-last-updated" data-updated-age datetime="${new Date(player.updatedAt).toISOString()}" title="Last updated: ${escapeText(timestamp(player.updatedAt))}">Updated</time>` : ''}
-        ${showcaseBuildsInfoButton()}
         <span class="uid-refresh-control"><button type="submit" form="profile-refresh" class="button primary" id="refresh-profile"><svg class="uid-refresh-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-3L20 10M4 14l2.9 4a7 7 0 0 0 11.6-3"/></svg><span class="sr-only" data-refresh-label>Refresh</span></button><span class="uid-refresh-tooltip" aria-hidden="true">Refresh</span></span>
         <span class="uid-refresh-cooldown" data-refresh-cooldown hidden></span>
         <p class="uid-refresh-status" data-refresh-status role="status" aria-atomic="true"><span class="uid-refresh-pill"><span data-refresh-indicator aria-hidden="true"></span><span data-refresh-message></span></span></p>
@@ -307,18 +309,15 @@ export function profile(player, { canLinkAccount = false } = {}) {
       ${isPublicId(player.id) ? `<button class="button favorite-toggle" type="button" data-player-favorite aria-label="Favorite player" aria-pressed="false" title="Add to favorites"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.44 1.08 6.27L12 17.15l-5.63 2.96 1.08-6.27L2.9 9.4l6.3-.9z"/></svg></button><p class="favorite-feedback favorite-toast" data-favorite-feedback role="status" aria-atomic="true"></p>` : ''}
       </div>` : heading(title, 'This profile is unavailable in the public directory.')}
     <section class="panel details uid-v2">
-
-      <div class="uid-banner ${player?.namecard ? 'has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'uid-namecard-backdrop') + image(player.namecard, 'namecard') : ''}
-      ${player ? '<div class="uid-banner-actions" data-profile-banner-actions></div>' : ''}
-      <div class="uid-profile-header">
-      <div class="uid-profile-identity">${showcasePortrait(player?.avatar, 'avatar')}<div><h1>${title}</h1><p class="uid-profile-meta"><span class="uid-chip" title="Genshin UID">UID <b>${publicUid(player?.uid)}</b></span>${serverTag(player?.region)}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>
-      ${profileOwnership(player, canLinkAccount)}
-      </div>
-      <div class="uid-profile-stats">${[['Adventure Rank',player?.rank,'AR'],['World Level',player?.stats?.worldLevel,'WL'],['Achievements',player?.stats?.achievements,'Achievement'],['Max Friendship',player?.stats?.maxFriendship,'Friendship_Level']].map(([label,value,symbol])=>`<div><span class="uid-stat-icon" aria-hidden="true">${symbol === 'AR' || symbol === 'WL' ? symbol : `<img src="assets/icons/profile/Icon_Profile_${symbol}.webp" alt="" width="24" height="24" data-fallback>`}</span><strong>${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</strong><span>${label}</span></div>`).join('')}</div>
-      </div>
-      ${player ? endgame(player.stats) : ''}
-      ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>
-        ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds> In-game Showcase Only</label>' : ''}</div>
+      <header class="uid-hero${player?.namecard ? ' has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'uid-hero-namecard') : ''}
+        <div class="uid-hero-identity">${showcasePortrait(player?.avatar, 'avatar')}<div>
+          <div class="uid-hero-name"><h1>${title}</h1>${profileOwnership(player, canLinkAccount)}</div>
+          <p class="uid-hero-meta">${serverTag(player?.region)}<span title="Genshin UID">UID <b>${publicUid(player?.uid)}</b></span></p>
+          ${signature ? `<p class="uid-hero-signature">${escapeText(signature)}</p>` : ''}</div></div>
+        ${profileStats(player)}
+      </header>
+      ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>${showcaseBuildsInfoButton()}
+        ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds aria-label="In-game Showcase only"> In-game only</label>' : ''}</div>
         <div id="profile-builds"><div class="profile-character-strip">
           <nav class="character-selector" aria-label="Showcase characters">${characterSelector(player.showcase ?? [])}</nav>
         </div><p id="profile-characters-status" role="status"></p>
@@ -326,9 +325,7 @@ export function profile(player, { canLinkAccount = false } = {}) {
         </section>` : ''}
     </section>
     ${player ? showcaseBuildsInfoDialog() : ''}
-    ${player ? `<section class="panel directory">
-      <div class="details"><button id="request-removal" class="button">Request removal</button><p id="removal-status" role="status"></p></div>
-    </section>` : ''}`;
+    ${player ? `<p class="uid-removal"><button id="request-removal" type="button">Request removal of this profile</button><span id="removal-status" role="status"></span></p>` : ''}`;
 }
 
 export function characterDetail(character) {
