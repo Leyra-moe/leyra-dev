@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compareRankingRelease } from '../js/ranking-release-order.mjs';
-import { buildScorePage, rankingBoards, setRankingBoards } from '../js/build-score.mjs?v=20261224.leaderboard-landing';
+import { buildScorePage, rankingBoards, setRankingBoards } from '../js/build-score.mjs?v=20261224.board-header';
 
 const sorted = rows => [...rows].sort(compareRankingRelease).map(([name]) => name);
 test('listed characters sort from the newest release to the oldest', () => {

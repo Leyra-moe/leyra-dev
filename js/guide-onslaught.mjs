@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.leaderboard-landing';
+import { escapeText as e } from './views.mjs?v=20261224.board-header';
 
 import { calendarTime, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 

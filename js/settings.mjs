@@ -1,9 +1,9 @@
 import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261221.moe-texts';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261221.moe-texts';
-import { escapeText } from './views.mjs?v=20261224.leaderboard-landing';
+import { escapeText } from './views.mjs?v=20261224.board-header';
 import { connectPrivacy } from './account-privacy.mjs?v=20261209.inline-showcase-save';
-import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261224.vivid-color';
+import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261224.board-header';
 
 import { icon } from './icons.mjs?v=20261224.standard-color';
 
