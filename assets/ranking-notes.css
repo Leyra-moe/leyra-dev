@@ -469,3 +469,9 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
   .ranking-board .leaderboard-title-line h1.ranking-board-title { text-box:trim-both cap alphabetic; }
   .ranking-board .leaderboard-title-line { margin-block:.35rem .55rem; }
 }
+/* Optical middle: lowercase letters and descenders pull a name's visual centre below the capitals' centre. */
+.ranking-board .leaderboard-title-line { --board-title:clamp(1.65rem,3vw,2.5rem); }
+@media (min-width:1900px) { .ranking-board .leaderboard-title-line { --board-title:clamp(2.7rem,2.3vw,3.7rem); } }
+.ranking-board .leaderboard-title-line button { position:relative; top:calc(var(--board-title) * .13); }
+@supports (text-box:trim-both cap alphabetic) { .ranking-board .leaderboard-title-line button { top:calc(var(--board-title) * .1); } }
+@supports (text-box:trim-both cap alphabetic) { .ranking-board .leaderboard-title-line { margin-block-end:calc(var(--board-title) * .27); } }
