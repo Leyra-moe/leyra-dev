@@ -670,13 +670,6 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
           content.querySelector('#profile-refresh')?.remove();
           content.querySelector('.uid-refresh-control')?.remove();
           content.querySelector('#request-removal')?.parentElement?.remove();
-          const source = document.createElement('a');
-          source.className = 'button';
-          source.textContent = 'Open on leyra.moe ↗';
-          source.href = 'https://leyra.moe/showcase/' + encodeURIComponent(uidRegion(player.uid) ? player.uid : player.id);
-          source.target = '_blank';
-          source.rel = 'noopener';
-          content.querySelector('#profile-character-builds')?.before(source);
         } else {
           connectProfileLink(content, player.uid, authReady, () => accountSettings, () => { if (isCurrent()) void route(); }, player.name);
           const refreshForm = content.querySelector('#profile-refresh');

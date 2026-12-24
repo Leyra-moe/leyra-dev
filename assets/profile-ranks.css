@@ -10,7 +10,7 @@
 #content .uid-v2 #profile-builds[hidden], #content .uid-v2 #profile-leaderboard[hidden], .uid-showcase-info-trigger[hidden] { display:none !important; }
 /* The tab already says Showcase, so a single group needs no title of its own. */
 #content .uid-v2 .portrait-group:only-child[aria-label="Showcase"] .portrait-group-title, #content .skeleton-uid-page .portrait-group-title { display:none; }
-#content .uid-v2 .profile-character-strip .character-selector:not(:has(.portrait-group + .portrait-group)):not(:has([aria-label="Saved"])) { min-block-size:calc(var(--tile-art) + 42px); }
+#content .uid-v2 .profile-character-strip .character-selector:not(:has(.portrait-group + .portrait-group)):not(:has([aria-label="Saved"])) { min-block-size:calc(var(--tile-art) + 47px); }
 #content .uid-v2 #profile-builds { margin-top:12px; }
 #content .uid-v2 #profile-leaderboard { width:min(100%, var(--uid-showcase-block-width, 100%)); margin:14px auto 0; }
 .profile-rank-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
