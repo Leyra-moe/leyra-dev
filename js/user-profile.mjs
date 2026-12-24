@@ -3,13 +3,13 @@ import { routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { bannerImageUrl } from './banner-image.mjs';
 import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
 installAvatarFallback();
-import { escapeText } from './views.mjs?v=20261224.profile-builds';
+import { escapeText } from './views.mjs?v=20261224.builds-labels';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.profile-builds';
-import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261224.profile-builds';
+import { characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.builds-labels';
+import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261224.builds-labels';
 import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261221.moe-texts';
 
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';

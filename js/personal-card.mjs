@@ -132,7 +132,7 @@ export function characterSelector(builds, selected, { showPrivateBadges = false,
   if (grouped) {
     // UID profiles name both groups, so the in-game Showcase needs no separate filter.
     const group = (title, rows) => rows.length ? `<div class="portrait-group" role="group" aria-label="${title}"><span class="portrait-group-title" aria-hidden="true">${title}</span><div class="portrait-group-row">${rows.map(render).join('')}</div></div>` : '';
-    return group('In-game Showcase', current) + group('Earlier builds', archived);
+    return group('Showcase', current) + group('Saved', archived);
   }
   const divider = current.length && archived.length ? '<span class="showcase-character-divider" aria-hidden="true"></span>' : '';
   return current.map(render).join('') + divider + archived.map(render).join('');
