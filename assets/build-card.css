@@ -743,7 +743,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Weapon tile: name, rarity, level and stats on the left, the weapon itself on the right. */
+/* Weapon tile: the weapon first, then name, rarity, level and stats. */
 @container leyra-wide-card (min-width: 821px) {
   :is(#content, #leyra-export-frame) .personal-card .card-weapon[data-build-weapon] {
     display: grid;
@@ -755,16 +755,17 @@
     row-gap: 0;
     align-items: center;
     overflow: hidden;
-    padding: 0 11cqw 0 1.1cqw;
+    padding: 0 1.1cqw 0 10.3cqw;
     block-size: calc(8cqw + .38em + .7cqw + 2px);
     flex-shrink: 0;
   }
   .personal-card .card-weapon[data-build-weapon] > :is(.card-weapon-art, .card-weapon-info) { display: contents; }
   .personal-card .card-weapon-art > .card-weapon-icon {
     position: absolute;
-    inset: -1.1cqw -.3cqw auto auto;
-    width: 11.4cqw;
-    height: 11.4cqw;
+    inset: 50% auto auto .5cqw;
+    translate: 0 -50%;
+    width: 9.2cqw;
+    height: 9.2cqw;
   }
   :is(#content, #leyra-export-frame) .personal-card .card-weapon[data-build-weapon] .card-weapon-info > strong {
     grid-area: 1 / 1 / 2 / -1;
