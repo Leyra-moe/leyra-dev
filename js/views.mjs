@@ -131,12 +131,22 @@ function showcaseShelves(demo, { loading, favoriteCount, recentCount }) {
   };
 }
 
-// Three small sample profiles: namecard, avatar and medals, without a name or values.
+// Three small sample profiles: namecard, portrait and four characters on their element color. All names are made up.
+const heroProfiles = [
+  ['hu-tao', 'mavuika', 'Asterwind', 56, ['Hutao pyro', 'Bennett pyro', 'Yelan hydro', 'Kazuha anemo']],
+  ['neuvillette', 'furina', 'Dawnweaver', 58, ['Xiangling pyro', 'Shougun electro', 'Nahida dendro', 'Neuvillette hydro']],
+  ['columbina', 'columbina', 'Moonlace', 60, ['Furina hydro', 'Nahida dendro', 'Shougun electro', 'SkirkNew cryo']],
+];
 function showcaseHeroCards() {
-  const medals = ['Spiral_Abyss', 'Imaginarium_Theater', 'Stygian_Onslaught', 'Achievement']
-    .map(name => `<img src="assets/icons/profile/Icon_Profile_${name}.webp" width="26" height="26" alt="" decoding="async" draggable="false">`).join('');
-  const card = ([namecard, avatar]) => `<div class="showcase-hero-card"><img class="showcase-hero-card-art" src="assets/home/namecards/${namecard}.webp" width="840" height="400" alt="" decoding="async" draggable="false"><img class="showcase-hero-card-avatar" src="assets/database-rotation/${avatar}-icon.webp" width="62" height="62" alt="" decoding="async" draggable="false"><i></i><span>${medals}</span></div>`;
-  return `<div class="showcase-hero-cards" aria-hidden="true">${[['hu-tao', 'mavuika'], ['neuvillette', 'furina'], ['columbina', 'columbina']].map(card).join('')}</div>`;
+  const image = (name, src, extra = '') => `<img${name ? ` class="${name}"` : ''} src="assets/${src}.webp"${extra} alt="" decoding="async" draggable="false">`;
+  const card = ([namecard, avatar, name, rank, characters]) => `<div class="showcase-hero-card">
+    ${image('showcase-hero-card-tint', `home/namecards/${namecard}`)}${image('showcase-hero-card-art', `home/namecards/${namecard}`)}
+    <div class="showcase-hero-card-player">${image('showcase-hero-card-avatar', `database-rotation/${avatar}-icon`)}<div><strong>${name}</strong><small>AR ${rank}</small></div></div>
+    <div class="showcase-hero-card-characters">${characters.map(entry => {
+      const [character, element] = entry.split(' ');
+      return image('', `game/UI_AvatarIcon_${character}`, ` data-element="${element}"`);
+    }).join('')}</div></div>`;
+  return `<div class="showcase-hero-cards" aria-hidden="true">${heroProfiles.map(card).join('')}</div>`;
 }
 
 export function players({ demo = false, demoAvailable = false, favoritesTab = false, loading = false, favoriteCount = 0, recentCount = 0, playerDirectoryEnabled = true } = {}) {
