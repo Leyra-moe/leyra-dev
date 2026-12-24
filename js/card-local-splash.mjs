@@ -56,19 +56,21 @@ export function imageFromClipboard(data) {
 }
 
 // Framing: x/y align the image inside the art area (0 = left/top, 100 = right/bottom), zoom enlarges it.
-// "whole" shows the complete image; otherwise it fills the area. Every combination stays inside the area.
+// "whole" shows the complete image; otherwise it fills the area. "shift" moves it further left or right than its
+// own size allows, in percent of the area; the free side then shows the color of the card.
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const number = (value, min, max, fallback) => typeof value === 'number' && Number.isFinite(value)
   ? Math.round(clamp(value, min, max) * 10) / 10 : fallback;
 export const maxZoom = 300;
+const maxShift = 45;
 // Tall pictures usually have the face near the top.
-export const defaultFraming = size => ({ x: 50, y: size?.width < size?.height ? 13 : 30, zoom: 100, whole: false });
+export const defaultFraming = size => ({ x: 50, y: size?.width < size?.height ? 13 : 30, zoom: 100, shift: 0, whole: false });
 export function splashFraming(value, size) {
   const start = defaultFraming(size);
   // Artwork saved before this framing used other units and starts at the new default.
   if (value?.version !== 2) return start;
   return { x: number(value.x, 0, 100, start.x), y: number(value.y, 0, 100, start.y),
-    zoom: number(value.zoom, 100, maxZoom, start.zoom), whole: value.whole === true };
+    zoom: number(value.zoom, 100, maxZoom, start.zoom), shift: number(value.shift, -maxShift, maxShift, 0), whole: value.whole === true };
 }
 const validSize = size => [size?.width, size?.height].every(value => Number.isFinite(value) && value > 0);
 // The drawn image in frame units; slack is the free space (negative while the image is larger than the frame).
@@ -78,29 +80,33 @@ export function splashRect(image, frame, framing) {
   const scale = fit(frame.width / image.width, frame.height / image.height) * framing.zoom / 100;
   const width = image.width * scale, height = image.height * scale;
   const slackX = frame.width - width, slackY = frame.height - height;
-  return { width, height, slackX, slackY, left: slackX * framing.x / 100, top: slackY * framing.y / 100 };
+  return { width, height, slackX, slackY, left: slackX * framing.x / 100 + frame.width * (framing.shift ?? 0) / 100, top: slackY * framing.y / 100 };
 }
 const alignment = (offset, slack, fallback) => Math.abs(slack) < .5 ? fallback : number(offset / slack * 100, 0, 100, fallback);
+// Sideways the image first uses its spare width, then moves beyond it.
+function placeSideways(left, slack, frame, fallback) {
+  const inside = clamp(left, Math.min(0, slack), Math.max(0, slack));
+  return { x: alignment(inside, slack, fallback), shift: number((left - inside) / frame.width * 100, -maxShift, maxShift, 0) };
+}
 export function dragSplash(image, frame, framing, deltaX, deltaY) {
   const rect = splashRect(image, frame, framing);
   if (!rect) return framing;
-  return { ...framing, x: alignment(rect.left + deltaX, rect.slackX, framing.x), y: alignment(rect.top + deltaY, rect.slackY, framing.y) };
+  return { ...framing, ...placeSideways(rect.left + deltaX, rect.slackX, frame, framing.x), y: alignment(rect.top + deltaY, rect.slackY, framing.y) };
 }
 // Zoom around the middle of the art area.
 export function zoomSplash(image, frame, framing, zoom) {
   const next = { ...framing, zoom: number(zoom, 100, maxZoom, framing.zoom) };
   const before = splashRect(image, frame, framing), after = splashRect(image, frame, next);
   if (!before || !after) return next;
-  const place = (size, start, length, slack, fallback) =>
-    alignment(size / 2 - (size / 2 - start) / length.before * length.after, slack, fallback);
+  const place = (size, start, length) => size / 2 - (size / 2 - start) / length.before * length.after;
   return { ...next,
-    x: place(frame.width, before.left, { before:before.width, after:after.width }, after.slackX, framing.x),
-    y: place(frame.height, before.top, { before:before.height, after:after.height }, after.slackY, framing.y) };
+    ...placeSideways(place(frame.width, before.left, { before:before.width, after:after.width }), after.slackX, frame, framing.x),
+    y: alignment(place(frame.height, before.top, { before:before.height, after:after.height }), after.slackY, framing.y) };
 }
-export function paintFraming(image, { x, y, zoom, whole }) {
+export function paintFraming(image, { x, y, zoom, whole, shift = 0 }) {
   Object.assign(image.style, {
     width: zoom + '%', height: zoom + '%',
-    left: (100 - zoom) * x / 100 + '%', top: (100 - zoom) * y / 100 + '%',
+    left: (100 - zoom) * x / 100 + shift + '%', top: (100 - zoom) * y / 100 + '%',
     objectFit: whole ? 'contain' : 'cover', objectPosition: x + '% ' + y + '%',
   });
 }
@@ -262,37 +268,43 @@ export async function readSplash(key) {
     stops: validStops(stored.stops) ?? sampleStops(image, framing), artist: artistName(stored.artist), src };
 }
 
-// A complete image that does not reach the edges of the art area fades into the blurred copy behind it.
-const wholeImages = new WeakMap();
-const wholeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
+// Where the image does not reach the edge of the art area, it fades out: a complete image into its blurred copy,
+// a moved one into the color of the card.
+const framings = new WeakMap();
+const frameObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
   for (const { target } of entries) {
-    if (target.isConnected) featherWhole(target);
-    else wholeObserver.unobserve(target);
+    if (target.isConnected) featherEdges(target);
+    else frameObserver.unobserve(target);
   }
 }) : null;
-// Share of the image element that the picture covers on each axis; null where it reaches the edge.
-export function wholeFade(image, frame, framing) {
+// The visible picture per axis inside the image element (0-1), and which of its edges leave a gap.
+export function edgeGaps(image, frame, framing) {
   const rect = splashRect(image, frame, framing);
-  if (!rect || !framing.whole) return null;
-  const share = (slack, length, box) => slack < 1 ? null : length / (box * framing.zoom / 100);
-  return { x: share(rect.slackX, rect.width, frame.width), y: share(rect.slackY, rect.height, frame.height) };
-}
-function featherWhole(image) {
-  const framing = wholeImages.get(image);
-  const frame = image.parentElement;
-  const size = frame && { width: frame.clientWidth, height: frame.clientHeight };
-  const fade = framing && wholeFade(naturalSize(image), size, framing);
-  const gradient = (direction, part, align) => {
-    if (!part) return null;
-    const start = (1 - part) * align, stop = position => ((start + part * position) * 100).toFixed(2) + '%';
-    return `linear-gradient(${direction}, transparent ${stop(0)}, #000 ${stop(.14)}, #000 ${stop(.86)}, transparent ${stop(1)})`;
+  if (!rect) return null;
+  const axis = (start, length, size, align, shift) => {
+    const box = size * framing.zoom / 100, offset = (size - box) * align / 100 + size * shift / 100;
+    const from = Math.max(start, offset), to = Math.min(start + length, offset + box);
+    return { from: (from - offset) / box, to: (to - offset) / box, before: from > .5, after: to < size - .5 };
   };
-  const masks = fade ? [gradient('90deg', fade.x, framing.x / 100), gradient('180deg', fade.y, framing.y / 100)].filter(Boolean) : [];
-  image.style.maskImage = masks.join(', ') || 'none';
-  image.style.maskComposite = masks.length > 1 ? 'intersect' : '';
+  return { x: axis(rect.left, rect.width, frame.width, framing.x, framing.shift ?? 0), y: axis(rect.top, rect.height, frame.height, framing.y, 0) };
+}
+export function edgeStops({ from, to, before, after }) {
+  const soft = (to - from) * .22;
+  return [...before ? [[from, 0], [from + soft, 1]] : [[0, 1]], ...after ? [[to - soft, 1], [to, 0]] : [[1, 1]]];
+}
+function featherEdges(image) {
+  const framing = framings.get(image);
+  const frame = image.parentElement;
+  const gaps = framing && frame && edgeGaps(naturalSize(image), { width: frame.clientWidth, height: frame.clientHeight }, framing);
+  const open = gaps ? ['x', 'y'].filter(name => gaps[name].before || gaps[name].after) : [];
+  const gradient = name => `linear-gradient(${name === 'x' ? '90deg' : '180deg'}, ${edgeStops(gaps[name])
+    .map(([position, alpha]) => `${alpha ? '#000' : 'transparent'} ${(position * 100).toFixed(2)}%`).join(', ')})`;
+  frame?.toggleAttribute('data-gap', open.length > 0 && framing.whole);
+  image.style.maskImage = open.map(gradient).join(', ') || 'none';
+  image.style.maskComposite = open.length > 1 ? 'intersect' : '';
 }
 export function refreshArtFrame(root) {
-  for (const image of root?.querySelectorAll('.card-art-image') ?? []) featherWhole(image);
+  for (const image of root?.querySelectorAll('.card-art-image') ?? []) featherEdges(image);
 }
 
 // Paint a chosen artwork right away; a slower stored read must not replace it.
@@ -325,18 +337,17 @@ function applySplash(art, artwork, standard) {
       image.draggable = false;
       frame.append(image);
     }
-    frame.lastElementChild.addEventListener('load', event => featherWhole(event.currentTarget));
+    frame.lastElementChild.addEventListener('load', event => featherEdges(event.currentTarget));
     const original = art.querySelector(':scope > .card-splash');
     if (original) { originals.set(art, original); original.replaceWith(frame); }
     else art.prepend(frame);
   }
   const [fill, image] = frame.children;
   for (const layer of [fill, image]) if (layer.getAttribute('src') !== artwork.src) layer.src = artwork.src;
-  frame.toggleAttribute('data-whole', artwork.whole);
   paintFraming(image, artwork);
-  wholeImages.set(image, artwork);
-  if (artwork.whole) wholeObserver?.observe(image);
-  featherWhole(image);
+  framings.set(image, artwork);
+  frameObserver?.observe(image);
+  featherEdges(image);
 }
 
 export async function paintLocalSplash(root, build) {

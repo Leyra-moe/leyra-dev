@@ -1,13 +1,13 @@
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261224.weapon-details';
-import { fillBuildCardWeapons } from './game-database.mjs?v=20261224.weapon-details';
+import { personalCard } from './personal-card.mjs?v=20261224.art-move';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261224.art-move';
 
-import { naturalSize, paintLocalSplash, refreshArtFrame, splashRect } from './card-local-splash.mjs?v=20261224.standard-color';
+import { edgeGaps, edgeStops, naturalSize, paintLocalSplash, refreshArtFrame, splashRect } from './card-local-splash.mjs?v=20261224.art-move';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261224.standard-color', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261224.art-move', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -255,15 +255,16 @@ export async function downloadCard(build, settings) {
 }
 
 const maskShare = (style, name) => parseFloat(style.getPropertyValue(name)) / 100;
-function applyFades(context, canvas, style) {
+// Share of the fade and what is left of the artwork there; the same steps as the mask in build-card.css.
+const softFade = [[0, 1], [.2, .9], [.4, .65], [.6, .35], [.8, .1], [1, 0]];
+function applyFades(context, canvas, style, steps = [[0, 1], [1, 0]]) {
   context.globalCompositeOperation = 'destination-in';
   for (const [axis, x, y] of [['x', canvas.width, 0], ['y', 0, canvas.height]]) {
     const start = maskShare(style, '--art-fade-' + axis), end = maskShare(style, `--art-fade-${axis}-end`);
     if (!(end > start)) continue;
     const mask = context.createLinearGradient(0, 0, x, y);
     mask.addColorStop(0, '#000');
-    mask.addColorStop(Math.max(0, start), '#000');
-    mask.addColorStop(Math.min(1, end), 'transparent');
+    for (const [share, alpha] of steps) mask.addColorStop(Math.min(1, Math.max(0, start + (end - start) * share)), `rgba(0, 0, 0, ${alpha})`);
     context.fillStyle = mask;
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
@@ -297,17 +298,33 @@ function rasterizeArtFrame(frame) {
   canvas.height = Math.ceil(box.height * 2);
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas unavailable');
-  const whole = frame.hasAttribute('data-whole');
-  const [x, y] = image.style.objectPosition.split(' ').map(parseFloat);
-  if (whole) {
+  if (frame.hasAttribute('data-gap')) {
     const cover = splashRect(naturalSize(fill), canvas, { x: 50, y: 30, zoom: 112, whole: false });
     if ('filter' in context) context.filter = 'blur(36px) brightness(.8)';
     context.drawImage(fill, cover.left, cover.top, cover.width, cover.height);
     if ('filter' in context) context.filter = 'none';
   }
-  const rect = splashRect(naturalSize(image), canvas, { x, y, zoom: parseFloat(image.style.width), whole });
-  context.drawImage(image, rect.left, rect.top, rect.width, rect.height);
-  applyFades(context, canvas, style);
+  const [x, y] = image.style.objectPosition.split(' ').map(parseFloat);
+  const zoom = parseFloat(image.style.width), left = parseFloat(image.style.left);
+  const framing = { x, y, zoom, shift: left - (100 - zoom) * x / 100, whole: image.style.objectFit === 'contain' };
+  const rect = splashRect(naturalSize(image), canvas, framing), gaps = edgeGaps(naturalSize(image), canvas, framing);
+  // The image element crops the picture, and its open edges fade out.
+  const picture = document.createElement('canvas');
+  picture.width = Math.round(canvas.width * zoom / 100);
+  picture.height = Math.round(canvas.height * zoom / 100);
+  const layer = picture.getContext('2d');
+  const offsetX = canvas.width * left / 100, offsetY = canvas.height * parseFloat(image.style.top) / 100;
+  layer.drawImage(image, rect.left - offsetX, rect.top - offsetY, rect.width, rect.height);
+  layer.globalCompositeOperation = 'destination-in';
+  for (const [gap, endX, endY] of [[gaps.x, picture.width, 0], [gaps.y, 0, picture.height]]) {
+    if (!gap.before && !gap.after) continue;
+    const mask = layer.createLinearGradient(0, 0, endX, endY);
+    for (const [position, alpha] of edgeStops(gap)) mask.addColorStop(Math.min(1, Math.max(0, position)), `rgba(0, 0, 0, ${alpha})`);
+    layer.fillStyle = mask;
+    layer.fillRect(0, 0, picture.width, picture.height);
+  }
+  context.drawImage(picture, offsetX, offsetY);
+  applyFades(context, canvas, style, softFade);
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
   frame.style.maskImage = 'none';
   frame.replaceChildren(canvas);

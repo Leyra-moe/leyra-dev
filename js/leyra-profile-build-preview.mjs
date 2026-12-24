@@ -1,5 +1,5 @@
-import { personalCard } from './personal-card.mjs?v=20261224.weapon-details';
-import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.standard-color';
+import { personalCard } from './personal-card.mjs?v=20261224.art-move';
+import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.art-move';
 
 import { buildCardSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 

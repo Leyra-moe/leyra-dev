@@ -1,6 +1,6 @@
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { artistName, defaultFraming, dragSplash, imageDataUrl, imageFromClipboard, maxZoom, naturalSize, normalizeImage,
-  readSplash, readStandard, sampleStops, showSplash, splashKey, standardSource, standardStops, useStore, writeStandard, zoomSplash } from './card-local-splash.mjs?v=20261224.standard-color';
+  readSplash, readStandard, sampleStops, showSplash, splashKey, standardSource, standardStops, useStore, writeStandard, zoomSplash } from './card-local-splash.mjs?v=20261224.art-move';
 
 const toggle = (attributes, label) => `<label class="card-editor-toggle"><span>${label}</span><input type="checkbox" role="switch" ${attributes}></label>`;
 export function cardEditorMarkup(settings) {
@@ -194,9 +194,9 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
     if (points.length > 1 && start.distance > 10) {
       next = zoomSplash(naturalSize(current), size, next, next.zoom * Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) / start.distance);
     }
-    const { x, y, zoom: scale } = dragSplash(naturalSize(current), size, next, to.x - from.x, to.y - from.y);
+    const { x, y, shift, zoom: scale } = dragSplash(naturalSize(current), size, next, to.x - from.x, to.y - from.y);
     surface.toggleAttribute('data-moved', true);
-    update({ x, y, zoom: scale });
+    update({ x, y, shift, zoom: scale });
   };
   const end = event => {
     if (!pointers.delete(event.pointerId)) return;
@@ -323,7 +323,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
   zoom.addEventListener('change', () => void flush());
   find('art-zoom-out').addEventListener('click', () => setZoom((selected?.zoom ?? 100) - 10));
   find('art-zoom-in').addEventListener('click', () => setZoom((selected?.zoom ?? 100) + 10));
-  whole.addEventListener('click', () => update({ x: 50, y: 50, zoom: 100, whole: !selected?.whole,
+  whole.addEventListener('click', () => update({ x: 50, y: 50, zoom: 100, shift: 0, whole: !selected?.whole,
     ...(selected?.whole ? defaultFraming(naturalSize(image())) : {}) }));
   find('art-center').addEventListener('click', () => update(defaultFraming(naturalSize(image()))));
   adaptive.addEventListener('change', () => {
