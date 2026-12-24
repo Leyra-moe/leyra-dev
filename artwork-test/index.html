@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ibb.co https://enka.network; connect-src 'self' https://api.imgbb.com https://i.ibb.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<base href="../"><title>Leyra Dev · Public Artwork test</title>
+<link rel="stylesheet" href="assets/leyra.css"><link rel="stylesheet" href="assets/build-card.css"><link rel="stylesheet" href="assets/mobile.css"><link rel="stylesheet" href="artwork-test/test.css">
+</head><body><main class="art-test">
+<header><div class="art-brand"><img src="assets/leyra.svg" alt=""> Leyra<span>DEV · SANDBOX</span></div><h1>Public Artwork</h1><p>Test two independent Arlecchino builds. No real Leyra accounts or production records are used.</p></header>
+<section class="art-panel" aria-label="Test controls">
+<div class="art-controls"><label>Act as <select id="actor"><option value="a">Traveler A · owner</option><option value="b">Traveler B · owner</option><option value="visitor">Visitor · read only</option></select></label><span id="identity-note" role="status">Only your own test build can be edited.</span></div>
+<div id="editor" class="art-editor">
+<label>Choose a test artwork <input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Artist credit (optional)<input id="credit" maxlength="80" placeholder="Artist name"></label>
+<label>Position <input id="position" type="range" min="0" max="100" value="50"></label>
+<label>Zoom <input id="zoom" type="range" min="100" max="180" value="100"></label>
+<label class="toggle"><input id="public" type="checkbox"> Show artwork publicly</label>
+<p class="art-help">Private is the default. In simulation mode your test state stays in this tab. The visitor view simulates a fresh reader.</p>
+<details id="host-details"><summary>Real ImgBB upload (optional)</summary><p>Use a disposable test image, not personal or copyrighted artwork. This sends the selected image to ImgBB, with a 10-minute expiration. The API key remains in this page's memory and is never part of a shared link. Manual deletion may be required.</p><label>Test API key <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your own test key"></label></details>
+<div class="art-actions"><button type="button" class="button" id="save">Save test artwork</button><button type="button" class="button" id="remove">Remove artwork</button></div>
+<p id="status" role="status" aria-live="polite"></p><div id="share" hidden><label>Temporary visitor test link <input id="share-url" readonly></label><p class="art-help">This link contains only the public image URL and test build ID. It is not a permanent public profile.</p><a id="open-share" target="_blank" rel="noopener noreferrer">Open visitor link</a> · <a id="delete-host" target="_blank" rel="noopener noreferrer" hidden>Delete on ImgBB</a></div>
+</div></section>
+<section class="art-grid" aria-label="Example builds"><article data-owner="a"><div class="art-card-caption"><strong>Traveler A</strong><span>Test UID 700000001</span><em data-state="a"></em></div><div class="art-card" id="card-a"></div></article><article data-owner="b"><div class="art-card-caption"><strong>Traveler B</strong><span>Test UID 700000002</span><em data-state="b"></em></div><div class="art-card" id="card-b"></div></article></section>
+<p class="art-help">Dev experiment only. Actual public storage and real account authorization are not connected.</p></main><script type="module" src="artwork-test/test.mjs"></script></body></html>
