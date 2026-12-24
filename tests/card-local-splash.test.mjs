@@ -152,7 +152,7 @@ test('adaptive color of the standard artwork is off until chosen and never loads
   const editor = readFileSync(new URL('../js/card-editor.mjs', import.meta.url), 'utf8');
   const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
   assert.match(editor, /adaptive\.checked = custom \? selected\.adaptive : Boolean\(standard\)/);
-  assert.match(local, /stops: sampleStops\(image, framing\), adaptive: true \};/); // Every newly chosen image starts with it on.
+  assert.match(local, /stops: sampleStops\(image, framing\), sampling, adaptive: true \};/); // Every newly chosen image starts with it on.
   const paint = local.slice(local.indexOf('export async function paintLocalSplash'));
   assert.match(paint, /readStandard\(key\)/);
   assert.doesNotMatch(paint, /standardStops/);

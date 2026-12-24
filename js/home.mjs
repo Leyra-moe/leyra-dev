@@ -1,6 +1,6 @@
 import { motionPreference, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261206.release-v2';
-import { escapeText as e } from './views.mjs?v=20261224.whole-percent';
+import { escapeText as e } from './views.mjs?v=20261224.vivid-color';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.build-card-release';

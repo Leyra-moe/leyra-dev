@@ -1,4 +1,4 @@
-import { artworkTone } from './card-tone.mjs?v=20261224.standard-color';
+import { artworkTone } from './card-tone.mjs?v=20261224.vivid-color';
 
 // Only browser-local image blobs are used here. No account, backup, or network API.
 const rasterTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -139,7 +139,7 @@ export function artworkStops(pixels, width) {
         if (alpha < .1) continue;
         const rgb = [pixels[index], pixels[index + 1], pixels[index + 2]];
         const max = Math.max(...rgb);
-        const weight = alpha * (.06 + (max - Math.min(...rgb)) / 255) * (x > width * .55 ? 1.6 : .7) * (max < 28 ? .3 : 1);
+        const weight = alpha * (.03 + ((max - Math.min(...rgb)) / 255) ** 2) * (x > width * .55 ? 1.6 : .7) * (max < 28 ? .3 : 1);
         for (let channel = 0; channel < 3; channel++) sums[channel] += rgb[channel] * weight;
         total += weight;
       }
@@ -165,6 +165,8 @@ export function sampleStops(image, framing, size = { width: 3, height: 2 }) {
     return artworkStops(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width);
   } catch { return null; }
 }
+// Raised when the way colors are picked changes, so saved artwork is sampled again.
+const sampling = 2;
 const isHexColor = color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color);
 const validStops = stops => Array.isArray(stops) && stops.length === artworkRows && stops.every(isHexColor) ? stops : null;
 function paintStops(card, stops) {
@@ -216,7 +218,7 @@ export async function normalizeImage(file) {
     const framing = defaultFraming(canvas);
     const blob = await new Promise((resolve, reject) => canvas.toBlob(
       blob => blob ? resolve(blob) : reject(new Error('This image could not be saved.')), 'image/webp', .94));
-    return { blob, version: 2, ...framing, stops: sampleStops(image, framing), adaptive: true };
+    return { blob, version: 2, ...framing, stops: sampleStops(image, framing), sampling, adaptive: true };
   } finally { URL.revokeObjectURL(src); }
 }
 
@@ -265,7 +267,7 @@ export async function readSplash(key) {
   try { await image.decode(); } catch { return null; }
   const framing = splashFraming(stored, naturalSize(image));
   return { blob, version: 2, ...framing, adaptive: stored.adaptive !== false,
-    stops: validStops(stored.stops) ?? sampleStops(image, framing), artist: artistName(stored.artist), src };
+    sampling, stops: (stored.sampling === sampling && validStops(stored.stops)) || sampleStops(image, framing), artist: artistName(stored.artist), src };
 }
 
 // Where the image does not reach the edge of the art area, it fades out: a complete image into its blurred copy,

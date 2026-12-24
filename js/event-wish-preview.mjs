@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261224.whole-percent';
+import { rankingDetail } from './game-database.mjs?v=20261224.vivid-color';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 
 export function connectEventWishPreview(page) {

@@ -5,7 +5,7 @@ import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261224.whole-percent';
+import { showcasePortrait } from './personal-card.mjs?v=20261224.vivid-color';
 // Scores are calculated by the server with scoring v2 (js/scoring-v2.mjs).
 const builtInPreviews = [
   ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],

@@ -28,7 +28,7 @@ export function toneColor(hex, { base, share = 0, chroma, limit }) {
   const factor = strength > 0 ? Math.min(limit, strength * chroma) / strength : 0;
   return toHex([base + L * share, a * factor, b * factor]);
 }
-export const artworkTone = hex => toneColor(hex, { base:.25, share:.14, chroma:1.05, limit:.095 });
+export const artworkTone = hex => toneColor(hex, { base:.25, share:.16, chroma:1.35, limit:.13 });
 // Without own artwork the element color runs down the card.
 export const elementTones = shade => [
   { base:.37, chroma:1.05, limit:.12 }, { base:.35, chroma:1.02, limit:.115 }, { base:.33, chroma:1, limit:.11 },

@@ -1,6 +1,6 @@
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { artistName, defaultFraming, dragSplash, imageDataUrl, imageFromClipboard, maxZoom, naturalSize, normalizeImage,
-  readSplash, readStandard, sampleStops, showSplash, splashKey, standardSource, standardStops, useStore, writeStandard, zoomSplash } from './card-local-splash.mjs?v=20261224.art-move';
+  readSplash, readStandard, sampleStops, showSplash, splashKey, standardSource, standardStops, useStore, writeStandard, zoomSplash } from './card-local-splash.mjs?v=20261224.vivid-color';
 
 const toggle = (attributes, label) => `<label class="card-editor-toggle"><span>${label}</span><input type="checkbox" role="switch" ${attributes}></label>`;
 export function cardEditorMarkup(settings) {
