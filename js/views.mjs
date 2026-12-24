@@ -131,6 +131,14 @@ function showcaseShelves(demo, { loading, favoriteCount, recentCount }) {
   };
 }
 
+// Three small sample profiles: namecard, avatar and medals, without a name or values.
+function showcaseHeroCards() {
+  const medals = ['Spiral_Abyss', 'Imaginarium_Theater', 'Stygian_Onslaught', 'Achievement']
+    .map(name => `<img src="assets/icons/profile/Icon_Profile_${name}.webp" width="26" height="26" alt="" decoding="async" draggable="false">`).join('');
+  const card = ([namecard, avatar]) => `<div class="showcase-hero-card"><img class="showcase-hero-card-art" src="assets/home/namecards/${namecard}.webp" width="840" height="400" alt="" decoding="async" draggable="false"><img class="showcase-hero-card-avatar" src="assets/database-rotation/${avatar}-icon.webp" width="62" height="62" alt="" decoding="async" draggable="false"><i></i><span>${medals}</span></div>`;
+  return `<div class="showcase-hero-cards" aria-hidden="true">${[['hu-tao', 'mavuika'], ['neuvillette', 'furina'], ['columbina', 'columbina']].map(card).join('')}</div>`;
+}
+
 export function players({ demo = false, demoAvailable = false, favoritesTab = false, loading = false, favoriteCount = 0, recentCount = 0, playerDirectoryEnabled = true } = {}) {
   const browseDirectory = playerDirectoryEnabled && !favoritesTab;
   const overview = demoAvailable && !demo ? '#players?view=live' : '#players';
@@ -144,8 +152,7 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
   const resultPanel = `<div id="player-results" aria-live="polite"${browseDirectory ? '' : ' hidden'}>${browseDirectory ? showcaseResultSkeleton({ demo }) : ''}</div>`;
   return `${tabs}<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
     <section class="showcase-directory-hero showcase-hero-v2" aria-labelledby="showcase-directory-title">
-      <img class="showcase-hero-scene" src="assets/home/official-fontaine-800.webp" alt="" decoding="async" draggable="false">
-      <img class="showcase-hero-character" src="assets/home/hero/fontaine.webp" srcset="assets/home/hero/fontaine-480.webp 485w, assets/home/hero/fontaine.webp 930w" sizes="(max-width:600px) 340px, 600px" width="930" height="920" alt="" decoding="async" draggable="false">
+      ${showcaseHeroCards()}
       <div class="showcase-hero-main">
         <div class="showcase-directory-intro"><span class="eyebrow">Genshin Impact</span>
         <h1 id="showcase-directory-title">Showcases</h1>
