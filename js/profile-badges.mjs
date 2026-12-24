@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261224.card-editor';
+import { icon } from './icons.mjs?v=20261224.standard-color';
 
 export const badgeTones = Object.freeze(['purple','blue','gold','green']);
 export const badgeIcons = Object.freeze(['star','heart','trophy','spark']);

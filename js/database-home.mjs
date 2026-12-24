@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261224.card-editor';
+import { icon } from './icons.mjs?v=20261224.standard-color';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { leyraCatalogue, lookupKey } from './leyra-catalogue-preview.mjs?v=20261219.leyra-dev';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';

@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.card-editor';
+import { escapeText as e } from './views.mjs?v=20261224.standard-color';
 
 export function connectAnnouncementsAdmin(root, api, active) {
   const request = (operation, data = {}) => api('admin',{ section:'announcements',operation,...data });

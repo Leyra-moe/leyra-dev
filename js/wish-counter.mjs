@@ -1,8 +1,8 @@
 import { wishItemDetails } from './wish-item-identity.mjs?v=20261208.wish-names';
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261221.dev-wish-tracker';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-names';
-import { escapeText as e } from './views.mjs?v=20261224.card-editor';
-import { icon } from './icons.mjs?v=20261224.card-editor';
+import { escapeText as e } from './views.mjs?v=20261224.standard-color';
+import { icon } from './icons.mjs?v=20261224.standard-color';
 import { api } from './api.mjs?v=20261215.one-version';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { regionLabel, uidRegion } from './regions.mjs';
@@ -15,7 +15,7 @@ import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
 import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
 import { wishItemPortrait } from './wish-item-portraits.mjs?v=20261208.beta-main';
-import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261224.card-editor';
+import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261224.standard-color';
 import { fiftyFiftyBanner, fiftyFiftyResults, fiftyFiftySummary } from './wish-fifty.mjs?v=20261221.wish-fifty';
 
 function downloadWishJson(snapshot, filename) {

@@ -2,7 +2,7 @@ import { api, demoActive, demoAvailable, resetDemo, setDemoSignedIn } from './ap
 import { demoOwner } from './demo-owner.mjs?v=20261221.showcase-refresh-demo';
 import { connectAccountMenu } from './account-menu.mjs?v=20261221.moe-texts';
 import { canOpenGuideStudio, currentGuideActor } from './guide-access.mjs?v=20261218.studio-draft-import';
-import { icon } from './icons.mjs?v=20261224.card-editor';
+import { icon } from './icons.mjs?v=20261224.standard-color';
 
 export let suggestedProfileAvatar;
 export let accountSettings;

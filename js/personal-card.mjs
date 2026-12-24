@@ -1,10 +1,10 @@
 import { isDevPreview } from './dev-host.mjs';
-import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261224.card-editor';
+import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261224.standard-color';
 import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { icon } from './icons.mjs?v=20261224.card-editor';
-import { elementTones } from './card-tone.mjs?v=20261224.card-editor';
+import { icon } from './icons.mjs?v=20261224.standard-color';
+import { elementTones } from './card-tone.mjs?v=20261224.standard-color';
 import { boardWeights, cardRankingTitle, focusStat, isUsefulStat } from './card-stat-focus.mjs?v=20261224.build-card';
 
 const themes = {
