@@ -232,7 +232,7 @@
     #content .personal-card .card-artifact {
       border: 1px solid #ffffff35;
       border-radius: .6rem;
-      background: linear-gradient(150deg,#101019ed,color-mix(in srgb,var(--card-base) 70%,#101019));
+      background: #0a07127a;
     }
     #content .personal-card .card-artifact:has(.card-artifact-cv[data-rating]) {
       border-color: var(--artifact-cv-color, #ffffff35);
@@ -333,7 +333,7 @@
       overflow: hidden;
       border: 1px solid #ffffff20;
       border-radius: .6rem;
-      background: #10101859;
+      background: #0a071259;
     }
     #content .personal-card .card-weapon[data-build-weapon] > :is(.card-weapon-art, .card-weapon-info) { display: contents; }
     #content .personal-card .card-weapon[data-build-weapon] .card-weapon-icon { position: absolute; inset: 50% auto auto 4px; width: 98px; height: 98px; translate: 0 -50%; }

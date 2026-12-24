@@ -1,7 +1,7 @@
 import { motionPreference, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261206.release-v2';
-import { escapeText as e } from './views.mjs?v=20261224.build-card';
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { escapeText as e } from './views.mjs?v=20261224.card-editor';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261207.build-card-release';
 import { connectHomeLive } from './home-live.mjs?v=20261221.moe-texts';

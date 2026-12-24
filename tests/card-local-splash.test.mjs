@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { artworkColor, artworkPalette, artworkSpectrum, imageFromClipboard, splashKey, splashPosition, splashPan, splashDragPosition, splashTransform, splashMaskStops } from '../js/card-local-splash.mjs';
+import { artworkColor, artworkStops, defaultFraming, dragSplash, imageFromClipboard, splashFraming, splashKey, splashRect, wholeFade, zoomSplash } from '../js/card-local-splash.mjs';
+import { artworkTone, elementTones } from '../js/card-tone.mjs';
+import { cardEditorMarkup } from '../js/card-editor.mjs';
 
 test('local artwork is keyed by character, independent of player or build', () => {
   assert.equal(splashKey({characterId:'c-10000014',id:'b-first'}), splashKey({characterId:10000014,id:'b-second'}));
@@ -15,6 +17,8 @@ test('custom artwork uses isolated browser storage and is painted before PNG ima
   const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
   assert.match(local, /indexedDB\.open\('leyra-custom-splasharts'/);
+  const editor = readFileSync(new URL('../js/card-editor.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(editor, /\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage)\b/);
   assert.doesNotMatch(local, /\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage)\b/);
   const generate = card.slice(card.indexOf('export async function downloadCard'));
   assert.ok(generate.indexOf('await paintLocalSplash(frame, build)') >= 0);
@@ -33,61 +37,9 @@ test('clipboard accepts an image file without interpreting copied links or HTML'
   assert.equal(imageFromClipboard({ files: [gif] }), gif); // Normal validation shows the supported formats.
 });
 
-test('legacy cover crop retains its stored position and clamps invalid values', () => {
-  assert.deepEqual(splashPosition(new Blob()), { x: 50, y: 40 });
-  assert.deepEqual(splashPosition({ x: -72, y: 1000 }), { x: 0, y: 100 });
-  assert.deepEqual(splashPosition({ x: Infinity, y: '50' }), { x: 50, y: 40 });
-  assert.deepEqual(splashPosition({ x: 34.8, y: 15.2 }), { x: 35, y: 15 });
-});
-
 test('adaptive artwork tint samples visible pixels and ignores transparent pixels', () => {
   assert.equal(artworkColor(new Uint8ClampedArray([255, 0, 0, 0])), null);
   assert.equal(artworkColor(new Uint8ClampedArray([255, 0, 0, 0, 23, 45, 205, 255])), '#172dcd');
-});
-
-test('artwork adjustments autosave locally and keep their controls visible', () => {
-  const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
-  const app = readFileSync(new URL('../js/app.mjs', import.meta.url), 'utf8');
-  assert.match(local, /const paintDraft = \(\) => container\.open && selected\s*\? paintCard/);
-  assert.match(local, /return writeArtwork\(artwork\)\.then/);
-  assert.match(local, /setTimeout\(flushAdjustments, 350\)/);
-  assert.match(local, /addEventListener\('close', \(\) => void flushAdjustments\(\)\)/);
-  assert.match(app, /await splashEditor\?\.flushAdjustments\(\);/);
-  assert.doesNotMatch(local, /<details class="card-art-position"|data-art-save/);
-});
-
-test('adaptive background keeps distinct hues from different regions', () => {
-  const rgb = new Uint8ClampedArray([240, 32, 24, 255, 24, 160, 60, 255, 24, 32, 240, 255]);
-  assert.deepEqual(artworkPalette(rgb, 1), ['#f02018', '#18a03c', '#1820f0']);
-  assert.equal(artworkPalette(new Uint8ClampedArray(12), 1), null);
-  const partial = new Uint8ClampedArray([200, 30, 30, 255, 0, 0, 0, 0, 24, 32, 240, 255]);
-  assert.deepEqual(artworkPalette(partial, 1), ['#c81e1e', '#c81e1e', '#1820f0']);
-});
-
-test('wide custom art layers and the vertical tail share their crop and render in PNG fallback', () => {
-  const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
-  const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
-  // Foreground and tail share the chosen crop; the blurred bleed stays a neutral, unpanned fill.
-  assert.match(local, /current\.style\.objectPosition = tail\.style\.objectPosition = position/);
-  assert.match(local, /bleed\.style\.objectPosition = '50% 40%';\s*paintFraming\(bleed, \{panX:0,panY:0,zoom:100,fit:false\}\)/);
-  assert.match(card, /querySelectorAll\('\.card-splash'\)\]\.map\(rasterizeSplash\)/);
-  assert.match(css, /\.card-character--wide-art > \.card-splash--bleed \{/);
-});
-
-test('adaptive background samples both sides and retains meaningful accent colors', () => {
-  const clean = new Uint8ClampedArray([
-    240, 32, 24, 255, 24, 160, 60, 255,
-    24, 32, 240, 255, 220, 32, 186, 255,
-    208, 98, 12, 255, 16, 170, 192, 255,
-  ]);
-  assert.deepEqual(artworkSpectrum(clean, 2), ['#f02018','#18a03c','#1820f0','#dc20ba','#d0620c','#10aac0']);
-  const withAccent = new Uint8ClampedArray([
-    240, 32, 24, 255, 240, 32, 24, 255, 240, 32, 24, 255, 225, 210, 16, 255,
-    24, 32, 240, 255, 24, 32, 240, 255, 220, 32, 186, 255, 220, 32, 186, 255,
-    208, 98, 12, 255, 208, 98, 12, 255, 16, 170, 192, 255, 16, 170, 192, 255,
-  ]);
-  assert.equal(artworkSpectrum(withAccent, 4)[1], '#e1d210');
 });
 
 test('changing Build Card visibility patches only metadata and CV, never the mounted artwork', () => {
@@ -108,50 +60,76 @@ test('artifact tiles show the whole piece with its main stat below, on the page 
   assert.doesNotMatch(css, /img\.card-artifact-icon/);
 });
 
-test('frame-relative pan works on both axes with no crop overflow', () => {
-  const start = { px: 20, py: 25, panX: 0, panY: 0 };
-  const size = { width: 200, height: 100 };
-  assert.deepEqual(splashDragPosition(start,{clientX:35,clientY:45},size),{panX:7.5,panY:20});
-  assert.deepEqual(splashDragPosition(start,{clientX:140,clientY:-45},size),{panX:50,panY:-50});
-  assert.deepEqual(splashDragPosition(start,{clientX:240,clientY:-100},size),{panX:50,panY:-50});
-  assert.deepEqual(splashPan({x:20,y:90}),{panX:0,panY:0});
-  assert.deepEqual(splashPan({panX:Infinity,panY:'0'}),{panX:0,panY:0});
-});
+const wide = { width: 1600, height: 800 }, tall = { width: 600, height: 1200 }, frame = { width: 600, height: 400 };
+const near = (value, expected) => assert.ok(Math.abs(value - expected) < .6, `${value} is not ${expected}`);
 
-test('same normalized pan is painted on preview, live artwork and exported layers', () => {
-  const draft = {x: 43,y: 60,panX: -42.25,panY: 26.4};
-  assert.equal(splashTransform({...draft,zoom:100}),'translate(-42.2%, 26.4%)');
-  assert.equal(splashTransform({x:43,y:60,zoom:100}),'');
-  assert.equal(splashTransform(draft),'translate(-42.2%, 26.4%) scale(1.1)');
-  const local = readFileSync(new URL('../js/card-local-splash.mjs', import.meta.url), 'utf8');
-  const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
-  // Preview, foreground and tail all go through paintFraming, which applies splashTransform.
-  assert.match(local, /function paintFraming\(image, value\) \{[\s\S]*?image\.style\.transform = splashTransform\(value\)/);
-  assert.match(local, /paintFraming\(preview, draft\)/);
-  assert.match(local, /const y = layer === tail \? panY \/ 1\.18 : panY;[\s\S]*?paintFraming\(layer, \{ \.\.\.artwork, panY: y/);
-  assert.match(card, /await paintLocalSplash\(frame, build\)/);
-  assert.match(card, /const snapshot = frame\.cloneNode\(true\)/);
-  // The PNG bitmap already contains the zoom, so export keeps only the pan (or none when the crop is feathered).
-  const raster = card.slice(card.indexOf('async function rasterizeSplash'));
-  assert.match(raster, /image\.style\.transform = feather \? 'none' : `translate\(\$\{get\('pan-x'\) \|\| 0\}%, \$\{get\('pan-y'\) \|\| 0\}%\)`/);
-  assert.doesNotMatch(raster, /image\.style\.transform = [^\n]*scale\(/);
+test('own artwork fills the art area by default; tall images keep the face side', () => {
+  assert.deepEqual(defaultFraming(wide), { x: 50, y: 30, zoom: 100, whole: false });
+  assert.equal(defaultFraming(tall).y, 13);
+  for (const image of [wide, tall]) {
+    const rect = splashRect(image, frame, defaultFraming(image));
+    assert.ok(rect.width >= frame.width && rect.height >= frame.height);
+    assert.ok(rect.left <= 0 && rect.top <= 0 && rect.left + rect.width >= frame.width && rect.top + rect.height >= frame.height);
+  }
+  assert.equal(splashRect({ width: 0, height: 5 }, frame, defaultFraming(wide)), null);
 });
-
-test('pan compensation keeps both fades anchored and clamps stops for Canvas', () => {
-  const horizontal = splashMaskStops({start:73,end:98,pan:30,caps:[90,100]});
-  assert.deepEqual(horizontal, [[0,1],[.43,1],[.68,0],[1,0]]);
-  assert.deepEqual(splashMaskStops({start:73,end:98,pan:-50,caps:[90,100]}), [[0,1],[.9,1],[1,0]]);
-  assert.deepEqual(splashMaskStops({start:88,end:100,pan:25,caps:[92,100]}), [[0,1],[.63,1],[.75,0],[1,0]]);
-  assert.deepEqual(splashMaskStops({start:80,end:99,riseStart:61,riseEnd:77,pan:-50,caps:[90,100]}), [[0,0],[1,0]]);
-  const croppedRise = splashMaskStops({start:29,end:72,riseStart:5,riseEnd:20,pan:15,caps:[90,100]});
-  assert.ok(Math.abs(croppedRise[0][1] - 2/3) < 1e-10);
-  assert.deepEqual(croppedRise.slice(1),[[.05,1],[.14,1],[.57,0],[1,0]]);
+test('stored framing is validated, and artwork from the previous editor starts at the default', () => {
+  assert.deepEqual(splashFraming({ x: 50, y: 40, zoom: 180, fit: true }, wide), defaultFraming(wide));
+  assert.deepEqual(splashFraming({ version: 2, x: -4, y: 700, zoom: 9000, whole: 'yes' }, wide), { x: 0, y: 100, zoom: 300, whole: false });
+  assert.deepEqual(splashFraming({ version: 2, x: 12.34, y: NaN, zoom: 140, whole: true }, tall), { x: 12.3, y: 13, zoom: 140, whole: true });
 });
-
-test('the card and canvas export apply the vertical fade behind artifacts', () => {
-  const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
-  const card = readFileSync(new URL('../js/card.mjs', import.meta.url), 'utf8');
-  assert.match(css, /mask-image: var\(--splash-horizontal-mask\), var\(--splash-vertical-mask\)/);
-  assert.match(css, /\.card-splash--tail \{\s*display: block;\s*height: 118%/);
-  assert.match(card, /applyMask\(vertical,0,canvas\.height\)/);
+test('dragging follows the pointer and never opens a gap', () => {
+  const start = { x: 50, y: 30, zoom: 100, whole: false };
+  const before = splashRect(wide, frame, start), moved = dragSplash(wide, frame, start, 40, 25);
+  near(splashRect(wide, frame, moved).left - before.left, 40);
+  assert.equal(moved.y, 30); // No spare height at this zoom.
+  assert.equal(dragSplash(wide, frame, start, 5000, 0).x, 0);
+  assert.equal(dragSplash(wide, frame, start, -5000, 0).x, 100);
+  const zoomed = { ...start, zoom: 200 };
+  near(splashRect(wide, frame, dragSplash(wide, frame, zoomed, 0, -50)).top - splashRect(wide, frame, zoomed).top, -50);
+});
+test('zoom keeps the middle of the art area in place', () => {
+  const start = { x: 30, y: 60, zoom: 120, whole: false }, next = zoomSplash(wide, frame, start, 190);
+  const middle = framing => { const rect = splashRect(wide, frame, framing); return [(300 - rect.left) / rect.width, (200 - rect.top) / rect.height]; };
+  middle(start).forEach((value, index) => assert.ok(Math.abs(value - middle(next)[index]) < .002));
+  assert.equal(zoomSplash(wide, frame, start, 5).zoom, 100);
+});
+test('the whole image fades only at edges that do not reach the art area', () => {
+  const fade = wholeFade(tall, frame, { x: 50, y: 50, zoom: 100, whole: true });
+  near(fade.x * 100, 33.3);
+  assert.equal(fade.y, null);
+  assert.equal(wholeFade(tall, frame, defaultFraming(tall)), null);
+});
+test('adaptive color follows the artwork from top to bottom', () => {
+  const rows = [[232, 53, 56], [232, 53, 56], [40, 200, 90], [41, 101, 220], [41, 101, 220]];
+  const pixels = Uint8ClampedArray.from(rows.flatMap(color => Array(10).fill([...color, 255]).flat()));
+  assert.deepEqual(artworkStops(pixels, 10), ['#e83538', '#e83538', '#28c85a', '#2965dc', '#2965dc']);
+  assert.equal(artworkStops(new Uint8ClampedArray(200), 10), null);
+});
+test('card tones stay dark enough for light text and keep the hue', () => {
+  const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    .reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
+  const gold = luminance('#ffd98c');
+  for (const color of ['#ffffff', '#ffd000', '#00ffcc', '#f02018', '#1820f0', '#101010', '#8f8f8f']) {
+    const tone = artworkTone(color);
+    assert.match(tone, /^#[0-9a-f]{6}$/);
+    assert.ok((gold + .05) / (luminance(tone) + .05) >= 4.5, `${color} becomes ${tone}`);
+  }
+  for (const shade of ['#257963', '#97642a', '#7546a4', '#5b7d29', '#2876aa', '#9d263c', '#285c94']) {
+    for (const tone of elementTones(shade)) assert.ok((gold + .05) / (luminance(tone) + .05) >= 4.5, `${shade} becomes ${tone}`);
+  }
+});
+test('the editor is part of the page, saves by itself and names every control', () => {
+  const html = cardEditorMarkup({ showUid: false });
+  assert.match(html, /<section id="card-settings"[^>]*hidden>/);
+  assert.doesNotMatch(html, /<dialog/);
+  assert.match(html, /name="showName" checked/);
+  assert.match(html, /name="showUid">/);
+  for (const [, attributes, content] of html.matchAll(/<button([^>]*)>([^]*?)<\/button>/g)) {
+    assert.ok(/aria-label=/.test(attributes) || content.replace(/<[^>]+>/g, '').trim(), attributes);
+  }
+  const editor = readFileSync(new URL('../js/card-editor.mjs', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.mjs', import.meta.url), 'utf8');
+  assert.match(editor, /saveTimer = setTimeout\(flush, 400\)/);
+  assert.match(app, /await splashEditor\?\.flushAdjustments\(\);/);
 });

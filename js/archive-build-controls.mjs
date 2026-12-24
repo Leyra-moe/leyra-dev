@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 
 const buildId = /^b-[0-9a-f]{32}$/;
 

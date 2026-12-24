@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 
 // One banner for the Database hub and its catalogues: copy on a calm surface,
 // a Teyvat landscape on the right that fades into it (same look as Home and UID pages).

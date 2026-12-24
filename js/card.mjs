@@ -1,13 +1,13 @@
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261224.build-card';
+import { personalCard } from './personal-card.mjs?v=20261224.card-editor';
 import { fillBuildCardWeapons } from './game-database.mjs?v=20261224.build-card';
 
-import { paintLocalSplash, setWideSplashExtent, splashMaskStops } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
+import { naturalSize, paintLocalSplash, refreshArtFrame, splashRect } from './card-local-splash.mjs?v=20261224.card-editor';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261224.weapon-left', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261224.card-editor', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -75,7 +75,7 @@ async function inlineLogo(response) {
 }
 
 async function inlineImage(image) {
-  if (image.classList.contains('card-splash--custom') && /^data:image\/(?:png|jpeg|webp);base64,/i.test(image.getAttribute('src') ?? '')) return;
+  if (image.matches('.card-art-frame > img') && /^data:image\/(?:png|jpeg|webp);base64,/i.test(image.getAttribute('src') ?? '')) return;
   if (image.classList.contains('card-footer-brand')) return;
   if (image.getAttribute('src') === 'assets/leyra.svg') {
     try {
@@ -225,7 +225,7 @@ export async function downloadCard(build, settings) {
   document.body.append(frame);
   try {
     await Promise.all([...frame.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
-    setWideSplashExtent(frame.querySelector('.card-splash--custom:not(.card-splash--bleed,.card-splash--tail)'));
+    refreshArtFrame(frame);
     fitWeaponTitles(frame);
     const height = Math.ceil(frame.getBoundingClientRect().height);
     let png;
@@ -236,6 +236,7 @@ export async function downloadCard(build, settings) {
       // Explicit stacking keeps the splash above the card background in the canvas renderer.
       frame.querySelector('.card-character').style.zIndex = '0';
       await Promise.all([...frame.querySelectorAll('.card-splash')].map(rasterizeSplash));
+      for (const art of frame.querySelectorAll('.card-art-frame')) rasterizeArtFrame(art);
       const canvas = await renderCanvas(frame, {
         width, height, scale: 2, windowWidth: width, backgroundColor: null, logging: false,
       });
@@ -253,79 +254,63 @@ export async function downloadCard(build, settings) {
   }
 }
 
-// The canvas fallback does not paint CSS masks. Bake the desktop crop and fade into its bitmap.
-async function rasterizeSplash(image) {
-  if (!image) return;
-  await image.decode();
-  const style = getComputedStyle(image);
-  const rect = image.getBoundingClientRect();
-  const zoom = Number(style.getPropertyValue('--splash-zoom')) || 1;
-  const boxWidth = rect.width / zoom, boxHeight = rect.height / zoom;
-  if (boxWidth <= 0 || boxHeight <= 0) return;
-  const [positionX, positionY] = style.objectPosition.split(' ').map(value => parseFloat(value) / 100);
-  const get = name => parseFloat(style.getPropertyValue('--splash-' + name));
-  const custom = image.classList.contains('card-splash--custom');
-  const feather = image.dataset.artFeather ? JSON.parse(image.dataset.artFeather) : null;
-  const horizontal = splashMaskStops({start:get('fade-start'),end:get('fade-end'),
-    riseStart:get('fade-in-start'),riseEnd:get('fade-in-end'),
-    pan:custom ? get('pan-x') || 0 : 0,caps:custom ? [90,100] : undefined});
-  const vertical = splashMaskStops({start:get('floor-start'),end:get('floor-end'),
-    riseStart:get('rise-start'),riseEnd:get('rise-end'),
-    pan:get('pan-y') || 0,caps:[92,100]});
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(boxWidth * 2);
-  canvas.height = Math.ceil(boxHeight * 2);
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas unavailable');
-  const fit = style.objectFit === 'contain' ? Math.min : Math.max;
-  const scale = fit(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
-  const artWidth = image.naturalWidth * scale;
-  const artHeight = image.naturalHeight * scale;
-  if (image.classList.contains('card-splash--bleed')) {
-    if ('filter' in context) context.filter = 'blur(24px) brightness(.52)';
-    else context.globalAlpha = .52;
-  } else if (image.classList.contains('card-splash--tail')) {
-    if ('filter' in context) context.filter = 'blur(14px) brightness(.66)';
-    else context.globalAlpha = .66;
-  }
-  context.save();
-  if (feather) context.translate(canvas.width * (get('pan-x') || 0) / 100, canvas.height * (get('pan-y') || 0) / 100);
-  context.translate(canvas.width / 2, canvas.height / 2);
-  context.scale(zoom, zoom);
-  context.translate(-canvas.width / 2, -canvas.height / 2);
-  context.drawImage(image, (canvas.width - artWidth) * positionX, (canvas.height - artHeight) * positionY, artWidth, artHeight);
-  context.restore();
-  if ('filter' in context) context.filter = 'none';
-  context.globalAlpha = 1;
+const maskShare = (style, name) => parseFloat(style.getPropertyValue(name)) / 100;
+function applyFades(context, canvas, style) {
   context.globalCompositeOperation = 'destination-in';
-  function applyMask(stops, x, y) {
+  for (const [axis, x, y] of [['x', canvas.width, 0], ['y', 0, canvas.height]]) {
+    const start = maskShare(style, '--art-fade-' + axis), end = maskShare(style, `--art-fade-${axis}-end`);
+    if (!(end > start)) continue;
     const mask = context.createLinearGradient(0, 0, x, y);
-    for (const [stop,alpha] of stops) mask.addColorStop(stop,`rgba(0,0,0,${alpha})`);
+    mask.addColorStop(0, '#000');
+    mask.addColorStop(Math.max(0, start), '#000');
+    mask.addColorStop(Math.min(1, end), 'transparent');
     context.fillStyle = mask;
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
-  if (feather) {
-    applyMask(feather[0],canvas.width,0);
-    applyMask(feather[1],0,canvas.height);
-  } else if (!(custom && style.objectFit === 'contain')) {
-    if (zoom !== 1) {
-      // Draw the same scaled gradient as the CSS image, over the cropped bitmap.
-      context.translate(canvas.width / 2, canvas.height / 2);
-      context.scale(zoom, zoom);
-      context.translate(-canvas.width / 2, -canvas.height / 2);
-    }
-    applyMask(horizontal,canvas.width,0);
-    applyMask(vertical,0,canvas.height);
-  }
-  if (zoom !== 1) {
-    image.style.clipPath = 'none';
-    image.style.transform = feather ? 'none' : `translate(${get('pan-x') || 0}%, ${get('pan-y') || 0}%)`;
-  }
-  image.style.objectFit = 'fill';
-  image.style.filter = 'none';
-  image.style.maskImage = 'none';
+  context.globalCompositeOperation = 'source-over';
+}
+// The canvas fallback does not paint CSS masks. Bake the crop and the fades into a bitmap.
+async function rasterizeSplash(image) {
+  await image.decode();
+  const style = getComputedStyle(image), box = image.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(box.width * 2);
+  canvas.height = Math.ceil(box.height * 2);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas unavailable');
+  const [x, y] = style.objectPosition.split(' ').map(parseFloat);
+  const rect = splashRect(naturalSize(image), canvas, { x, y, zoom: 100, whole: style.objectFit === 'contain' });
+  if (!rect) return;
+  context.drawImage(image, rect.left, rect.top, rect.width, rect.height);
+  applyFades(context, canvas, style);
+  Object.assign(image.style, { objectFit: 'fill', maskImage: 'none' });
   image.src = canvas.toDataURL('image/png');
   await image.decode();
+}
+function rasterizeArtFrame(frame) {
+  const [fill, image] = frame.children;
+  const style = getComputedStyle(frame), box = frame.getBoundingClientRect();
+  if (!image?.naturalWidth || box.width <= 0 || box.height <= 0) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(box.width * 2);
+  canvas.height = Math.ceil(box.height * 2);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas unavailable');
+  const whole = frame.hasAttribute('data-whole');
+  const [x, y] = image.style.objectPosition.split(' ').map(parseFloat);
+  if (whole) {
+    const cover = splashRect(naturalSize(fill), canvas, { x: 50, y: 30, zoom: 112, whole: false });
+    if ('filter' in context) context.filter = 'blur(36px) brightness(.8)';
+    context.drawImage(fill, cover.left, cover.top, cover.width, cover.height);
+    if ('filter' in context) context.filter = 'none';
+  }
+  const rect = splashRect(naturalSize(image), canvas, { x, y, zoom: parseFloat(image.style.width), whole });
+  context.drawImage(image, rect.left, rect.top, rect.width, rect.height);
+  applyFades(context, canvas, style);
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+  frame.style.maskImage = 'none';
+  frame.replaceChildren(canvas);
 }
 
 async function renderSvg(frame, height) {

@@ -1,9 +1,10 @@
 import { isDevPreview } from './dev-host.mjs';
-import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
+import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261224.card-editor';
 import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
+import { elementTones } from './card-tone.mjs?v=20261224.card-editor';
 import { boardWeights, cardRankingTitle, focusStat, isUsefulStat } from './card-stat-focus.mjs?v=20261224.build-card';
 
 const themes = {
@@ -163,7 +164,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const showCv = settings?.showCv !== false;
   const hasCharacterMeta = Boolean(displayName || displayUid || showCv);
   const totalCvValue = `<strong class="card-total-cv-value" data-total-cv-rating="${totalCVRating(data.total)}">${data.total?.toFixed(1) ?? '—'}</strong>`;
-  return `<div class="build-card-frame"><article class="personal-card" data-ranking-title="${cardText(rankingTitle)}" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
+  return `<div class="build-card-frame"><article class="personal-card" data-ranking-title="${cardText(rankingTitle)}" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}${elementTones(data.shade).map((tone, index) => `;--card-bg-${index + 1}:${tone}`).join('')}" aria-labelledby="${cardText(titleId)}">
     <div class="card-character card-character--with-meta">
       ${art.length ? `<img draggable="false" class="card-splash${traveler ? ' card-splash--traveler' : ''}" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
         src="${cardText(art[0])}" alt="" referrerpolicy="no-referrer">` : ''}

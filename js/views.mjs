@@ -4,13 +4,14 @@ import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-
 import { showcaseCardArt } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.build-card';
+import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.card-editor';
+import { cardEditorMarkup } from './card-editor.mjs?v=20261224.card-editor';
 import { leaderboardsEnabled } from './features.mjs';
 import { characterBuildScoreLink } from './build-score.mjs?v=20261224.build-card';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 
 import { showcaseBuildsInfoButton, showcaseBuildsInfoDialog } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 
@@ -382,25 +383,16 @@ export function build(build, settings, embedded = false) {
     <div id="build-card-view">${personalCard(build, settings, true)}</div>
     <div class="actions card-actions">
       <button id="export-card" class="button primary build-action-icon" type="button" aria-label="Download" title="Download">${icon('download')}<span class="build-action-label">Download</span></button>
-      <button id="display-card" class="button build-action-icon" type="button" aria-haspopup="dialog" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
+      <button id="display-card" class="button build-action-icon" type="button" aria-controls="card-settings" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
       ${!build.archivePrivate && (!build.savedName || build.public) ? `<button id="share-build" class="button build-action-icon" type="button" aria-label="Share" title="Share">${icon('share')}<span class="build-action-label">Share</span></button>` : ''}
       ${build.archivePrivate ? '' : leaderboard ? leaderboardLink : `<template data-build-placement>${leaderboardLink}</template>`}
       <span id="saved-build-actions" class="actions"></span>
       <span id="build-status" role="status"></span>
     </div>
+    ${cardEditorMarkup(settings)}
     <details class="panel details artifact-analysis" data-artifact-analysis>
       <summary>Artifact Analyzer</summary><div data-analysis-content aria-live="polite"></div>
-    </details>
-    <dialog id="card-settings" aria-labelledby="card-settings-title">
-      <form method="dialog" class="dialog-close"><button type="submit" class="button" aria-label="Close display settings">×</button></form>
-      <h2 id="card-settings-title">Edit Build Card</h2>
-      <div class="account-form">
-        <label class="account-checkbox"><input type="checkbox" name="showName"${settings?.showName !== false ? ' checked' : ''}>Show player name</label>
-        <label class="account-checkbox"><input type="checkbox" name="showUid"${settings?.showUid !== false ? ' checked' : ''}>Show UID</label>
-        <label class="account-checkbox"><input type="checkbox" name="showCv"${settings?.showCv !== false ? ' checked' : ''}>Show CV ranking</label>
-      </div>
-      <p>Changes apply to this Build Card and its PNG downloads on this browser only. They don’t affect public rankings.</p>
-    </dialog>`;
+    </details>`;
 }
 
 

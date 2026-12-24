@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 
 const modeName = { automatic: 'Automatic (default)', manual: 'Manual' };
 export const defaultRetentionLimit = 30;
