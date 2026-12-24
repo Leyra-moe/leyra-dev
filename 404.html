@@ -22,6 +22,8 @@
   const pages = new Set(["home","players","characters","weapons","artifacts","achievements","build-score","tier-list","leaderboards","about","database","progress","events","collection","builds","saved","users","profile","myprofile","profileedit","settings","announcements","changelog","admin","support","showcase","my-collection","tools","guide","guides","studio","guide-studio"]);
   if (path === 'profileedit') {
     location.replace(root + location.search + '#settings/account?section=profile');
+  } else if (path.startsWith('leaderboard/')) {
+    location.replace(root + '#' + path + location.search); // Page and highlight belong to the board.
   } else if (pages.has(path.split('/')[0])) {
     location.replace(root + location.search + '#' + path);
   }
