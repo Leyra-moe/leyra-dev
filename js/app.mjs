@@ -1,4 +1,4 @@
-import { connectProfileViews } from './profile-ranks.mjs?v=20261224.art-move';
+import { connectProfileViews } from './profile-ranks.mjs?v=20261224.board-header';
 import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.account-settings';
 import { pageMetadata } from './public-page-meta.mjs?v=20261221.dev-wish-tracker';
 import { leaderboardHeading, leaderboardTitle, leaderboardPublicIntro } from './leaderboard-public.mjs?v=20261207.page-titles';
@@ -8,15 +8,15 @@ import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.s
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261207.uid-links';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261221.moe-texts';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261224.board-header';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261221.moe-texts';
-import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261224.leaderboard-landing';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261224.board-header';
+import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261224.board-header';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261224.player-cards-b';
-import { personalCard } from './personal-card.mjs?v=20261224.vivid-color';
-import { refreshStatFocus } from './card-stat-focus.mjs?v=20261224.leaderboard-landing';
+import { personalCard } from './personal-card.mjs?v=20261224.board-header';
+import { refreshStatFocus } from './card-stat-focus.mjs?v=20261224.board-header';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261221.showcase-refresh-badges';
@@ -31,31 +31,31 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261224.standard-color';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261224.vivid-color';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261224.board-header';
 import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.vivid-color';
 import { connectCardEditor } from './card-editor.mjs?v=20261224.vivid-color';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261224.vivid-color';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261224.board-header';
 import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210.archive-privacy';
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261223.home-tier-picks');
-const settingsModule = () => import('./settings.mjs?v=20261221.moe-texts');
-const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-views');
+const consoleModule = () => import('./administration.mjs?v=20261224.board-header');
+const settingsModule = () => import('./settings.mjs?v=20261224.board-header');
+const achievementsModule = () => import('./achievements.mjs?v=20261224.board-header');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
-import * as views from './views.mjs?v=20261224.leaderboard-landing';
+import * as views from './views.mjs?v=20261224.board-header';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261223.explore-tiles';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261224.board-header';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.database-redesign';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.tools-redesign';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261224.vivid-color';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261224.board-header';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 
@@ -64,7 +64,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261209.ranking-card-parity';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261224.events-hero';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261224.board-header';
 
 import { isMaintenanceStaff, serviceScreen, renderServiceScreen } from './maintenance.mjs?v=20261208.beta-main';
 import { isPublicAboutRoute } from './beta-entry.mjs?v=20261208.beta-main';
@@ -522,10 +522,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     document.querySelector('#admin-menu-entry').hidden = !isMaintenanceStaff(state, Boolean(viewer));
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261224.events-hero');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261224.board-header');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261224.player-cards-b');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261224.board-header');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
@@ -535,7 +535,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261221.moe-texts');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261224.board-header');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -544,7 +544,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261221.moe-texts');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261224.board-header');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -579,7 +579,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261221.moe-texts');
+      const { showCollection } = await import('./collection.mjs?v=20261224.board-header');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader,isCurrent)});

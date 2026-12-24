@@ -41,10 +41,6 @@ export const rankingSetRules = {
       [
         15032,
         "Golden Troupe"
-      ],
-      [
-        15017,
-        "Tenacity of the Millelith"
       ]
     ],
     "two": [

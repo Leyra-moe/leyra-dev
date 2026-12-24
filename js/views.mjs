@@ -1,13 +1,13 @@
-import { profileViewSwitch } from './profile-ranks.mjs?v=20261224.art-move';
+import { profileViewSwitch } from './profile-ranks.mjs?v=20261224.board-header';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { showcaseCardArt } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.vivid-color';
+import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.board-header';
 import { cardEditorMarkup } from './card-editor.mjs?v=20261224.vivid-color';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261224.leaderboard-landing';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261224.board-header';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';

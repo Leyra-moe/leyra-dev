@@ -1491,28 +1491,6 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .character-rankings-selected .ranking-character-header .ranking-character-meta { flex-direction:row; flex-wrap:wrap; justify-content:flex-start; align-content:center; }
 .character-rankings-selected .ranking-character-meta > .ranking-find label { flex:1 1 auto; max-width:none; }
 
-/* ===== Leaderboard headers with character art (Dec 2026) ===== */
-.ranking-board-hero {
-  --hero-glow:#9d76c1; position:relative; overflow:hidden; display:flex; align-items:center; gap:clamp(14px,2.4vw,26px);
-  margin-bottom:clamp(14px,2vw,20px); padding:clamp(16px,2.6vw,28px); border:1px solid color-mix(in srgb,var(--hero-glow) 40%,transparent); border-radius:20px;
-  background:radial-gradient(ellipse at 0% 50%,color-mix(in srgb,var(--hero-glow) 32%,transparent),transparent 60%),linear-gradient(120deg,#1d1529,#171221);
-}
-.ranking-board-hero.ranking-element--pyro { --hero-glow:#e58f7e; } .ranking-board-hero.ranking-element--hydro { --hero-glow:#71b6ec; }
-.ranking-board-hero.ranking-element--anemo { --hero-glow:#85d5bb; } .ranking-board-hero.ranking-element--electro { --hero-glow:#bf9cf3; }
-.ranking-board-hero.ranking-element--dendro { --hero-glow:#9aca78; } .ranking-board-hero.ranking-element--cryo { --hero-glow:#9fdce9; }
-.ranking-board-hero.ranking-element--geo { --hero-glow:#dbb575; }
-.ranking-board-hero-portrait {
-  flex:none; display:grid; place-items:center; width:clamp(64px,8vw,92px); aspect-ratio:1; border-radius:50%; overflow:hidden; padding:3px;
-  background:linear-gradient(160deg,var(--hero-glow),color-mix(in srgb,var(--hero-glow) 30%,#1a1326));
-  box-shadow:0 0 28px color-mix(in srgb,var(--hero-glow) 45%,transparent);
-}
-.ranking-board-hero-portrait > img, .ranking-board-hero-portrait > .ranking-split-portrait { width:100%; height:100%; border-radius:50%; object-fit:cover; background:#241a33; }
-.ranking-board-hero-portrait .ranking-traveler-half { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.ranking-board-hero .eyebrow { margin:0 0 .15rem; color:var(--hero-glow); }
-.ranking-board-hero h1 { margin:0; font-size:clamp(2rem,4.6vw,3.4rem); line-height:1.02; letter-spacing:-.04em; }
-.ranking-board-hero-chips { display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:.6rem 0 0; padding:0; }
-.ranking-board-hero-chips li { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; border:1px solid #ffffff1f; background:#ffffff0d; color:#e7defa; font-size:.8rem; font-weight:600; }
-.ranking-board-hero-chips strong { color:#fff; }
 /* Landing: newest characters orbit on the right of the hero. */
 .ranking-hero { position:relative; }
 .ranking-hero-orbs { position:absolute; right:clamp(18px,4vw,56px); top:50%; transform:translateY(-50%); display:flex; z-index:1; }
@@ -1836,10 +1814,10 @@ a:is(.home-featured-entry, .home-ending, .home-tier-intro, .home-account-band, .
 .database-atlas > .database-category-hero--database .database-category-copy h1 { text-shadow: none; }
 
 /* Gold label: the quiet Genshin-menu line from Guides. Used once per page, above the title. */
-html :is(.gold-label, .showcase-hero-v2 .showcase-directory-intro .eyebrow, .ranking-board-hero .eyebrow, .progress-hub-kicker) {
+html :is(.gold-label, .showcase-hero-v2 .showcase-directory-intro .eyebrow, .progress-hub-kicker) {
   display:flex; align-items:center; gap:8px; padding:0; border:0; background:none; color:#d8c9ab; letter-spacing:.13em;
 }
-html :is(.gold-label, .showcase-hero-v2 .showcase-directory-intro .eyebrow, .ranking-board-hero .eyebrow, .progress-hub-kicker)::before {
+html :is(.gold-label, .showcase-hero-v2 .showcase-directory-intro .eyebrow, .progress-hub-kicker)::before {
   content:""; flex:none; width:5px; height:5px; border:1px solid #d9bf8c; transform:rotate(45deg);
 }
 .showcase-hero-v2 .showcase-directory-intro .eyebrow svg { display:none; }

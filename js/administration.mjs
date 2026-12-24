@@ -6,12 +6,12 @@ import { connectDiscordInviteSettings, discordInviteSettings } from './discord-i
 import { connectDiscordWebhookSettings, discordWebhookSettings } from './discord-webhook-settings.mjs?v=20261208.beta-rollout2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
-import { connectGameAdmin } from './game-admin.mjs?v=20261221.moe-texts';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261221.moe-texts';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261221.moe-texts';
-import { escapeText as e } from './views.mjs?v=20261224.leaderboard-landing';
+import { connectGameAdmin } from './game-admin.mjs?v=20261224.board-header';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261224.board-header';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261224.board-header';
+import { escapeText as e } from './views.mjs?v=20261224.board-header';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261224.vivid-color';
+import { showcasePortrait } from './personal-card.mjs?v=20261224.board-header';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261206.release-v2';
 import { regions, regionLabel } from './regions.mjs';
 
@@ -645,7 +645,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261224.player-cards-b');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261224.board-header');
     if(active()) renderConsoleGuides(results);
     return;
   }
