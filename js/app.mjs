@@ -1,3 +1,4 @@
+import { showProfileRanks } from './profile-ranks.mjs';
 import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.account-settings';
 import { pageMetadata } from './public-page-meta.mjs?v=20261221.dev-wish-tracker';
 import { leaderboardHeading, leaderboardTitle, leaderboardPublicIntro } from './leaderboard-public.mjs?v=20261207.page-titles';
@@ -1128,6 +1129,10 @@ for (const event of ['leyra:ownership', 'leyra:showcase-retention']) {
 }
 
 function connectProfile(player, isCurrent, initialTab) {
+  const builds = content.querySelector('#profile-character-builds');
+  if (builds && player.devPublicReadOnly && uidRegion(player.uid) && player.showcase?.length) {
+    void showProfileRanks(builds, player, isCurrent, views.escapeText).catch(() => {});
+  }
   if (['characters', 'ranking', 'saved'].includes(initialTab)) requestAnimationFrame(() => {
     if (isCurrent()) content.querySelector('#profile-character-builds')?.scrollIntoView({ block: 'start' });
   });

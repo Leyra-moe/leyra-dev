@@ -1,0 +1,9 @@
+.profile-ranks { grid-column:1/-1; width:100%; min-width:0; margin-block:12px; }
+.profile-ranks h2 { font-size:1rem; margin:0 0 8px; }
+.profile-ranks > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr)); gap:8px; }
+.profile-ranks article { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:10px; padding:8px 12px; border:1px solid #edcd882e; background:#10172599; border-radius:14px; font-size:14px; }
+.profile-rank-icon { width:42px; height:42px; object-fit:cover; background:linear-gradient(145deg,#886348,#deb577); border-radius:50%; }
+.profile-ranks article div:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+.profile-ranks b { color:#f5d894; }
+.profile-ranks strong,.profile-ranks small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.profile-ranks small { margin-top:2px; color:#c1c9da; font-size:12px; }
