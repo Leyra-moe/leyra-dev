@@ -14,7 +14,7 @@ import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261221.moe-texts';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261221.moe-texts';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261221.moe-texts';
-import { personalCard } from './personal-card.mjs?v=20261221.moe-texts';
+import { personalCard } from './personal-card.mjs?v=20261224.profile-builds';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261221.showcase-refresh-badges';
@@ -22,7 +22,7 @@ import { createShowcaseRefreshBadges, paintShowcaseRefreshBadges } from './showc
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261221.moe-texts';
 import { api, setApiSessionProvider } from './api.mjs?v=20261215.one-version';
-import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261221.moe-texts';
+import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261224.api-address';
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
@@ -31,7 +31,7 @@ import { icon } from './icons.mjs?v=20261206.release-v2';
 import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261221.moe-texts';
 import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261221.moe-texts';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261224.profile-builds';
 import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210.archive-privacy';
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
@@ -41,7 +41,7 @@ const settingsModule = () => import('./settings.mjs?v=20261221.moe-texts');
 const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-views');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
-import * as views from './views.mjs?v=20261224.profile-endgame';
+import * as views from './views.mjs?v=20261224.profile-builds';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -53,7 +53,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracke
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.tools-redesign';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261221.moe-texts';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261224.profile-endgame';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261224.profile-builds';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261223.home-tier-picks';
@@ -1137,7 +1137,6 @@ function connectProfile(player, isCurrent, initialTab) {
   if (panel) {
     const target = panel.querySelector('#profile-build-content');
     const selector = panel.querySelector('nav');
-    const toggle = content.querySelector('[data-current-builds]');
     const status = panel.querySelector('#profile-characters-status');
     connectSelector(selector);
     selector.scrollLeft = 0;
@@ -1236,7 +1235,7 @@ function connectProfile(player, isCurrent, initialTab) {
       if (id) void select(id,true);
     });
     const updateSelection = () => {
-      const visible = paintCharacters(selector, player.showcase ?? [], { id: activeId }, status, {showPrivateBadges:Boolean(accountSettings?.currentUser())}).map(build => build.id);
+      const visible = paintCharacters(selector, player.showcase ?? [], { id: activeId }, status, {grouped:true, showPrivateBadges:Boolean(accountSettings?.currentUser())}).map(build => build.id);
       paintBadges();
       if (pendingCharacterId && !visible.includes(pendingCharacterId)) {
         selection++;
@@ -1251,8 +1250,6 @@ function connectProfile(player, isCurrent, initialTab) {
         target.replaceChildren();
         if (!player.showcase?.length) {
           target.innerHTML = '<div class="empty-state profile-empty-builds"><h3>No character builds available</h3><p>This Genshin profile is saved on Leyra, but the player has no characters currently displayed in their public in-game showcase. Builds will appear here after characters are added to the showcase and the profile is refreshed.</p></div>';
-        } else if (toggle?.checked) {
-          target.innerHTML = '<div class="empty-state profile-empty-builds"><h3>No builds in the latest in-game showcase</h3><p>Turn off “In-game Showcase Only” to view previously imported builds.</p></div>';
         }
         disconnectTooltips?.();
       } else if (!visible.includes(activeId)) {
@@ -1269,7 +1266,6 @@ function connectProfile(player, isCurrent, initialTab) {
         if (!pendingCharacterId && first) void select(first);
       }
     };
-    if (toggle) currentFilter(toggle, updateSelection);
     updateSelection();
     void (async () => {
       for (const sibling of (player.showcase ?? []).slice(1, 6)) {

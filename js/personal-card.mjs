@@ -108,7 +108,7 @@ function dateOnly(value) {
 // Keep the badges available without fetching constellation data while disabled.
 export const portraitConstellationBadgesEnabled = false;
 
-export function characterSelector(builds, selected, { showPrivateBadges = false } = {}) {
+export function characterSelector(builds, selected, { showPrivateBadges = false, grouped = false } = {}) {
   const order = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
   const rank = b => { const i = order.findIndex(e => e.toLowerCase() === String(b.element ?? '').toLowerCase()); return i < 0 ? order.length : i; };
   const sortByElement = (a,b) => rank(a)-rank(b) || String(a.name ?? '').localeCompare(String(b.name ?? ''),'en') || String(a.savedName ?? '').localeCompare(String(b.savedName ?? ''),'en');
@@ -120,7 +120,7 @@ export function characterSelector(builds, selected, { showPrivateBadges = false 
     const description = (c ? label + ' · ' + c : label) + (privateArchive ? ' · Private build' : '');
     const lock = privateArchive ? '<span class="portrait-private-badge" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>' : '';
     return `<a draggable="false" class="portrait-choice${saved ? ' saved-portrait-choice' : ''}" href="#${saved ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}"
-      data-portrait-build="${cardText(build.id)}" data-portrait-label="${cardText(label)}"
+      data-portrait-build="${cardText(build.id)}" data-portrait-label="${cardText(label)}" data-element="${cardText(String(build.element ?? '').toLowerCase())}"
       title="${cardText(description)}" aria-label="${cardText(description)}"${build.id === selected?.id ? ' aria-current="true"' : ''}>
       <span class="portrait-frame">${showcasePortrait(isGameAsset(build.portrait) ? build.portrait : build.artwork, 'selector-image')}${portraitConstellationBadgesEnabled ? `<span class="portrait-constellation" aria-hidden="true"${c ? '' : ' hidden'}>${c}</span>` : ''}${lock}</span><span>${cardText(label)}</span>
       ${saved ? `<small>${cardText(dateOnly(build.savedAt))}${build.public ? '' : ' · Private'}</small>` : `
@@ -129,6 +129,11 @@ export function characterSelector(builds, selected, { showPrivateBadges = false 
   if (builds.some(build => build.id?.startsWith('s-'))) return [...builds].sort(sortByElement).map(render).join('');
   const current = builds.filter(build => build.current === true).sort(sortByElement);
   const archived = builds.filter(build => build.current !== true).sort(sortByElement);
+  if (grouped) {
+    // UID profiles name both groups, so the in-game Showcase needs no separate filter.
+    const group = (title, rows) => rows.length ? `<div class="portrait-group" role="group" aria-label="${title}"><span class="portrait-group-title" aria-hidden="true">${title}</span><div class="portrait-group-row">${rows.map(render).join('')}</div></div>` : '';
+    return group('In-game Showcase', current) + group('Earlier builds', archived);
+  }
   const divider = current.length && archived.length ? '<span class="showcase-character-divider" aria-hidden="true"></span>' : '';
   return current.map(render).join('') + divider + archived.map(render).join('');
 }

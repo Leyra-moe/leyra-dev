@@ -3,7 +3,7 @@ import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261221.moe-texts';
+import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.profile-builds';
 import { leaderboardsEnabled } from './features.mjs';
 import { characterBuildScoreLink } from './build-score.mjs?v=20261221.moe-texts';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
@@ -322,10 +322,9 @@ export function profile(player, { canLinkAccount = false } = {}) {
         ${stats.account}
       </header>
       ${stats.endgame}
-      ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>${showcaseBuildsInfoButton()}
-        ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds aria-label="In-game Showcase only"> In-game only</label>' : ''}</div>
+      ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>${showcaseBuildsInfoButton()}</div>
         <div id="profile-builds"><div class="profile-character-strip">
-          <nav class="character-selector" aria-label="Showcase characters">${characterSelector(player.showcase ?? [])}</nav>
+          <nav class="character-selector" aria-label="Showcase characters">${characterSelector(player.showcase ?? [], undefined, { grouped:true })}</nav>
         </div><p id="profile-characters-status" role="status"></p>
           <div id="profile-build-content"></div></div>
         </section>` : ''}
@@ -364,8 +363,8 @@ export function build(build, settings, embedded = false) {
     </div>
     <div id="build-card-view">${personalCard(build, settings, true)}</div>
     <div class="actions card-actions">
-      <button id="display-card" class="button build-action-icon" type="button" aria-haspopup="dialog" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
       <button id="export-card" class="button primary build-action-icon" type="button" aria-label="Download" title="Download">${icon('download')}<span class="build-action-label">Download</span></button>
+      <button id="display-card" class="button build-action-icon" type="button" aria-haspopup="dialog" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
       ${!build.archivePrivate && (!build.savedName || build.public) ? `<button id="share-build" class="button build-action-icon" type="button" aria-label="Share" title="Share">${icon('share')}<span class="build-action-label">Share</span></button>` : ''}
       ${build.archivePrivate ? '' : leaderboard ? leaderboardLink : `<template data-build-placement>${leaderboardLink}</template>`}
       <span id="saved-build-actions" class="actions"></span>

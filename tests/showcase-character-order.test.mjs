@@ -30,6 +30,15 @@ test('one populated group has no divider; named snapshots keep legacy order and 
   assert.match(mixed, /href="#saved\/s-/);
 });
 
+test('UID profiles name the in-game and the earlier builds as two groups', () => {
+  const current = build('a','Hu Tao','Pyro',true), earlier = build('b','Yelan','Hydro',false);
+  const html = characterSelector([earlier,current], undefined, { grouped:true });
+  assert.deepEqual([...html.matchAll(/role="group" aria-label="([^"]+)"/g)].map(x => x[1]), ['In-game Showcase','Earlier builds']);
+  assert.deepEqual(labels(html), ['Hu Tao','Yelan']);
+  assert.match(html, /data-element="pyro"/);
+  assert.doesNotMatch(characterSelector([earlier], undefined, { grouped:true }), /In-game Showcase/);
+});
+
 test('a private archived build is marked only in the owner view and keeps its selection key', () => {
   const b = { ...build('a','Amber','Pyro',false,{archivePrivate:true}), current:false };
   const owner = characterSelector([b], undefined, { showPrivateBadges:true });
