@@ -1,4 +1,4 @@
-import { rankingBoards, boardForKey, firstModeKey, rankingTitle } from './build-score.mjs?v=20261224.build-card';
+import { rankingBoards, boardForKey, firstModeKey, rankingTitle } from './build-score.mjs?v=20261224.weapon-values';
 import { statName } from './scoring-v2.mjs?v=20261206.scoring-v2';
 
 // Stats that count at least this much on the character's leaderboard are highlighted on the Build Card.

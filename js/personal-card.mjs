@@ -89,7 +89,7 @@ export function weaponCardStatChips({base, secondary, secondaryLabel} = {}) {
     base == null ? null : ['Base ATK','ATK',base],
     secondary == null || !secondaryLabel ? null : [secondaryLabel,secondaryLabel,secondary],
   ].filter(Boolean);
-  const inGame = value => typeof value === 'number' ? Math.round(value) : /^\d+\.\d{2,}%$/.test(value) ? parseFloat(value).toFixed(1) + '%' : value;
+  const inGame = value => typeof value === 'number' ? Math.round(value) : /^[\d,]+\.\d+$/.test(value) ? Math.round(Number(value.replaceAll(',', ''))) : /^\d+\.\d{2,}%$/.test(value) ? parseFloat(value).toFixed(1) + '%' : value;
   return values.map(([label, glyph, value]) => `<span class="card-weapon-stat" title="${cardText(label)}: ${cardText(displayStat(value))}">${statGlyph(glyph)}<span class="card-stat-label">${cardText(label)}<span class="card-label-rest">: </span></span>${cardText(displayStat(inGame(value)))}</span>`).join('');
 }
 

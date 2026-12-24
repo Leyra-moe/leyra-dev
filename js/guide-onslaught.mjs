@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.standard-color';
+import { escapeText as e } from './views.mjs?v=20261224.weapon-values';
 
 import { calendarTime, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 
