@@ -43,6 +43,7 @@
 
 /* Covers the art area while editing. */
 .personal-card .card-character > .card-art-drag { position: absolute; z-index: 8; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 10px; outline: 2px solid #e3d0ffb8; outline-offset: -2px; background: none; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+@container leyra-wide-card (min-width: 821px) { .personal-card .card-character > .card-art-drag { width: 102.6%; } }
 .personal-card .card-character > .card-art-drag[hidden] { display: none; }
 .personal-card .card-character > .card-art-drag:active { cursor: grabbing; }
 .personal-card .card-character > .card-art-drag:focus-visible { outline: 3px solid #fff; }
