@@ -1,4 +1,4 @@
-import { readDevShowcaseProfile, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261224.api-address';
+import { readDevShowcaseProfile, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261224.dev-enka';
 
 const builds = new Map();
 const lifetimes = new Map();
