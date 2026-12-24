@@ -1,4 +1,4 @@
-import { connectProfileViews } from './profile-ranks.mjs?v=20261224.profile-leaderboard';
+import { connectProfileViews } from './profile-ranks.mjs?v=20261224.profile-larger-card';
 import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.account-settings';
 import { pageMetadata } from './public-page-meta.mjs?v=20261221.dev-wish-tracker';
 import { leaderboardHeading, leaderboardTitle, leaderboardPublicIntro } from './leaderboard-public.mjs?v=20261207.page-titles';
@@ -42,7 +42,7 @@ const settingsModule = () => import('./settings.mjs?v=20261221.moe-texts');
 const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-views');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
-import * as views from './views.mjs?v=20261224.profile-leaderboard';
+import * as views from './views.mjs?v=20261224.profile-larger-card';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';

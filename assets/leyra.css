@@ -1725,9 +1725,7 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 /* Let the profile and its live build card use a little more room on larger desktops. */
 @media (min-width:1051px) {
   #content:has(> section.panel.details.uid-v2) {
-    /* Add up to 96px around QHD, keeping Full HD and 4K at their existing widths. */
-    --uid-showcase-qhd-extra:clamp(0px, min(calc(15vw - 288px), calc(672px - 20vw)), 96px);
-    --uid-showcase-block-width:min(96%, calc(1260px + var(--uid-showcase-qhd-extra)));
+    --uid-showcase-block-width:min(98%, calc(860px + 37vw)); /* about 1570px at 1080p, 1800px at 1440p */
   }
   #content .uid-v2 #profile-build-content #build-card-view,
   #content .uid-v2 #profile-build-content #build-card-view + .card-actions { width:calc(var(--uid-showcase-block-width) - 16px); /* the scaled card bleeds 8px on each side */ }

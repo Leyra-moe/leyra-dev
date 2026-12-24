@@ -1,4 +1,4 @@
-import { profileViewSwitch } from './profile-ranks.mjs?v=20261224.profile-leaderboard';
+import { profileViewSwitch } from './profile-ranks.mjs?v=20261224.profile-larger-card';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
