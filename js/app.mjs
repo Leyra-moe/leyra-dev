@@ -33,7 +33,7 @@ import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261224.standard-color';
 import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.standard-color';
-import { connectCardEditor } from './card-editor.mjs?v=20261224.standard-color';
+import { connectCardEditor } from './card-editor.mjs?v=20261224.editor-switch';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261224.builds-labels';
 import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210.archive-privacy';
@@ -1434,6 +1434,8 @@ function connectBuild(build, isCurrent, embedded = false, activeShowcaseBuild = 
     if (event.target.matches('input[type="checkbox"][name]')) invalidateExport();
   });
   splashEditor = connectCardEditor(settings, card, build, { onChange: invalidateExport, onClose: () => editButton.focus({ preventScroll: true }) });
+  // Choosing another character while editing continues with that card.
+  if (settings.parentElement?.hasAttribute('data-card-editing')) void splashEditor.open({ focus: false });
   content.querySelector('#export-card').addEventListener('click', async event => {
     const button = event.currentTarget;
     button.disabled = true;

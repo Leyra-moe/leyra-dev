@@ -142,3 +142,8 @@ test('adaptive color of the standard artwork is off until chosen and never loads
   assert.match(paint, /readStandard\(key\)/);
   assert.doesNotMatch(paint, /standardStops/);
 });
+test('choosing another character while editing opens the editor of that card', () => {
+  const app = readFileSync(new URL('../js/app.mjs', import.meta.url), 'utf8');
+  const connect = app.slice(app.indexOf('splashEditor = connectCardEditor('));
+  assert.match(connect.slice(0, 500), /hasAttribute\('data-card-editing'\)\) void splashEditor\.open\(\{ focus: false \}\)/);
+});
