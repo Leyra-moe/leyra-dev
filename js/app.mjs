@@ -13,7 +13,7 @@ import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-sh
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261221.moe-texts';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261221.moe-texts';
-import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261221.moe-texts';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261224.dev-enka';
 import { personalCard } from './personal-card.mjs?v=20261224.builds-labels';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
@@ -22,7 +22,7 @@ import { createShowcaseRefreshBadges, paintShowcaseRefreshBadges } from './showc
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261221.moe-texts';
 import { api, setApiSessionProvider } from './api.mjs?v=20261215.one-version';
-import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261224.api-address';
+import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261224.dev-enka';
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
@@ -521,7 +521,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261224.events-hero');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261223.home-tier-picks');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261224.dev-enka');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
@@ -644,10 +644,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       }
     } else if (page === 'players' && rawId !== undefined) {
       const requestedUid = uidProfileRoute(activeHash);
-      const cachedId = requestedUid && history.state?.leyraProfileUid === requestedUid && isPublicId(history.state?.leyraProfileId) ?
-        history.state.leyraProfileId : '';
-      const resolved = id || cachedId ? await readDevShowcaseProfile(id || cachedId) :
-        requestedUid ? await loadDevShowcaseUid(requestedUid) : null;
+      const resolved = requestedUid ? await loadDevShowcaseUid(requestedUid) :
+        id ? await readDevShowcaseProfile(id) : null;
       if (!isCurrent()) return;
       const player = requestedUid && resolved?.uid !== requestedUid ? null : resolved;
       if (player) rememberShowcase(player);
@@ -898,7 +896,7 @@ function connectPlayers(isCurrent, favoritesTab = false) {
       const result = await loadDevShowcaseUid(uid);
       if (!isCurrent()) return;
       if (result?.id) navigate(`players/${uid}`);
-      else message.textContent = 'This UID is not in the public directory on leyra.moe. Dev does not import or refresh real profiles.';
+      else message.textContent = 'No showcase was found for this UID.';
     } catch (error) {
       if (isCurrent()) message.textContent = error.message;
     } finally {

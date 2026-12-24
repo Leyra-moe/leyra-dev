@@ -1,5 +1,4 @@
-import { publicDevShowcaseEndpoint, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261224.api-address';
-import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
+import { publicDevShowcaseEndpoint, loadDevShowcaseUid, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261224.dev-enka';
 import { uidRegion } from './regions.mjs';
 import { escapeText as e } from './views.mjs?v=20261224.showcase-cards';
 import { leaderboardPublicPath } from './leaderboard-paths.mjs';
@@ -129,12 +128,12 @@ export function connectInsights(root, guide, style, state) {
       form.querySelector('button').disabled = input.disabled = true;
       output.textContent='Finding public build…';
       try {
-        const profile = await resolveIndexedUid(readPublicDevShowcase,uid);
-        if (!profile) {output.textContent='No indexed public profile found for this UID.';return;}
+        const profile = await loadDevShowcaseUid(uid);
+        if (!profile) {output.textContent='No public showcase found for this UID.';return;}
         const matches = profile.showcase.filter(row=>row.name === guide.character);
         const row = matches.find(item=>item.current) ?? matches[0];
         if (!row) {output.textContent='No public '+guide.character+' build on this profile.';return;}
-        const build = await readPublicDevShowcase('build',{id:row.id});
+        const build = await readDevShowcaseBuild(row.id);
         if (!form.isConnected) return;
         if (!build || build.name !== guide.character || build.playerId !== profile.id) {
           output.textContent='This build is no longer available.';return;

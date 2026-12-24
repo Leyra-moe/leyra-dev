@@ -1,6 +1,6 @@
 import { api } from './api.mjs?v=20261215.one-version';
 import { demoUid } from './demo-owner.mjs?v=20261221.showcase-refresh-demo';
-import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
+import { loadEnkaUid, openedEnkaBuild, openedEnkaProfile } from './dev-enka.mjs?v=20261224.dev-enka';
 
 export const publicDevShowcaseEndpoint = 'https://api.leyra.moe/functions/v1/leyra';
 export const isDemoShowcaseUid = uid => uid === demoUid;
@@ -48,14 +48,18 @@ export async function readPublicDevShowcase(action, options = {}, fetcher = glob
 }
 
 export function readDevShowcaseProfile(id) {
+  const opened = openedEnkaProfile(id);
+  if (opened) return Promise.resolve(opened);
   return id === demoProfileId ? api('profile',{id,includePrivate:true}) : readPublicDevShowcase('profile',{id});
 }
 
 export function loadDevShowcaseUid(uid) {
   if (isDemoShowcaseUid(uid)) return readDevShowcaseProfile(demoProfileId);
-  return resolveIndexedUid(readPublicDevShowcase, uid);
+  return loadEnkaUid(uid);
 }
 
 export function readDevShowcaseBuild(id) {
+  const opened = openedEnkaBuild(id);
+  if (opened) return Promise.resolve(opened);
   return buildId.test(id) ? readPublicDevShowcase('build',{id}) : api('build',{id,includePrivate:true});
 }
