@@ -268,7 +268,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
     }
     close();
   };
-  const open = async () => {
+  const open = async ({ focus = true } = {}) => {
     if (!section.hidden) return;
     section.hidden = false;
     section.parentElement?.setAttribute('data-card-editing', '');
@@ -277,6 +277,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
     const { signal } = listeners;
     const doc = section.ownerDocument;
     doc.addEventListener('keydown', event => {
+      if (!section.isConnected) { listeners?.abort(); return; }
       if (event.key === 'Escape' && !doc.querySelector('dialog[open]')) close();
     }, { signal });
     doc.addEventListener('paste', event => {
@@ -307,7 +308,7 @@ export function connectCardEditor(section, card, build, { onChange = () => {}, o
     before = { artwork: selected, standard, fields: Object.fromEntries([...section.querySelectorAll('input[name]')].map(input => [input.name, input.checked])) };
     setBusy(false);
     showState();
-    section.querySelector('h2').focus({ preventScroll: true });
+    if (focus) section.querySelector('h2').focus({ preventScroll: true });
   };
 
   choose.addEventListener('click', () => file.click());
