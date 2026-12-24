@@ -258,6 +258,7 @@ const profileTile = ({ art, name, short = name, value, detail = '', medal = '' }
     <dd>${medal}<strong>${value == null ? '—' : escapeText(value)}</strong>${detail ? `<small>${detail}</small>` : ''}</dd>
   </div>`;
 
+// Two groups: the player's own numbers inside the header, the three endgame modes as cards below it.
 function profileStats(player) {
   const { abyss, theater, stygian, achievements, maxFriendship } = player?.stats ?? {};
   const valid = value => Number.isSafeInteger(value) && value > 0;
@@ -267,15 +268,18 @@ function profileStats(player) {
   const seconds = stygian?.seconds;
   // The badge of the highest Stygian Onslaught difficulty this player cleared.
   const medal = stygianModes[difficulty] ? `<img class="uid-tile-medal" src="https://enka.network/ui/UI_LeyLineChallenge_Medal_${difficulty}.png" alt="" width="30" height="30" referrerpolicy="no-referrer" draggable="false">` : '';
-  return `<dl class="uid-tiles">${[
+  const endgame = [
     { art:'Icon_Profile_Spiral_Abyss.webp', name:'Spiral Abyss', short:'Abyss', value:valid(abyss?.floor) ? `${abyss.floor}-${valid(abyss?.chamber) ? abyss.chamber : 1}` : null, detail:star(abyss?.stars) },
     { art:'Icon_Profile_Imaginarium_Theater.webp', name:'Imaginarium Theater', short:'Theater', value:valid(theater?.act) ? `Act ${theater.act}` : null, detail:star(theater?.stars) },
     { art:'Icon_Profile_Stygian_Onslaught.webp', name:'Stygian Onslaught', short:'Onslaught', value:valid(difficulty) ? stygianModes[difficulty] ?? `Tier ${difficulty}` : null, medal,
       detail:valid(seconds) ? `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s` : '' },
+  ];
+  const account = [
     { art:'adventure-rank.svg', name:'Adventure Rank', short:'Adv. Rank', value:number(player?.rank) },
     { art:'Icon_Profile_Achievement.webp', name:'Achievements', value:number(achievements) },
     { art:'Icon_Profile_Friendship_Level.webp', name:'Max Friendship', short:'Friendship', value:number(maxFriendship) },
-  ].map(profileTile).join('')}</dl>`;
+  ];
+  return { account:`<dl class="uid-tiles">${account.map(profileTile).join('')}</dl>`, endgame:`<dl class="uid-tiles uid-endgame" aria-label="Endgame">${endgame.map(profileTile).join('')}</dl>` };
 }
 
 function profileOwnership(player, canLinkAccount) {
@@ -295,6 +299,7 @@ function profileOwnership(player, canLinkAccount) {
 
 export function profile(player, { canLinkAccount = false } = {}) {
   const title = player ? escapeText(player.name) : 'Player profile unavailable';
+  const stats = profileStats(player);
   const signature = typeof player?.stats?.signature === 'string' ? player.stats.signature.trim() : '';
   return `${player ? `<div class="uid-profile-toolbar" data-profile-toolbar>
         <form class="filters uid-form" id="profile-refresh">
@@ -309,13 +314,14 @@ export function profile(player, { canLinkAccount = false } = {}) {
       ${isPublicId(player.id) ? `<button class="button favorite-toggle" type="button" data-player-favorite aria-label="Favorite player" aria-pressed="false" title="Add to favorites"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.44 1.08 6.27L12 17.15l-5.63 2.96 1.08-6.27L2.9 9.4l6.3-.9z"/></svg></button><p class="favorite-feedback favorite-toast" data-favorite-feedback role="status" aria-atomic="true"></p>` : ''}
       </div>` : heading(title, 'This profile is unavailable in the public directory.')}
     <section class="panel details uid-v2">
-      <header class="uid-hero${player?.namecard ? ' has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'uid-hero-namecard') : ''}
+      <header class="uid-hero${player?.namecard ? ' has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'uid-hero-color') + image(player.namecard, 'uid-hero-namecard') : ''}
         <div class="uid-hero-identity">${showcasePortrait(player?.avatar, 'avatar')}<div>
           <div class="uid-hero-name"><h1>${title}</h1>${profileOwnership(player, canLinkAccount)}</div>
           <p class="uid-hero-meta">${serverTag(player?.region)}<span title="Genshin UID">UID <b>${publicUid(player?.uid)}</b></span></p>
           ${signature ? `<p class="uid-hero-signature">${escapeText(signature)}</p>` : ''}</div></div>
-        ${profileStats(player)}
+        ${stats.account}
       </header>
+      ${stats.endgame}
       ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>${showcaseBuildsInfoButton()}
         ${player.showcase?.length ? '<label class="current-builds-toggle"><input type="checkbox" data-current-builds aria-label="In-game Showcase only"> In-game only</label>' : ''}</div>
         <div id="profile-builds"><div class="profile-character-strip">

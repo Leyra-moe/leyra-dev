@@ -134,12 +134,14 @@ export function profileBuildSkeleton({ standalone = false } = {}) {
 
 
 function uidProfileSkeleton() {
+  const tiles = repeat(3, () => '<div class="uid-tile"><span class="uid-tile-icon skeleton-shape"></span><span class="skeleton-uid-label">&nbsp;</span><strong class="skeleton-uid-label">&nbsp;</strong></div>');
   return shell('skeleton-uid-page', `<section class="panel details uid-v2">
       <div class="uid-hero has-namecard">
         <span class="uid-namecard-back skeleton-uid-back skeleton-shape"></span>
         <div class="uid-hero-identity"><span class="avatar skeleton-shape"></span><div class="skeleton-copy">${block('title')}${block('short')}${block()}</div></div>
-        <div class="uid-tiles">${repeat(6, () => `<div class="uid-tile"><span class="uid-tile-icon skeleton-shape"></span><span class="skeleton-uid-label">&nbsp;</span><strong class="skeleton-uid-label">&nbsp;</strong></div>`)}</div>
+        <div class="uid-tiles">${tiles}</div>
       </div>
+      <div class="uid-tiles uid-endgame">${tiles}</div>
       <div class="build-section-heading skeleton-uid-build-heading"><h2 class="skeleton-uid-label">&nbsp;</h2><span class="current-builds-toggle skeleton-uid-label">&nbsp;</span></div>
       <div class="profile-character-strip skeleton-uid-strip"><nav class="character-selector">${repeat(18, () => `<span class="portrait-choice"><span class="portrait-frame"><span class="selector-image skeleton-shape"></span></span><span class="skeleton-uid-label">&nbsp;</span></span>`)}</nav></div>
       <p></p>${profileBuildSkeleton()}

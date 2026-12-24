@@ -1,7 +1,7 @@
 import { publicDevShowcaseEndpoint, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261221.moe-texts';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { uidRegion } from './regions.mjs';
-import { escapeText as e } from './views.mjs?v=20261224.profile-header';
+import { escapeText as e } from './views.mjs?v=20261224.profile-endgame';
 import { leaderboardPublicPath } from './leaderboard-paths.mjs';
 
 const stat = (row, key) => row.stats?.find?.(([name]) => name === key || (key === 'HP' && name === 'Max HP'))?.[1];
