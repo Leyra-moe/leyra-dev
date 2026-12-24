@@ -75,7 +75,7 @@ const withQuery = (part,params) => {
 // The app keeps using its existing query-based state internally.
 export function leaderboardRouteKey(part) {
   const [path,query = ''] = part.split(/\?(.*)/s,2);
-  if (path === 'leaderboard') return withQuery('build-score',new URLSearchParams(query));
+  if (path === 'leaderboard' || path === 'leaderboards') return withQuery('build-score',new URLSearchParams(query));
   if (!path.startsWith('leaderboard/')) return part;
   const name = path.slice('leaderboard/'.length);
   const selected = routeNames.get(name) ?? boardDefaults.get(name);
@@ -103,6 +103,6 @@ export function leaderboardPublicPath(part) {
 }
 
 export function isLeaderboardPath(path) {
-  if (path === 'leaderboard') return true;
+  if (path === 'leaderboard' || path === 'leaderboards') return true;
   return path.startsWith('leaderboard/') && leaderboardRouteKey(path) !== path;
 }
