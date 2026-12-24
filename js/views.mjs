@@ -7,7 +7,7 @@ import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.vivid-color';
 import { cardEditorMarkup } from './card-editor.mjs?v=20261224.vivid-color';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261224.art-move';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261224.leaderboard-landing';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';

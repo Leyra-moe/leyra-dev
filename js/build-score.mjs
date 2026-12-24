@@ -1,5 +1,5 @@
 import { totalCVRating } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
-import { compareRankingRelease } from './ranking-release-order.mjs?v=20261205.yelan-leaderboard';
+import { compareRankingRelease } from './ranking-release-order.mjs?v=20261224.leaderboard-landing';
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261224.standard-color';
 import { normalizeProfile, referencePoints, mainSlots } from './scoring-v2.mjs?v=20261206.scoring-v2';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
@@ -90,7 +90,7 @@ export function setRankingBoards(list, records = []) {
     }
     const record = records.find(item => item.name === character);
     const asset = record?.portrait?.match(/UI_AvatarIcon_([A-Za-z0-9]+)\.png$/)?.[1] ?? '';
-    extraPreviews.push([character, asset, record?.element ?? 'Anemo', '']);
+    extraPreviews.push([character, asset, record?.element ?? 'Anemo', '', { id:record?.id, introduced:record?.introduced }]);
     if (entries.length > 1) extraModes[character] = boards.map(board => [board.key, board.mode]);
   }
 }
@@ -414,12 +414,13 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
     ${modes.map(([id,label]) => `<a class="button" href="${url(id, 0, true)}" ${selected === id ? 'aria-current="page"' : ''}>${escapeHtml(label)}</a>`).join('')}
   </nav>` : '';
   const renderPicker = picker => {
+    const count = `<span class="picker-count" role="status">${pickerOptions.length} characters</span>`;
     const pickerId = picker === 'dialog' ? 'character-filter-dialog' : 'character-filter-' + picker;
-    return `<${picker} class="character-filter-dialog${picker === 'dialog' ? '' : picker === 'aside' ? ' panel ranking-desktop-picker' : ' panel character-leaderboard-picker'}" id="${pickerId}" data-leaderboard-picker aria-labelledby="${pickerId}-title">
-    <div class="character-filter-controls"><div class="character-filter-header"><div class="picker-title"><h2 id="${pickerId}-title" tabindex="-1">Choose a character</h2></div>${picker === 'dialog' ? '<form method="dialog"><button class="button character-filter-close" aria-label="Close character filter" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>' : ''}</div>
+    return `<${picker} class="character-filter-dialog${picker === 'dialog' ? '' : picker === 'aside' ? ' panel ranking-desktop-picker' : ' character-leaderboard-picker'}" id="${pickerId}" data-leaderboard-picker aria-labelledby="${pickerId}-title">
+    <div class="character-filter-controls"><div class="character-filter-header"><div class="picker-title"><h2 id="${pickerId}-title" tabindex="-1">Choose a character</h2>${picker === 'section' ? count : ''}</div>${picker === 'dialog' ? '<form method="dialog"><button class="button character-filter-close" aria-label="Close character filter" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>' : ''}</div>
     <label class="character-filter-search">${icon('search')}<input type="search" placeholder="Search characters…" aria-label="Search characters" autocomplete="off"></label>
     <div class="picker-elements" role="group" aria-label="Filter by element">${pickerElementButtons()}</div>
-    <div class="picker-list-heading"><span>Available rankings</span><span class="picker-count" role="status">${pickerOptions.length} characters</span></div></div>
+    ${picker === 'section' ? '' : `<div class="picker-list-heading"><span>Available rankings</span>${count}</div>`}</div>
     <div class="picker-scroll"><div data-leaderboard-favorites hidden></div><nav class="build-ranking-filters character-filter-grid" aria-label="Leaderboard categories">
   ${[...pickerOptions].sort(compareRankingRelease).map(([name,asset,element])=>`<div class="build-ranking-filter-group" data-board-option="${escapeHtml(name)}" data-character-option="${escapeHtml(name.toLowerCase())}"${name === 'Cryo Traveler' ? ' data-character-aliases="aether lumine"' : ''} data-element="${escapeHtml(element.toLowerCase())}"><a class="build-ranking-filter ranking-element--${element.toLowerCase()}" href="${url(name)}" aria-label="${name}${isPreviewName(name) ? ' (Preview)' : ''}" title="${name}${isPreviewName(name) ? ' (Preview)' : ''}" ${selectedCharacter===name?'aria-current="true"':''}><span class="picker-portrait">${portraitMarkup(name, asset, 44, '', true, false)}</span><span class="build-ranking-name">${escapeHtml(name)}${isPreviewName(name) ? ' <small class="picker-preview-tag" aria-hidden="true">Preview</small>' : ''}</span><span class="picker-selected-mark" aria-hidden="true">✓</span></a></div>`).join('')}
   </nav>
@@ -427,11 +428,11 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   </${picker}>`;
   };
   const newest = [...pickerOptions].filter(([name]) => !isPreviewName(name)).sort(compareRankingRelease).slice(0, 4);
-  const newestRow = `<section class="ranking-newest" aria-labelledby="ranking-newest-title"><div class="ranking-section-heading"><h2 id="ranking-newest-title">Newest leaderboards</h2><span class="ranking-section-note">Current #1 for each character</span></div><ul role="list">${newest.map(([name, asset, element]) => `<li><a class="ranking-newest-card ranking-element--${escapeHtml(element.toLowerCase())}" href="${url(name)}"><span class="ranking-newest-portrait">${portraitMarkup(name, asset, 56, '', false, false)}</span><span class="ranking-newest-copy"><strong>${escapeHtml(name)}</strong><small>${escapeHtml(element)} · ${escapeHtml((allModes()[name] ?? [[name, boardForKey(name)?.mode ?? 'Leaderboard']]).map(([, label]) => label).join(' · '))}</small></span><span class="ranking-newest-arrow" aria-hidden="true">→</span><span class="ranking-newest-leader" data-ranking-leader="${escapeHtml(name)}"><span class="ranking-leader-crown" aria-hidden="true">${icon('ranking',14)}</span><span class="ranking-leader-text"><span class="skeleton-shape ranking-leader-loading"></span></span></span></a></li>`).join('')}</ul></section>`;
-  const rankingGuide = `<section class="ranking-guide" aria-labelledby="ranking-guide-title"><h2 id="ranking-guide-title">How to get on a leaderboard</h2><ol role="list">
-    <li><span class="ranking-guide-step">1</span><div><strong>Show your characters</strong><p>Put the characters you want ranked in your in-game Character Showcase.</p></div></li>
-    <li><span class="ranking-guide-step">2</span><div><strong>Import your UID</strong><p>Search your UID in Showcase. Leyra reads your builds from Enka.Network.</p></div></li>
-    <li><span class="ranking-guide-step">3</span><div><strong>Get your placement</strong><p>Every ranked build gets a Top % on its character's board. 100 = a realistic top build.</p></div></li>
+  const newestRow = `<section class="ranking-newest" aria-labelledby="ranking-newest-title"><div class="ranking-section-heading"><h2 id="ranking-newest-title">Newest leaderboards</h2><span class="ranking-section-note">Current #1</span></div><ul role="list">${newest.map(([name, asset, element]) => `<li><a class="ranking-newest-card ranking-element--${escapeHtml(element.toLowerCase())}" href="${url(name)}"><span class="ranking-newest-portrait">${portraitMarkup(name, asset, 56, '', false, false)}</span><span class="ranking-newest-copy"><strong>${escapeHtml(name)}</strong><small title="${escapeHtml(element)}"><img src="${escapeHtml(gameImage(gameAsset('UI_Buff_Element_' + pickerElements[element])))}" alt="${escapeHtml(element)}" width="15" height="15" data-fallback referrerpolicy="no-referrer"><span>${escapeHtml((allModes()[name] ?? [[name, boardForKey(name)?.mode ?? 'Leaderboard']]).map(([, label]) => label).join(' · '))}</span></small></span><span class="ranking-newest-leader" data-ranking-leader="${escapeHtml(name)}"><span class="ranking-leader-place" aria-hidden="true">1</span><span class="ranking-leader-text"><span class="skeleton-shape ranking-leader-loading"></span></span></span></a></li>`).join('')}</ul></section>`;
+  const rankingGuide = `<section class="ranking-guide" aria-labelledby="ranking-guide-title"><h2 class="sr-only" id="ranking-guide-title">How to get on a leaderboard</h2><ol role="list">
+    <li><span class="ranking-guide-step">1</span><div><strong>Show your characters</strong><p>Put them in your in-game Character Showcase.</p></div></li>
+    <li><span class="ranking-guide-step">2</span><div><strong>Import your UID</strong><p>Search your UID in Showcase.</p></div></li>
+    <li><span class="ranking-guide-step">3</span><div><strong>Get your placement</strong><p>Every ranked build gets a Top %.</p></div></li>
   </ol><a class="button primary ranking-guide-action" href="#players">${icon('search',16)}Find my UID</a></section>`;
   const elementIcon = element => element === 'Cryo' ? 'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png' : gameAsset('UI_Buff_Element_' + pickerElements[element]);
   const boardHero = `<div class="page-heading page-heading--board ranking-board-hero ranking-element--${escapeHtml((selectedElement ?? '').toLowerCase())}">
@@ -601,7 +602,7 @@ export async function connectRankingLeaders(root, readBoard, isCurrent = () => t
     try { row = board ? (await readBoard(board.slug))?.rows?.[0] ?? null : null; } catch {}
     if (!isCurrent() || !slot.isConnected) return;
     if (!row) { text.textContent = 'No ranked builds yet'; slot.classList.add('is-empty'); return; }
-    const cv = Number.isFinite(row.cv) ? critValueBadge(row.cv) : '';
+    const cv = Number.isFinite(row.cv) ? `<span class="ranking-leader-cv" title="Crit Value">${row.cv.toFixed(1)}</span>` : '';
     text.innerHTML = `<span class="ranking-leader-name">${escapeHtml(row.playerName ?? 'Unknown player')}</span>${cv}`;
   }));
 }
