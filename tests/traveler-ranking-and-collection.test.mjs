@@ -13,8 +13,8 @@ test('both Cryo forms share the ranking route and split portrait in both modes',
   assert.notEqual(characterBuildScoreLink('Lumine','Pyro','c-10000007-702'), links[0]);
   for(const key of ['Cryo Traveler','Cryo Traveler Support']){
     const html = buildScorePage([],key);
-    assert.equal((html.match(/data-board-option="Cryo Traveler"/g)??[]).length,2);
-    assert.equal((html.match(/ranking-traveler-half--right/g)??[]).length,4);
+    assert.equal((html.match(/data-board-option="Cryo Traveler"/g)??[]).length,1);
+    assert.equal((html.match(/ranking-traveler-half--right/g)??[]).length,2);
     assert.match(html,/data-character-aliases="aether lumine"/);
   }
   assert.equal((buildScorePage([], 'Skirk').match(/ranking-switch-portrait ranking-split-portrait/g)??[]).length,0);

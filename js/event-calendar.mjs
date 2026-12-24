@@ -1,13 +1,13 @@
-import { bannerPhase, eventHero, paintEventHero } from './event-hero.mjs?v=20261224.board-header';
+import { bannerPhase, eventHero, paintEventHero } from './event-hero.mjs?v=20261224.board-info';
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
-import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261224.board-header';
+import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261224.board-info';
 import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261220.moe-host';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.public-skeleton-parity';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261224.board-header';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261224.board-info';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });

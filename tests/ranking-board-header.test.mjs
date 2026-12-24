@@ -12,6 +12,7 @@ test('a board has one title, no build count and its artifact sets', () => {
   assert.match(html, /<strong>Artifact sets<\/strong>/);
   assert.match(html, /Golden Troupe set details/);
   assert.equal(html.match(/data-open-scoring-notes/g).length, 1);
+  assert.doesNotMatch(html, /Change character/);
 });
 test('every built-in board lists at least one set', () => {
   for (const board of rankingBoards()) assert.ok(boardSets(board).length, board.key);
