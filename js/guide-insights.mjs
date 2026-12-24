@@ -1,4 +1,4 @@
-import { publicDevShowcaseEndpoint, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261221.moe-texts';
+import { publicDevShowcaseEndpoint, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261224.api-address';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { uidRegion } from './regions.mjs';
 import { escapeText as e } from './views.mjs?v=20261224.profile-endgame';

@@ -6,7 +6,7 @@ const id='p-1234567890abcdef1234567890abcdef';
 test('real Showcase reads omit credentials and do not forward private options', async () => {
   let payload;
   const response = await readPublicDevShowcase('profile',{id,includePrivate:true,token:'demo'},async (url,req)=>{
-    assert.equal(url,'https://api.leyra.org/functions/v1/leyra');
+    assert.equal(url,'https://api.leyra.moe/functions/v1/leyra');
     assert.equal(req.credentials,'omit');
     assert.equal(Object.keys(req.headers).length,1);
     payload=JSON.parse(req.body);

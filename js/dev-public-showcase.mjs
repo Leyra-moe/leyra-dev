@@ -2,7 +2,7 @@ import { api } from './api.mjs?v=20261215.one-version';
 import { demoUid } from './demo-owner.mjs?v=20261221.showcase-refresh-demo';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 
-export const publicDevShowcaseEndpoint = 'https://api.leyra.org/functions/v1/leyra';
+export const publicDevShowcaseEndpoint = 'https://api.leyra.moe/functions/v1/leyra';
 export const isDemoShowcaseUid = uid => uid === demoUid;
 const profileId = /^p-[0-9a-f]{32}$/;
 const buildId = /^b-[0-9a-f]{32}$/;
