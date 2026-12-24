@@ -216,7 +216,7 @@
 
 @media (min-width: 1051px) {
   #content .skeleton-uid-page {
-    --skeleton-showcase-width: min(96%, calc(900px + 27vw));
+    --skeleton-showcase-width: min(97%, calc(880px + 32.5vw));
   }
 
   #content .skeleton-uid-page #build-card-view,
