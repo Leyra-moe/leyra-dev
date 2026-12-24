@@ -60,7 +60,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261209.ranking-card-parity';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261208.public-skeleton-parity';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261224.events-hero';
 
 import { isMaintenanceStaff, serviceScreen, renderServiceScreen } from './maintenance.mjs?v=20261208.beta-main';
 import { isPublicAboutRoute } from './beta-entry.mjs?v=20261208.beta-main';
@@ -521,7 +521,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     document.querySelector('#admin-menu-entry').hidden = !isMaintenanceStaff(state, Boolean(viewer));
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261221.moe-texts');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261224.events-hero');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
       const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261223.home-tier-picks');

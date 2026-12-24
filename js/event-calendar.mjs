@@ -1,4 +1,4 @@
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261221.dev-wish-tracker';
+import { bannerPhase, eventHero, paintEventHero } from './event-hero.mjs?v=20261224.events-hero';
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261221.moe-texts';
@@ -7,7 +7,7 @@ import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readC
 import { archiveCoverPath, archivePatchCovers, buildArchives, compareVersions, fetchArchiveHistory } from './event-calendar-archive.mjs?v=20261220.moe-host';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261208.public-skeleton-parity';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261208.public-skeleton-parity';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261224.events-hero';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -237,10 +237,10 @@ export function showEventCalendar(root, isCurrent) {
     <button type="button" aria-pressed="false" data-calendar-view="archive">Archive</button>
     <button type="button" aria-pressed="false" data-calendar-view="news">Patch news</button>
   </div>
-  ${databaseCategoryHero('events', { extra:`<div class="calendar-hero-meta"><ul class="calendar-summary" data-calendar-summary aria-live="polite"></ul><label class="calendar-server calendar-server--inline"><span>Game server</span> <select>
+  ${eventHero({ server:`<select>
      <option value="auto"${serverChoice === 'auto' ? ' selected' : ''}>Automatic · ${esc(servers[detectedServer].name)}</option>
      ${Object.entries(servers).map(([id, region]) => `<option value="${id}"${serverChoice === id ? ' selected' : ''}>${esc(region.name)} · ${region.zone}</option>`).join('')}
-    </select></label></div>` })}
+    </select>` })}
   <div data-calendar-list></div><footer class="calendar-note">
     <p data-calendar-sync role="status">Checking for updates…</p>
   </footer></div>`;
@@ -267,6 +267,9 @@ export function showEventCalendar(root, isCurrent) {
   function paint(now) {
     const entries = calendarEntriesForServer(feed?.entries ?? [], server, now);
     next = Infinity;
+    const phase = bannerPhase(feed?.entries ?? [], server, now);
+    if (phase.leads.length) next = phase.until;
+    paintEventHero(page.querySelector('[data-event-hero]'), phase.leads);
     for (const {entry, timing} of entries) {
       if (timing.state === 'upcoming' || timing.state === 'live' && timing.target !== null) next = Math.min(next, timing.target);
       if (entry.window && timing.state === 'live') {
