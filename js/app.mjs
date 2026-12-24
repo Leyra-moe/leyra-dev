@@ -15,7 +15,7 @@ import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261221.moe-texts';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261224.build-card';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261224.player-cards-b';
-import { personalCard } from './personal-card.mjs?v=20261224.build-card';
+import { personalCard } from './personal-card.mjs?v=20261224.card-editor';
 import { refreshStatFocus } from './card-stat-focus.mjs?v=20261224.build-card';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
@@ -30,9 +30,10 @@ import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
-import { icon } from './icons.mjs?v=20261206.release-v2';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261224.weapon-left';
-import { connectLocalSplashControls, paintLocalSplash } from './card-local-splash.mjs?v=20261218.clean-card-backdrop';
+import { icon } from './icons.mjs?v=20261224.card-editor';
+import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261224.card-editor';
+import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.card-editor';
+import { connectCardEditor } from './card-editor.mjs?v=20261224.card-editor';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261224.builds-labels';
 import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210.archive-privacy';
@@ -44,7 +45,7 @@ const settingsModule = () => import('./settings.mjs?v=20261221.moe-texts');
 const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-views');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
-import * as views from './views.mjs?v=20261224.build-card';
+import * as views from './views.mjs?v=20261224.card-editor';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -1378,6 +1379,16 @@ function connectRankingCards(isCurrent, demoBuild) {
   }
 }
 
+// Keep the artwork in view: above the panel on phones, together with the panel on larger screens.
+function showCardInEditor(card, panel) {
+  const header = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0;
+  const top = card.getBoundingClientRect().top - header - 10;
+  const missing = panel.getBoundingClientRect().bottom - innerHeight + 14;
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (getComputedStyle(panel).position === 'fixed') scrollBy({ top, behavior });
+  else if (missing > 0) scrollBy({ top: Math.min(missing, Math.max(0, top)), behavior });
+}
+
 function connectBuild(build, isCurrent, embedded = false, activeShowcaseBuild = false) {
   // The highlighted stats follow the active leaderboards, also when those arrive after the card.
   void loadRankingBoards().then(() => { if (isCurrent()) refreshStatFocus(content); });
@@ -1395,22 +1406,10 @@ function connectBuild(build, isCurrent, embedded = false, activeShowcaseBuild = 
   const settings = content.querySelector('#card-settings');
   const status = content.querySelector('#build-status');
   let splashEditor;
-  const desktopEdit = matchMedia('(min-width: 891px) and (hover: hover) and (pointer: fine)');
-  const positionEdit = () => {
-    settings.style.removeProperty('--card-editor-x');
-    if (!settings.open || !desktopEdit.matches || !card?.isConnected) return;
-    const frame = card.querySelector('.build-card-frame') ?? card;
-    const viewport = document.documentElement.clientWidth;
-    const width = settings.getBoundingClientRect().width;
-    const side = Math.min(frame.getBoundingClientRect().right + 18, viewport - width - 18);
-    settings.style.setProperty('--card-editor-x', Math.round(Math.max(0,side - (viewport - width) / 2)) + 'px');
-  };
-  content.querySelector('#display-card').addEventListener('click', () => {
-    settings.showModal();
-    positionEdit();
-    window.addEventListener('resize',positionEdit);
-    settings.addEventListener('close',()=>window.removeEventListener('resize',positionEdit),{once:true});
-    splashEditor?.refreshPreviewAspect();
+  const editButton = content.querySelector('#display-card');
+  editButton.addEventListener('click', () => {
+    void splashEditor?.open();
+    showCardInEditor(card, settings);
   });
   settings.addEventListener('change', event => {
     const field = event.target.name;
@@ -1432,33 +1431,9 @@ function connectBuild(build, isCurrent, embedded = false, activeShowcaseBuild = 
     if (status.querySelector('[data-png-actions]')) status.replaceChildren();
   };
   settings.addEventListener('change', event => {
-    if (event.target.matches('.account-form input[type="checkbox"]')) invalidateExport();
+    if (event.target.matches('input[type="checkbox"][name]')) invalidateExport();
   });
-  settings.classList.add('card-edit-dialog');
-  const visibility = settings.querySelector('.account-form');
-  const footer = settings.querySelector(':scope > p');
-  if (visibility) {
-    visibility.setAttribute('role', 'group');
-    visibility.setAttribute('aria-label', 'Card details');
-    const heading = document.createElement('h3');
-    heading.className = 'card-edit-heading';
-    heading.textContent = 'Card details';
-    visibility.before(heading);
-    const labels = { showName: 'Player name', showUid: 'UID', showCv: 'Crit Value' };
-    for (const label of visibility.querySelectorAll('label')) {
-      const input = label.querySelector('input');
-      if (!input || !Object.hasOwn(labels, input.name)) continue;
-      const title = document.createElement('span');
-      title.textContent = labels[input.name];
-      label.replaceChildren(title, input);
-    }
-  }
-  splashEditor = connectLocalSplashControls(settings, card, build, invalidateExport);
-  if (footer) {
-    footer.className = 'card-edit-note';
-    footer.textContent = 'Changes save automatically in this browser and apply to PNG exports.';
-    settings.append(footer);
-  }
+  splashEditor = connectCardEditor(settings, card, build, { onChange: invalidateExport, onClose: () => editButton.focus({ preventScroll: true }) });
   content.querySelector('#export-card').addEventListener('click', async event => {
     const button = event.currentTarget;
     button.disabled = true;

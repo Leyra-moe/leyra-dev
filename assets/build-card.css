@@ -921,216 +921,42 @@
       radial-gradient(circle 1.8px at 70.4% 93.4%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 2.8px at 86.6% 96.5%, var(--card-star-soft), transparent 100%),
       radial-gradient(circle 2.1px at 95.2% 82.4%, var(--card-star-soft), transparent 100%);
-    background-color: color-mix(in srgb, var(--card-art-shade, var(--card-shade)) 16%, transparent);
   }
 }
 
-/* Custom artwork keeps Leyra's fade but avoids the game art's overscan. */
-.personal-card .card-character > .card-splash--custom,
-#card-settings .card-art-preview > img {
-  --splash-fade-start: 65%;
-  --splash-fade-end: 98%;
-  --splash-right-start: min(90%, calc(var(--splash-fade-start) - var(--splash-pan-x, 0%)));
-  --splash-right-end: min(100%, calc(var(--splash-fade-end) - var(--splash-pan-x, 0%)));
-  --splash-horizontal-mask: linear-gradient(90deg, #000 var(--splash-right-start), transparent var(--splash-right-end));
-  mask-image: var(--splash-horizontal-mask);
-}
-.personal-card .card-character > .card-splash--custom {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-position: 50% 40%;
-}
-/* Build Card editor: scoped to its dialog, not the card or export. */
-#card-settings.card-edit-dialog {
-  box-sizing: border-box;
-  width: min(440px, calc(100vw - 28px));
-  padding: clamp(16px, 4vw, 24px);
-  border: 1px solid #cdb5ff28;
-  border-radius: 17px;
-  background: linear-gradient(155deg, #242031, #17151f 58%);
-}
-#card-settings.card-edit-dialog h2 { margin: 0 44px 19px 0; font-size: 1.18rem; }
-#card-settings.card-edit-dialog .dialog-close .button { min-height: 34px; min-width: 34px; padding: 0; border-radius: 10px; }
-#card-settings .card-edit-heading { margin: 0 0 8px; color: #cbbce5; font-size: .73rem; font-weight: 720; letter-spacing: .09em; text-transform: uppercase; }
-#card-settings.card-edit-dialog .account-form {
-  display: grid;
-  gap: 0;
-  padding: 0 12px;
-  border: 1px solid #cdb5ff21;
-  border-radius: 12px;
-  background: #100e1866;
-}
-#card-settings.card-edit-dialog label.account-checkbox {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 40px;
-  margin: 0;
-  font-size: .9rem;
-  cursor: pointer;
-}
-#card-settings label.account-checkbox + label.account-checkbox { border-top: 1px solid #cdb5ff19; }
-#card-settings label.account-checkbox input {
-  appearance: none;
-  position: relative;
-  box-sizing: border-box;
-  width: 35px;
-  height: 20px;
-  flex: 0 0 35px;
-  margin: 0;
-  padding: 0;
-  border: 1px solid #cdb5ff55;
-  border-radius: 99px;
-  background: #16131e;
-  cursor: pointer;
-}
-#card-settings label.account-checkbox input::before {
-  content: "";
-  position: absolute;
-  inset: 3px auto auto 3px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #b6a8c9;
-}
-#card-settings label.account-checkbox input:checked { background: #6a4e91; border-color: #b796eb; }
-#card-settings label.account-checkbox input:checked::before { left: 18px; background: #f4eaff; }
-#card-settings label.account-checkbox input:focus-visible, #card-settings .card-art-paste:focus-within { outline: 2px solid #ceb8ff; outline-offset: 2px; }
-#card-settings .card-local-art { margin-top: 18px; }
-#card-settings .card-art-panel { padding: 9px; border: 1px solid #cdb5ff21; border-radius: 12px; background: #100e1866; }
-#card-settings .card-art-paste {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 9px;
-  min-height: 45px;
-  border: 1px dashed #ceb8ff63;
-  border-radius: 9px;
-  background: #ceb8ff0a;
-  color: #cdb7ed;
-  cursor: text;
-}
-#card-settings .card-art-paste svg { width: 19px; height: 19px; flex: 0 0 19px; }
-#card-settings .card-art-paste input { flex: 1; width: 0; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: none; box-shadow: none; font-size: .86rem; color: inherit; }
-#card-settings .card-art-paste input::placeholder { color: #ded0ef; opacity: 1; }
-#card-settings .card-art-shortcut { white-space: nowrap; flex: none; font-size: .7rem; }
-#card-settings .card-art-shortcut kbd { padding: 2px 3px; border: 1px solid #ceb8ff49; border-radius: 4px; background: #ceb8ff0e; font: inherit; }
-#card-settings .card-art-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-#card-settings .card-art-actions .button { min-height: 32px; padding: 4px 10px; border-radius: 7px; font-size: .77rem; }
-#card-settings .card-edit-note, #card-settings [data-art-status] { margin: 11px 0 0; color: #c5b9d1; font-size: .78rem; line-height: 1.5; }
-#card-settings .card-local-art [hidden], #card-settings [data-art-status]:empty { display: none; }
-@media (max-width: 380px) { #card-settings .card-art-shortcut { display: none; } }
-
-/* Use one continuous surface: artwork carries the strongest colors, and
-   the same subdued tint fades behind the weapon and stats. */
+/* The card's color runs from top to bottom: taken from the own artwork, or from the element. */
 .personal-card {
-  --card-blend-color: var(--card-shade);
-  --card-blend-wash: color-mix(in srgb, var(--card-blend-color) 45%, #20232f);
-  --card-blend-seam: color-mix(in srgb, var(--card-blend-color) 24%, #1b1e29);
-  --card-blend-base: color-mix(in srgb, var(--card-blend-color) 13%, #171a24);
-  background:
-    radial-gradient(ellipse at 37% 27%, var(--card-blend-wash), transparent 68%),
-    linear-gradient(105deg, var(--card-blend-seam), var(--card-blend-base) 82%);
+  --card-tile: #0a07127a;
+  background: linear-gradient(180deg,
+    var(--card-art-1, var(--card-bg-1, #33264d)) 8%, var(--card-art-2, var(--card-bg-2, #2e2246)) 25%, var(--card-art-3, var(--card-bg-3, #2a1f40)) 42%,
+    var(--card-art-4, var(--card-bg-4, #2e2246)) 59%, var(--card-art-5, var(--card-bg-5, #33264d)) 76%);
 }
-.personal-card[style*="--card-art-color-top-left"] {
-  /* Match the colors nearest the fade, rather than a different hue on the left. */
-  --card-blend-color: color-mix(in srgb, var(--card-art-color-mid-right) 66%,
-    color-mix(in srgb, var(--card-art-color-top-right), var(--card-art-color-bottom-right)));
-  --card-art-shade: var(--card-blend-seam);
-  --card-art-base: var(--card-blend-base);
+/* Own artwork fills the art area up to the weapon and stats and fades out behind them. */
+.card-art-frame {
+  --art-fade-x: 100%; --art-fade-x-end: 100%; --art-fade-y: 72%; --art-fade-y-end: 100%;
+  position: absolute; z-index: -2; inset: 0; overflow: hidden; pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 var(--art-fade-y), transparent var(--art-fade-y-end));
 }
-#card-settings .card-art-position { margin-top: 9px; border-top: 1px solid #cdb5ff28; padding-top: 8px; }
-#card-settings .card-art-position h4 { margin: 0; font-size: .85rem; font-weight: 650; }
-#card-settings .card-art-preview {
-  position: relative; overflow: hidden; width: min(100%, 300px, calc(158px * var(--card-art-preview-ratio, 1.5)));
-  aspect-ratio: var(--card-art-preview-ratio, 1.5); margin-top: 9px; border: 1px solid #cdb5ff35; border-radius: 9px;
-  background: linear-gradient(110deg,
-    color-mix(in srgb, var(--card-art-preview-top-right, #292239) 55%, #171521),
-    color-mix(in srgb, var(--card-art-preview-mid-right, #292239) 42%, #171521) 55%,
-    color-mix(in srgb, var(--card-art-preview-bottom-right, #292239) 55%, #171521));
-  touch-action: none; cursor: grab; user-select: none;
-}
-#card-settings .card-art-preview:active { cursor: grabbing; }
-#card-settings .card-art-preview > img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-#card-settings .card-art-hint { margin: 6px 0; color: #c5b9d1; font-size: .75rem; }
-#card-settings .card-art-axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-#card-settings .card-art-axes label { display: grid; gap: 2px; min-width: 0; font-size: .76rem; }
-#card-settings .card-art-axes input { width: 100%; min-width: 0; padding: 0; accent-color: #b796eb; }
-#card-settings .card-art-match { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: .83rem; }
-
-/* Keep the artwork more visible while editing a build on desktop. */
-@media (min-width: 891px) and (hover: hover) and (pointer: fine) {
-  #card-settings.card-edit-dialog {
-    translate: var(--card-editor-x, min(18.5vw, calc(50vw - 236px))) 0;
-    background: linear-gradient(155deg, #24203185, #15131d78 65%);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-  }
-  #card-settings.card-edit-dialog::backdrop {
-    background: #08071032;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  #card-settings.card-edit-dialog :is(.account-form, .card-art-panel) {
-    background: #100e1830;
-  }
-  #card-settings.card-edit-dialog :is(h2, .card-edit-heading, label, .card-edit-note, [data-art-status]) {
-    text-shadow: 0 1px 3px #090711e6;
-  }
-}
-
-/* Wide custom images carry their right edge beneath the loadout.
-   The clear and soft layers share the same crop and drag position. */
-.personal-card .card-character > :is(.card-splash--bleed,.card-splash--tail) { display: none; }
+.card-art-frame > img { position: absolute; max-width: none; user-select: none; }
+.card-art-frame > .card-art-fill { display: none; inset: -6%; width: 112%; height: 112%; object-fit: cover; object-position: 50% 30%; filter: blur(18px) brightness(.8); }
+.card-art-frame[data-whole] > .card-art-fill { display: block; }
 @container leyra-wide-card (min-width: 821px) {
-  .personal-card .card-character:has(> .card-splash--custom) { overflow: visible; }
-  .personal-card .card-character > .card-splash--custom {
-    --splash-floor-start: 88%;
-    --splash-floor-end: 100%;
-    --splash-bottom-start: min(92%, calc(var(--splash-floor-start) - var(--splash-pan-y, 0%)));
-    --splash-bottom-end: min(100%, calc(var(--splash-floor-end) - var(--splash-pan-y, 0%)));
-    --splash-vertical-mask: linear-gradient(180deg, #000 var(--splash-bottom-start), transparent var(--splash-bottom-end));
-    mask-image: var(--splash-horizontal-mask), var(--splash-vertical-mask);
+  .personal-card .card-character { overflow: visible; }
+  .card-art-frame {
+    inset: 0 auto 0 0; width: 119%;
+    --art-fade-x: 84%; --art-fade-x-end: 100%; --art-fade-y: 82%; --art-fade-y-end: 100%;
+    mask-image: linear-gradient(90deg, #000 var(--art-fade-x), transparent var(--art-fade-x-end)), linear-gradient(180deg, #000 var(--art-fade-y), transparent var(--art-fade-y-end));
     mask-composite: intersect;
   }
-  .personal-card:has(.card-character--wide-art) .card-stats { text-shadow: 0 1px 5px #090711; }
-  .personal-card .card-character--wide-art > .card-splash--custom {
-    width: 124%;
-    --splash-fade-start: 65%;
-    --splash-fade-end: 96%;
+  .personal-card .card-character > .card-splash {
+    --art-fade-x: 49%; --art-fade-x-end: 93%; --art-fade-y: 70%; --art-fade-y-end: 84%;
+    mask-image: linear-gradient(90deg, #000 var(--art-fade-x), transparent var(--art-fade-x-end)), linear-gradient(180deg, #000 var(--art-fade-y), transparent var(--art-fade-y-end));
+    mask-composite: intersect;
   }
-  .personal-card .card-character--wide-art > .card-splash--bleed {
-    display: block;
-    z-index: -3;
-    filter: blur(7px) brightness(.60);
-    pointer-events: none;
-    --splash-fade-in-start: 61%;
-    --splash-fade-in-end: 77%;
-    --splash-fade-start: 80%;
-    --splash-fade-end: 99%;
-    --splash-horizontal-mask: linear-gradient(90deg,
-      transparent calc(var(--splash-fade-in-start) - var(--splash-pan-x, 0%)),
-      #000 calc(var(--splash-fade-in-end) - var(--splash-pan-x, 0%)),
-      #000 var(--splash-right-start), transparent var(--splash-right-end));
-  }
-  /* A soft continuation below the artwork, beneath the artifact tiles. */
-  .personal-card .card-character > .card-splash--tail {
-    display: block;
-    height: 118%; /* Match the Y adjustment in card-local-splash.mjs. */
-    z-index: -3;
-    filter: blur(7px) brightness(.66);
-    pointer-events: none;
-    opacity: .8;
-    --splash-rise-start: 70%;
-    --splash-rise-end: 84%;
-    --splash-floor-start: 89%;
-    --splash-vertical-mask: linear-gradient(180deg,
-      transparent calc(var(--splash-rise-start) - var(--splash-pan-y, 0%)),
-      #000 calc(var(--splash-rise-end) - var(--splash-pan-y, 0%)),
-      #000 var(--splash-bottom-start), transparent var(--splash-bottom-end));
-  }
+  :is(#content, #leyra-export-frame) .personal-card .card-artifact { background: var(--card-tile); }
+  :is(#content, #leyra-export-frame) .personal-card .card-weapon[data-build-weapon] { background: #0a071259; }
+  .personal-card .card-top-cv { border-radius: .4em; background: #0a071280; }
+  :is(#content, #leyra-export-frame) .personal-card .card-stats :is(dt, dd) { text-shadow: 0 1px 4px #0a0712b3; }
 }
 
 /* Fine, static glints concentrated behind the character's stats, not on the splash art. */
@@ -1170,35 +996,11 @@
   height: 100%;
   object-fit: contain;
   object-position: 53% 0%;
-  --splash-fade-start: 84%;
-  --splash-fade-end: 100%;
-  mask-image: linear-gradient(90deg, #000 var(--splash-fade-start), transparent var(--splash-fade-end));
+  --art-fade-x: 84%; --art-fade-x-end: 100%; --art-fade-y: 86%; --art-fade-y-end: 100%;
+  mask-image: linear-gradient(90deg, #000 var(--art-fade-x), transparent var(--art-fade-x-end)), linear-gradient(180deg, #000 var(--art-fade-y), transparent var(--art-fade-y-end));
+  mask-composite: intersect;
 }
 
-/* Local artwork is part of the card background, not a floating rectangle. */
-.personal-card .card-character > .card-splash--custom.card-splash--bleed {
-  display: block;
-  width: 100%;
-  z-index: -3;
-  opacity: .66;
-  filter: blur(12px) brightness(.52);
-  --splash-fade-start: 56%;
-  --splash-fade-end: 100%;
-  --splash-floor-start: 74%;
-  --splash-floor-end: 100%;
-  --splash-vertical-mask: linear-gradient(180deg, #000 74%, transparent 100%);
-  mask-image: var(--splash-horizontal-mask), var(--splash-vertical-mask);
-  mask-composite: intersect;
-  pointer-events: none;
-}
-#card-settings .card-art-preview .card-art-preview-backdrop {
-  position: absolute;
-  inset: 0;
-  filter: blur(7px) brightness(.5);
-  opacity: .66;
-  mask-image: linear-gradient(90deg, #000 56%, transparent);
-}
-#card-settings .card-art-preview [data-art-image] { position: relative; }
 
 /* Local artist attribution shares the player-name baseline; it never covers the UID. */
 .personal-card .card-character-meta .card-artist-credit {

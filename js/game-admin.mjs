@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.build-card';
+import { escapeText as e } from './views.mjs?v=20261224.card-editor';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 

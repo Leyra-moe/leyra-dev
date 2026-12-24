@@ -1,5 +1,5 @@
 import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261221.moe-texts';
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 
 export const navigationGroups = {
   database: [

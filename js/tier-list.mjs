@@ -1,7 +1,7 @@
 import { characterRarity } from './tier-rarity.mjs?v=20261204.tier-rarity';
 import { characters, roles, tiers, tierVersion, compareWithinTier } from './tier-data.mjs?v=20261223.home-tier-picks';
 import { gameAsset, gameImage, catalogue } from './game.mjs?v=20261207.build-card-release';
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 import { applyBoard, effectiveBoard, readTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
 import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261223.home-tier-picks';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

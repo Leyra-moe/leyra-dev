@@ -9,13 +9,13 @@ import { listSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 import { connectGameAdmin } from './game-admin.mjs?v=20261221.moe-texts';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261221.moe-texts';
 import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261221.moe-texts';
-import { escapeText as e } from './views.mjs?v=20261224.build-card';
+import { escapeText as e } from './views.mjs?v=20261224.card-editor';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261224.build-card';
+import { showcasePortrait } from './personal-card.mjs?v=20261224.card-editor';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261206.release-v2';
 import { regions, regionLabel } from './regions.mjs';
 
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.reviewed';
 
 installAvatarFallback();

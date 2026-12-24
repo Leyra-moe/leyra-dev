@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261206.release-v2';
+import { icon } from './icons.mjs?v=20261224.card-editor';
 import { applyBackup, backupMaxBytes, importBackupJson, makeBackup, parseBackup, planBackup } from './settings-backup-data.mjs?v=20261209.local-achievements';
 import { authorizeDrive, connectDriveFiles, driveClientId, loadDriveSignIn } from './settings-backup-drive.mjs?v=20261215.test-fixes';
 import { createDriveSync, driveFingerprint, driveSyncDecision, manualSyncCooldown, usesDriveAutoSync } from './settings-drive-sync.mjs?v=20261207.drive-conflict';
