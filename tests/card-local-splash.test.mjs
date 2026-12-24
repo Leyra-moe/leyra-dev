@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { artworkColor, artworkStops, defaultFraming, dragSplash, imageFromClipboard, splashFraming, splashKey, splashRect, wholeFade, zoomSplash } from '../js/card-local-splash.mjs';
+import { artworkColor, artworkStops, defaultFraming, dragSplash, imageFromClipboard, splashFraming, splashKey, splashRect, edgeGaps, edgeStops, zoomSplash } from '../js/card-local-splash.mjs';
 import { artworkTone, elementTones } from '../js/card-tone.mjs';
 import { cardEditorMarkup } from '../js/card-editor.mjs';
 
@@ -64,7 +64,7 @@ const wide = { width: 1600, height: 800 }, tall = { width: 600, height: 1200 }, 
 const near = (value, expected) => assert.ok(Math.abs(value - expected) < .6, `${value} is not ${expected}`);
 
 test('own artwork fills the art area by default; tall images keep the face side', () => {
-  assert.deepEqual(defaultFraming(wide), { x: 50, y: 30, zoom: 100, whole: false });
+  assert.deepEqual(defaultFraming(wide), { x: 50, y: 30, zoom: 100, shift: 0, whole: false });
   assert.equal(defaultFraming(tall).y, 13);
   for (const image of [wide, tall]) {
     const rect = splashRect(image, frame, defaultFraming(image));
@@ -75,10 +75,10 @@ test('own artwork fills the art area by default; tall images keep the face side'
 });
 test('stored framing is validated, and artwork from the previous editor starts at the default', () => {
   assert.deepEqual(splashFraming({ x: 50, y: 40, zoom: 180, fit: true }, wide), defaultFraming(wide));
-  assert.deepEqual(splashFraming({ version: 2, x: -4, y: 700, zoom: 9000, whole: 'yes' }, wide), { x: 0, y: 100, zoom: 300, whole: false });
-  assert.deepEqual(splashFraming({ version: 2, x: 12.34, y: NaN, zoom: 140, whole: true }, tall), { x: 12.3, y: 13, zoom: 140, whole: true });
+  assert.deepEqual(splashFraming({ version: 2, x: -4, y: 700, zoom: 9000, whole: 'yes' }, wide), { x: 0, y: 100, zoom: 300, shift: 0, whole: false });
+  assert.deepEqual(splashFraming({ version: 2, x: 12.34, y: NaN, zoom: 140, shift: 80, whole: true }, tall), { x: 12.3, y: 13, zoom: 140, shift: 45, whole: true });
 });
-test('dragging follows the pointer and never opens a gap', () => {
+test('dragging follows the pointer', () => {
   const start = { x: 50, y: 30, zoom: 100, whole: false };
   const before = splashRect(wide, frame, start), moved = dragSplash(wide, frame, start, 40, 25);
   near(splashRect(wide, frame, moved).left - before.left, 40);
@@ -94,11 +94,26 @@ test('zoom keeps the middle of the art area in place', () => {
   middle(start).forEach((value, index) => assert.ok(Math.abs(value - middle(next)[index]) < .002));
   assert.equal(zoomSplash(wide, frame, start, 5).zoom, 100);
 });
-test('the whole image fades only at edges that do not reach the art area', () => {
-  const fade = wholeFade(tall, frame, { x: 50, y: 50, zoom: 100, whole: true });
-  near(fade.x * 100, 33.3);
-  assert.equal(fade.y, null);
-  assert.equal(wholeFade(tall, frame, defaultFraming(tall)), null);
+test('every image moves left and right, also without spare width', () => {
+  const start = defaultFraming(tall); // Exactly as wide as the art area.
+  const right = dragSplash(tall, frame, start, 90, 0);
+  assert.deepEqual([right.x, right.shift], [50, 15]);
+  near(splashRect(tall, frame, right).left, 90);
+  near(splashRect(tall, frame, dragSplash(tall, frame, right, -90, 0)).left, 0);
+  assert.equal(dragSplash(tall, frame, start, -5000, 0).shift, -45);
+  const beyond = dragSplash(wide, frame, defaultFraming(wide), 160, 0); // 100 spare, 60 beyond.
+  assert.deepEqual([beyond.x, beyond.shift], [0, 10]);
+  assert.equal(zoomSplash(tall, frame, right, 200).shift, 0);
+});
+test('only edges that leave a gap fade out', () => {
+  const whole = edgeGaps(tall, frame, { x: 50, y: 50, zoom: 100, whole: true });
+  assert.deepEqual([whole.x.before, whole.x.after, whole.y.before, whole.y.after], [true, true, false, false]);
+  near((whole.x.to - whole.x.from) * 100, 33.3);
+  const filled = edgeGaps(tall, frame, defaultFraming(tall));
+  assert.ok(!filled.x.before && !filled.x.after && !filled.y.before && !filled.y.after);
+  const moved = edgeGaps(tall, frame, { ...defaultFraming(tall), shift: 15 });
+  assert.deepEqual([moved.x.before, moved.x.after], [true, false]);
+  assert.deepEqual(edgeStops(moved.x).map(([, alpha]) => alpha), [0, 1, 1]);
 });
 test('adaptive color follows the artwork from top to bottom', () => {
   const rows = [[232, 53, 56], [232, 53, 56], [40, 200, 90], [41, 101, 220], [41, 101, 220]];

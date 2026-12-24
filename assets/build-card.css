@@ -931,21 +931,21 @@
     var(--card-art-1, var(--card-bg-1, #33264d)) 8%, var(--card-art-2, var(--card-bg-2, #2e2246)) 25%, var(--card-art-3, var(--card-bg-3, #2a1f40)) 42%,
     var(--card-art-4, var(--card-bg-4, #2e2246)) 59%, var(--card-art-5, var(--card-bg-5, #33264d)) 76%);
 }
-/* Own artwork fills the art area up to the weapon and stats and fades out behind them. */
+/* Own artwork fills the art area and fades out softly before the weapon and stats. */
 .card-art-frame {
   --art-fade-x: 100%; --art-fade-x-end: 100%; --art-fade-y: 72%; --art-fade-y-end: 100%;
   position: absolute; z-index: -2; inset: 0; overflow: hidden; pointer-events: none;
-  mask-image: linear-gradient(180deg, #000 var(--art-fade-y), transparent var(--art-fade-y-end));
+  mask-image: linear-gradient(180deg, #000 var(--art-fade-y), rgb(0 0 0 / 0.9) calc(var(--art-fade-y) + (var(--art-fade-y-end) - var(--art-fade-y)) * 0.2), rgb(0 0 0 / 0.65) calc(var(--art-fade-y) + (var(--art-fade-y-end) - var(--art-fade-y)) * 0.4), rgb(0 0 0 / 0.35) calc(var(--art-fade-y) + (var(--art-fade-y-end) - var(--art-fade-y)) * 0.6), rgb(0 0 0 / 0.1) calc(var(--art-fade-y) + (var(--art-fade-y-end) - var(--art-fade-y)) * 0.8), transparent var(--art-fade-y-end));
 }
 .card-art-frame > img { position: absolute; max-width: none; user-select: none; }
 .card-art-frame > .card-art-fill { display: none; inset: -6%; width: 112%; height: 112%; object-fit: cover; object-position: 50% 30%; filter: blur(18px) brightness(.8); }
-.card-art-frame[data-whole] > .card-art-fill { display: block; }
+.card-art-frame[data-gap] > .card-art-fill { display: block; }
 @container leyra-wide-card (min-width: 821px) {
   .personal-card .card-character { overflow: visible; }
   .card-art-frame {
-    inset: 0 auto 0 0; width: 119%;
-    --art-fade-x: 84%; --art-fade-x-end: 100%; --art-fade-y: 82%; --art-fade-y-end: 100%;
-    mask-image: linear-gradient(90deg, #000 var(--art-fade-x), transparent var(--art-fade-x-end)), linear-gradient(180deg, #000 var(--art-fade-y), transparent var(--art-fade-y-end));
+    inset: 0 auto 0 0; width: 101%;
+    --art-fade-x: 74%; --art-fade-x-end: 100%; --art-fade-y: 80%; --art-fade-y-end: 100%;
+    mask-image: linear-gradient(90deg, #000 var(--art-fade-x), rgb(0 0 0 / 0.9) calc(var(--art-fade-x) + (var(--art-fade-x-end) - var(--art-fade-x)) * 0.2), rgb(0 0 0 / 0.65) calc(var(--art-fade-x) + (var(--art-fade-x-end) - var(--art-fade-x)) * 0.4), rgb(0 0 0 / 0.35) calc(var(--art-fade-x) + (var(--art-fade-x-end) - var(--art-fade-x)) * 0.6), rgb(0 0 0 / 0.1) calc(var(--art-fade-x) + (var(--art-fade-x-end) - var(--art-fade-x)) * 0.8), transparent var(--art-fade-x-end)), linear-gradient(180deg, #000 var(--art-fade-y), rgb(0 0 0 / 0.9) calc(var(--art-fade-y) + (var(--art-fade-y-end) - var(--art-fade-y)) * 0.2), rgb(0 0 0 / 0.65) calc(var(--art-fade-y) + (var(--art-fade-y-end) - var(--art-fade-y)) * 0.4), rgb(0 0 0 / 0.35) calc(var(--art-fade-y) + (var(--art-fade-y-end) - var(--art-fade-y)) * 0.6), rgb(0 0 0 / 0.1) calc(var(--art-fade-y) + (var(--art-fade-y-end) - var(--art-fade-y)) * 0.8), transparent var(--art-fade-y-end));
     mask-composite: intersect;
   }
   .personal-card .card-character > .card-splash {

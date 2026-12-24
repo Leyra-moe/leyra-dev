@@ -1,4 +1,4 @@
-import { escapeText } from './views.mjs?v=20261224.weapon-details';
+import { escapeText } from './views.mjs?v=20261224.art-move';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 
 export function leyraAccountProfile(profile, {guest = false, loading = false, placeholder = text => text} = {}) {
