@@ -132,23 +132,14 @@ export function profileBuildSkeleton({ standalone = false } = {}) {
     ${standalone ? '<div class="panel details artifact-analysis skeleton-build-analysis" aria-hidden="true"><span class="skeleton-shape"></span></div>' : ''}`;
 }
 
-function endgameSkeleton() {
-  return `<section class="endgame"><div class="endgame-grid">${['abyss','theater','stygian'].map(key =>
-    `<article class="endgame-card endgame-card--${key}"><span class="endgame-icon skeleton-shape"></span>
-      <div class="endgame-copy"><h3>${block('short')}</h3><p class="endgame-value">${block('filter')}</p><p class="endgame-sub">${block('short')}</p></div></article>`
-  ).join('')}</div></section>`;
-}
 
 function uidProfileSkeleton() {
-  return shell('skeleton-uid-page', `<div class="uid-profile-toolbar skeleton-uid-toolbar">${block('updated')}</div>
-    <section class="panel details">
-      <div class="uid-banner has-namecard skeleton-player">
+  return shell('skeleton-uid-page', `<section class="panel details uid-v2">
+      <div class="uid-hero has-namecard">
         <span class="uid-namecard-back skeleton-uid-back skeleton-shape"></span>
-        <div class="skeleton-uid-actions">${block('dot')}${block('dot')}</div>
-        <div class="uid-profile-header"><div class="uid-profile-identity">${block('profile-avatar')}<div class="skeleton-copy">${block('title')}${block('short')}${block()}</div></div></div>
-        <div class="uid-profile-stats">${repeat(4, () => `<div><span class="uid-stat-icon skeleton-shape"></span><strong class="skeleton-uid-label">&nbsp;</strong><span class="skeleton-uid-label">&nbsp;</span></div>`)}</div>
+        <div class="uid-hero-identity"><span class="avatar skeleton-shape"></span><div class="skeleton-copy">${block('title')}${block('short')}${block()}</div></div>
+        <div class="uid-tiles">${repeat(6, () => `<div class="uid-tile"><span class="uid-tile-icon skeleton-shape"></span><span class="skeleton-uid-label">&nbsp;</span><strong class="skeleton-uid-label">&nbsp;</strong></div>`)}</div>
       </div>
-      ${endgameSkeleton()}
       <div class="build-section-heading skeleton-uid-build-heading"><h2 class="skeleton-uid-label">&nbsp;</h2><span class="current-builds-toggle skeleton-uid-label">&nbsp;</span></div>
       <div class="profile-character-strip skeleton-uid-strip"><nav class="character-selector">${repeat(18, () => `<span class="portrait-choice"><span class="portrait-frame"><span class="selector-image skeleton-shape"></span></span><span class="skeleton-uid-label">&nbsp;</span></span>`)}</nav></div>
       <p></p>${profileBuildSkeleton()}

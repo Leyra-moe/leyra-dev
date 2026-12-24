@@ -41,7 +41,7 @@ const settingsModule = () => import('./settings.mjs?v=20261221.moe-texts');
 const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-views');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
-import * as views from './views.mjs?v=20261224.showcase-header';
+import * as views from './views.mjs?v=20261224.profile-header';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -53,7 +53,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracke
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.tools-redesign';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261221.moe-texts';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261221.dev-wish-tracker';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261224.profile-header';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261223.home-tier-picks';
@@ -129,7 +129,6 @@ let disconnectHomepage;
 let disconnectDatabaseArt;
 let disconnectFavorites;
 let disconnectLeaderboardFavorites;
-let disconnectBannerActions;
 let openRefreshFor;
 const cardSettings = { showName: true, showUid: true };
 try {
@@ -233,7 +232,7 @@ function showBackLink(fallback, direct = false, goBackInHistory = false, charact
     }
   });
   const toolbar = content.querySelector('[data-profile-toolbar]');
-  const namecard = toolbar && content.querySelector('.uid-banner.has-namecard');
+  const namecard = toolbar && content.querySelector('.uid-hero');
   if (namecard) link.classList.add('uid-namecard-back');
   if (characterGuideRoute) {
     const row = document.createElement('nav');
@@ -278,8 +277,6 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   disconnectLeaderboardFavorites?.();
   disconnectLeaderboardFavorites = undefined;
   disconnectFavorites = undefined;
-  disconnectBannerActions?.();
-  disconnectBannerActions = undefined;
   disconnectAchievements?.();
   disconnectAchievements = undefined;
   disconnectRefresh?.();
@@ -668,6 +665,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (player) {
         disconnectFavorites = connectProfileFavorite(content, player);
         connectProfile(player, isCurrent, params.get('tab'));
+        connectShowcaseBuildsInfo(content);
         if (player.devPublicReadOnly) {
           content.querySelector('#profile-refresh')?.remove();
           content.querySelector('.uid-refresh-control')?.remove();
@@ -688,7 +686,6 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
               if (isCurrent()) refreshToast.show();
             });
           }
-          disconnectBannerActions = connectProfileBannerActions(content);
           if (openRefreshFor === player.id) focusRefresh();
         }
       }
@@ -1783,32 +1780,6 @@ window.addEventListener('beforeunload', event => {
   event.preventDefault();
   event.returnValue = '';
 });
-function connectProfileBannerActions(root) {
-  const toolbar = root.querySelector('[data-profile-toolbar]');
-  const banner = root.querySelector('[data-profile-banner-actions]');
-  const form = root.querySelector('#profile-refresh');
-  if (!toolbar || !banner || !form) return;
-  const info = connectShowcaseBuildsInfo(root);
-  const refresh = form.querySelector('.uid-refresh-control');
-  const cooldown = form.querySelector('[data-refresh-cooldown]');
-  const favorite = toolbar.querySelector('[data-player-favorite]');
-  const feedback = toolbar.querySelector('[data-favorite-feedback]');
-  const desktop = matchMedia('(min-width: 891px)');
-  function place() {
-    if (desktop.matches) {
-      if (info) banner.append(info);
-      if (refresh && !form.hidden) banner.append(refresh);
-      if (favorite) banner.append(favorite);
-    } else {
-      if (info) (form.hidden ? toolbar : form).insertBefore(info, form.hidden ? feedback : cooldown);
-      if (refresh) form.insertBefore(refresh, cooldown);
-      if (favorite) toolbar.insertBefore(favorite, feedback);
-    }
-  }
-  place();
-  desktop.addEventListener('change', place);
-  return () => desktop.removeEventListener('change', place);
-}
 
 function focusRefresh() {
   const button = content.querySelector('#refresh-profile');

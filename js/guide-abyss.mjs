@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.showcase-header';
+import { escapeText as e } from './views.mjs?v=20261224.profile-header';
 import { calendarTime, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { abyssEnemies, abyssTeamsSource, challengeTarget, halfTeams, resistanceOrder } from './abyss-enemies.mjs?v=20261220.archer-icon';
 import { withElements } from './guide-onslaught.mjs?v=20261221.moe-texts';
