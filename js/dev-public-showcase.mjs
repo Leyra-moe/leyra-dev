@@ -1,6 +1,6 @@
 import { api } from './api.mjs?v=20261215.one-version';
 import { demoUid } from './demo-owner.mjs?v=20261221.showcase-refresh-demo';
-import { loadEnkaUid, openedEnkaBuild, openedEnkaProfile } from './dev-enka.mjs?v=20261224.dev-enka';
+import { loadEnkaUid, openedEnkaBuild, openedEnkaProfile } from './dev-enka.mjs?v=20261224.player-cards-b';
 
 export const publicDevShowcaseEndpoint = 'https://api.leyra.moe/functions/v1/leyra';
 export const isDemoShowcaseUid = uid => uid === demoUid;

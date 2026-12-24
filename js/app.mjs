@@ -5,7 +5,7 @@ import { leaderboardHeading, leaderboardTitle, leaderboardPublicIntro } from './
 import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
-import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
+import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261207.uid-links';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261221.moe-texts';
@@ -14,7 +14,7 @@ import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-sh
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261221.moe-texts';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261221.moe-texts';
-import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261224.dev-enka';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261224.player-cards-b';
 import { personalCard } from './personal-card.mjs?v=20261224.builds-labels';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
@@ -23,7 +23,8 @@ import { createShowcaseRefreshBadges, paintShowcaseRefreshBadges } from './showc
 import { looksLikeUid, uidRegion } from './regions.mjs';
 import { connectAccount, accessToken, accountSettings } from './auth.mjs?v=20261221.moe-texts';
 import { api, setApiSessionProvider } from './api.mjs?v=20261215.one-version';
-import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261224.dev-enka';
+import { enkaEndgameRow } from './dev-enka.mjs?v=20261224.player-cards-b';
+import { loadDevShowcaseUid, readDevShowcaseProfile, readPublicDevShowcase } from './dev-public-showcase.mjs?v=20261224.player-cards-b';
 import { isPublicId } from './data.mjs?v=20261206.release-v2';
 import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206.directory-tools';
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
@@ -42,7 +43,7 @@ const settingsModule = () => import('./settings.mjs?v=20261221.moe-texts');
 const achievementsModule = () => import('./achievements.mjs?v=20261221.achievements-views');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
-import * as views from './views.mjs?v=20261224.profile-larger-card';
+import * as views from './views.mjs?v=20261224.player-cards-b';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261208.square-account-portraits';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -522,7 +523,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261224.events-hero');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261224.dev-enka');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261224.player-cards-b');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
@@ -849,7 +850,7 @@ function connectShowcaseEndgame(root, isCurrent) {
           try {
             const response = await api('showcase-endgame', { ids: batch });
             const rows = new Map((response.rows ?? []).map(row => [row.id, row]));
-            for (const id of batch) cached.set(id, rows.get(id));
+            for (const id of batch) cached.set(id, rows.get(id) ?? enkaEndgameRow(id));
           } catch {
             if (isCurrent()) for (const card of cards()) {
               if (!batch.includes(card.dataset.endgameProfile)) continue;

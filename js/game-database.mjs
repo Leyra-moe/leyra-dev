@@ -6,7 +6,7 @@ import { navigate, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { leyraRows, leyraGameDetail, leyraIndexItem, matchesLeyraRow, lookupKey as localKey } from './leyra-catalogue-preview.mjs?v=20261219.leyra-dev';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { escapeText as e } from './views.mjs?v=20261224.profile-larger-card';
+import { escapeText as e } from './views.mjs?v=20261224.player-cards-b';
 import { weaponCardStatChips } from './personal-card.mjs?v=20261224.builds-labels';
 import { icon } from './icons.mjs?v=20261206.release-v2';
 

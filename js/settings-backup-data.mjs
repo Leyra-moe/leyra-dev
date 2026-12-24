@@ -2,7 +2,7 @@ import { achievementStorageKey, achievementProfileId } from './achievement-stora
 import { browserCollectionKey, characterId, collectionFormat, emptyCollection, validateCollection } from './collection-data.mjs';
 import { collectionScope, scopedCollectionStorageKey } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261208.wish-names';
-import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
+import { showcaseNamecard } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { regions, uidRegion } from './regions.mjs';
 
 export const backupFormat = 'leyra.backup';

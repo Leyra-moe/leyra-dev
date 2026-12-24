@@ -1,4 +1,4 @@
-import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
+import { showcaseNamecard } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { regions, uidRegion } from './regions.mjs';
 
 const key = 'leyra:showcase-recent:v1';

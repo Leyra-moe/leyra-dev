@@ -1,4 +1,4 @@
-import { readDevShowcaseProfile, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261224.dev-enka';
+import { readDevShowcaseProfile, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261224.player-cards-b';
 
 const builds = new Map();
 const lifetimes = new Map();
