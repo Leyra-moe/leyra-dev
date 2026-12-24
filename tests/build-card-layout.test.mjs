@@ -65,3 +65,8 @@ test('Dev Build Cards and PNG markup display Beta right after the Leyra wordmark
     else delete globalThis.location;
   }
 });
+
+test('main stats keep their full accessible name',()=>{
+  const html=personalCard({...build,artifacts:{Goblet:{name:'Goblet',level:20,mainStat:'Physical DMG Bonus 58.3%',substats:[['ATK',19]]}}},{});
+  assert.match(html,/Physical DMG<span class="card-label-rest"> Bonus: <\/span>/);
+});

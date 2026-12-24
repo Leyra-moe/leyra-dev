@@ -101,10 +101,11 @@ test('changing Build Card visibility patches only metadata and CV, never the mou
   assert.doesNotMatch(update, /root\.innerHTML|oldArt\.replaceWith|card-splash/);
 });
 
-test('artifact artwork is raised only in the PNG export frame', () => {
+test('artifact tiles show the whole piece with its main stat below, on the page and in the PNG', () => {
   const css = readFileSync(new URL('../assets/build-card.css', import.meta.url), 'utf8');
-  assert.match(css, /:is\(#content, #leyra-export-frame\) \.personal-card img\.card-artifact-icon \{[^}]*inset-block-end: calc\(-\.85cqw - 42px\)/);
-  assert.match(css, /#leyra-export-frame \.personal-card img\.card-artifact-icon \{\s*inset-block-end: calc\(-\.85cqw - 36px\)/);
+  assert.match(css, /:is\(#content, #leyra-export-frame\) \.personal-card \.card-artifact-icon \{[^}]*object-fit: contain/);
+  assert.match(css, /:is\(#content, #leyra-export-frame\) \.personal-card \.card-artifact-main \{[^}]*align-self: end/);
+  assert.doesNotMatch(css, /img\.card-artifact-icon/);
 });
 
 test('frame-relative pan works on both axes with no crop overflow', () => {
