@@ -441,3 +441,17 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
 @media (max-width:890px) { .ranking-board .ranking-compact-stats ul { flex-wrap:wrap; overflow:visible; } }
 .ranking-board .ranking-mode-tabs { margin:0; } .ranking-board .ranking-mode-tabs .button { display:inline-flex; align-items:center; }
 .ranking-board .ranking-mode-tabs .button { padding-block:0; }
+/* Board artwork: fills the right side and grows with the screen, framed on the upper body. */
+@media (min-width:891px) {
+  .character-rankings-selected .ranking-board .ranking-character-header { min-height:clamp(270px,16vw,430px); }
+  .ranking-board .ranking-character-header::before {
+    width:min(58%,1600px); background-size:auto 210%; background-position:center 16%;
+    mask-image:linear-gradient(to bottom,#000 88%,transparent),linear-gradient(to right,transparent,#000 34%); mask-composite:intersect;
+  }
+  .build-ranking-results.ranking-board[data-element]:not([data-element=""]) .ranking-character-header::after { max-height:none; }
+}
+@media (min-width:1900px) {
+  .ranking-board-portrait { width:clamp(88px,4.7vw,124px); }
+  .ranking-board .leaderboard-title-line h1.ranking-board-title { font-size:clamp(2.7rem,2.3vw,3.7rem); }
+  .ranking-board-chips { font-size:.92rem; }
+}
