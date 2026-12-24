@@ -142,8 +142,8 @@ function uidProfileSkeleton() {
         <div class="uid-tiles">${tiles}</div>
       </div>
       <div class="uid-tiles uid-endgame">${tiles}</div>
-      <div class="build-section-heading skeleton-uid-build-heading"><h2 class="skeleton-uid-label">&nbsp;</h2><span class="current-builds-toggle skeleton-uid-label">&nbsp;</span></div>
-      <div class="profile-character-strip skeleton-uid-strip"><nav class="character-selector">${repeat(18, () => `<span class="portrait-choice"><span class="portrait-frame"><span class="selector-image skeleton-shape"></span></span><span class="skeleton-uid-label">&nbsp;</span></span>`)}</nav></div>
+      <div class="build-section-heading skeleton-uid-build-heading"><h2 class="skeleton-uid-label">&nbsp;</h2></div>
+      <div class="profile-character-strip skeleton-uid-strip"><nav class="character-selector"><div class="portrait-group"><span class="portrait-group-title skeleton-uid-label">&nbsp;</span><div class="portrait-group-row">${repeat(6, () => `<span class="portrait-choice"><span class="portrait-frame"><span class="selector-image skeleton-shape"></span></span><span class="skeleton-uid-label">&nbsp;</span></span>`)}</div></div></nav></div>
       <p></p>${profileBuildSkeleton()}
     </section>`);
 }

@@ -1668,10 +1668,8 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 #content .uid-v2 #profile-character-builds { margin:4px 0 0; }
 #content .uid-v2 .build-section-heading { display:flex; flex-wrap:nowrap; align-items:center; gap:6px; margin:0 0 8px; }
 #content .uid-v2 .build-section-heading h2 { margin:0; font-size:clamp(1.2rem,2vw,1.45rem); }
-#content .uid-v2 .build-section-heading .current-builds-toggle { margin-left:auto; }
 #content .uid-v2 .uid-showcase-info-trigger { width:36px; height:36px; min-height:36px; border:0; background:none; color:#b9a5d8; }
 #content .uid-v2 .uid-showcase-info-trigger:hover { background:#ffffff12; }
-#content .uid-v2 .portrait-choice[aria-current="true"] { color:#fff; font-weight:700; }
 .uid-removal { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px; margin:22px 0 0; color:var(--muted); font-size:.84rem; }
 .uid-removal button { min-height:44px; padding:0 8px; border:0; background:none; color:#b3a7c5; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .uid-removal button:hover { color:#fff; }

@@ -1,6 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { icon } from './icons.mjs?v=20261206.release-v2';
-import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261221.moe-texts';
+import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261224.profile-builds';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 
 const preferenceKey = 'leyra.current-builds';
@@ -146,12 +146,14 @@ export function showcaseBuilds(builds, onlyCurrent = false) {
 }
 
 export function paintCharacters(nav, builds, selected, status, options) {
-  const items = showcaseBuilds(builds, currentOnly);
+  // Grouped profiles show both groups and have no filter, so an older saved filter choice must not hide builds.
+  const filtered = currentOnly && !options?.grouped;
+  const items = showcaseBuilds(builds, filtered);
   nav.innerHTML = characterSelector(items, selected, options);
   const focus = nav.querySelector('[aria-current]');
   if (matchMedia('(max-width: 890px)').matches) revealMobileSelection(nav);
   else if (focus && focus.offsetLeft + focus.offsetWidth > nav.clientWidth) nav.scrollLeft = focus.offsetLeft - nav.clientWidth / 2;
-  const message = currentOnly ? 'No builds in the latest in-game showcase.' : 'No character builds are available.';
+  const message = filtered ? 'No builds in the latest in-game showcase.' : 'No character builds are available.';
   if (status) status.textContent = items.length ? '' : message;
   else if (!items.length) nav.textContent = message;
   return items;
