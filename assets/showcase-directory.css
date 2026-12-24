@@ -463,15 +463,25 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-directory-hero.showcase-hero-v2::before { content: none; }
 .showcase-directory-hero.showcase-hero-v2::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #c6a9ff2e; pointer-events: none; }
 .showcase-hero-cards { position: absolute; z-index: -1; right: clamp(24px, 6%, 90px); top: 50%; width: 470px; height: 220px; translate: 0 -50%; pointer-events: none; }
-.showcase-hero-card { position: absolute; left: 104px; top: 12px; width: 262px; height: 196px; overflow: hidden; border-radius: 16px; background: #1b1429; box-shadow: 0 14px 34px #0009; }
-.showcase-hero-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff2e; }
-.showcase-hero-card:nth-child(1) { left: 0; top: 34px; rotate: -8deg; scale: .86; filter: brightness(.76); }
-.showcase-hero-card:nth-child(2) { left: auto; right: 0; top: 34px; rotate: 8deg; scale: .86; filter: brightness(.76); }
-.showcase-hero-card-art { display: block; width: 100%; height: 112px; object-fit: cover; }
-.showcase-hero-card-avatar { position: absolute; left: 14px; top: 74px; width: 62px; height: 62px; border-radius: 50%; object-fit: cover; background: #33264d; box-shadow: 0 0 0 4px #1b1429; }
-.showcase-hero-card i { position: absolute; left: 90px; top: 124px; width: 92px; height: 9px; border-radius: 5px; background: #ffffff30; }
-.showcase-hero-card span { position: absolute; left: 14px; bottom: 11px; display: flex; gap: 9px; }
-.showcase-hero-card span img { width: 26px; height: 26px; object-fit: contain; }
+.showcase-hero-card { position: absolute; isolation: isolate; left: 104px; top: 19px; width: 262px; height: 182px; overflow: hidden; border-radius: 16px; background: #1b1429; box-shadow: 0 14px 34px #0009; }
+.showcase-hero-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #e9d3a05c; }
+.showcase-hero-card:nth-child(1) { left: var(--hero-spread, -34px); top: 36px; rotate: -8deg; scale: .86; filter: brightness(.76); }
+.showcase-hero-card:nth-child(2) { left: auto; right: var(--hero-spread, -34px); top: 36px; rotate: 8deg; scale: .86; filter: brightness(.76); }
+.showcase-hero-card-tint { position: absolute; z-index: -2; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; object-fit: cover; filter: blur(24px) saturate(1.3) brightness(.4); }
+.showcase-hero-card-art { position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: 116px; object-fit: cover; opacity: .85; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+.showcase-hero-card-player { position: absolute; inset: 30px 14px auto; display: flex; align-items: center; gap: 11px; text-shadow: 0 1px 6px #000; }
+.showcase-hero-card:nth-child(2) .showcase-hero-card-player { flex-direction: row-reverse; text-align: end; }
+.showcase-hero-card-player strong { display: block; color: #fff; font-size: 17px; line-height: 1.2; }
+.showcase-hero-card-player small { display: block; margin-top: 2px; color: #ded5ea; font-size: 12px; }
+.showcase-hero-card-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; background: #0c08166e; box-shadow: 0 0 0 2px #e9d3a0b0; }
+.showcase-hero-card-characters { position: absolute; inset: auto 12px 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.showcase-hero-card-characters img { --element: #a99cbd; width: 100%; height: 58px; object-fit: cover; object-position: top; border-radius: 10px; background: linear-gradient(160deg, color-mix(in srgb, var(--element) 62%, #1b1429), color-mix(in srgb, var(--element) 18%, #1b1429)); }
+.showcase-hero-card-characters [data-element="pyro"] { --element: #ff8a5c; }
+.showcase-hero-card-characters [data-element="hydro"] { --element: #5ab8ff; }
+.showcase-hero-card-characters [data-element="dendro"] { --element: #a5d64c; }
+.showcase-hero-card-characters [data-element="electro"] { --element: #bf8bff; }
+.showcase-hero-card-characters [data-element="anemo"] { --element: #5fe0bd; }
+.showcase-hero-card-characters [data-element="cryo"] { --element: #9fe3f5; }
 .showcase-hero-main { display: grid; gap: 16px; min-width: 0; }
 .showcase-hero-v2 .showcase-directory-intro .eyebrow { margin: 0; font-size: .73rem; font-weight: 750; text-transform: uppercase; }
 .showcase-hero-v2 .showcase-directory-intro h1 { margin: 6px 0 0; font-size: clamp(1.8rem, 3.4vw, 3.1rem); line-height: 1.06; letter-spacing: -.035em; color: #f8f6ff; }
@@ -523,6 +533,8 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
   .showcase-hero-cards { scale: 1.86; }
   .showcase-hero-v2 .showcase-directory-search { width: 960px; }
 }
+@media (max-width: 1280px) and (min-width: 601px) { .showcase-hero-cards { --hero-spread: 0px; } }
+@media (max-width: 370px) { .showcase-hero-cards { --hero-spread: 0px; } }
 @media (max-width: 1180px) { .showcase-hero-cards { right: 8px; scale: .84; transform-origin: 100% 50%; } .showcase-hero-v2 .showcase-directory-search { width: min(100%, 50%); } }
 @media (max-width: 860px) {
   .showcase-hero-cards { right: -14px; scale: .7; }
