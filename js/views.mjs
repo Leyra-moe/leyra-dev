@@ -4,7 +4,7 @@ import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-
 import { showcaseCardArt } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.art-move';
+import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.whole-percent';
 import { cardEditorMarkup } from './card-editor.mjs?v=20261224.art-move';
 import { leaderboardsEnabled } from './features.mjs';
 import { characterBuildScoreLink } from './build-score.mjs?v=20261224.art-move';

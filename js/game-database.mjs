@@ -6,8 +6,8 @@ import { navigate, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { leyraRows, leyraGameDetail, leyraIndexItem, matchesLeyraRow, lookupKey as localKey } from './leyra-catalogue-preview.mjs?v=20261219.leyra-dev';
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { escapeText as e } from './views.mjs?v=20261224.art-move';
-import { inGame, weaponCardStatChips } from './personal-card.mjs?v=20261224.art-move';
+import { escapeText as e } from './views.mjs?v=20261224.whole-percent';
+import { wholeNumber, weaponCardStatChips } from './personal-card.mjs?v=20261224.whole-percent';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261221.dev-wish-tracker';
@@ -599,7 +599,7 @@ function rankingDetailMarkup(item,category,trigger) {
   const {base,secondary}=buildWeaponSummary(item,level,promote);
   const effect=(d.refinements??[]).find(x=>Number(x.rank)===refinement);
   return heading+'<div class="ranking-preview-meta">'+(level>0?'Lv. '+level:'Level unavailable')+(refinement>=1&&refinement<=5?' · R'+refinement:'')+'</div>'+
-    '<dl class="ranking-preview-stats"><div><dt>Base ATK</dt><dd>'+e(base==null?'—':n(inGame(base)))+'</dd></div>'+(item.secondary?'<div><dt>'+e(item.secondary)+'</dt><dd>'+e(inGame(secondary)??'—')+'</dd></div>':'')+'</dl>'+
+    '<dl class="ranking-preview-stats"><div><dt>Base ATK</dt><dd>'+e(base==null?'—':n(wholeNumber(base)))+'</dd></div>'+(item.secondary?'<div><dt>'+e(item.secondary)+'</dt><dd>'+e(wholeNumber(secondary)??'—')+'</dd></div>':'')+'</dl>'+
     (effect?'<section class="ranking-preview-effect"><strong>'+e(d.effect??'Passive effect')+'</strong><p>'+e(effect.description)+'</p></section>':'')+
     openDatabase;
 }

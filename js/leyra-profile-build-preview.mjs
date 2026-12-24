@@ -1,4 +1,4 @@
-import { personalCard } from './personal-card.mjs?v=20261224.art-move';
+import { personalCard } from './personal-card.mjs?v=20261224.whole-percent';
 import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.art-move';
 
 import { buildCardSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
