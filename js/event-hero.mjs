@@ -2,7 +2,7 @@ import { calendarTime, eventTiming, servers } from './event-calendar-data.mjs?v=
 import { mergeCalendar } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { officialCharacterVisuals } from './official-character-art.mjs?v=20261214.website-artwork-guides';
 import { guideArtPosition } from './guide-art-framing.mjs?v=20261215.guide-art-framing';
-import { escapeText as e } from './views.mjs?v=20261224.weapon-values';
+import { escapeText as e } from './views.mjs?v=20261224.weapon-details';
 
 // The 5-star characters of the Character Event Wishes running now, for the page header.
 // The feed only confirms Asia times. The characters are the same everywhere, so other servers

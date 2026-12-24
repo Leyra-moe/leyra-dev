@@ -1,9 +1,9 @@
 import { backupSettings, connectBackupSettings } from './settings-backup.mjs?v=20261221.moe-texts';
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261221.moe-texts';
-import { escapeText } from './views.mjs?v=20261224.weapon-values';
+import { escapeText } from './views.mjs?v=20261224.weapon-details';
 import { connectPrivacy } from './account-privacy.mjs?v=20261209.inline-showcase-save';
-import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261224.weapon-values';
+import { userEditor, connectUserEditor } from './user-profile.mjs?v=20261224.weapon-details';
 
 import { icon } from './icons.mjs?v=20261224.standard-color';
 

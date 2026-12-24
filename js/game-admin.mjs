@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.weapon-values';
+import { escapeText as e } from './views.mjs?v=20261224.weapon-details';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 
