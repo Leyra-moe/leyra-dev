@@ -1,11 +1,11 @@
 import { collectionCharacterIdentity, collectionCharacterProgress, collectionRosterIds } from './collection-roster.mjs?v=20261220.collection-roster';
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261224.showcase-cards';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
   saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { createTravelerDraft, travelerDraftChanges } from './collection-editor.mjs?v=20261208.public-skeleton-parity';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
-import { escapeText as e } from './views.mjs?v=20261224.showcase-cards';
+import { escapeText as e } from './views.mjs?v=20261224.profile-larger-card';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261219.leyra-dev';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries,
   previewCollection } from './collection-data.mjs';

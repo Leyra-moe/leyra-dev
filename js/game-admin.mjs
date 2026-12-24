@@ -1,6 +1,6 @@
-import { escapeText as e } from './views.mjs?v=20261224.showcase-cards';
+import { escapeText as e } from './views.mjs?v=20261224.profile-larger-card';
 
-import { accountSkeleton } from './skeleton.mjs?v=20261224.showcase-cards';
+import { accountSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 
 const time=value=>value?new Date(value).toLocaleString('en-GB'):'—';
 const metric = ([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value??'—')}</dd></div>`;

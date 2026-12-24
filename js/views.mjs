@@ -1,3 +1,4 @@
+import { profileViewSwitch } from './profile-ranks.mjs?v=20261224.profile-larger-card';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
@@ -329,11 +330,12 @@ export function profile(player, { canLinkAccount = false } = {}) {
         ${stats.account}
       </header>
       ${stats.endgame}
-      ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title">Character Builds</h2>${showcaseBuildsInfoButton()}</div>
-        <div id="profile-builds"><div class="profile-character-strip">
+      ${player ? `<section id="profile-character-builds" aria-labelledby="profile-character-builds-title"><div class="build-section-heading"><h2 id="profile-character-builds-title" class="sr-only">Character Builds</h2>${profileViewSwitch()}${showcaseBuildsInfoButton()}</div>
+        <div id="profile-builds" role="tabpanel" aria-labelledby="profile-view-showcase"><div class="profile-character-strip">
           <nav class="character-selector" aria-label="Showcase characters">${characterSelector(player.showcase ?? [], undefined, { grouped:true })}</nav>
         </div><p id="profile-characters-status" role="status"></p>
           <div id="profile-build-content"></div></div>
+        <div id="profile-leaderboard" role="tabpanel" aria-labelledby="profile-view-leaderboard" hidden></div>
         </section>` : ''}
     </section>
     ${player ? showcaseBuildsInfoDialog() : ''}

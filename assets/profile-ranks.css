@@ -1,9 +1,67 @@
-.profile-ranks { grid-column:1/-1; width:100%; min-width:0; margin-block:12px; }
-.profile-ranks h2 { font-size:1rem; margin:0 0 8px; }
-.profile-ranks > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr)); gap:8px; }
-.profile-ranks article { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:10px; padding:8px 12px; border:1px solid #edcd882e; background:#10172599; border-radius:14px; font-size:14px; }
-.profile-rank-icon { width:42px; height:42px; object-fit:cover; background:linear-gradient(145deg,#886348,#deb577); border-radius:50%; }
-.profile-ranks article div:last-child { text-align:right; font-variant-numeric:tabular-nums; }
-.profile-ranks b { color:#f5d894; }
-.profile-ranks strong,.profile-ranks small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.profile-ranks small { margin-top:2px; color:#c1c9da; font-size:12px; }
+/* UID profile: switch between the Showcase and the player's leaderboard placements. */
+#content .uid-v2 .build-section-heading:has(.profile-view-switch) { align-items:center; border-bottom:1px solid #ffffff1f; }
+.profile-view-switch { display:flex; gap:26px; }
+.profile-view-switch button { position:relative; display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:0 2px; border:0; background:none; color:#b3a7c5; font:inherit; font-size:1.02rem; font-weight:650; cursor:pointer; }
+.profile-view-switch button:hover, .profile-view-switch button[aria-selected="true"] { color:#fff; }
+.profile-view-switch button[aria-selected="true"] svg { color:#edcd88; }
+.profile-view-switch button[aria-selected="true"]::after { content:''; position:absolute; inset:auto 0 -2px; height:2.5px; border-radius:2px; background:#edcd88; }
+.profile-view-switch button:focus-visible { outline:2px solid #e4d2ff; outline-offset:2px; border-radius:8px; }
+#content .skeleton-uid-build-heading h2 { box-sizing:border-box; width:264px; max-width:100%; height:46px; border-radius:10px; }
+#content .uid-v2 #profile-builds[hidden], #content .uid-v2 #profile-leaderboard[hidden], .uid-showcase-info-trigger[hidden] { display:none !important; }
+/* The tab already says Showcase, so a single group needs no title of its own. */
+#content .uid-v2 .portrait-group:only-child[aria-label="Showcase"] .portrait-group-title, #content .skeleton-uid-page .portrait-group-title { display:none; }
+#content .uid-v2 .profile-character-strip .character-selector:not(:has(.portrait-group + .portrait-group)):not(:has([aria-label="Saved"])) { min-block-size:calc(var(--tile-art) + 42px); }
+#content .uid-v2 #profile-builds { margin-top:12px; }
+#content .uid-v2 #profile-leaderboard { width:min(100%, var(--uid-showcase-block-width, 100%)); margin:14px auto 0; }
+.profile-rank-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.profile-rank-list li { --element:#a99cbd; margin:0; }
+.profile-rank-list li[data-element="pyro"] { --element:#ff8a5c; }
+.profile-rank-list li[data-element="hydro"] { --element:#5ab8ff; }
+.profile-rank-list li[data-element="dendro"] { --element:#a5d64c; }
+.profile-rank-list li[data-element="electro"] { --element:#bf8bff; }
+.profile-rank-list li[data-element="anemo"] { --element:#5fe0bd; }
+.profile-rank-list li[data-element="cryo"] { --element:#9fe3f5; }
+.profile-rank-list li[data-element="geo"] { --element:#f0c25a; }
+.profile-rank-list li > * { display:grid; grid-template:'place icon name name value' auto 'place icon mode build value' auto / 30px 58px fit-content(56%) minmax(0,1fr) auto; align-items:center; align-content:center; gap:5px 12px; box-sizing:border-box; width:100%; min-height:78px; padding:10px 15px 10px 8px; border:0; border-radius:16px; background:linear-gradient(90deg, color-mix(in srgb, var(--element) 17%, #1b1429), #1b1429 46%); box-shadow:inset 0 0 0 1px #c6a9ff2e; color:#fff; font:inherit; text-align:start; }
+.profile-rank-list li > button { cursor:pointer; }
+.profile-rank-list li > button:hover { box-shadow:inset 0 0 0 1px #c6a9ff80; }
+.profile-rank-list li > button:focus-visible { outline:2px solid #e4d2ff; outline-offset:2px; }
+.profile-rank-list li:first-child > * { box-shadow:inset 0 0 0 1px #edcd8870; }
+.profile-rank-place { color:#b3a7c5; font-weight:750; text-align:center; }
+.profile-rank-list li:first-child .profile-rank-place { color:#edcd88; }
+#content .profile-rank-icon { width:58px; height:58px; border:0; border-radius:13px; object-fit:cover; background:linear-gradient(160deg, color-mix(in srgb, var(--element) 62%, #1b1429), color-mix(in srgb, var(--element) 18%, #1b1429)); }
+.profile-rank-name, .profile-rank-build { min-width:0; }
+.profile-rank-list :is(strong, small, b) { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.profile-rank-list .profile-rank-name strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; font-size:1.03rem; font-weight:700; line-height:1.2; }
+.profile-rank-list small { margin-top:2px; color:#b9adca; font-size:.83rem; }
+/* Phones: the icons share the line with the playstyle. */
+.profile-rank-name { display:contents; }
+.profile-rank-list li .profile-rank-place { grid-area:place; } #content .profile-rank-icon { grid-area:icon; }
+.profile-rank-list .profile-rank-name strong { grid-area:name; align-self:end; } .profile-rank-list .profile-rank-name small { grid-area:mode; margin:0; }
+.profile-rank-value { grid-area:value; }
+.profile-rank-build { grid-area:build; display:flex; align-items:center; gap:5px; }
+.profile-rank-build .ranking-weapon { width:26px; height:26px; flex:none; border:0; background:none; }
+.profile-rank-build .ranking-artifact-set { width:26px; height:26px; flex:0 0 26px; } .profile-rank-build .ranking-artifact-set img { width:22px; height:22px; }
+.profile-rank-list .profile-rank-build .ranking-artifact-set small { display:block; margin:0; padding:0 2px; min-width:11px; font-size:.58rem; color:var(--accent); overflow:visible; }
+.profile-rank-build .ranking-constellation { display:none; }
+.profile-rank-value { text-align:end; font-variant-numeric:tabular-nums; }
+.profile-rank-value b { font-size:1.05rem; }
+.profile-rank--mythic { color:#ff858e; } .profile-rank--legendary { color:#ffce73; } .profile-rank--epic { color:#d2a0ff; } .profile-rank--rare { color:#77baff; }
+.profile-rank-loading { display:block; height:78px; border-radius:16px; }
+.profile-rank-note { margin:10px 0 0; color:#b3a7c5; font-size:.82rem; }
+.profile-rank-message .button { margin-top:12px; }
+@media (max-width:360px) {
+  .profile-view-switch { gap:18px; } .profile-view-switch button { font-size:.95rem; }
+  .profile-rank-list li > * { grid-template-columns:22px 48px fit-content(56%) minmax(0,1fr) auto; column-gap:8px; padding-inline:6px 11px; }
+  #content .profile-rank-icon { width:48px; height:48px; }
+}
+@media (min-width:760px) {
+  .profile-rank-list li > * { grid-template:'place icon name build value' auto 'place icon mode build value' auto / 42px 64px minmax(0,1fr) minmax(0,.9fr) 100px; min-height:86px; padding:11px 24px 11px 10px; gap:3px 14px; }
+  #content .profile-rank-icon { width:64px; height:64px; }
+  .profile-rank-list .profile-rank-name small { align-self:start; }
+  .profile-rank-build { gap:12px; }
+  .profile-rank-build .ranking-weapon { width:46px; height:46px; }
+  .profile-rank-build .ranking-artifact-set { width:42px; height:42px; flex-basis:42px; } .profile-rank-build .ranking-artifact-set img { width:37px; height:37px; }
+  .profile-rank-list .profile-rank-build .ranking-artifact-set small { min-width:14px; padding:0 3px; font-size:.68rem; }
+  .profile-rank-build .ranking-constellation { display:inline-flex; font-size:.78rem; padding:3px 7px; }
+}

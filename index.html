@@ -30,7 +30,7 @@
     {"@context":"https://schema.org","@type":"WebSite","name":"Leyra","url":"https://leyra-moe.github.io/leyra-dev/"}
   </script>
   <link rel="stylesheet" href="assets/showcase-archive-privacy.css?v=20261210.archive-privacy">
-  <link rel="stylesheet" href="assets/leyra.css?v=20261224.profile-builds">
+  <link rel="stylesheet" href="assets/leyra.css?v=20261224.profile-larger-card">
   <!-- Leaderboard layout is screen CSS and must not depend on lazy-CSS callback timing. -->
   <link rel="stylesheet" href="assets/ranking-notes.css?v=20261209.ranking-card-parity">
   <link id="leyra-aurora-sky" rel="stylesheet" href="assets/leyra-aurora-sky.css?v=20261205.teyvat-night">
@@ -76,7 +76,7 @@
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/leaderboard-favorites.css?v=20261204.leyra-dev-preview-picker">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/player-favorites.css?v=20261204.uid-favorite-toast1">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/achievements.css?v=20261221.achievements-left">
-  <link rel="stylesheet" href="assets/profile-ranks.css">
+  <link rel="stylesheet" href="assets/profile-ranks.css?v=20261224.profile-larger-card">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/profile-showcase.css?v=20261221.showcase-refresh-badges">
   <link rel="stylesheet" href="assets/tier-list.css?v=20261218.team-editor">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/showcase-directory.css?v=20261224.showcase-cards">
@@ -92,10 +92,24 @@
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/admin-workspace.css?v=20261220.console-account-tabs">
   <link rel="stylesheet" media="print" data-lazy-css onload="leyraLazyCss(this)" onerror="leyraLazyCss(this)" href="assets/leaderboard-admin.css?v=20261209.admin-build-sort">
   <link rel="stylesheet" href="assets/coming-soon.css?v=20261205.coming-soon">
-  <link rel="stylesheet" href="assets/desktop-layout.css?v=20261224.builds-labels">
+  <link rel="stylesheet" href="assets/desktop-layout.css?v=20261224.profile-larger-card">
   <!-- module-preloads:start -->
-  <link rel="modulepreload" href="js/settings-switch.mjs?v=20261207.account-settings">
+  <link rel="modulepreload" href="js/profile-ranks.mjs?v=20261224.profile-larger-card">
+  <link rel="modulepreload" href="js/dev-public-showcase.mjs?v=20261224.dev-enka">
+  <link rel="modulepreload" href="js/api.mjs?v=20261215.one-version">
+  <link rel="modulepreload" href="js/demo-owner.mjs?v=20261221.showcase-refresh-demo">
+  <link rel="modulepreload" href="js/dev-supabase.mjs?v=20261220.moe-host">
+  <link rel="modulepreload" href="js/dev-enka.mjs?v=20261224.dev-enka">
+  <link rel="modulepreload" href="js/regions.mjs">
+  <link rel="modulepreload" href="js/game.mjs?v=20261207.build-card-release">
+  <link rel="modulepreload" href="js/local-game-icons.mjs?v=20261207.build-card-release">
+  <link rel="modulepreload" href="js/personal-card.mjs?v=20261224.builds-labels">
+  <link rel="modulepreload" href="js/dev-host.mjs">
+  <link rel="modulepreload" href="js/genshin-stat-icons.mjs?v=20261202.329">
+  <link rel="modulepreload" href="js/cv.mjs?v=20261204.leyra-dev-total-cv-colors">
+  <link rel="modulepreload" href="js/data.mjs?v=20261206.release-v2">
   <link rel="modulepreload" href="js/icons.mjs?v=20261206.release-v2">
+  <link rel="modulepreload" href="js/settings-switch.mjs?v=20261207.account-settings">
   <link rel="modulepreload" href="js/public-page-meta.mjs?v=20261221.dev-wish-tracker">
   <link rel="modulepreload" href="js/leaderboard-public.mjs?v=20261207.page-titles">
   <link rel="modulepreload" href="js/showcase-hero.mjs?v=20261205.showcase-help">
@@ -104,38 +118,25 @@
   <link rel="modulepreload" href="js/showcase-shelf-drag.mjs?v=20261205.showcase-live-search">
   <link rel="modulepreload" href="js/showcase-namecard.mjs?v=20261205.showcase-namecards">
   <link rel="modulepreload" href="js/showcase-recent.mjs?v=20261207.uid-links">
-  <link rel="modulepreload" href="js/regions.mjs">
   <link rel="modulepreload" href="js/leaderboard-favorites.mjs?v=20261221.moe-texts">
   <link rel="modulepreload" href="js/build-score.mjs?v=20261221.moe-texts">
-  <link rel="modulepreload" href="js/cv.mjs?v=20261204.leyra-dev-total-cv-colors">
   <link rel="modulepreload" href="js/ranking-release-order.mjs?v=20261205.yelan-leaderboard">
-  <link rel="modulepreload" href="js/genshin-stat-icons.mjs?v=20261202.329">
   <link rel="modulepreload" href="js/scoring-v2.mjs?v=20261206.scoring-v2">
   <link rel="modulepreload" href="js/ranking-profiles-v2.mjs?v=20261206.reviewed">
   <link rel="modulepreload" href="js/ranking-profile-data.mjs?v=20261205.yelan-leaderboard">
-  <link rel="modulepreload" href="js/game.mjs?v=20261207.build-card-release">
-  <link rel="modulepreload" href="js/local-game-icons.mjs?v=20261207.build-card-release">
-  <link rel="modulepreload" href="js/personal-card.mjs?v=20261224.builds-labels">
-  <link rel="modulepreload" href="js/dev-host.mjs">
-  <link rel="modulepreload" href="js/data.mjs?v=20261206.release-v2">
   <link rel="modulepreload" href="js/routes.mjs?v=20261221.moe-texts">
   <link rel="modulepreload" href="js/leaderboard-paths.mjs">
   <link rel="modulepreload" href="js/uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path">
   <link rel="modulepreload" href="js/page-sky.mjs?v=20261205.quiet-route-skies">
   <link rel="modulepreload" href="js/artifact-analyzer.mjs?v=20261221.moe-texts">
   <link rel="modulepreload" href="js/rv-display.mjs?v=20261204.leyra-dev-rv-cap99">
-  <link rel="modulepreload" href="js/views.mjs?v=20261224.showcase-cards">
+  <link rel="modulepreload" href="js/views.mjs?v=20261224.profile-larger-card">
   <link rel="modulepreload" href="js/section-switch.mjs?v=20261205.settings-switch">
   <link rel="modulepreload" href="js/showcase-endgame.mjs?v=20261205.showcase-demo-shelves">
   <link rel="modulepreload" href="js/username.mjs">
   <link rel="modulepreload" href="js/features.mjs">
   <link rel="modulepreload" href="js/showcase-builds-info.mjs?v=20261209.inline-showcase-save">
   <link rel="modulepreload" href="js/showcase-cache.mjs?v=20261224.dev-enka">
-  <link rel="modulepreload" href="js/dev-public-showcase.mjs?v=20261224.dev-enka">
-  <link rel="modulepreload" href="js/api.mjs?v=20261215.one-version">
-  <link rel="modulepreload" href="js/demo-owner.mjs?v=20261221.showcase-refresh-demo">
-  <link rel="modulepreload" href="js/dev-supabase.mjs?v=20261220.moe-host">
-  <link rel="modulepreload" href="js/dev-enka.mjs?v=20261224.dev-enka">
   <link rel="modulepreload" href="js/profile-refresh.mjs?v=20261221.showcase-refresh-badges">
   <link rel="modulepreload" href="js/showcase-refresh-badges.mjs?v=20261221.showcase-refresh-badges">
   <link rel="modulepreload" href="js/auth.mjs?v=20261221.moe-texts">
@@ -160,7 +161,7 @@
   <link rel="modulepreload" href="js/showcase-archive-privacy.mjs?v=20261210.archive-privacy">
   <link rel="modulepreload" href="js/showcase-retention.mjs?v=20261209.inline-showcase-save">
   <link rel="modulepreload" href="js/console-skeleton.mjs?v=20261208.public-skeleton-parity">
-  <link rel="modulepreload" href="js/skeleton.mjs?v=20261224.showcase-cards">
+  <link rel="modulepreload" href="js/skeleton.mjs?v=20261224.profile-leaderboard">
   <link rel="modulepreload" href="js/mobile-navigation.mjs?v=20261221.moe-texts">
   <link rel="modulepreload" href="js/desktop-navigation.mjs?v=20261221.moe-texts">
   <link rel="modulepreload" href="js/profile-link.mjs?v=20261208.square-account-portraits">
@@ -203,7 +204,7 @@
   <link rel="modulepreload" href="js/beta-entry.mjs?v=20261208.beta-main">
   <link rel="modulepreload" href="js/discord-invite.mjs?v=20261208.beta-rollout2">
   <!-- module-preloads:end -->
-  <script type="module" src="js/app.mjs?v=20261224.profile-ranks"></script>
+  <script type="module" src="js/app.mjs?v=20261224.profile-larger-card"></script>
 </head>
 <body data-sky="home">
   <a class="skip" href="#content">Skip to content</a>
