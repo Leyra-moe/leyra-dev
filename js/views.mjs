@@ -150,11 +150,12 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
   const resultPanel = `<div id="player-results" aria-live="polite"${browseDirectory ? '' : ' hidden'}>${browseDirectory ? showcaseResultSkeleton({ demo }) : ''}</div>`;
   return `${tabs}<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
     <section class="showcase-directory-hero showcase-hero-v2" aria-labelledby="showcase-directory-title">
-      <div class="showcase-hero-sky" aria-hidden="true"></div>
+      <img class="showcase-hero-scene" src="assets/home/official-fontaine-800.webp" alt="" decoding="async" draggable="false">
+      <img class="showcase-hero-character" src="assets/home/hero/fontaine.webp" srcset="assets/home/hero/fontaine-480.webp 485w, assets/home/hero/fontaine.webp 930w" sizes="(max-width:600px) 340px, 600px" width="930" height="920" alt="" decoding="async" draggable="false">
       <div class="showcase-hero-main">
-        <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
+        <div class="showcase-directory-intro"><span class="eyebrow">Genshin Impact</span>
         <h1 id="showcase-directory-title">Showcases</h1>
-        <p>Search public profiles on leyra.moe by name or UID. Dev does not import or change real profiles.</p></div>
+        <p>Look up any player and their builds.</p></div>
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
       <div class="showcase-search-row">
@@ -165,19 +166,11 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
         </div>
         <button class="button primary showcase-uid-submit" type="submit" hidden>Open UID <span aria-hidden="true">↵</span></button>
       </div>
-          <button type="button" class="showcase-search-help-trigger" data-showcase-help-open aria-label="How Showcase works" aria-haspopup="dialog" aria-controls="showcase-help" title="How it works">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.4c0 1.8-2.5 2.1-2.5 3.8"/><path d="M12 16.4h.01"/></svg>
-          </button>
       </div>
       <p class="form-status" id="player-search-status" role="status"></p>
+      <p class="showcase-hero-help">Profile not showing? <button type="button" data-showcase-help-open aria-haspopup="dialog" aria-controls="showcase-help">How it works</button></p>
     </form>
-        <ul class="showcase-hero-points" role="list">
-          <li>${icon('spark',14)}Live data from Enka.Network</li>
-          <li>${icon('ranking',14)}Leaderboard placement per build</li>
-          <li>${icon('share',14)}Shareable build cards</li>
-        </ul>
       </div>
-      <div class="showcase-hero-fan" aria-hidden="true"><span class="showcase-fan-card showcase-fan-card--1" data-element="cryo"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_SkirkNew.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Ice.webp" alt="" width="16" height="16">Skirk</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span><span class="showcase-fan-card showcase-fan-card--2" data-element="hydro"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_Furina.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Water.webp" alt="" width="16" height="16">Furina</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span><span class="showcase-fan-card showcase-fan-card--3" data-element="pyro"><img class="showcase-fan-portrait" src="assets/game/UI_AvatarIcon_Mavuika.webp" alt="" width="128" height="128" draggable="false" decoding="async"><span class="showcase-fan-name"><img src="assets/game/UI_Buff_Element_Fire.webp" alt="" width="16" height="16">Mavuika</span><span class="showcase-fan-bars"><i></i><i></i><i></i></span></span></div>
     </section>
     <dialog class="showcase-search-help" id="showcase-help" aria-labelledby="showcase-help-heading">
       <h2 id="showcase-help-heading">How Showcase works</h2>
