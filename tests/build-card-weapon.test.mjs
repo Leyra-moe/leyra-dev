@@ -28,3 +28,11 @@ test('weapon card still renders name, refinement and level without game metadata
   assert.equal(weaponCardStatChips({base:null}), '');
   assert.equal(typeof fillBuildCardWeapons,'function');
 });
+
+test('weapon values without percent are whole numbers, percent keeps one decimal', () => {
+  const shown = secondary => weaponCardStatChips({ base:607.8, secondary, secondaryLabel:'Elemental Mastery' }).replace(/<[^>]+>/g, ' ');
+  assert.match(shown('198.46'), /\b198 *$/);
+  assert.match(shown('198.46'), /\b608\b/);
+  assert.match(shown('22.05%'), /22\.1% *$/);
+  assert.match(shown('165'), /\b165 *$/);
+});
