@@ -1725,7 +1725,7 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
 /* Let the profile and its live build card use a little more room on larger desktops. */
 @media (min-width:1051px) {
   #content:has(> section.panel.details.uid-v2) {
-    --uid-showcase-block-width:min(98%, calc(860px + 37vw)); /* about 1570px at 1080p, 1800px at 1440p */
+    --uid-showcase-block-width:min(96%, calc(900px + 27vw)); /* about 1420px at 1080p, 1590px at 1440p */
   }
   #content .uid-v2 #profile-build-content #build-card-view,
   #content .uid-v2 #profile-build-content #build-card-view + .card-actions { width:calc(var(--uid-showcase-block-width) - 16px); /* the scaled card bleeds 8px on each side */ }
