@@ -72,9 +72,11 @@
 #content .uid-v2 .profile-character-strip .character-selector {
   align-items: flex-start;
   box-sizing: border-box;
-  min-block-size: calc(var(--tile-art) + 66px);
+  min-block-size: calc(var(--tile-art) + 71px);
   gap: 16px;
-  padding: 3px 3px 9px;
+  /* Room for the hover zoom inside the scrolling row, without moving the tiles. */
+  margin: -5px -5px 0;
+  padding: 8px 8px 9px;
   scrollbar-color: #9c87bc62 transparent;
 }
 #content .uid-v2 .portrait-group { flex: none; }
@@ -139,6 +141,11 @@
 }
 #content .uid-v2 .profile-character-strip .portrait-choice:hover { box-shadow: inset 0 0 0 1px #c6a9ff80; color: #fff; }
 #content .uid-v2 .profile-character-strip .portrait-choice[aria-current="true"] { box-shadow: 0 0 0 2px var(--element); color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  #content .uid-v2 .profile-character-strip .portrait-choice { transition: scale .22s ease, filter .22s ease; }
+  #content .uid-v2 .profile-character-strip .portrait-choice:hover { position: relative; z-index: 1; scale: 1.05; filter: brightness(1.08); }
+}
+@media (prefers-reduced-motion: reduce) { #content .uid-v2 .profile-character-strip .portrait-choice { transition: none; } }
 #content .uid-v2 .profile-character-strip .portrait-choice:focus-visible { outline: 2px solid #e4d2ff !important; outline-offset: 1px; }
 #content .skeleton-uid-page .portrait-group-title { width: 64px; }
 #content .skeleton-uid-page .portrait-choice { --element: #45395a; }
