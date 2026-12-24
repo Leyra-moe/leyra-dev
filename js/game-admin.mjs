@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261224.whole-percent';
+import { escapeText as e } from './views.mjs?v=20261224.vivid-color';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
 

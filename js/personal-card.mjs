@@ -4,7 +4,7 @@ import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } fro
 import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261224.standard-color';
-import { elementTones } from './card-tone.mjs?v=20261224.standard-color';
+import { elementTones } from './card-tone.mjs?v=20261224.vivid-color';
 import { boardWeights, cardRankingTitle, focusStat, isUsefulStat } from './card-stat-focus.mjs?v=20261224.build-card';
 
 const themes = {
