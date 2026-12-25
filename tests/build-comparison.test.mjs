@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { boardForKey } from '../js/build-score.mjs';
-import { compareBuild, comparedStats, comparisonMarkup, exampleRows, nearestAxis, referenceSize } from '../js/build-comparison.mjs';
+import { compareBuild, comparedStats, comparisonMarkup, exampleRows, nearestPoint, referenceSize } from '../js/build-comparison.mjs';
 
 const furina = boardForKey('Furina');
 const piece = (mainStat, substats) => ({ mainStat, substats });
@@ -39,11 +39,11 @@ test('the panel shows values only and labels example data', () => {
   assert.doesNotMatch(html, /Weapon|Constellation|NaN|undefined/);
   assert.doesNotMatch(comparisonMarkup(result, {}), /Example data/);
 });
-test('the pointer picks the closest stat of the diagram', () => {
-  assert.equal(nearestAxis(0, -90, 5), 0);
-  assert.equal(nearestAxis(90, -30, 5), 1);
-  assert.equal(nearestAxis(-90, -30, 5), 4);
-  assert.equal(nearestAxis(-20, -90, 5), 0);
-  assert.equal(nearestAxis(0, 90, 4), 2);
-  assert.equal(nearestAxis(260, 0, 5), -1);
+test('only a pointer close to a point of the diagram picks it', () => {
+  const points = [[0, -100], [95, -30], [100, 0]];
+  assert.equal(nearestPoint(5, -90, points, 26), 0);
+  assert.equal(nearestPoint(97, -12, points, 26), 2);
+  assert.equal(nearestPoint(0, 0, points, 26), -1);
+  assert.equal(nearestPoint(0, -60, points, 26), -1);
+  assert.equal(nearestPoint(0, -60, points, 48), 0);
 });

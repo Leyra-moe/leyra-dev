@@ -111,15 +111,18 @@ export function connectComparison(host) {
   const chart = panel?.querySelector('.build-compare-chart');
   if (chart) connectChart(panel, chart, chart.querySelector('svg'));
 }
-// The stat whose axis points closest to the pointer, or -1 outside of the diagram.
-export function nearestAxis(x, y, count, reach = radius + 34) {
-  if (Math.hypot(x, y) > reach) return -1;
-  const step = 2 * Math.PI / count;
-  return ((Math.round((Math.atan2(y, x) + Math.PI / 2) / step) % count) + count) % count;
+// The point closest to the pointer, or -1 when none is within reach.
+export function nearestPoint(x, y, points, reach) {
+  let nearest = -1, distance = reach;
+  points.forEach(([px, py], index) => {
+    const away = Math.hypot(x - px, y - py);
+    if (away <= distance) { nearest = index; distance = away; }
+  });
+  return nearest;
 }
 // Mouse or finger on the diagram, or mouse on a table row, brings out one stat in both places.
 function connectChart(panel, chart, svg) {
-  const count = svg.querySelectorAll('.build-compare-dot').length;
+  const points = [...svg.querySelectorAll('.build-compare-dot')].map(dot => [Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy'))]);
   let active = -1;
   const select = index => {
     if (index === active) return;
@@ -140,8 +143,9 @@ function connectChart(panel, chart, svg) {
     const matrix = svg.getScreenCTM();
     if (!matrix) return;
     const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    const label = event.target.closest?.('text[data-stat]');
-    select(label ? Number(label.dataset.stat) : nearestAxis(x, y, count));
+    // The mouse has to be on the point itself; a finger gets more room and may use the name.
+    const mouse = event.pointerType === 'mouse', label = !mouse && event.target.closest?.('text[data-stat]');
+    select(label ? Number(label.dataset.stat) : nearestPoint(x, y, points, mouse ? 10 : 38));
   };
   svg.addEventListener('pointermove', point);
   svg.addEventListener('pointerdown', point);
