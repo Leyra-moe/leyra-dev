@@ -5,7 +5,7 @@ import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { elementTones } from './card-tone.mjs?v=20261224.vivid-color';
-import { boardWeights, cardRankingTitle, focusStat, isUsefulStat } from './card-stat-focus.mjs?v=20261225.card-top';
+import { boardWeights, cardRankingTitle, focusStat, isUsefulStat } from './card-stat-focus.mjs?v=20261225.card-badge';
 
 const themes = {
   Anemo: ['#b2ffe5', '#257963', '#102f2e'],
@@ -152,7 +152,7 @@ export function cardRankMarkup(build, settings) {
   const top = build?.leaderboardTop;
   if (settings?.showRank === false || typeof top !== 'number' || !(top > 0 && top <= 100)) return '';
   const example = build.leaderboardTopExample === true;
-  return `<span class="card-rank" role="img" aria-label="${example ? 'Example: ' : ''}Leaderboard Top ${top}%" title="${example ? 'Example placement' : 'Leaderboard placement'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg><strong>Top ${top}%</strong>${example ? '<small>Example</small>' : ''}</span>`;
+  return `<span class="card-rank" role="img" aria-label="${example ? 'Example: ' : ''}Leaderboard Top ${top}%" title="${example ? 'Example placement' : 'Leaderboard placement'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg><strong>${top}%</strong></span>`;
 }
 
 export function personalCard(build, settings, interactive = false, titleId = 'personal-card-title') {
@@ -195,8 +195,8 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
       ${hasCharacterMeta ? `<div class="card-character-meta">
         ${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}
         ${displayUid ? `<span class="card-owner-uid">UID ${cardText(displayUid)}</span>` : ''}
-        ${showCv ? `<span class="card-character-cv">${totalCvValue} CV</span>` :
-          '<span class="card-character-cv card-cv-placeholder" aria-hidden="true"><strong>&nbsp;</strong> CV</span>'}
+        ${showCv ? `<span class="card-character-cv" role="img" aria-label="Crit Value ${data.total?.toFixed(1) ?? 'unavailable'}" title="Crit Value">${totalCvValue}</span>` :
+          '<span class="card-character-cv card-cv-placeholder" aria-hidden="true"><strong>&nbsp;</strong></span>'}
       </div>` : ''}
       ${cardRankMarkup(build, settings)}
       </div>

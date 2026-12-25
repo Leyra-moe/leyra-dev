@@ -838,14 +838,13 @@
   border-radius: .4em;
   background: #0a071299;
   color: #ffd98a;
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 3px #090912e0;
 }
 .personal-card .card-rank svg { flex: none; width: 1em; height: 1em; }
 .personal-card .card-rank strong { font-weight: 720; }
-.personal-card .card-rank small { color: #e6e0f0; font-size: .68em; font-weight: 550; }
 @container leyra-wide-card (min-width: 821px) {
   :is(#content, #leyra-export-frame) .personal-card {
     --card-side-badge-edge: calc(3px - var(--card-loadout-inset) - var(--card-edge-trim));
@@ -858,15 +857,14 @@
   .personal-card .card-character-meta > :is(.card-owner-name, .card-owner-uid) { position: relative; inset-block-start: calc(-1 * clamp(6px, .87cqw, 13px)); }
   .personal-card .card-character-meta .card-character-cv {
     inline-size: auto;
-    padding: .1em .42em;
-    border-radius: .38em;
-    background: #15112180;
+    padding: 0;
+    background: none;
     font-size: clamp(11px, 1.22cqw, 17px);
   }
   .personal-card .card-rank {
     inset-block-start: max(11px, calc(var(--artifact-edge) + 3px));
     inset-inline-end: var(--card-side-badge-edge);
-    font-size: clamp(14px, 1.45cqw, 22px);
+    font-size: clamp(12px, 1.2cqw, 18px);
   }
 }
 
