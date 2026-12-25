@@ -1,5 +1,5 @@
 import { personalCard } from './personal-card.mjs?v=20261225.card-badge';
-import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.vivid-color';
+import { paintLocalSplash } from './card-local-splash.mjs?v=20261225.compare-color';
 
 import { buildCardSkeleton } from './skeleton.mjs?v=20261225.actions-below';
 

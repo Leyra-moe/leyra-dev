@@ -1,6 +1,6 @@
 import { publicDevShowcaseEndpoint, loadDevShowcaseUid, readDevShowcaseBuild } from './dev-public-showcase.mjs?v=20261225.build-comparison';
 import { uidRegion } from './regions.mjs';
-import { escapeText as e } from './views.mjs?v=20261225.actions-below';
+import { escapeText as e } from './views.mjs?v=20261225.compare-color';
 import { leaderboardPublicPath } from './leaderboard-paths.mjs';
 
 const stat = (row, key) => row.stats?.find?.(([name]) => name === key || (key === 'HP' && name === 'Max HP'))?.[1];

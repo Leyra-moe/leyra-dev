@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261225.actions-below';
+import { escapeText as e } from './views.mjs?v=20261225.compare-color';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261225.actions-below';
 

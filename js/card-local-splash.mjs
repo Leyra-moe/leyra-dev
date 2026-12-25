@@ -171,9 +171,11 @@ const isHexColor = color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(
 const validStops = stops => Array.isArray(stops) && stops.length === artworkRows && stops.every(isHexColor) ? stops : null;
 function paintStops(card, stops) {
   if (!card) return;
-  for (let index = 0; index < artworkRows; index++) {
-    if (stops) card.style.setProperty('--card-art-' + (index + 1), artworkTone(stops[index]));
-    else card.style.removeProperty('--card-art-' + (index + 1));
+  // The comparison under the profile's Build Card takes the same colors.
+  const comparison = card.closest('#build-card-view')?.parentElement?.querySelector(':scope > [data-build-comparison]');
+  for (const { style } of [card, comparison].filter(Boolean)) for (let index = 0; index < artworkRows; index++) {
+    if (stops) style.setProperty('--card-art-' + (index + 1), artworkTone(stops[index]));
+    else style.removeProperty('--card-art-' + (index + 1));
   }
 }
 

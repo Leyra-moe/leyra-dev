@@ -12,7 +12,7 @@ import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261225.actions-below';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261225.compare-color';
 import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261225.card-badge';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261225.build-comparison';
 import { personalCard } from './personal-card.mjs?v=20261225.card-badge';
@@ -31,31 +31,31 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261224.standard-color';
-import { downloadCard, placeCardRank, updateBuildCardDisplay } from './card.mjs?v=20261225.meta-right';
-import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.vivid-color';
-import { connectCardEditor } from './card-editor.mjs?v=20261225.card-top';
+import { downloadCard, placeCardRank, updateBuildCardDisplay } from './card.mjs?v=20261225.compare-color';
+import { paintLocalSplash } from './card-local-splash.mjs?v=20261225.compare-color';
+import { connectCardEditor } from './card-editor.mjs?v=20261225.compare-color';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261225.card-badge';
 import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210.archive-privacy';
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261225.actions-below';
-const consoleModule = () => import('./administration.mjs?v=20261225.actions-below');
-const settingsModule = () => import('./settings.mjs?v=20261225.actions-below');
-const achievementsModule = () => import('./achievements.mjs?v=20261225.actions-below');
+const consoleModule = () => import('./administration.mjs?v=20261225.compare-color');
+const settingsModule = () => import('./settings.mjs?v=20261225.compare-color');
+const achievementsModule = () => import('./achievements.mjs?v=20261225.compare-color');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
-import * as views from './views.mjs?v=20261225.actions-below';
+import * as views from './views.mjs?v=20261225.compare-color';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261225.build-comparison';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261225.actions-below';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261225.compare-color';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.database-redesign';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.tools-redesign';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261225.actions-below';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261225.compare-color';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261225.actions-below';
 
@@ -64,7 +64,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261209.ranking-card-parity';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261225.actions-below';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261225.compare-color';
 
 import { isMaintenanceStaff, serviceScreen, renderServiceScreen } from './maintenance.mjs?v=20261208.beta-main';
 import { isPublicAboutRoute } from './beta-entry.mjs?v=20261208.beta-main';
@@ -524,10 +524,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     document.querySelector('#admin-menu-entry').hidden = !isMaintenanceStaff(state, Boolean(viewer));
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261225.actions-below');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261225.compare-color');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261225.actions-below');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261225.compare-color');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
@@ -537,7 +537,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261225.actions-below');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261225.compare-color');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -546,7 +546,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261225.actions-below');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261225.compare-color');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -581,7 +581,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261225.actions-below');
+      const { showCollection } = await import('./collection.mjs?v=20261225.compare-color');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader,isCurrent)});

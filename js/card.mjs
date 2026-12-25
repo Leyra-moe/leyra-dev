@@ -1,9 +1,9 @@
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { cardRankMarkup, personalCard } from './personal-card.mjs?v=20261225.card-badge';
-import { fillBuildCardWeapons } from './game-database.mjs?v=20261225.actions-below';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261225.compare-color';
 
-import { edgeGaps, edgeStops, naturalSize, paintLocalSplash, refreshArtFrame, splashRect } from './card-local-splash.mjs?v=20261224.vivid-color';
+import { edgeGaps, edgeStops, naturalSize, paintLocalSplash, refreshArtFrame, splashRect } from './card-local-splash.mjs?v=20261225.compare-color';
 
 const width = 1216;
 
