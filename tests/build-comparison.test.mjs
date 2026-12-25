@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { boardForKey } from '../js/build-score.mjs';
-import { compareBuild, comparedStats, comparisonMarkup, exampleRows, nearestPoint, referenceSize } from '../js/build-comparison.mjs';
+import { compareBuild, comparedStats, comparisonMarkup, exampleRows, nearestPoint, referenceRows, referenceSize } from '../js/build-comparison.mjs';
 
 const furina = boardForKey('Furina');
 const piece = (mainStat, substats) => ({ mainStat, substats });
@@ -17,7 +17,9 @@ test('the scored values of a board are compared, with Crit Value', () => {
 test('at least ten builds are averaged, the top 1 % on large boards', () => {
   assert.deepEqual(referenceSize(110), { count: 10, label: 'Top 10' });
   assert.deepEqual(referenceSize(1200), { count: 12, label: 'Top 1%' });
-  assert.deepEqual(referenceSize(9000), { count: 20, label: 'Top 20' });
+  assert.deepEqual(referenceSize(1000), { count: 10, label: 'Top 1%' });
+  assert.deepEqual(referenceSize(9000), { count: 90, label: 'Top 1%' });
+  assert.deepEqual(referenceSize(50000), { count: 100, label: 'Top 100' });
   assert.equal(compareBuild(build, furina, Array.from({ length: 9 }, row), 9), null);
 });
 test('only the best builds count and the difference is relative', () => {
@@ -46,4 +48,14 @@ test('only a pointer close to a point of the diagram picks it', () => {
   assert.equal(nearestPoint(0, 0, points, 26), -1);
   assert.equal(nearestPoint(0, -60, points, 26), -1);
   assert.equal(nearestPoint(0, -60, points, 48), 0);
+});
+test('large boards load every page of their best 1 %', async () => {
+  const page = Array.from({ length: 20 }, () => row()), asked = [];
+  const read = async offset => { asked.push(offset); return { rows: page }; };
+  const rows = await referenceRows({ rows: page, total: 4500 }, read);
+  assert.deepEqual(asked, [20, 40]);
+  assert.equal(compareBuild(build, furina, rows, 4500).label, 'Top 1%');
+  assert.equal((await referenceRows({ rows: page, total: 1500 }, read)).length, 20);
+  const partial = await referenceRows({ rows: page, total: 4500 }, async () => { throw new Error('offline'); });
+  assert.equal(compareBuild(build, furina, partial, 4500).label, 'Top 10');
 });

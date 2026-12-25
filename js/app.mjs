@@ -1844,14 +1844,16 @@ async function showBuildComparison(build, isCurrent) {
   if (!board || !isCurrent()) return;
   try {
     const example = isDevPreview(location);
-    const { compareBuild, comparisonMarkup, comparisonOpen, connectComparison, exampleRows } = await import('./build-comparison.mjs?v=20261225.compare-near');
+    const { compareBuild, comparisonMarkup, comparisonOpen, connectComparison, exampleRows, referenceRows } = await import('./build-comparison.mjs?v=20261225.compare-top1');
     let rows, total;
-    if (example) { rows = exampleRows(build, board); total = rows.length; }
+    // The example stands for a board of 1,000 builds, where the best 1 % are ten.
+    if (example) { rows = exampleRows(build, board); total = 1000; }
     else {
       if (!isPublicId(build.playerId)) return;
       const place = await readPlacement(board.slug, build.id);
       if (!place?.rank) return;
       ({ rows, total } = await readRankingLeader(board.slug));
+      rows = await referenceRows({ rows, total }, offset => api('rankings', { operation: 'board', slug: board.slug, offset }));
     }
     const result = compareBuild(build, board, rows, total);
     if (!result || !isCurrent() || !host.isConnected) return;
