@@ -1,7 +1,7 @@
 import { normalizeProfile } from './scoring-v2.mjs?v=20261206.scoring-v2';
-import { rankingStatColumns, rowStat } from './build-score.mjs?v=20261225.card-top';
+import { rankingStatColumns, rowStat } from './build-score.mjs?v=20261225.card-badge';
 import { buildCV, totalArtifactCV } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
-import { cardText, statGlyph } from './personal-card.mjs?v=20261225.card-top';
+import { cardText, statGlyph } from './personal-card.mjs?v=20261225.card-badge';
 
 // Compares one build with the average of the best builds on its leaderboard. Values only: no weapons, sets or constellations.
 export const minimumBuilds = 10;

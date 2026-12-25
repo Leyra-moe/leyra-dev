@@ -17,7 +17,7 @@ test('showcase and PNG share a single UID and CV row inside the character art',(
     const html=personalCard(build,{},interactive);
     const row=html.match(/<div class="card-character-meta">[\s\S]*?<\/div>/)?.[0];
     assert.match(row,/card-owner-uid">UID 712345678/);
-    assert.match(row,/card-character-cv"><strong[^>]*>228\.4<\/strong> CV/);
+    assert.match(row,/card-character-cv"[^>]*aria-label="Crit Value 228\.4"[^>]*><strong[^>]*>228\.4<\/strong><\/span>/);
     assert.equal((html.match(/card-total-cv-value/g)??[]).length,1);
     assert.equal((html.match(/class="card-artifact"/g)??[]).length,5);
     assert.doesNotMatch(html,/card-sets|card-loadout-summary|card-owner-divider|Emblem of Severed Fate|Noblesse Oblige|<button[^>]*copy/i);
@@ -37,7 +37,7 @@ test('hidden UID, player name and CV are not rendered in the new row',()=>{
 test('turning off CV keeps the UID slot and hides CV without changing the icon grid',()=>{
   const html=personalCard(build,{showCv:false},true);
   assert.match(html,/card-owner-uid">UID 712345678<\/span>/);
-  assert.match(html,/card-character-cv card-cv-placeholder" aria-hidden="true"><strong>&nbsp;<\/strong> CV/);
+  assert.match(html,/card-character-cv card-cv-placeholder" aria-hidden="true"><strong>&nbsp;<\/strong><\/span>/);
   assert.doesNotMatch(html,/data-total-cv-rating|data-rating=|228\.4/);
   const css=readFileSync(new URL('../assets/build-card.css',import.meta.url),'utf8');
   assert.match(css,/\.card-character-cv\s*\{[^}]*inline-size:/);
@@ -73,9 +73,9 @@ test('main stats keep their full accessible name',()=>{
 
 test('the leaderboard placement sits on the card only for ranked builds and can be hidden', () => {
   const ranked={...build,leaderboardTop:17.3};
-  assert.match(personalCard(ranked,{}),/class="card-rank"[^>]*aria-label="Leaderboard Top 17\.3%"[\s\S]*?<strong>Top 17\.3%<\/strong><\/span>/);
+  assert.match(personalCard(ranked,{}),/class="card-rank"[^>]*aria-label="Leaderboard Top 17\.3%"[\s\S]*?<strong>17\.3%<\/strong><\/span>/);
   assert.doesNotMatch(personalCard(ranked,{}),/Example/);
-  assert.match(personalCard({...ranked,leaderboardTopExample:true},{}),/<small>Example<\/small>/);
+  assert.match(personalCard({...ranked,leaderboardTopExample:true},{}),/title="Example placement"[\s\S]*?<strong>17\.3%<\/strong><\/span>/);
   assert.doesNotMatch(personalCard(ranked,{showRank:false}),/card-rank/);
   for(const rank of [undefined,0,-1,101,NaN,'19']) assert.doesNotMatch(personalCard({...build,leaderboardTop:rank},{}),/card-rank/);
 });

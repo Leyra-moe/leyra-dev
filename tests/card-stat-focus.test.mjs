@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { personalCard } from '../js/personal-card.mjs';
-import { rankingBoards, setRankingBoards } from '../js/build-score.mjs?v=20261225.card-top';
+import { rankingBoards, setRankingBoards } from '../js/build-score.mjs?v=20261225.card-badge';
 
 const build = (name, element) => ({ name, element,
   stats:[['Max HP',30000],['ATK',900],['DEF',700],['Elemental Mastery',100],['Energy Recharge','180.0%'],['CRIT Rate','60.0%'],['CRIT DMG','200.0%']],
