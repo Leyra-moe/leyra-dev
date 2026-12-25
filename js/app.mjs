@@ -1844,7 +1844,7 @@ async function showBuildComparison(build, isCurrent) {
   if (!board || !isCurrent()) return;
   try {
     const example = isDevPreview(location);
-    const { compareBuild, comparisonMarkup, comparisonOpen, connectComparison, exampleRows } = await import('./build-comparison.mjs?v=20261225.card-badge');
+    const { compareBuild, comparisonMarkup, comparisonOpen, connectComparison, exampleRows } = await import('./build-comparison.mjs?v=20261225.compare-plain');
     let rows, total;
     if (example) { rows = exampleRows(build, board); total = rows.length; }
     else {

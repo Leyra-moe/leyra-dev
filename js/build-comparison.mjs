@@ -94,12 +94,8 @@ export function comparisonRadar(stats, label) {
 
 export function comparisonMarkup(result, { element = '', open = false, example = false } = {}) {
   const { stats, label } = result;
-  const sorted = [...stats].sort((a, b) => b.difference - a.difference);
-  const best = sorted[0], gap = sorted.at(-1);
-  const highlight = (text, row) => `<span>${text} <b>${cardText(title(row.stat))}</b> ${change(row.difference)}</span>`;
   return `<details class="build-compare" data-element="${cardText(String(element).toLowerCase())}"${open ? ' open' : ''}>
     <summary><span class="build-compare-title">Compared to the top players${example ? '<small>Example data</small>' : ''}</span>
-      <span class="build-compare-short">${highlight('Best', best)}${gap.difference < 0 && gap !== best ? highlight('Biggest gap', gap) : ''}</span>
       <svg class="build-compare-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="build-compare-body">${comparisonRadar(stats, label)}
       <table class="build-compare-table"><thead><tr><th scope="col"><span class="sr-only">Stat</span></th><th scope="col" class="is-own"><span class="build-compare-wide">This </span>build</th><th scope="col" class="is-top">${label}<span class="build-compare-wide"> average</span></th><th scope="col"><span class="sr-only">Difference</span></th></tr></thead>
