@@ -1,6 +1,6 @@
 import { publicDevShowcaseEndpoint } from './dev-public-showcase.mjs?v=20261225.build-comparison';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261225.card-rank';
+import { showcasePortrait } from './personal-card.mjs?v=20261225.card-top';
 
 const demoUid = '700000001';
 // Example rows so the layout can be checked on the demo profile, which is on no real leaderboard.

@@ -1,4 +1,4 @@
-import { escapeText as e } from './views.mjs?v=20261225.card-rank';
+import { escapeText as e } from './views.mjs?v=20261225.card-top';
 
 import { accountSkeleton } from './skeleton.mjs?v=20261225.card-rank';
 
