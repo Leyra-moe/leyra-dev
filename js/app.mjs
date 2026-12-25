@@ -1,4 +1,4 @@
-import { connectProfileViews } from './profile-ranks.mjs?v=20261225.build-comparison';
+import { connectProfileViews } from './profile-ranks.mjs?v=20261225.card-rank';
 import { settingsEntryRoute } from './settings-switch.mjs?v=20261207.account-settings';
 import { pageMetadata } from './public-page-meta.mjs?v=20261221.dev-wish-tracker';
 import { leaderboardHeading, leaderboardTitle, leaderboardPublicIntro } from './leaderboard-public.mjs?v=20261207.page-titles';
@@ -8,15 +8,15 @@ import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.s
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261207.uid-links';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261225.build-comparison';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261225.card-rank';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261225.build-comparison';
-import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261225.build-comparison';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261225.card-rank';
+import { rankingPageFor, buildScorePage, connectRankingLeaders, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults, boardForKey, firstModeKey, rankingBoards, setRankingBoards, characterBuildScoreLink } from './build-score.mjs?v=20261225.card-rank';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261225.build-comparison';
-import { personalCard } from './personal-card.mjs?v=20261225.build-comparison';
-import { refreshStatFocus } from './card-stat-focus.mjs?v=20261225.build-comparison';
+import { personalCard } from './personal-card.mjs?v=20261225.card-rank';
+import { refreshStatFocus } from './card-stat-focus.mjs?v=20261225.card-rank';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectShowcaseBuildsInfo } from './showcase-builds-info.mjs?v=20261209.inline-showcase-save';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261225.build-comparison';
@@ -31,40 +31,40 @@ import { connectDirectoryTools } from './showcase-directory-tools.mjs?v=20261206
 import { catalogue } from './game.mjs?v=20261207.build-card-release';
 import { readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { icon } from './icons.mjs?v=20261224.standard-color';
-import { downloadCard, placeDesktopCV, updateBuildCardDisplay } from './card.mjs?v=20261225.build-comparison';
+import { downloadCard, placeCardRank, updateBuildCardDisplay } from './card.mjs?v=20261225.card-rank';
 import { paintLocalSplash } from './card-local-splash.mjs?v=20261224.vivid-color';
-import { connectCardEditor } from './card-editor.mjs?v=20261224.vivid-color';
+import { connectCardEditor } from './card-editor.mjs?v=20261225.card-rank';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261225.build-comparison';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261225.card-rank';
 import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210.archive-privacy';
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
-import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261208.public-skeleton-parity';
-const consoleModule = () => import('./administration.mjs?v=20261225.build-comparison');
-const settingsModule = () => import('./settings.mjs?v=20261225.build-comparison');
-const achievementsModule = () => import('./achievements.mjs?v=20261225.build-comparison');
+import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261225.card-rank';
+const consoleModule = () => import('./administration.mjs?v=20261225.card-rank');
+const settingsModule = () => import('./settings.mjs?v=20261225.card-rank');
+const achievementsModule = () => import('./achievements.mjs?v=20261225.card-rank');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261221.moe-texts';
-import * as views from './views.mjs?v=20261225.build-comparison';
+import * as views from './views.mjs?v=20261225.card-rank';
 import { isLeyraUsername } from './username.mjs';
 import { connectProfileLink } from './profile-link.mjs?v=20261225.build-comparison';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261208.public-skeleton-parity';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261225.build-comparison';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261225.card-rank';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261221.database-redesign';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261221.dev-wish-tracker';
 import { connectProgressHub, progressHome, progressSwitch } from './progress-home.mjs?v=20261221.tools-redesign';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261225.build-comparison';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261225.card-rank';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildCardSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261225.card-rank';
 
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261225.build-comparison';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261209.ranking-card-parity';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261225.build-comparison';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261225.card-rank';
 
 import { isMaintenanceStaff, serviceScreen, renderServiceScreen } from './maintenance.mjs?v=20261208.beta-main';
 import { isPublicAboutRoute } from './beta-entry.mjs?v=20261208.beta-main';
@@ -148,7 +148,7 @@ function saveCardSettings(settings) {
 // Per-build edits stay in this browser; global card settings provide defaults.
 const buildCardOverrides = new Map();
 const buildCardStorageKey = id => 'leyra.build-card-edit:' + id;
-const editableBuildCardFields = ['showName', 'showUid', 'showCv'];
+const editableBuildCardFields = ['showName', 'showUid', 'showCv', 'showRank'];
 function settingsForBuild(build) {
   const id = build?.id;
   if (!id) return { ...cardSettings, showCv: true };
@@ -523,10 +523,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     document.querySelector('#admin-menu-entry').hidden = !isMaintenanceStaff(state, Boolean(viewer));
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261225.build-comparison');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261225.card-rank');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261225.build-comparison');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261225.card-rank');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));
@@ -536,7 +536,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261225.build-comparison');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261225.card-rank');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -545,7 +545,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261225.build-comparison');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261225.card-rank');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -580,7 +580,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261225.build-comparison');
+      const { showCollection } = await import('./collection.mjs?v=20261225.card-rank');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>publicToolsOnly ? Promise.resolve(null) : readLinkedPreview(reader,isCurrent)});
@@ -1363,7 +1363,6 @@ function connectRankingCards(isCurrent, demoBuild) {
       if (ticket!==request || !dialog.open || !isCurrent()) return;
       if (!build) throw new Error('Build unavailable.');
       body.innerHTML = personalCard(build,settingsForBuild(build),true,'ranking-personal-card-title');
-      placeDesktopCV(body);
       void paintLocalSplash(body, build);
       cardLoaded = true;
       if (!demoBuild) void linkBuildDatabase(null,build,body);
@@ -1400,7 +1399,6 @@ function connectBuild(build, isCurrent, embedded = false, activeShowcaseBuild = 
   let disconnectCard = connectRankingDetails(content.querySelector('#build-card-view'));
   disconnectTooltips = () => { disconnectCard?.(); };
   const card = content.querySelector('#build-card-view');
-  placeDesktopCV(card);
   void paintLocalSplash(card, build);
   void linkBuildDatabase(null,build,card);
   if (!build.archivePrivate) void showBuildPlacement(build, isCurrent);
@@ -1845,7 +1843,7 @@ async function showBuildComparison(build, isCurrent) {
   if (!board || !isCurrent()) return;
   try {
     const example = isDevPreview(location);
-    const { compareBuild, comparisonMarkup, comparisonOpen, connectComparison, exampleRows } = await import('./build-comparison.mjs?v=20261225.build-comparison');
+    const { compareBuild, comparisonMarkup, comparisonOpen, connectComparison, exampleRows } = await import('./build-comparison.mjs?v=20261225.card-rank');
     let rows, total;
     if (example) { rows = exampleRows(build, board); total = rows.length; }
     else {
@@ -1876,10 +1874,21 @@ async function showBuildPlacement(build, isCurrent) {
   const link = slot.matches('template') ? slot.content.firstElementChild : slot;
   link.setAttribute('href', href());
   if (slot !== link) slot.replaceWith(link);
-  if (!board || !isPublicId(build.playerId)) return;
+  if (!board) return;
+  const showRank = (rank, example = false) => {
+    build.leaderboardRank = rank;
+    build.leaderboardRankExample = example;
+    const card = content.querySelector('#build-card-view');
+    if (card) placeCardRank(card, build, settingsForBuild(build));
+    content.querySelector('[data-rank-toggle]')?.removeAttribute('hidden');
+  };
+  // Dev has no ranked builds; the badge is labelled as an example there.
+  if (isDevPreview(location)) { if (!build.savedName) showRank(19, true); return; }
+  if (!isPublicId(build.playerId)) return;
   try {
     const result = await readPlacement(board.slug, build.id);
     if (!isCurrent() || !result?.rank || !result?.total) return;
+    showRank(result.rank);
     const top = Math.max(1, Math.ceil(result.rank / result.total * 100));
     const label = link.querySelector('.build-action-label');
     if (label) label.textContent = `Top ${top}%`;

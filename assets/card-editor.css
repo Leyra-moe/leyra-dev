@@ -1,5 +1,6 @@
 /* Build Card editor: the artwork is moved on the card itself, the panel sits below it (a bottom sheet on phones). */
-[data-card-editing] > .card-actions { display: none !important; }
+/* The row above keeps its height, so the card does not jump when editing starts. */
+[data-card-editing] > .card-actions { visibility: hidden !important; }
 .card-editor { box-sizing: border-box; margin-block-start: 12px; color: #f1ecf7; font-size: .9rem; }
 .card-editor[hidden], .card-editor [hidden] { display: none !important; }
 .card-editor > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -68,3 +69,5 @@
   #content .card-editor { width: min(92%, 1176px); margin-inline: auto; }
   #content .uid-v2 #profile-build-content .card-editor { width: var(--uid-showcase-block-width, min(92%, 1176px)); }
 }
+
+.card-editor-toggles > [data-rank-toggle] { display: contents; }
