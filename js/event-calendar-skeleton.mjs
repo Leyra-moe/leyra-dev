@@ -1,4 +1,4 @@
-import { eventHero } from './event-hero.mjs?v=20261225.build-comparison';
+import { eventHero } from './event-hero.mjs?v=20261225.card-rank';
 const shape = cls => `<span class="skeleton-shape ${cls ?? ''}"></span>`;
 const copy = () => `${shape('calendar-skeleton-tag')}${shape('calendar-skeleton-line')}${shape('calendar-skeleton-meta')}`;
 const repeat = (size, fn) => Array.from({length:size},fn).join('');

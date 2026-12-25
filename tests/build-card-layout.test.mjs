@@ -70,3 +70,12 @@ test('main stats keep their full accessible name',()=>{
   const html=personalCard({...build,artifacts:{Goblet:{name:'Goblet',level:20,mainStat:'Physical DMG Bonus 58.3%',substats:[['ATK',19]]}}},{});
   assert.match(html,/Physical DMG<span class="card-label-rest"> Bonus: <\/span>/);
 });
+
+test('the leaderboard rank sits on the card only for ranked builds and can be hidden', () => {
+  const ranked={...build,leaderboardRank:19};
+  assert.match(personalCard(ranked,{}),/class="card-rank"[^>]*aria-label="Leaderboard rank 19"[\s\S]*?<strong>#19<\/strong><\/span>/);
+  assert.doesNotMatch(personalCard(ranked,{}),/Example/);
+  assert.match(personalCard({...ranked,leaderboardRankExample:true},{}),/<small>Example<\/small>/);
+  assert.doesNotMatch(personalCard(ranked,{showRank:false}),/card-rank/);
+  for(const rank of [undefined,0,-1,1.5,'19']) assert.doesNotMatch(personalCard({...build,leaderboardRank:rank},{}),/card-rank/);
+});

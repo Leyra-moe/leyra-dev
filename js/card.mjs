@@ -1,13 +1,13 @@
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261225.build-comparison';
-import { fillBuildCardWeapons } from './game-database.mjs?v=20261225.build-comparison';
+import { cardRankMarkup, personalCard } from './personal-card.mjs?v=20261225.card-rank';
+import { fillBuildCardWeapons } from './game-database.mjs?v=20261225.card-rank';
 
 import { edgeGaps, edgeStops, naturalSize, paintLocalSplash, refreshArtFrame, splashRect } from './card-local-splash.mjs?v=20261224.vivid-color';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261224.art-to-stats', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261225.card-rank', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -153,18 +153,12 @@ function styleExportIcons(frame) {
   }
 }
 
-export function placeDesktopCV(root) {
-  for (const art of root.querySelectorAll('.card-character')) {
-    if (art.querySelector(':scope > .card-top-cv')) continue;
-    const value = art.querySelector('.card-character-cv:not(.card-cv-placeholder) .card-total-cv-value');
-    if (!value || value.textContent.trim() === '—') continue;
-    const number = document.createElement('span');
-    number.className = 'card-top-cv';
-    number.setAttribute('role', 'img');
-    number.setAttribute('aria-label', 'Crit Value: ' + value.textContent.trim());
-    number.append(value.cloneNode(true));
-    art.append(number);
-  }
+// The rank arrives after the card and can be hidden while editing.
+export function placeCardRank(root, build, settings) {
+  const art = root.querySelector('.card-character');
+  if (!art) return;
+  art.querySelector(':scope > .card-rank')?.remove();
+  art.insertAdjacentHTML('beforeend', cardRankMarkup(build, settings));
 }
 
 // Update only privacy-controlled nodes. The current splash (and a live crop) stays mounted.
@@ -185,10 +179,9 @@ export function updateBuildCardDisplay(root, build, settings, field) {
     oldMeta.setAttribute('data-art-credit-only','');
   } else if (oldMeta) oldMeta.remove();
   else if (newMeta) oldArt.append(newMeta);
+  if (field === 'showRank') placeCardRank(root, build, settings);
   if (field !== 'showCv') return;
 
-  oldArt.querySelector(':scope > .card-top-cv')?.remove();
-  placeDesktopCV(root);
   const nextPieces = template.content.querySelectorAll('.card-artifact');
   root.querySelectorAll('.card-artifact').forEach((piece, index) => {
     const next = nextPieces[index];
@@ -206,7 +199,6 @@ export async function downloadCard(build, settings) {
   template.innerHTML = personalCard(build, settings);
   const frame = template.content.firstElementChild;
   frame.id = 'leyra-export-frame';
-  placeDesktopCV(frame);
   await paintLocalSplash(frame, build);
   const weaponDetails = fillBuildCardWeapons(frame,{detached:true,timeoutMs:2200});
   const css = await fetch(stylesheet).then(response => {

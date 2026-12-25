@@ -1,13 +1,13 @@
-import { profileViewSwitch } from './profile-ranks.mjs?v=20261225.build-comparison';
+import { profileViewSwitch } from './profile-ranks.mjs?v=20261225.card-rank';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { showcaseCardArt } from './showcase-namecard.mjs?v=20261224.player-cards-b';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261225.build-comparison';
-import { cardEditorMarkup } from './card-editor.mjs?v=20261224.vivid-color';
+import { personalCard, characterSelector, showcasePortrait } from './personal-card.mjs?v=20261225.card-rank';
+import { cardEditorMarkup } from './card-editor.mjs?v=20261225.card-rank';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261225.build-comparison';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261225.card-rank';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
@@ -380,7 +380,6 @@ export function build(build, settings, embedded = false) {
 
       </div>
     </div>
-    <div id="build-card-view">${personalCard(build, settings, true)}</div>
     <div class="actions card-actions">
       <button id="export-card" class="button primary build-action-icon" type="button" aria-label="Download" title="Download">${icon('download')}<span class="build-action-label">Download</span></button>
       <button id="display-card" class="button build-action-icon" type="button" aria-controls="card-settings" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
@@ -389,6 +388,7 @@ export function build(build, settings, embedded = false) {
       <span id="saved-build-actions" class="actions"></span>
       <span id="build-status" role="status"></span>
     </div>
+    <div id="build-card-view">${personalCard(build, settings, true)}</div>
     ${cardEditorMarkup(settings)}
     <div data-build-comparison></div>
     <details class="panel details artifact-analysis" data-artifact-analysis>

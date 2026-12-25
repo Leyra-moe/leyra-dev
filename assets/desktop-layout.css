@@ -16,7 +16,7 @@
 
   /* Leave room around the Showcase artwork without resizing its export canvas. */
   #content #build-card-view,
-  #content #build-card-view + .card-actions {
+  #content .card-actions:has(+ #build-card-view) {
     width: min(92%, 1176px);
     margin-inline: auto;
   }
@@ -152,8 +152,8 @@
 #content .skeleton-uid-page .portrait-choice .selector-image { opacity: .35; }
 #content .skeleton-uid-page .skeleton-uid-strip .portrait-choice > .skeleton-uid-label { width: 100%; }
 
-/* Below the card: Download first, then the smaller actions. */
-#content .uid-v2 .card-actions { gap: 8px; margin-block-start: 12px; }
+/* Above the card, on the right: Download first, then the smaller actions. */
+#content .uid-v2 .card-actions { justify-content: flex-end; gap: 8px; margin-block: 0 10px; }
 #content .uid-v2 .card-actions .button {
   display: inline-flex;
   align-items: center;
@@ -176,11 +176,9 @@
 #content .uid-v2 .card-actions .build-action-label { display: inline; }
 #content .uid-v2 .card-actions #build-status:empty { display: none; }
 @media (max-width: 890px) {
-  #content .uid-v2 .card-actions .button { flex: 1 1 72px; flex-direction: column; gap: 4px; min-height: 58px; padding: 7px 2px; font-size: .74rem; line-height: 1.2; text-align: center; }
-}
-@media (max-width: 345px) {
-  #content .uid-v2 .card-actions { gap: 5px; }
-  #content .uid-v2 .card-actions .button { flex-basis: 60px; font-size: .66rem; }
+  #content .uid-v2 .card-actions .button { flex: none; width: 46px; min-height: 44px; padding: 0; }
+  #content .uid-v2 .card-actions :is(.build-action-label, .showcase-retain-button > span) { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #content .uid-v2 .card-actions :is(#build-status, .showcase-retain-limit) { flex-basis: 100%; text-align: end; }
 }
 
 #content .skeleton-uid-page .skeleton-build-analysis,
@@ -227,7 +225,7 @@
   }
 
   #content .skeleton-uid-page #build-card-view,
-  #content .skeleton-uid-page #build-card-view + .skeleton-build-actions {
+  #content .skeleton-uid-page .skeleton-build-actions:has(+ #build-card-view) {
     width: calc(var(--skeleton-showcase-width) - 16px);
   }
   #content .skeleton-uid-page > .panel.details > #build-card-view { margin-block-start: 9px; }
@@ -241,5 +239,5 @@
 /* The build card fills the same width as the profile header. */
 #content .uid-v2 #build-card-view > .build-card-frame > .personal-card { width: 100%; }
 @media (min-width: 891px) {
-  #content .uid-v2 #profile-build-content #build-card-view + .card-actions { width: var(--uid-showcase-block-width, min(92%, 1176px)); }
+  #content .uid-v2 #profile-build-content .card-actions:has(+ #build-card-view) { width: var(--uid-showcase-block-width, min(92%, 1176px)); }
 }
