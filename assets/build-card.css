@@ -651,7 +651,7 @@
   inset: auto var(--card-meta-inset) calc(var(--card-meta-bottom) + var(--card-meta-height) + 2px) auto;
 }
 @container (max-width: 820px) {
-  .personal-card .card-character-meta { inset-inline-start: max(var(--card-meta-inset), min(30%, 6.7rem)); }
+  .personal-card .card-character-meta { inset-inline-start: 6.9rem; }
 }
 @container leyra-wide-card (min-width: 821px) {
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-talents {
@@ -820,12 +820,10 @@
   }
 }
 
-/* One row at the foot of the artwork: player name and UID follow the level, total CV closes the row. */
-.personal-card .card-character-meta { justify-content: flex-start; }
-.personal-card .card-character-meta .card-character-cv { margin-inline-start: auto; }
-@container (max-width: 820px) {
-  .personal-card .card-character-meta > :is(.card-owner-name, .card-owner-uid) { position: relative; inset-block-start: -5px; }
-}
+/* One row at the foot of the artwork, on one line: player name, UID and total CV close it on the right. */
+.personal-card .card-character-meta { justify-content: flex-end; }
+.personal-card .card-character-meta .card-character-cv { inline-size: auto; }
+.personal-card .card-character-meta .card-character-cv > strong { font-size: 1.12em; }
 /* Leaderboard rank in the corner of the artwork. */
 .personal-card .card-rank {
   position: absolute;
@@ -852,15 +850,7 @@
   :is(#content, #leyra-export-frame) .personal-card .card-character-meta {
     inset-inline-end: calc(var(--card-side-badge-edge) + 6px);
   }
-  /* The name sits on the line of the level badge. */
   :is(#content, #leyra-export-frame) .personal-card .card-character--with-meta .card-character-meta { inset-inline-start: clamp(6.4rem, 12.2cqw, 13rem); }
-  .personal-card .card-character-meta > :is(.card-owner-name, .card-owner-uid) { position: relative; inset-block-start: calc(-1 * clamp(6px, .87cqw, 13px)); }
-  .personal-card .card-character-meta .card-character-cv {
-    inline-size: auto;
-    padding: 0;
-    background: none;
-    font-size: clamp(11px, 1.22cqw, 17px);
-  }
   .personal-card .card-rank {
     inset-block-start: max(11px, calc(var(--artifact-edge) + 3px));
     inset-inline-end: var(--card-side-badge-edge);
