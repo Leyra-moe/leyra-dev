@@ -1,7 +1,7 @@
 import { wishItemDetails } from './wish-item-identity.mjs?v=20261208.wish-names';
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261221.dev-wish-tracker';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-names';
-import { escapeText as e } from './views.mjs?v=20261225.card-badge';
+import { escapeText as e } from './views.mjs?v=20261225.actions-below';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { api } from './api.mjs?v=20261225.build-comparison';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';

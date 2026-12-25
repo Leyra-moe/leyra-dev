@@ -1,5 +1,5 @@
 import { teamSwapLists, teamSwapSelection } from './guide-team-swaps.mjs?v=20261218.slot-alternatives';
-import { escapeText as e } from './views.mjs?v=20261225.card-badge';
+import { escapeText as e } from './views.mjs?v=20261225.actions-below';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 
 const stats = ['HP%', 'ATK%', 'DEF%', 'Elemental Mastery', 'Energy Recharge', 'CRIT Rate', 'CRIT DMG'];

@@ -261,7 +261,7 @@ dialog p { margin-block: 10px; }
 .build-view-switch { display: flex; gap: .25rem; flex-shrink: 0; padding: .22rem; border-radius: 10px; background: var(--surface); }
 .build-view-switch .button { min-height: 36px; border-color: transparent; padding: .3rem .6rem; }
 .build-view-switch button[aria-pressed="true"] { color: var(--text); background: var(--dim-accent); border-color: #79618f; }
-.card-actions { justify-content: flex-end; margin-block: 0 .7rem; }
+.card-actions { justify-content: flex-end; margin-block: .85rem 0; }
 @media (max-width: 740px) {
   .build-switcher { flex-direction: column; align-items: stretch; gap: .4rem; }
   .build-view-switch { justify-content: center; }
@@ -1718,7 +1718,7 @@ main > h1.sr-only + .ranking-newest { margin-top:clamp(4px,1vw,10px); }
     --uid-showcase-block-width:min(97%, calc(880px + 32.5vw)); /* about 1500px at 1080p, 1710px at 1440p */
   }
   #content .uid-v2 #profile-build-content #build-card-view,
-  #content .uid-v2 #profile-build-content .card-actions:has(+ #build-card-view) { width:calc(var(--uid-showcase-block-width) - 16px); /* the scaled card bleeds 8px on each side */ }
+  #content .uid-v2 #profile-build-content :is(#build-card-view, [data-build-comparison]) + .card-actions { width:calc(var(--uid-showcase-block-width) - 16px); /* the scaled card bleeds 8px on each side */ }
 }
 
 /* ===== Calm Genshin-style tiles (Home + Database hub): gradient, stars, no frame (the gold frame stays in page headers) ===== */

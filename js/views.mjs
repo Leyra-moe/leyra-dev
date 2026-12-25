@@ -380,6 +380,9 @@ export function build(build, settings, embedded = false) {
 
       </div>
     </div>
+    <div id="build-card-view">${personalCard(build, settings, true)}</div>
+    ${cardEditorMarkup(settings)}
+    <div data-build-comparison></div>
     <div class="actions card-actions">
       <button id="export-card" class="button primary build-action-icon" type="button" aria-label="Download" title="Download">${icon('download')}<span class="build-action-label">Download</span></button>
       <button id="display-card" class="button build-action-icon" type="button" aria-controls="card-settings" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
@@ -388,9 +391,6 @@ export function build(build, settings, embedded = false) {
       <span id="saved-build-actions" class="actions"></span>
       <span id="build-status" role="status"></span>
     </div>
-    <div id="build-card-view">${personalCard(build, settings, true)}</div>
-    ${cardEditorMarkup(settings)}
-    <div data-build-comparison></div>
     <details class="panel details artifact-analysis" data-artifact-analysis>
       <summary>Artifact Analyzer</summary><div data-analysis-content aria-live="polite"></div>
     </details>`;
