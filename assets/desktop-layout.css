@@ -16,7 +16,7 @@
 
   /* Leave room around the Showcase artwork without resizing its export canvas. */
   #content #build-card-view,
-  #content .card-actions:has(+ #build-card-view) {
+  #content :is(#build-card-view, [data-build-comparison]) + .card-actions {
     width: min(92%, 1176px);
     margin-inline: auto;
   }
@@ -152,8 +152,8 @@
 #content .skeleton-uid-page .portrait-choice .selector-image { opacity: .35; }
 #content .skeleton-uid-page .skeleton-uid-strip .portrait-choice > .skeleton-uid-label { width: 100%; }
 
-/* Above the card, on the right: Download first, then the smaller actions. */
-#content .uid-v2 .card-actions { justify-content: flex-end; gap: 8px; margin-block: 0 10px; }
+/* Below the card and its comparison, on the right: Download first, then the smaller actions. */
+#content .uid-v2 .card-actions { justify-content: flex-end; gap: 8px; margin-block: 12px 0; }
 #content .uid-v2 .card-actions .button {
   display: inline-flex;
   align-items: center;
@@ -225,7 +225,7 @@
   }
 
   #content .skeleton-uid-page #build-card-view,
-  #content .skeleton-uid-page .skeleton-build-actions:has(+ #build-card-view) {
+  #content .skeleton-uid-page #build-card-view + .skeleton-build-actions {
     width: calc(var(--skeleton-showcase-width) - 16px);
   }
   #content .skeleton-uid-page > .panel.details > #build-card-view { margin-block-start: 9px; }
@@ -239,5 +239,5 @@
 /* The build card fills the same width as the profile header. */
 #content .uid-v2 #build-card-view > .build-card-frame > .personal-card { width: 100%; }
 @media (min-width: 891px) {
-  #content .uid-v2 #profile-build-content .card-actions:has(+ #build-card-view) { width: var(--uid-showcase-block-width, min(92%, 1176px)); }
+  #content .uid-v2 #profile-build-content :is(#build-card-view, [data-build-comparison]) + .card-actions { width: var(--uid-showcase-block-width, min(92%, 1176px)); }
 }

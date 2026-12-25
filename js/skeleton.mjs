@@ -128,8 +128,8 @@ export function buildCardSkeleton() {
 
 export function profileBuildSkeleton({ standalone = false } = {}) {
   return `<div class="build-switcher" aria-hidden="true"></div>
-    <div class="actions card-actions skeleton-build-actions" aria-hidden="true">${repeat(4, () => '<span class="button build-action-icon skeleton-uid-label">&nbsp;</span>')}</div>
     <div id="build-card-view" aria-hidden="true">${buildCardSkeleton()}</div>
+    <div class="actions card-actions skeleton-build-actions" aria-hidden="true">${repeat(4, () => '<span class="button build-action-icon skeleton-uid-label">&nbsp;</span>')}</div>
     ${standalone ? '<div class="panel details artifact-analysis skeleton-build-analysis" aria-hidden="true"><span class="skeleton-shape"></span></div>' : ''}`;
 }
 
