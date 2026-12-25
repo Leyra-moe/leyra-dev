@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261225.actions-below';
+import { rankingDetail } from './game-database.mjs?v=20261225.compare-color';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 
 export function connectEventWishPreview(page) {

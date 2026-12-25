@@ -6,10 +6,10 @@ import { connectDiscordInviteSettings, discordInviteSettings } from './discord-i
 import { connectDiscordWebhookSettings, discordWebhookSettings } from './discord-webhook-settings.mjs?v=20261208.beta-rollout2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261225.actions-below';
-import { connectGameAdmin } from './game-admin.mjs?v=20261225.actions-below';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261225.actions-below';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261225.actions-below';
-import { escapeText as e } from './views.mjs?v=20261225.actions-below';
+import { connectGameAdmin } from './game-admin.mjs?v=20261225.compare-color';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261225.compare-color';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261225.compare-color';
+import { escapeText as e } from './views.mjs?v=20261225.compare-color';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { showcasePortrait } from './personal-card.mjs?v=20261225.card-badge';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261206.release-v2';
@@ -645,7 +645,7 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261225.actions-below');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261225.compare-color');
     if(active()) renderConsoleGuides(results);
     return;
   }
