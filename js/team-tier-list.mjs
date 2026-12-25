@@ -5,7 +5,7 @@ import { characters } from './tier-data.mjs?v=20261223.home-tier-picks';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { routeHref } from './routes.mjs?v=20261221.moe-texts';
-import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
+import { orderTeams, readTierOverrides } from './tier-overrides.mjs?v=20261225.build-comparison';
 import { roles as tierRoles, tiers as tierNames } from './tier-data.mjs?v=20261223.home-tier-picks';
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -1,7 +1,7 @@
-import { api, demoActive, demoAvailable, resetDemo, setDemoSignedIn } from './api.mjs?v=20261215.one-version';
-import { demoOwner } from './demo-owner.mjs?v=20261221.showcase-refresh-demo';
+import { api, demoActive, demoAvailable, resetDemo, setDemoSignedIn } from './api.mjs?v=20261225.build-comparison';
+import { demoOwner } from './demo-owner.mjs?v=20261225.build-comparison';
 import { connectAccountMenu } from './account-menu.mjs?v=20261221.moe-texts';
-import { canOpenGuideStudio, currentGuideActor } from './guide-access.mjs?v=20261218.studio-draft-import';
+import { canOpenGuideStudio, currentGuideActor } from './guide-access.mjs?v=20261225.build-comparison';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 
 export let suggestedProfileAvatar;

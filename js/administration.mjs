@@ -1,17 +1,17 @@
 import { accountTabMarkup, connectAccountTabs } from './console-account-tabs.mjs?v=20261220.console-account-tabs';
-import { demoActive } from './api.mjs?v=20261215.one-version';
+import { demoActive } from './api.mjs?v=20261225.build-comparison';
 import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
 import { customBadgeSettings, connectCustomBadgeSettings } from './badge-admin.mjs?v=20261208.beta-main';
 import { connectDiscordInviteSettings, discordInviteSettings } from './discord-invite.mjs?v=20261208.beta-rollout2';
 import { connectDiscordWebhookSettings, discordWebhookSettings } from './discord-webhook-settings.mjs?v=20261208.beta-rollout2';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { listSkeleton } from './skeleton.mjs?v=20261224.profile-leaderboard';
-import { connectGameAdmin } from './game-admin.mjs?v=20261224.board-info';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261224.board-info';
-import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261224.board-info';
-import { escapeText as e } from './views.mjs?v=20261224.board-info';
+import { connectGameAdmin } from './game-admin.mjs?v=20261225.build-comparison';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261225.build-comparison';
+import { connectLeaderboardAdmin } from './leaderboard-admin.mjs?v=20261225.build-comparison';
+import { escapeText as e } from './views.mjs?v=20261225.build-comparison';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261224.board-info';
+import { showcasePortrait } from './personal-card.mjs?v=20261225.build-comparison';
 import { maskedUid, publicUid, release } from './data.mjs?v=20261206.release-v2';
 import { regions, regionLabel } from './regions.mjs';
 
@@ -645,13 +645,13 @@ export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}=
   void loadAttention(root,api,active);
   if(section==='guides') {
     results.innerHTML=listSkeleton();
-    const { renderConsoleGuides } = await import('./guides.mjs?v=20261224.board-info');
+    const { renderConsoleGuides } = await import('./guides.mjs?v=20261225.build-comparison');
     if(active()) renderConsoleGuides(results);
     return;
   }
   if(section==='tiers') {
     results.innerHTML=listSkeleton();
-    const { connectTierAdmin } = await import('./tier-admin.mjs?v=20261223.home-tier-picks');
+    const { connectTierAdmin } = await import('./tier-admin.mjs?v=20261225.build-comparison');
     if(active()) connectTierAdmin(results,active);
     return;
   }

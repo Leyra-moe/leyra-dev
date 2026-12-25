@@ -1,5 +1,5 @@
 import { characters, roles, tiers, tierVersion, compareWithinTier } from './tier-data.mjs?v=20261223.home-tier-picks';
-import { applyBoard, effectiveBoard, readTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
+import { applyBoard, effectiveBoard, readTierOverrides } from './tier-overrides.mjs?v=20261225.build-comparison';
 
 // Characters with a prepared artwork crop in assets/home/tier (face centred). Others are skipped here.
 const crops = new Set(['MarionetteNew', 'Columbina', 'Ineffa', 'Mitya', 'Odette', 'Escoffier', 'Vesna', 'Vodyanitsa', 'Mavuika', 'Yae', 'Lauma', 'Wriothesley', 'Linnea', 'Nicole', 'Zibai', 'Durin', 'Sucrose', 'Nefer', 'Bennett', 'Flins']);

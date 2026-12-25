@@ -1,7 +1,7 @@
 // Leyra Console: edit the Character and Team Tier Lists (Dev preview, saved in this browser).
 import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261223.home-tier-picks';
-import { teamMemberElement, teamMemberNames, teamRanking } from './team-tier-list.mjs?v=20261223.home-tier-picks';
-import { buildTeams, cleanTeam, effectiveBoard, publishedBoard, readTierOverrides, writeTierOverrides } from './tier-overrides.mjs?v=20261218.not-ranked';
+import { teamMemberElement, teamMemberNames, teamRanking } from './team-tier-list.mjs?v=20261225.build-comparison';
+import { buildTeams, cleanTeam, effectiveBoard, publishedBoard, readTierOverrides, writeTierOverrides } from './tier-overrides.mjs?v=20261225.build-comparison';
 import { gameAsset, gameImage } from './game.mjs?v=20261207.build-card-release';
 import { routeHref } from './routes.mjs?v=20261221.moe-texts';
 

@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261224.board-info';
+import { rankingDetail } from './game-database.mjs?v=20261225.build-comparison';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 
 export function connectEventWishPreview(page) {

@@ -6,7 +6,7 @@ import { defaultRankingProfiles } from './ranking-profiles-v2.mjs?v=20261206.rev
 import { rankingSetRules } from './ranking-set-rules.mjs?v=20261224.board-header';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
-import { showcasePortrait } from './personal-card.mjs?v=20261224.board-info';
+import { showcasePortrait } from './personal-card.mjs?v=20261225.build-comparison';
 // Scores are calculated by the server with scoring v2 (js/scoring-v2.mjs).
 const builtInPreviews = [
   ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],
@@ -202,7 +202,7 @@ export function rankingStatColumns(profile) {
 // Enka labels such as "Max HP" or "Hydro DMG Bonus" match the column names "HP" and "Hydro DMG".
 const statKey = name => String(name).trim().toLowerCase().replace(/^max\s+/, '').replace(/\s+bonus$/, '');
 // stats: {"HP": 18042, "Pyro DMG Bonus": "46.6%", …} or [["HP", 18042], …]
-function rowStat(row, stat) {
+export function rowStat(row, stat) {
   const stats = Array.isArray(row.stats) ? Object.fromEntries(row.stats.filter(Array.isArray)) : row.stats;
   if (!stats || typeof stats !== 'object') return null;
   const key = Object.keys(stats).find(name => statKey(name) === statKey(stat));
