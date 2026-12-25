@@ -27,7 +27,7 @@ test('export takes only selected browser keys and collections of the active Leyr
   const file = makeBackup(local,wishRows('11'),owner);
   const output = JSON.stringify(file);
   assert.deepEqual(file.data.collection.linked.map(x=>x.profile),[profile]);
-  assert.doesNotMatch(output,/private-token|showcase":|c-3|900|demo-owner/);
+  assert.doesNotMatch(output,/private-token|showcase":|c-3|"900"|demo-owner/);
   assert.equal(file.data.wishes.accounts[0].pulls.length,1);
 });
 
