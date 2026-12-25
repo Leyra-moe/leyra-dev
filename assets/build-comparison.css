@@ -66,3 +66,25 @@
   .build-compare-table { font-size:.82rem; } .build-compare-table tbody th > span { white-space:normal; }
   .build-compare-table :is(th,td) { padding-inline-start:7px; } .build-compare-table td.is-own { font-size:.88rem; }
 }
+
+/* Pointing at the diagram brings out one stat with its values. */
+.build-compare-chart { position:relative; min-width:0; }
+.build-compare-radar { cursor:default; touch-action:pan-y; }
+.build-compare-radar :is(text,.build-compare-dot,line) { transition:opacity .14s,r .14s,stroke-opacity .14s; }
+.build-compare-chart.has-active text:not(.is-active) { opacity:.5; }
+.build-compare-chart.has-active .build-compare-dot:not(.is-active) { opacity:.55; }
+.build-compare-radar .build-compare-dot.is-active { r:6px; stroke:#ffffff59; stroke-width:6; }
+.build-compare-radar line.is-active { stroke-opacity:.5; }
+.build-compare-tip {
+  position:absolute; z-index:2; display:grid; gap:3px; box-sizing:border-box; min-width:178px; padding:10px 13px; border:1px solid #ffffff24; border-radius:10px;
+  background:#100d18f2; box-shadow:0 8px 24px #0007; color:#c6cbdd; font-size:.84rem; line-height:1.4; font-variant-numeric:tabular-nums; pointer-events:none;
+}
+.build-compare-tip[hidden] { display:none; }
+@media (max-width:890px) { .build-compare-tip { display:none; } } /* The values stand right below the diagram there. */
+.build-compare-tip b { margin-block-end:2px; color:#fff; font-size:.92rem; }
+.build-compare-tip span { display:flex; justify-content:space-between; gap:18px; white-space:nowrap; }
+.build-compare-tip strong { color:#fff; font-weight:700; }
+.build-compare-tip .is-top strong { color:#e3c27c; }
+.build-compare-table tbody tr :is(th,td) { transition:background-color .14s; }
+.build-compare-table tbody tr.is-active :is(th,td) { background:#ffffff0d; }
+@media (prefers-reduced-motion:reduce) { .build-compare-radar *, .build-compare-table tbody tr :is(th,td) { transition:none; } }

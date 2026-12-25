@@ -83,13 +83,13 @@ export function comparisonRadar(stats, label) {
     const [x, y] = point(i, count, radius + 18);
     const side = Math.cos(-Math.PI / 2 + i * 2 * Math.PI / count);
     const anchor = Math.abs(side) < .1 ? 'middle' : side > 0 ? 'start' : 'end';
-    return `<text x="${x.toFixed(1)}" y="${(y + (Math.abs(side) < .1 ? y < 0 ? 0 : 10 : 5)).toFixed(1)}" text-anchor="${anchor}">${cardText(title(stat).replace(' DMG Bonus', ' DMG'))}</text>`;
+    return `<text data-stat="${i}" x="${x.toFixed(1)}" y="${(y + (Math.abs(side) < .1 ? y < 0 ? 0 : 10 : 5)).toFixed(1)}" text-anchor="${anchor}">${cardText(title(stat).replace(' DMG Bonus', ' DMG'))}</text>`;
   }).join('');
   return `<svg class="build-compare-radar" viewBox="-290 -166 580 332" role="img" aria-label="${cardText(`This build compared with the ${label} average: ` + stats.map(row => `${title(row.stat)} ${row.difference > 0 ? '+' : ''}${row.difference}%`).join(', '))}">
     ${[.33, .66, 1].map(step => `<circle class="build-compare-ring" r="${(radius * step).toFixed(1)}"/>`).join('')}
-    ${stats.map((row, i) => { const [x, y] = point(i, count, radius); return `<line class="build-compare-ring" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('')}
+    ${stats.map((row, i) => { const [x, y] = point(i, count, radius); return `<line class="build-compare-ring" data-stat="${i}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('')}
     <polygon class="build-compare-top" points="${shape(() => 1)}"/><polygon class="build-compare-own" points="${shape(row => row.ratio)}"/>
-    ${stats.map((row, i) => { const [x, y] = point(i, count, reach(row.ratio)); return `<circle class="build-compare-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/>`; }).join('')}${names}</svg>`;
+    ${stats.map((row, i) => { const [x, y] = point(i, count, reach(row.ratio)); return `<circle class="build-compare-dot" data-stat="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/>`; }).join('')}${names}</svg>`;
 }
 
 export function comparisonMarkup(result, { element = '', open = false, example = false } = {}) {
@@ -97,9 +97,10 @@ export function comparisonMarkup(result, { element = '', open = false, example =
   return `<details class="build-compare" data-element="${cardText(String(element).toLowerCase())}"${open ? ' open' : ''}>
     <summary><span class="build-compare-title">Compared to the top players${example ? '<small>Example data</small>' : ''}</span>
       <svg class="build-compare-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-    <div class="build-compare-body">${comparisonRadar(stats, label)}
+    <div class="build-compare-body"><div class="build-compare-chart">${comparisonRadar(stats, label)}
+      ${stats.map((row, i) => `<div class="build-compare-tip" data-stat="${i}" aria-hidden="true" hidden><b>${cardText(title(row.stat))}</b><span class="is-own">This build<strong>${show(row.stat, row.own)}</strong></span><span class="is-top">${label} average<strong>${show(row.stat, row.average)}</strong></span><span>Difference${change(row.difference)}</span></div>`).join('')}</div>
       <table class="build-compare-table"><thead><tr><th scope="col"><span class="sr-only">Stat</span></th><th scope="col" class="is-own"><span class="build-compare-wide">This </span>build</th><th scope="col" class="is-top">${label}<span class="build-compare-wide"> average</span></th><th scope="col"><span class="sr-only">Difference</span></th></tr></thead>
-      <tbody>${stats.map(row => `<tr><th scope="row"><span>${glyph(row.stat)}${cardText(title(row.stat))}</span></th><td class="is-own">${show(row.stat, row.own)}</td><td class="is-top">${show(row.stat, row.average)}</td><td>${change(row.difference)}</td></tr>`).join('')}</tbody></table>
+      <tbody>${stats.map((row, i) => `<tr data-stat="${i}"><th scope="row"><span>${glyph(row.stat)}${cardText(title(row.stat))}</span></th><td class="is-own">${show(row.stat, row.own)}</td><td class="is-top">${show(row.stat, row.average)}</td><td>${change(row.difference)}</td></tr>`).join('')}</tbody></table>
     </div></details>`;
 }
 
@@ -107,5 +108,48 @@ const openKey = 'leyra.build-comparison.open';
 export function connectComparison(host) {
   const panel = host.querySelector('.build-compare');
   panel?.addEventListener('toggle', () => { try { localStorage.setItem(openKey, panel.open ? '1' : '0'); } catch { /* Optional. */ } });
+  const chart = panel?.querySelector('.build-compare-chart');
+  if (chart) connectChart(panel, chart, chart.querySelector('svg'));
+}
+// The stat whose axis points closest to the pointer, or -1 outside of the diagram.
+export function nearestAxis(x, y, count, reach = radius + 34) {
+  if (Math.hypot(x, y) > reach) return -1;
+  const step = 2 * Math.PI / count;
+  return ((Math.round((Math.atan2(y, x) + Math.PI / 2) / step) % count) + count) % count;
+}
+// Mouse or finger on the diagram, or mouse on a table row, brings out one stat in both places.
+function connectChart(panel, chart, svg) {
+  const count = svg.querySelectorAll('.build-compare-dot').length;
+  let active = -1;
+  const select = index => {
+    if (index === active) return;
+    active = index;
+    for (const item of panel.querySelectorAll('[data-stat]')) item.classList.toggle('is-active', Number(item.dataset.stat) === index);
+    chart.classList.toggle('has-active', index >= 0);
+    for (const tip of chart.querySelectorAll('.build-compare-tip')) tip.hidden = Number(tip.dataset.stat) !== index;
+    const tip = chart.querySelector('.build-compare-tip:not([hidden])');
+    if (!tip) return;
+    // The label opens beside the point, away from the shape, and stays within the panel.
+    const box = chart.getBoundingClientRect(), dot = svg.querySelector(`.build-compare-dot[data-stat="${index}"]`).getBoundingClientRect();
+    const x = dot.left + dot.width / 2 - box.left, y = dot.top + dot.height / 2 - box.top;
+    const left = x < box.width / 2 - 2 ? x - tip.offsetWidth - 18 : x + 18;
+    tip.style.left = Math.max(-14, Math.min(box.width + 22 - tip.offsetWidth, left)) + 'px';
+    tip.style.top = Math.max(0, Math.min(box.height - tip.offsetHeight, y - tip.offsetHeight / 2)) + 'px';
+  };
+  const point = event => {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const label = event.target.closest?.('text[data-stat]');
+    select(label ? Number(label.dataset.stat) : nearestAxis(x, y, count));
+  };
+  svg.addEventListener('pointermove', point);
+  svg.addEventListener('pointerdown', point);
+  svg.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') select(-1); });
+  for (const row of panel.querySelectorAll('tr[data-stat]')) {
+    row.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') select(Number(row.dataset.stat)); });
+    row.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') select(-1); });
+  }
+  panel.addEventListener('pointerdown', event => { if (!svg.contains(event.target)) select(-1); });
 }
 export function comparisonOpen() { try { return localStorage.getItem(openKey) === '1'; } catch { return false; } }
