@@ -7,7 +7,7 @@ import { edgeGaps, edgeStops, naturalSize, paintLocalSplash, refreshArtFrame, sp
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261225.card-badge', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261225.meta-right', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
