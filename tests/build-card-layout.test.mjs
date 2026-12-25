@@ -71,11 +71,11 @@ test('main stats keep their full accessible name',()=>{
   assert.match(html,/Physical DMG<span class="card-label-rest"> Bonus: <\/span>/);
 });
 
-test('the leaderboard rank sits on the card only for ranked builds and can be hidden', () => {
-  const ranked={...build,leaderboardRank:19};
-  assert.match(personalCard(ranked,{}),/class="card-rank"[^>]*aria-label="Leaderboard rank 19"[\s\S]*?<strong>#19<\/strong><\/span>/);
+test('the leaderboard placement sits on the card only for ranked builds and can be hidden', () => {
+  const ranked={...build,leaderboardTop:17.3};
+  assert.match(personalCard(ranked,{}),/class="card-rank"[^>]*aria-label="Leaderboard Top 17\.3%"[\s\S]*?<strong>Top 17\.3%<\/strong><\/span>/);
   assert.doesNotMatch(personalCard(ranked,{}),/Example/);
-  assert.match(personalCard({...ranked,leaderboardRankExample:true},{}),/<small>Example<\/small>/);
+  assert.match(personalCard({...ranked,leaderboardTopExample:true},{}),/<small>Example<\/small>/);
   assert.doesNotMatch(personalCard(ranked,{showRank:false}),/card-rank/);
-  for(const rank of [undefined,0,-1,1.5,'19']) assert.doesNotMatch(personalCard({...build,leaderboardRank:rank},{}),/card-rank/);
+  for(const rank of [undefined,0,-1,101,NaN,'19']) assert.doesNotMatch(personalCard({...build,leaderboardTop:rank},{}),/card-rank/);
 });

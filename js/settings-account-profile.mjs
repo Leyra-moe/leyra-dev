@@ -1,4 +1,4 @@
-import { escapeText } from './views.mjs?v=20261225.card-rank';
+import { escapeText } from './views.mjs?v=20261225.card-top';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 
 export function leyraAccountProfile(profile, {guest = false, loading = false, placeholder = text => text} = {}) {

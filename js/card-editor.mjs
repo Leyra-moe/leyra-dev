@@ -36,7 +36,7 @@ export function cardEditorMarkup(settings) {
             ${toggle(`name="showName"${shown('showName')}`, 'Player name')}
             ${toggle(`name="showUid"${shown('showUid')}`, 'UID')}
             ${toggle(`name="showCv"${shown('showCv')}`, 'Crit Value')}
-            <div data-rank-toggle hidden>${toggle(`name="showRank"${shown('showRank')}`, 'Leaderboard rank')}</div>
+            <div data-rank-toggle hidden>${toggle(`name="showRank"${shown('showRank')}`, 'Leaderboard')}</div>
           </div>
         </div>
       </div>
