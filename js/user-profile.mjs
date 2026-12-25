@@ -3,14 +3,14 @@ import { routeHref } from './routes.mjs?v=20261221.moe-texts';
 import { bannerImageUrl } from './banner-image.mjs';
 import { avatarImageUrl, discordAvatarUrl, installAvatarFallback } from './avatar-url.mjs';
 installAvatarFallback();
-import { escapeText } from './views.mjs?v=20261224.board-info';
+import { escapeText } from './views.mjs?v=20261225.build-comparison';
 import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261224.standard-color';
-import { characterSelector, showcasePortrait } from './personal-card.mjs?v=20261224.board-info';
-import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261224.board-info';
-import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261224.board-info';
+import { characterSelector, showcasePortrait } from './personal-card.mjs?v=20261225.build-comparison';
+import { connectSelector, currentFilter, paintCharacters } from './saved-builds.mjs?v=20261225.build-comparison';
+import { connectLeyraProfileBuildPreview } from './leyra-profile-build-preview.mjs?v=20261225.build-comparison';
 
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 

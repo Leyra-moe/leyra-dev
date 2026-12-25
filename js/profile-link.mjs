@@ -1,4 +1,4 @@
-import { connectPrivacy, pendingVerificationFor } from './account-privacy.mjs?v=20261209.inline-showcase-save';
+import { connectPrivacy, pendingVerificationFor } from './account-privacy.mjs?v=20261225.build-comparison';
 
 import { readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 

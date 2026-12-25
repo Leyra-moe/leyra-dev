@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261215.one-version';
+import { api } from './api.mjs?v=20261225.build-comparison';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

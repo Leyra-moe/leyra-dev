@@ -1,0 +1,73 @@
+/* Fold-out under the Build Card: this build beside the average of the best builds on its leaderboard. */
+#content .build-compare {
+  --tone:#4b3f86; width:min(92%,1176px); margin:14px auto 0; padding:0; overflow:hidden; box-sizing:border-box;
+  border:1px solid #ffffff14; border-radius:16px; color:#f5f1fa;
+  background:radial-gradient(46rem 26rem at 22% 12rem,color-mix(in srgb,var(--tone) 48%,#14111d) 0,color-mix(in srgb,var(--tone) 16%,#14111d) 58%,#14111d 100%);
+}
+#content .build-compare[data-element=hydro] { --tone:#1f62a5; } #content .build-compare[data-element=pyro] { --tone:#9a3a2c; }
+#content .build-compare[data-element=anemo] { --tone:#1f8069; } #content .build-compare[data-element=electro] { --tone:#6a3fa8; }
+#content .build-compare[data-element=dendro] { --tone:#4c7a26; } #content .build-compare[data-element=cryo] { --tone:#2c7a9c; }
+#content .build-compare[data-element=geo] { --tone:#8f6826; }
+@media (min-width:891px) { #content .uid-v2 #profile-build-content .build-compare { width:var(--uid-showcase-block-width,min(92%,1176px)); } }
+.build-compare summary { display:flex; align-items:center; gap:10px 26px; min-height:58px; padding:12px 22px 12px 26px; box-sizing:border-box; list-style:none; cursor:pointer; }
+.build-compare summary::-webkit-details-marker { display:none; }
+.build-compare summary::before, .build-compare summary::after { content:none; }
+.build-compare summary:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; border-radius:15px; }
+.build-compare-title { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; font-size:1.03rem; font-weight:700; letter-spacing:-.01em; }
+.build-compare-title small { padding:2px 8px; border-radius:6px; background:#ffffff14; color:#c9cde0; font-size:.72rem; font-weight:500; letter-spacing:0; }
+.build-compare-short { display:flex; flex-wrap:wrap; gap:3px 24px; margin-inline-start:auto; color:#b1b6ca; font-size:.88rem; font-weight:400; }
+.build-compare-short b { margin-inline:3px; color:#eceffa; font-weight:600; }
+.build-compare em { color:#b1b6ca; font-style:normal; font-weight:600; font-variant-numeric:tabular-nums; }
+.build-compare em.is-above { color:#8fdcae; }
+.build-compare-short em.is-below { color:#e8c37c; }
+.build-compare-arrow { flex:none; color:#c3c8dc; transition:transform .18s; }
+.build-compare[open] .build-compare-arrow { transform:rotate(180deg); }
+.build-compare summary:hover .build-compare-arrow { color:#fff; }
+.build-compare-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); align-items:center; gap:10px 34px; padding:0 26px 22px; }
+.build-compare-radar { display:block; width:100%; max-width:560px; margin-inline:auto; }
+.build-compare-radar text { fill:#dfe3f0; font:600 14.5px/1 inherit; font-family:inherit; font-size:14.5px; font-weight:600; }
+.build-compare-ring { fill:none; stroke:#fff; stroke-opacity:.09; }
+.build-compare-top { fill:#e3c27c; fill-opacity:.06; stroke:#e3c27c; stroke-width:1.8; stroke-linejoin:round; }
+.build-compare-own { fill:color-mix(in srgb,var(--tone) 45%,#d9efff); fill-opacity:.32; stroke:#e4f1ff; stroke-width:2.2; stroke-linejoin:round; }
+.build-compare-dot { fill:#fff; }
+.build-compare-table { width:100%; min-width:0; margin:0; border-collapse:collapse; font-size:.95rem; font-variant-numeric:tabular-nums; }
+.build-compare-table :is(th,td) { padding:0 0 0 14px; border:0; background:none; text-align:right; white-space:nowrap; }
+.build-compare-table thead th { text-transform:none; vertical-align:middle; height:34px; color:#b1b6ca; font-size:.8rem; font-weight:500; text-transform:none; letter-spacing:0; }
+.build-compare-table thead .is-own::before, .build-compare-table thead .is-top::before { content:""; display:inline-block; width:14px; height:2px; margin-inline-end:7px; vertical-align:middle; border-radius:1px; background:#e4f1ff; }
+.build-compare-table thead .is-top::before { background:#e3c27c; }
+.build-compare-table tbody :is(th,td) { height:48px; line-height:1.2; vertical-align:middle; border-top:1px solid #ffffff12; }
+.build-compare-table tbody tr:first-child :is(th,td) { border-top-color:transparent; }
+.build-compare-table tbody th { width:99%; padding:0; color:#d3d7e8; font-weight:400; text-align:left; }
+.build-compare-table tbody th > span { display:flex; align-items:center; gap:11px; }
+.build-compare-table svg { flex:none; width:20px; height:20px; margin:0; }
+.build-compare-cv { width:20px; color:#e3c27c; font-size:.78rem; }
+.build-compare-table td.is-own { color:#fff; font-size:1.06rem; font-weight:700; padding-top:1px; }
+.build-compare-table td.is-top { color:#dcc085; }
+@media (max-width:890px) {
+  #content .build-compare { width:100%; }
+  .build-compare summary { position:relative; flex-wrap:wrap; padding:14px 46px 14px 16px; }
+  .build-compare-short { flex-direction:column; width:100%; margin:0; }
+  .build-compare-arrow { position:absolute; right:15px; top:16px; }
+  .build-compare-body { grid-template-columns:minmax(0,1fr); padding:0 16px 14px; }
+  .build-compare-radar { max-width:440px; }
+  .build-compare-radar text { font-size:17px; }
+}
+@media (max-width:460px) {
+  .build-compare-wide { display:none; } .build-compare-table thead .is-own { text-transform:capitalize; }
+  .build-compare-table tbody th > span { white-space:nowrap; }
+  .build-compare-table { font-size:.88rem; } .build-compare-table :is(th,td) { padding-inline-start:9px; }
+  .build-compare-table tbody th { padding:0; white-space:normal; } .build-compare-table tbody th > span { gap:8px; }
+  .build-compare-table td.is-own { font-size:.98rem; }
+  .build-compare-table thead th { font-size:.72rem; } .build-compare-table thead :is(.is-own,.is-top)::before { width:9px; margin-inline-end:5px; }
+}
+@media (prefers-reduced-motion:reduce) { .build-compare-arrow { transition:none; } }
+[data-card-editing] > [data-build-comparison] { display:none; }
+.build-compare-table { max-width:700px; justify-self:center; }
+@media (min-width:891px) and (max-width:1100px) {
+  .build-compare-wide { display:none; } .build-compare-table thead .is-own { text-transform:capitalize; }
+  .build-compare-body { grid-template-columns:minmax(0,.85fr) minmax(0,1fr); gap:10px 16px; }
+}
+@media (max-width:374px) {
+  .build-compare-table { font-size:.82rem; } .build-compare-table tbody th > span { white-space:normal; }
+  .build-compare-table :is(th,td) { padding-inline-start:7px; } .build-compare-table td.is-own { font-size:.88rem; }
+}

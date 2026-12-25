@@ -5,7 +5,7 @@ import { publicUid } from './data.mjs?v=20261206.release-v2';
 import { gameAsset, gameImage, isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { icon } from './icons.mjs?v=20261224.standard-color';
 import { elementTones } from './card-tone.mjs?v=20261224.vivid-color';
-import { boardWeights, cardRankingTitle, focusStat, isUsefulStat } from './card-stat-focus.mjs?v=20261224.board-info';
+import { boardWeights, cardRankingTitle, focusStat, isUsefulStat } from './card-stat-focus.mjs?v=20261225.build-comparison';
 
 const themes = {
   Anemo: ['#b2ffe5', '#257963', '#102f2e'],
@@ -16,7 +16,7 @@ const themes = {
   Pyro: ['#ffdcc0', '#9d263c', '#32121e'],
   Cryo: ['#cdfaff', '#285c94', '#202345'],
 };
-function statGlyph(label) {
+export function statGlyph(label) {
   const png = genshinStatIcon(label);
   const alignment = /(?:\b(?:DMG|Healing) Bonus|^Shield Strength)$/i.test(label) ? ' class="card-extra-stat-icon"' : '';
   return png

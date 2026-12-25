@@ -1,6 +1,6 @@
 // Dev preview only: Tier List edits from the Leyra Console, stored in this browser.
 // Nothing here is sent to a server; the published lists stay in tier-data.mjs and team-tier-data.mjs.
-import { demoAvailable } from './api.mjs?v=20261215.one-version';
+import { demoAvailable } from './api.mjs?v=20261225.build-comparison';
 
 export const tierOverrideKey = 'leyra-dev.tier-list.v1';
 export const tierOverrideEvent = 'leyra:tier-overrides';

@@ -12,12 +12,19 @@ const refreshDemoBuild = {...build,id:'b-demo-new-kaeya',name:'Kaeya',characterI
   portrait:'https://enka.network/ui/UI_AvatarIcon_Kaeya.png',weaponType:'Sword',weapon:{
     itemId:11401,name:'Favonius Sword',icon:'https://enka.network/ui/UI_EquipIcon_Sword_Zephyrus.png',level:90,refinement:5,
   },stats:[['HP',18500],['ATK',1540],['Energy Recharge','190%']]};
+// A ranked character, so the leaderboard comparison under the Build Card can be checked on the demo profile.
+const furinaBuild = {...build,id:'b-demo-furina',name:'Furina',characterId:'c-10000089',element:'Hydro',portrait:'https://enka.network/ui/UI_AvatarIcon_Furina.png',artwork:'https://enka.network/ui/UI_Gacha_AvatarImg_Furina.png',
+  constellations:2,weaponType:'Sword',weapon:{itemId:11513,name:'Splendor of Tranquil Waters',icon:'https://enka.network/ui/UI_EquipIcon_Sword_Regalis_Awaken.png',level:90,refinement:1},
+  talents:[['Normal Attack',1,null,0],['Elemental Skill',11,null,1],['Elemental Burst',10,null,2]],
+  stats:[["Max HP", 38012], ["ATK", 1230], ["DEF", 812], ["Elemental Mastery", 103], ["Energy Recharge", "123.3%"], ["CRIT Rate", "82.1%"], ["CRIT DMG", "235.3%"], ["Hydro DMG Bonus", "0%"]],
+  artifacts:{"Flower": {"setId": 15032, "name": "Flower", "icon": "https://enka.network/ui/UI_RelicIcon_15032_4.png", "rarity": 5, "level": 20, "mainStat": "HP 4780", "substats": [["CRIT Rate", "6.6%"], ["CRIT DMG", "27.2%"], ["Energy Recharge", "11.0%"], ["DEF", "5.8%"]]}, "Plume": {"setId": 15032, "name": "Plume", "icon": "https://enka.network/ui/UI_RelicIcon_15032_2.png", "rarity": 5, "level": 20, "mainStat": "ATK 311", "substats": [["CRIT Rate", "3.5%"], ["CRIT DMG", "21.8%"], ["Elemental Mastery", 40], ["HP", "8.7%"]]}, "Sands": {"setId": 15032, "name": "Sands", "icon": "https://enka.network/ui/UI_RelicIcon_15032_5.png", "rarity": 5, "level": 20, "mainStat": "HP 46.6%", "substats": [["CRIT Rate", "6.2%"], ["CRIT DMG", "28.0%"], ["DEF", "10.9%"], ["ATK", 18]]}, "Goblet": {"setId": 15032, "name": "Goblet", "icon": "https://enka.network/ui/UI_RelicIcon_15032_1.png", "rarity": 5, "level": 20, "mainStat": "HP 46.6%", "substats": [["CRIT Rate", "10.5%"], ["CRIT DMG", "7.0%"], ["ATK", "10.5%"], ["Elemental Mastery", 63]]}, "Circlet": {"setId": 15032, "name": "Circlet", "icon": "https://enka.network/ui/UI_RelicIcon_15032_3.png", "rarity": 5, "level": 20, "mainStat": "CRIT Rate 31.1%", "substats": [["CRIT DMG", "13.2%"], ["Energy Recharge", "12.3%"], ["HP", "15.2%"], ["ATK", 33]]}}};
+const furinaSummary = {id:furinaBuild.id,name:'Furina',characterId:furinaBuild.characterId,element:'Hydro',portrait:furinaBuild.portrait,level:90,constellations:2,current:true};
 const buildSummary = (id,current) => ({id,name:build.name,characterId:build.characterId,element:'Hydro',portrait,level:90,constellations:0,current});
 const joined = '2026-12-01T12:00:00Z';
 const memberId = '00000000-0000-4000-8000-000000000002';
 const newId = () => 'demo-' + globalThis.crypto.randomUUID();
 const txt = (x, max = 180) => typeof x === 'string' ? x.trim().slice(0,max) : '';
-const player = { id:exampleId, uid:demoUid, name:'Mira Vale [Demo]', display_name:'Mira Vale [Demo]', region:'europe', rank:60, adventure_rank:60, worldLevel:9, achievements:420, updated_at:joined, outcome:'success', current:0, retained:0, saved:0, builds:[], characters:[], showcase:[buildSummary(buildId,true),buildSummary(archivedId,false)] };
+const player = { id:exampleId, uid:demoUid, name:'Mira Vale [Demo]', display_name:'Mira Vale [Demo]', region:'europe', rank:60, adventure_rank:60, worldLevel:9, achievements:420, updated_at:joined, outcome:'success', current:0, retained:0, saved:0, builds:[], characters:[], showcase:[buildSummary(buildId,true),furinaSummary,buildSummary(archivedId,false)] };
 const membership = { ...player, user_id:demoOwner.id, username:demoOwner.username, is_primary:true, primary:true, verified_at:joined, role:'Owner', published:true, retentionMode:'manual', retentionLimit:50, retainedBuilds:[archivedId] };
 const clone = value => JSON.parse(JSON.stringify(value));
 function baseline() {
@@ -36,6 +43,8 @@ export function createDemoApi({storage, isActive=()=>false}={}) {
     if(state.profile?.username==='demo_owner')state.profile.username=demoOwner.username;
     const owner=state.users.find(row=>row.id===demoOwner.id);
     if(owner){owner.display_name=demoOwner.name;owner.username=demoOwner.username;}
+    const showcase=state.players.find(row=>row.id===exampleId)?.showcase;
+    if(showcase && !showcase.some(row=>row.id===furinaSummary.id))showcase.splice(1,0,clone(furinaSummary));
   } } catch {}
   const persist = () => { try { storage?.setItem(demoStorageKey,JSON.stringify(state)); } catch {} };
   const reset = () => { state=baseline(); persist(); };
@@ -143,6 +152,7 @@ export function createDemoApi({storage, isActive=()=>false}={}) {
       }
       case 'build': {
         const showcase = state.players.find(row => row.id === exampleId)?.showcase;
+        if (id === furinaBuild.id) return clone(furinaBuild);
         if (id === refreshDemoBuild.id && showcase?.some(row => row.id === id)) return clone(refreshDemoBuild);
         if(id===buildId || id===archivedId && state.archivedExists && (!state.archivedPrivate||isActive()))
           return clone({...build,id,constellations:id === buildId ? showcase?.find(row => row.id === id)?.constellations ?? 0 : 0,public:id===buildId||!state.archivedPrivate});

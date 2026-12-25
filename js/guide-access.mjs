@@ -1,5 +1,5 @@
-import { demoActive, demoAvailable } from './api.mjs?v=20261215.one-version';
-import { demoOwner } from './demo-owner.mjs?v=20261221.showcase-refresh-demo';
+import { demoActive, demoAvailable } from './api.mjs?v=20261225.build-comparison';
+import { demoOwner } from './demo-owner.mjs?v=20261225.build-comparison';
 import { can } from './guide-store.mjs?v=20261218.studio-draft-import';
 
 const demoGuideOwner = Object.freeze({ id: demoOwner.id, role: 'owner', name: demoOwner.name });

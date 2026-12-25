@@ -1,9 +1,9 @@
 import { wishItemDetails } from './wish-item-identity.mjs?v=20261208.wish-names';
 import { databaseCategoryHero } from './database-category-hero.mjs?v=20261221.dev-wish-tracker';
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261208.wish-names';
-import { escapeText as e } from './views.mjs?v=20261224.board-info';
+import { escapeText as e } from './views.mjs?v=20261225.build-comparison';
 import { icon } from './icons.mjs?v=20261224.standard-color';
-import { api } from './api.mjs?v=20261215.one-version';
+import { api } from './api.mjs?v=20261225.build-comparison';
 import { isGameAsset } from './game.mjs?v=20261207.build-card-release';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
