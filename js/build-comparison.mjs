@@ -11,11 +11,20 @@ const critValue = 'Crit Value';
 const percent = stat => /DMG Bonus$|Energy Recharge|CRIT /.test(stat);
 const title = stat => stat === 'HP' ? 'Max HP' : stat;
 
-// The best 1 %, but never fewer than ten builds, so one unusual build cannot set the average.
+// The best 1 %. Below 1,000 builds that would be only a few players, so the ten best count there.
+const maximumBuilds = 100;
 export function referenceSize(total) {
   const share = Math.ceil(total / 100);
-  return share >= minimumBuilds && share <= pageSize ? { count: share, label: 'Top 1%' }
-    : { count: total > pageSize * 100 ? pageSize : minimumBuilds, label: 'Top ' + (total > pageSize * 100 ? pageSize : minimumBuilds) };
+  if (share < minimumBuilds) return { count: minimumBuilds, label: 'Top ' + minimumBuilds };
+  return share > maximumBuilds ? { count: maximumBuilds, label: 'Top ' + maximumBuilds } : { count: share, label: 'Top 1%' };
+}
+// The first page holds 20 builds; larger boards need more pages for their best 1 %.
+export async function referenceRows({ rows, total }, readPage) {
+  const { count } = referenceSize(total);
+  if (!Array.isArray(rows) || rows.length < pageSize || count <= pageSize) return rows;
+  const offsets = Array.from({ length: Math.ceil(count / pageSize) - 1 }, (_, i) => (i + 1) * pageSize);
+  const pages = await Promise.all(offsets.map(readPage)).catch(() => []);
+  return [...rows, ...pages.flatMap(page => page?.rows ?? [])];
 }
 
 export function comparedStats(profile) {
@@ -39,7 +48,9 @@ export function comparedStats(profile) {
 const valueOf = (row, stat, cv) => stat === critValue ? cv : rowStat(row, stat);
 export function compareBuild(build, board, rows, total = rows?.length ?? 0) {
   if (!Array.isArray(rows) || rows.length < minimumBuilds || total < minimumBuilds) return null;
-  const { count, label } = referenceSize(total);
+  // Without every row of the best 1 % the ten best are compared, and labelled as such.
+  const wanted = referenceSize(total);
+  const { count, label } = rows.length < wanted.count ? referenceSize(minimumBuilds) : wanted;
   const best = rows.slice(0, count);
   // The board states whether its Crit Value contains main stats; the build is counted the same way.
   const cv = best.some(row => row.cvIncludesMain) ? totalArtifactCV(build) : buildCV(build);
