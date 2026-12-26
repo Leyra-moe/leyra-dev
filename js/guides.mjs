@@ -31,13 +31,11 @@ const guideFilterElements = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dend
 const guideFilterWeapons = { Sword:'Sword', Claymore:'Claymore', Polearm:'Pole', Bow:'Bow', Catalyst:'Catalyst' };
 const guideElementIcon = element => guideFilterElements[element] && gameImage(gameAsset('UI_Buff_Element_' + guideFilterElements[element]));
 const guideWeaponIcon = weapon => guideFilterWeapons[weapon] ? new URL('../assets/guide-icons/' + guideFilterWeapons[weapon] + '.webp', import.meta.url).href : '';
+// A second click on a chosen option clears it, so the groups need no "All".
 function guideFacet(name, label, entries) {
-  return `<fieldset class="game-chip-group game-facet-${name}">
-    <legend class="sr-only">${e(label)}</legend>
-    <div class="game-chip-row team-element-switch" style="--game-facet-count:${entries.length + 1}">
-      <label class="game-chip"><input type="radio" name="${name}" value="" aria-label="All ${e(label.toLowerCase())}" checked><span class="team-element-option">All</span></label>
-      ${entries.map(([value, src, mark = value.slice(0, 2)]) => `<label class="game-chip${name === 'element' ? ' rank-element-' + value.toLowerCase() : ''}" title="${e(value)}"><input type="radio" name="${name}" value="${e(value)}" aria-label="${e(mark.endsWith('★') ? value + ' stars' : value)}"><span class="team-element-option">${src ? `<img class="game-filter-icon" src="${e(src)}" width="24" height="24" alt="" referrerpolicy="no-referrer">` : ''}<span class="game-filter-initial" aria-hidden="true">${e(mark)}</span></span></label>`).join('')}
-    </div>
+  return `<fieldset class="guide-facet guide-facet-${name}" style="--guide-facet-count:${entries.length}">
+    <legend>${e(label)}</legend>
+    ${entries.map(([value, src, mark = value]) => `<label class="guide-chip" title="${e(value)}"><input type="radio" name="${name}" value="${e(value)}" aria-label="${e(mark.endsWith('★') ? value + ' stars' : value)}"><span class="guide-chip-face">${src ? `<img class="game-filter-icon" src="${e(src)}" width="28" height="28" alt="" referrerpolicy="no-referrer">` : ''}<span class="guide-chip-name" aria-hidden="true">${e(mark)}</span></span></label>`).join('')}
   </fieldset>`;
 }
 const localArt = { Zibai: 'zibai', Linnea: 'linnea' };
@@ -296,30 +294,31 @@ async function showCharacterGuides(content, { params, isCurrent }) {
     <section class="guides-section" aria-labelledby="guides-all">
       <div class="guides-section-head"><h1 id="guides-all">Character Guides</h1>
       <p class="guide-result-count" data-guide-count role="status">Loading characters…</p></div>
-      <form class="guide-filters db-toolbar" role="search" data-guide-filters>
-        <div class="db-toolbar-top">
-          <label class="db-search"><span class="sr-only">Search characters</span>${icon('search', 18)}<input type="search" name="q" placeholder="Search characters…" maxlength="80" autocomplete="off"></label>
-          <button type="reset" class="button db-reset">Reset</button>
-        </div>
+      <form class="guide-filters" role="search" data-guide-filters>
+        <label class="guide-filter-search"><span class="sr-only">Search characters</span>${icon('search', 18)}<input type="search" name="q" placeholder="Search characters…" maxlength="80" autocomplete="off"></label>
         <details class="guide-filter-options">
           <summary>Filters<span data-guide-filter-count aria-hidden="true"></span></summary>
           <div class="guide-filter-body">
-          <div class="db-toolbar-facets">
-          ${guideFacet('element','Elements',Object.entries(guideFilterElements).map(([element, asset]) => [element,gameImage(gameAsset('UI_Buff_Element_' + asset))]))}
-          ${guideFacet('weapon','Weapon types',Object.keys(guideFilterWeapons).map(weapon => [weapon,guideWeaponIcon(weapon)]))}
-          ${guideFacet('rarity','Rarities',[['5','','5★'],['4','','4★']])}
-          ${guideFacet('role','Roles',tierRoles.map(role => [role,'',role]))}
-          </div></div>
+            ${guideFacet('element','Element',Object.entries(guideFilterElements).map(([element, asset]) => [element,gameImage(gameAsset('UI_Buff_Element_' + asset))]))}
+            <details class="guide-weapon-menu" data-guide-weapons>
+              <summary><span data-guide-weapon-label>Weapon</span></summary>
+              ${guideFacet('weapon','Weapon',Object.keys(guideFilterWeapons).map(weapon => [weapon,guideWeaponIcon(weapon)]))}
+            </details>
+            ${guideFacet('rarity','Rarity',[['5','','5★'],['4','','4★']])}
+            ${guideFacet('role','Role',tierRoles.map(role => [role,'',role]))}
+          </div>
         </details>
+        <button type="reset" class="guide-filter-clear" hidden><span aria-hidden="true">×</span> Clear</button>
       </form>
       <ul class="guide-grid" id="guides-results" data-guide-all aria-busy="true">${cached ? "" : guideRosterSkeleton(previewRoster, publishedCount)}</ul>
     </section>
   </div>`;
   const page = content.querySelector('.guides-page');
-  // Desktop always shows the filters; phones keep them folded.
+  // Desktop always shows the filters, with the weapons in a menu. Phones fold all of them together.
   const filterPanel = content.querySelector('.guide-filter-options');
+  const weaponMenu = content.querySelector('[data-guide-weapons]');
   const wide = globalThis.matchMedia?.('(min-width: 681px)');
-  const syncFilterPanel = () => { if (wide?.matches) filterPanel.open = true; };
+  const syncFilterPanel = () => { if (wide?.matches) filterPanel.open = true; weaponMenu.open = !wide?.matches; };
   syncFilterPanel();
   wide?.addEventListener?.('change', syncFilterPanel);
   const protectedImage = '.guide-card-art, .guide-card-attribute, .guide-filters .game-filter-icon, .guide-banner-art';
@@ -340,6 +339,9 @@ async function showCharacterGuides(content, { params, isCurrent }) {
   if (cached?.values) {
     for (const [name, value] of cached.values) filters.elements.namedItem(name).value = value;
   }
+  const clear = filters.querySelector('.guide-filter-clear');
+  const weaponLabel = filters.querySelector('[data-guide-weapon-label]');
+  const chosen = name => filters.elements.namedItem(name).value;
   const reveal = image => {
     if (!image.dataset.src) return;
     image.src = image.dataset.src;
@@ -391,6 +393,7 @@ async function showCharacterGuides(content, { params, isCurrent }) {
   empty.className = 'guide-empty';
   empty.textContent = !previewRoster && !publishedCount ? 'No guides have been published yet.' : 'No characters match these filters.';
   list.replaceChildren(fragment, empty);
+  const facets = ['element', 'weapon', 'rarity', 'role'], active = new Map();
   const paint = () => {
     list.setAttribute('aria-busy','false');
     if (rosterFailed) {
@@ -405,6 +408,10 @@ async function showCharacterGuides(content, { params, isCurrent }) {
     const rarity = filters.elements.namedItem('rarity').value;
     const enabledFilters = [role, element, weapon, rarity].filter(Boolean).length;
     filterCount.textContent = enabledFilters ? ` · ${enabledFilters}` : '';
+    clear.hidden = !enabledFilters && !query;
+    weaponLabel.textContent = weapon || 'Weapon';
+    weaponMenu.toggleAttribute('data-chosen', Boolean(weapon));
+    for (const name of facets) active.set(name, chosen(name));
     const rows = characters.filter(character => (previewRoster || store.published(character.slug)) && (!query || character.name.toLowerCase().includes(query)) &&
       (!element || character.element === element) && (!weapon || character.weapon === weapon) &&
       (!rarity || Number(character.rarity) === Number(rarity)) && (!role || character.roles.includes(role)));
@@ -421,6 +428,30 @@ async function showCharacterGuides(content, { params, isCurrent }) {
     count.textContent = `${rows.length} ${rows.length === 1 ? 'character' : 'characters'}`;
   };
   filters.addEventListener('input', paint);
+  filters.addEventListener('click', event => {
+    const input = event.target;
+    if (!input.matches?.('input[type="radio"]')) return;
+    if (active.get(input.name) === input.value) { input.checked = false; paint(); }
+    if (input.name === 'weapon' && wide?.matches && event.detail) weaponMenu.open = false;
+  });
+  // Browsers ignore Space on a chosen radio button; here it clears the option like a second click.
+  filters.addEventListener('keydown', event => {
+    const input = event.target;
+    if (event.key !== ' ' || event.repeat || !input.matches?.('input[type="radio"]') || !input.checked) return;
+    event.preventDefault();
+    input.checked = false;
+    paint();
+  });
+  const closeWeapons = event => {
+    if (!wide?.matches || !weaponMenu.open) return;
+    if (event.type === 'keydown') {
+      if (event.key !== 'Escape') return;
+      weaponMenu.querySelector('summary').focus();
+    } else if (weaponMenu.contains(event.target)) return;
+    weaponMenu.open = false;
+  };
+  document.addEventListener('pointerdown', closeWeapons);
+  document.addEventListener('keydown', closeWeapons);
   filters.addEventListener('submit', event => event.preventDefault());
   filters.addEventListener('reset', () => requestAnimationFrame(paint));
   filters.addEventListener('error', event => {
@@ -435,6 +466,8 @@ async function showCharacterGuides(content, { params, isCurrent }) {
   return () => {
     observer?.disconnect();
     wide?.removeEventListener?.('change', syncFilterPanel);
+    document.removeEventListener('pointerdown', closeWeapons);
+    document.removeEventListener('keydown', closeWeapons);
     if (rosterFailed) return;
     const values = [...new FormData(filters)];
     previousGrid = {key: gridKey, cards, values, scrollY: window.scrollY};
