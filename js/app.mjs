@@ -40,7 +40,7 @@ import { connectArchivePrivacy } from './showcase-archive-privacy.mjs?v=20261210
 import { connectRetentionAction, createShowcaseRetention } from './showcase-retention.mjs?v=20261209.inline-showcase-save';
 import { linkedShowcaseRoute, legacyShowcaseRoute } from './account-showcase-route.mjs';
 import { consoleAccessTtl, consolePageSkeleton } from './console-skeleton.mjs?v=20261225.actions-below';
-const consoleModule = () => import('./administration.mjs?v=20261225.compare-color');
+const consoleModule = () => import('./administration.mjs?v=20261226.guide-filter');
 const settingsModule = () => import('./settings.mjs?v=20261225.compare-color');
 const achievementsModule = () => import('./achievements.mjs?v=20261225.compare-color');
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261221.moe-texts';
@@ -527,7 +527,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261225.compare-color');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (['guides','studio','guide-studio'].includes(section)) {
-      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261225.compare-color');
+      const { showGuides, showStudioHome, showStudio } = await import('./guides.mjs?v=20261226.guide-filter');
       if (isCurrent()) {
         const options = { params, isCurrent, rerender: () => void route(false) };
         const disconnect = await (section === 'studio' ? showStudioHome(content) : section === 'guide-studio' ? showStudio(content, options) : showGuides(content, rawId, options));

@@ -283,14 +283,6 @@ a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
 .guide-archive-extra { display: grid; gap: 7px; }
 .guide-archive-extra:empty { display: none; }
 
-/* Larger filter glyphs, scoped to Guides; allow all eight elements to fit on phones. */
-.guide-filters.db-toolbar .team-element-option { min-width: 0; min-height: 46px; height: 46px; padding-inline: 5px; }
-.guide-filters.db-toolbar .game-filter-icon { width: 34px; height: 34px; max-width: 100%; }
-@media (max-width: 640px) {
-  .guide-filters.db-toolbar .team-element-option { padding-inline: 2px; }
-  .guide-filters.db-toolbar .game-filter-icon { width: clamp(24px, 7.5vw, 32px); height: clamp(24px, 7.5vw, 32px); }
-}
-
 /* Same bounds as the final cards; only the placeholder is animated. */
 .guide-card-skeleton { border-color:var(--line); }
 .guide-card-skeleton:not([data-rarity="4"]):not([data-rarity="5"]) { background:var(--surface); }
@@ -347,12 +339,6 @@ a.guide-weapon-card:hover { border-color: var(--weapon-ink); color: inherit; }
 .guides-page .guides-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .guides-page .guides-section-head :is(h2,p) { margin: 0; }
 .guides-page .guide-result-count { white-space: nowrap; }
-.guides-page .guide-filters.db-toolbar { display: grid; gap: 8px; }
-.guides-page .guide-filters .db-toolbar-top { display: grid; grid-template-columns: minmax(0,1fr) max-content; gap: 8px; align-items: stretch; }
-.guides-page .guide-filter-options > summary { cursor: pointer; min-height: 40px; padding: 9px 10px; border-radius: 8px; font-size: .84rem; font-weight: 670; color: #e0d1f6; }
-.guides-page .guide-filter-options > summary:hover { background: #d7bcff14; }
-.guides-page .guide-filter-body { display: grid; gap: 8px; padding: 2px 6px 6px; }
-.guides-page .guide-filter-body > .game-filter { width: min(100%, 230px); }
 .guides-page .guide-grid > .guide-empty { min-height: 86px; display: grid; align-content: center; padding: 12px; }
 @media (max-width: 640px) {
   .guides-page { gap: 16px; }
@@ -787,10 +773,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
 .guides-page .guide-result-count { color: var(--gi-muted); }
 
 /* ---------- Character list: search panel and roster cards ---------- */
-.guides-page .guide-filters.db-toolbar { border-color: var(--gi-gold-faint); background: rgba(17, 14, 23, .78); }
-.guides-page .guide-filters .db-search { border-color: rgba(217, 191, 140, .16); background: #0f0c15; }
-.guides-page .guide-filters .db-search:focus-within { border-color: var(--gi-gold-line); box-shadow: 0 0 0 3px rgba(217, 191, 140, .08); }
-.guides-page .guide-filters .db-reset { border-color: var(--gi-gold-faint); color: var(--gi-ink); }
 .guides-page .guide-card { border-color: rgba(217, 191, 140, .2); box-shadow: inset 0 0 0 2px rgba(10, 8, 14, .55), inset 0 0 0 3px rgba(217, 191, 140, .08); }
 .guides-page .guide-card[data-rarity="5"] { border-color: rgba(226, 187, 118, .34); }
 .guides-page .guide-card[data-rarity="4"] { border-color: rgba(178, 150, 232, .3); }
@@ -922,7 +904,6 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   .guide-hub .guide-latest-row > li { scroll-snap-align: start; }
 }
 .guide-hub .guide-category-mark { display: none; }
-@media (min-width: 681px) { .guides-page .guide-filter-options > summary { display: none; } .guides-page .guide-filter-body { padding-top: 4px; } }
 /* Desktop: larger talent tiles, aligned with the section title text. */
 @media (min-width: 681px) {
   .guide-talent-order { gap: 12px; padding: 6px 0 4px 38px; }
@@ -1703,4 +1684,77 @@ body:has(.studio-editor) #back-to-top { display: none !important; }
   }
   .guide-hub > .guide-hub-hero::before,
   .guide-hub > .guide-hub-hero::after { content: none; }
+}
+
+/* Character filters: one open row on desktop, folded behind "Filters" on phones. */
+.guide-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 4px 12px; font-size: .92rem; }
+.guide-filter-search {
+  display: flex; flex: 1 1 100%; align-items: center; gap: 10px; box-sizing: border-box; min-width: 0; height: 44px; padding: 0 14px;
+  border: 1px solid rgba(217, 191, 140, .16); border-radius: 11px; background: #0f0c15; color: var(--muted);
+}
+.guide-filter-search:focus-within { border-color: var(--gi-gold-line); box-shadow: 0 0 0 3px rgba(217, 191, 140, .08); }
+.guide-filter-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--text); font-size: 1rem; }
+.guide-filter-options { flex: 1 1 0; min-width: 0; }
+.guide-filter-options > summary { width: fit-content; padding: 10px 4px; cursor: pointer; color: #e0d1f6; font-weight: 650; }
+.guide-filter-options[open] { flex-basis: 100%; }
+.guide-filter-body { display: grid; gap: 14px; padding-block: 6px 4px; }
+.guide-facet { display: grid; grid-template-columns: repeat(var(--guide-facet-count), minmax(0, 1fr)); gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.guide-facet > legend { margin-block-end: 5px; padding: 0; color: var(--muted); font-size: .8rem; }
+.guide-chip { position: relative; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.guide-chip > input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.guide-chip-face {
+  display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; height: 42px; padding-inline: 4px; border: 1px solid transparent; border-radius: 10px;
+  color: #cfc8dd; font-weight: 550; line-height: 1; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s;
+}
+.guide-chip .game-filter-icon { width: 29px; height: 29px; object-fit: contain; opacity: .85; transition: opacity .15s; }
+.guide-chip .game-filter-icon + .guide-chip-name { display: none; }
+.guide-facet-role .guide-chip-face { font-size: .86rem; }
+.guide-chip > input:checked + .guide-chip-face, .guide-weapon-menu[data-chosen] > summary { border-color: rgba(217, 191, 140, .5); background: rgba(217, 191, 140, .13); color: #f3e3bd; }
+.guide-chip > input:checked + .guide-chip-face .game-filter-icon { opacity: 1; }
+.guide-chip > input:focus-visible + .guide-chip-face, .guide-weapon-menu > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) {
+  .guide-chip:hover .guide-chip-face { background: rgba(255, 255, 255, .06); color: #fff; }
+  .guide-chip:hover .game-filter-icon { opacity: 1; }
+  .guide-chip:hover > input:checked + .guide-chip-face { background: rgba(217, 191, 140, .2); }
+}
+.guide-filter-clear { order: 1; margin-inline-start: auto; padding: 8px 4px; border: 0; background: none; color: var(--gi-gold); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.guide-filter-clear > span { margin-inline-end: 3px; font-size: 1.2em; line-height: 1; }
+.guide-filter-clear:hover { color: #f3e3bd; }
+.guide-filter-clear[hidden] { display: none; }
+@media (max-width: 680px) {
+  .guide-filters { position: relative; }
+  .guide-filter-clear { position: absolute; inset-block-start: 53px; inset-inline-end: 0; min-height: 44px; }
+  .guide-weapon-menu > summary { display: none; }
+  .guide-facet:is(.guide-facet-rarity, .guide-facet-role) .guide-chip-face { border-color: rgba(255, 255, 255, .09); }
+}
+@media (min-width: 681px) {
+  .guide-filters { align-items: flex-start; gap: clamp(14px, 1.5vw, 36px); }
+  .guide-filter-options[open] { flex: 1 1 0; }
+  .guide-filter-options > summary { display: none; }
+  .guide-filter-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px clamp(12px, 1.6vw, 44px); padding: 1px 0 0; }
+  .guide-facet { display: flex; gap: 2px; }
+  .guide-facet > legend { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .guide-chip-face { min-width: 42px; }
+  :is(.guide-facet-rarity, .guide-facet-role) .guide-chip-face { padding-inline: 11px; font-size: inherit; }
+  .guide-filter-clear { flex: none; min-height: 44px; }
+  .guide-weapon-menu { position: relative; }
+  .guide-weapon-menu > summary {
+    display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 42px; padding: 0 14px; border: 1px solid rgba(217, 191, 140, .16); border-radius: 11px;
+    background: rgba(17, 14, 23, .78); color: #cfc8dd; font-weight: 550; list-style: none; white-space: nowrap; cursor: pointer;
+  }
+  .guide-weapon-menu > summary::-webkit-details-marker { display: none; }
+  .guide-weapon-menu > summary::after { content: ""; width: 6px; height: 6px; margin-block-start: -3px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
+  .guide-weapon-menu[open] > summary::after { margin-block-start: 3px; rotate: 225deg; }
+  .guide-weapon-menu > summary:hover { border-color: var(--gi-gold-line); color: #fff; }
+  .guide-weapon-menu > .guide-facet {
+    position: absolute; z-index: 20; inset-block-start: calc(100% + 6px); inset-inline-start: 0; display: grid; grid-template-columns: 1fr; min-width: 168px; padding: 6px;
+    border: 1px solid var(--gi-gold-line); border-radius: 13px; background: #15111d; box-shadow: 0 14px 34px #0009;
+  }
+  .guide-weapon-menu .guide-chip-face { justify-content: flex-start; padding-inline: 8px 14px; }
+  .guide-weapon-menu .game-filter-icon + .guide-chip-name { display: inline; }
+}
+/* From here on the search shares the row with every filter. */
+@media (min-width: 1400px) {
+  .guide-filters { flex-wrap: nowrap; }
+  .guide-filter-search { flex: 0 0 clamp(210px, 17vw, 400px); }
 }
